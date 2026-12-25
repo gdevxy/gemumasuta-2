@@ -1,0 +1,143 @@
+package ch.gdevxy.gemumasuta.script.application;
+
+import ch.gdevxy.gemumasuta.script.Scripts;
+import ch.gdevxy.gemumasuta.script.SessionId;
+import ch.gdevxy.gemumasuta.script.SessionRemoved;
+import ch.gdevxy.gemumasuta.script.SessionView;
+import ch.gdevxy.gemumasuta.script.SessionView.FightView;
+import ch.gdevxy.gemumasuta.script.SessionView.SceneView;
+import ch.gdevxy.gemumasuta.script.domain.Cast;
+import ch.gdevxy.gemumasuta.script.domain.Fight;
+import ch.gdevxy.gemumasuta.script.domain.Scene;
+import ch.gdevxy.gemumasuta.script.domain.SceneText;
+import ch.gdevxy.gemumasuta.script.domain.Scenes;
+import ch.gdevxy.gemumasuta.script.domain.Session;
+import ch.gdevxy.gemumasuta.script.domain.SessionHead;
+import ch.gdevxy.gemumasuta.script.domain.Sessions;
+import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.InvalidInputException;
+import ch.gdevxy.gemumasuta.shared.NotFoundException;
+import ch.gdevxy.gemumasuta.world.CampaignId;
+import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
+import ch.gdevxy.gemumasuta.world.WorldView.SecretView;
+import ch.gdevxy.gemumasuta.world.Worlds;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional
+@RequiredArgsConstructor
+public class ScriptService implements Scripts {
+
+	private final Worlds worlds;
+	private final Sessions sessions;
+	private final Scenes scenes;
+	private final ApplicationEventPublisher events;
+
+	@Transactional(readOnly = true)
+	public List<SessionCard> cards(GmId gm, CampaignId campaign) {
+		cast(gm, campaign);
+		return sessions.ofCampaign(gm, campaign).stream()
+				.map(session -> new SessionCard(session.id(), session.number(), session.head().title(), session.sceneOrder().size()))
+				.toList();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public SessionView view(GmId gm, SessionId id) {
+		var session = sessions.find(gm, id).orElseThrow(ScriptService::noSession);
+		return ScriptViews.of(session, scenes.of(session), cast(gm, session.campaign()));
+	}
+
+	@Override
+	public SessionView create(GmId gm, NewSession draft) {
+		var cast = cast(gm, draft.campaign());
+		var head = new SessionHead(draft.title(), draft.recap(), draft.opening(), draft.timeline());
+		var session = Session.begin(gm, draft.campaign(), sessions.nextNumber(draft.campaign()), head);
+		var written = new ArrayList<Scene>();
+		for (var sceneDraft : draft.scenes() == null ? List.<NewScene>of() : draft.scenes()) {
+			var scene = Scene.begin(session, cast.check(textOf(sceneDraft)));
+			session = session.add(scene.id());
+			written.add(scene);
+		}
+		sessions.add(session);
+		written.forEach(scenes::add);
+		return ScriptViews.of(session, written, cast);
+	}
+
+	public SessionView rewrite(GmId gm, SessionId id, SessionHead head, List<UUID> sceneOrder, long readVersion) {
+		var session = lock(gm, id).rewrite(head, sceneOrder, readVersion);
+		var cast = cast(gm, session.campaign());
+		sessions.update(session);
+		return ScriptViews.of(session, scenes.of(session), cast);
+	}
+
+	public void remove(GmId gm, SessionId id) {
+		sessions.remove(lock(gm, id));
+		events.publishEvent(new SessionRemoved(id));
+	}
+
+	public void removeAll(CampaignId campaign) {
+		sessions.removeAll(campaign).forEach(id -> events.publishEvent(new SessionRemoved(id)));
+	}
+
+	public SceneView addScene(GmId gm, SessionId id, NewScene draft) {
+		var session = lock(gm, id);
+		var cast = cast(gm, session.campaign());
+		var scene = Scene.begin(session, cast.check(textOf(draft)));
+		sessions.update(session.add(scene.id()));
+		scenes.add(scene);
+		return ScriptViews.of(scene, cast);
+	}
+
+	public SceneView rewriteScene(GmId gm, SessionId id, UUID sceneId, NewScene draft, long readVersion) {
+		var session = sessions.find(gm, id).orElseThrow(ScriptService::noSession);
+		var cast = cast(gm, session.campaign());
+		var scene = lockScene(session, sceneId).rewrite(cast.check(textOf(draft)), readVersion);
+		scenes.update(scene);
+		return ScriptViews.of(scene, cast);
+	}
+
+	public void removeScene(GmId gm, SessionId id, UUID sceneId) {
+		var session = lock(gm, id);
+		scenes.remove(lockScene(session, sceneId));
+		sessions.update(session.remove(sceneId));
+	}
+
+	private Session lock(GmId gm, SessionId id) {
+		return sessions.lock(gm, id).orElseThrow(ScriptService::noSession);
+	}
+
+	private Scene lockScene(Session session, UUID id) {
+		return scenes.lock(session, id).orElseThrow(() -> new NotFoundException("Scene"));
+	}
+
+	private Cast cast(GmId gm, CampaignId campaign) {
+		var world = worlds.view(gm, campaign);
+		return new Cast(world.people().stream().map(PersonView::id).collect(Collectors.toSet()),
+				world.secrets().stream().map(SecretView::id).collect(Collectors.toSet()));
+	}
+
+	private static SceneText textOf(NewScene draft) {
+		if (draft == null) {
+			throw new InvalidInputException("One scene is empty.");
+		}
+		return new SceneText(draft.name(), draft.place(), draft.mood(), draft.readAloud(), draft.lookCloser(), draft.people(),
+				draft.secrets(), draft.moments(), fightOf(draft.fight()));
+	}
+
+	private static Fight fightOf(FightView fight) {
+		return fight == null ? null : new Fight(fight.name(), fight.begin(), fight.plan(), fight.twist(), fight.endings(),
+				fight.map(), fight.foes(), fight.playerSpots());
+	}
+
+	private static NotFoundException noSession() {
+		return new NotFoundException("Session");
+	}
+}

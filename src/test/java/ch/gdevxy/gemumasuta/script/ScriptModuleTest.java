@@ -1,0 +1,297 @@
+package ch.gdevxy.gemumasuta.script;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import ch.gdevxy.gemumasuta.TestDatabase;
+import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.NotFoundException;
+import ch.gdevxy.gemumasuta.world.CampaignId;
+import ch.gdevxy.gemumasuta.world.CampaignRemoved;
+import ch.gdevxy.gemumasuta.world.WorldView;
+import ch.gdevxy.gemumasuta.world.WorldView.CampaignView;
+import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
+import ch.gdevxy.gemumasuta.world.WorldView.SecretView;
+import ch.gdevxy.gemumasuta.world.Worlds;
+import com.jayway.jsonpath.JsonPath;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.Executors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.modulith.test.ApplicationModuleTest;
+import org.springframework.modulith.test.Scenario;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+@ApplicationModuleTest(extraIncludes = "shared")
+@AutoConfigureMockMvc
+@Import(TestDatabase.class)
+@ActiveProfiles("test")
+@TestInstance(TestInstance.Lifecycle.PER_METHOD)
+class ScriptModuleTest {
+
+	private static final String HEAD = """
+			{"title": "%s", "recap": "Before", "opening": "It rains.", "timeline": [{"at": "22:00", "what": "The van leaves"}],
+			 "sceneOrder": [%s], "version": %d}""";
+
+	@MockitoBean
+	Worlds worlds;
+	@Autowired
+	MockMvc mvc;
+	@Autowired
+	Scripts scripts;
+
+	private final GmId gm = new GmId(UUID.randomUUID());
+	private final GmId stranger = new GmId(UUID.randomUUID());
+	private final CampaignId campaign = CampaignId.random();
+	private final UUID ann = UUID.randomUUID();
+	private final UUID bob = UUID.randomUUID();
+	private final UUID secret = UUID.randomUUID();
+
+	@BeforeEach
+	void a_campaign_with_two_people_and_a_secret() {
+		doThrow(new NotFoundException("Campaign")).when(worlds).view(any(), any());
+		campaignHas(List.of(ann, bob), List.of(secret));
+	}
+
+	@Test
+	void a_session_is_written_and_read_back() throws Exception {
+		var body = """
+				{"title": "Friday", "recap": "", "opening": "It rains.", "timeline": [{"at": "22:00", "what": "The van leaves"}],
+				 "scenes": [%s, %s]}""".formatted(scene("The booth"), scene("The dock"));
+
+		var id = id(send(gm, post("/api/campaigns/{id}/sessions", campaign.value()), body).andExpect(status().isOk()));
+
+		send(gm, get("/api/sessions/{id}", id))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.campaignId").value(campaign.value().toString()))
+				.andExpect(jsonPath("$.number").value(1))
+				.andExpect(jsonPath("$.version").value(1))
+				.andExpect(jsonPath("$.timeline[0].what").value("The van leaves"))
+				.andExpect(jsonPath("$.scenes[*].name", contains("The booth", "The dock")))
+				.andExpect(jsonPath("$.scenes[0].pictureId").isEmpty())
+				.andExpect(jsonPath("$.scenes[0].lookCloser[0].text").value("Still warm"))
+				.andExpect(jsonPath("$.scenes[0].fight.map.pieces[0].kind").value("WALL"))
+				.andExpect(jsonPath("$.scenes[0].fight.foes[0].name").value("Bob"))
+				.andExpect(jsonPath("$.scenes[0].fight.playerSpots[0].y").value(5));
+	}
+
+	@Test
+	void sessions_are_numbered_within_their_campaign() throws Exception {
+		session("One");
+		session("Two", "The booth");
+
+		send(gm, get("/api/campaigns/{id}/sessions", campaign.value()))
+				.andExpect(jsonPath("$[*].number", contains(1, 2)))
+				.andExpect(jsonPath("$[*].title", contains("One", "Two")))
+				.andExpect(jsonPath("$[1].scenes").value(1));
+	}
+
+	@Test
+	void sessions_written_at_the_same_time_get_different_numbers() throws Exception {
+		try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
+			var numbers = IntStream.range(0, 8).mapToObj(i -> pool.submit(() -> session("Session " + i).number())).toList();
+			var given = numbers.stream().map(number -> {
+				try {
+					return number.get();
+				} catch (Exception e) {
+					throw new IllegalStateException(e);
+				}
+			});
+			assertThat(given).containsExactlyInAnyOrder(1, 2, 3, 4, 5, 6, 7, 8);
+		}
+	}
+
+	@Test
+	void rewriting_the_head_reorders_scenes_and_refuses_an_old_version() throws Exception {
+		var session = session("Friday", "The booth", "The dock");
+		var order = "\"%s\", \"%s\"".formatted(session.scenes().get(1).id(), session.scenes().get(0).id());
+
+		send(gm, put("/api/sessions/{id}", session.id().value()), HEAD.formatted("Saturday", order, 1))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.title").value("Saturday"))
+				.andExpect(jsonPath("$.version").value(2))
+				.andExpect(jsonPath("$.scenes[*].name", contains("The dock", "The booth")));
+		send(gm, put("/api/sessions/{id}", session.id().value()), HEAD.formatted("Sunday", order, 1)).andExpect(status().isConflict());
+		assertThat(scripts.view(gm, session.id()).title()).isEqualTo("Saturday");
+	}
+
+	@Test
+	void an_order_that_forgets_a_scene_is_refused() throws Exception {
+		var session = session("Friday", "The booth", "The dock");
+		var forgetful = "\"%s\"".formatted(session.scenes().getFirst().id());
+
+		send(gm, put("/api/sessions/{id}", session.id().value()), HEAD.formatted("Friday", forgetful, 1)).andExpect(status().isConflict());
+	}
+
+	@Test
+	void editing_one_scene_never_conflicts_with_another_scene_or_the_session() throws Exception {
+		var session = session("Friday", "The booth", "The dock");
+		var booth = session.scenes().get(0).id();
+		var dock = session.scenes().get(1).id();
+
+		send(gm, put("/api/sessions/{id}/scenes/{scene}", session.id().value(), booth), versioned(scene("The bar"), 1))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.version").value(2));
+		send(gm, put("/api/sessions/{id}/scenes/{scene}", session.id().value(), dock), versioned(scene("The pier"), 1)).andExpect(status().isOk());
+		send(gm, put("/api/sessions/{id}/scenes/{scene}", session.id().value(), booth), versioned(scene("Old"), 1)).andExpect(status().isConflict());
+
+		assertThat(scripts.view(gm, session.id()).version()).isEqualTo(1);
+		assertThat(scripts.view(gm, session.id()).scenes()).extracting(SessionView.SceneView::name).containsExactly("The bar", "The pier");
+	}
+
+	@Test
+	void scenes_are_added_at_the_end_and_removed() throws Exception {
+		var session = session("Friday", "The booth");
+		var added = id(send(gm, post("/api/sessions/{id}/scenes", session.id().value()), scene("The dock")).andExpect(status().isOk()));
+		assertThat(scripts.view(gm, session.id()).scenes()).extracting(SessionView.SceneView::name).containsExactly("The booth", "The dock");
+
+		send(gm, delete("/api/sessions/{id}/scenes/{scene}", session.id().value(), added)).andExpect(status().isNoContent());
+
+		assertThat(scripts.view(gm, session.id()).scenes()).extracting(SessionView.SceneView::name).containsExactly("The booth");
+	}
+
+	@Test
+	void a_broken_rule_is_explained() throws Exception {
+		var session = session("Friday");
+
+		send(gm, post("/api/sessions/{id}/scenes", session.id().value()), scene("The booth").replace(ann.toString(), UUID.randomUUID().toString()))
+				.andExpect(status().isUnprocessableContent())
+				.andExpect(jsonPath("$.detail").value("Someone in this scene does not belong to the campaign."));
+	}
+
+	@Test
+	void deleted_people_and_secrets_disappear_from_scenes() {
+		var session = session("Friday", "The booth");
+
+		campaignHas(List.of(ann), List.of());
+
+		var scene = scripts.view(gm, session.id()).scenes().getFirst();
+		assertThat(scene.people()).containsExactly(ann);
+		assertThat(scene.secrets()).isEmpty();
+		assertThat(scene.fight().foes()).isEmpty();
+	}
+
+	@Test
+	void another_game_master_finds_nothing() throws Exception {
+		var session = session("Friday", "The booth");
+		var id = session.id().value();
+		var scene = session.scenes().getFirst().id();
+
+		for (var attempt : List.of(
+				send(stranger, get("/api/campaigns/{id}/sessions", campaign.value())),
+				send(stranger, post("/api/campaigns/{id}/sessions", campaign.value()), "{\"title\": \"Mine\"}"),
+				send(stranger, get("/api/sessions/{id}", id)),
+				send(stranger, put("/api/sessions/{id}", id), HEAD.formatted("Mine", "\"" + scene + "\"", 1)),
+				send(stranger, delete("/api/sessions/{id}", id)),
+				send(stranger, post("/api/sessions/{id}/scenes", id), scene("Mine")),
+				send(stranger, put("/api/sessions/{id}/scenes/{scene}", id, scene), versioned(scene("Mine"), 1)),
+				send(stranger, delete("/api/sessions/{id}/scenes/{scene}", id, scene)))) {
+			attempt.andExpect(status().isNotFound());
+		}
+		assertThat(scripts.view(gm, session.id())).isEqualTo(session);
+	}
+
+	@Test
+	void a_scene_is_only_found_in_its_own_session() throws Exception {
+		var scene = session("Friday", "The booth").scenes().getFirst().id();
+		var other = session("Saturday").id().value();
+
+		send(gm, delete("/api/sessions/{id}/scenes/{scene}", other, scene)).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void deleting_a_session_tells_the_other_contexts(Scenario scenario) throws Exception {
+		var session = session("Friday", "The booth").id();
+
+		scenario.stimulate(() -> {
+			try {
+				return send(gm, delete("/api/sessions/{id}", session.value())).andExpect(status().isNoContent());
+			} catch (Exception e) {
+				throw new IllegalStateException(e);
+			}
+		}).andWaitForEventOfType(SessionRemoved.class).toArriveAndVerify(event -> assertThat(event.sessionId()).isEqualTo(session));
+
+		send(gm, get("/api/sessions/{id}", session.value())).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void removing_the_campaign_removes_its_sessions(Scenario scenario) throws Exception {
+		var session = session("Friday", "The booth").id();
+
+		scenario.publish(new CampaignRemoved(campaign))
+				.andWaitForEventOfType(SessionRemoved.class).matching(event -> event.sessionId().equals(session))
+				.toArrive();
+
+		send(gm, get("/api/sessions/{id}", session.value())).andExpect(status().isNotFound());
+	}
+
+	private SessionView session(String title, String... sceneNames) {
+		return scripts.create(gm, new Scripts.NewSession(campaign, title, "", "", List.of(), Stream.of(sceneNames).map(this::draft).toList()));
+	}
+
+	private Scripts.NewScene draft(String name) {
+		var map = new SessionView.BattleMap(10, 8, SessionView.Ground.TILE, List.of());
+		var fight = new SessionView.FightView("Ambush", "", "", "", List.of(), map, List.of(new SessionView.Foe(bob, "Bob", 1, 1)), List.of());
+		return new Scripts.NewScene(name, "", SessionView.Mood.STREET, List.of("Rain."), List.of(), List.of(ann, bob), List.of(secret), List.of(), fight);
+	}
+
+	private String scene(String name) {
+		return """
+				{"name": "%s", "place": "Docks", "mood": "INTERIOR", "readAloud": ["Rain."], "lookCloser": [{"what": "Cup", "text": "Still warm"}],
+				 "people": ["%s"], "secrets": ["%s"], "moments": ["A dog barks."],
+				 "fight": {"name": "Ambush", "begin": "Now!", "plan": "They flank.", "twist": "Lights out.", "endings": [{"when": "They win", "text": "Silence."}],
+				  "map": {"width": 10, "height": 8, "ground": "TILE", "pieces": [{"kind": "WALL", "x": 0, "y": 0, "w": 3, "h": 1}]},
+				  "foes": [{"personId": "%s", "name": "Bob", "x": 2, "y": 2}], "playerSpots": [{"x": 4, "y": 5}]}}""".formatted(name, ann, secret, bob);
+	}
+
+	private static String versioned(String scene, int version) {
+		return "{\"version\": %d, %s".formatted(version, scene.strip().substring(1));
+	}
+
+	private void campaignHas(List<UUID> people, List<UUID> secrets) {
+		var view = new WorldView(new CampaignView(campaign, GameKey.SHADOWRUN, "Rain", "", "", List.of(), 1),
+				people.stream().map(ScriptModuleTest::person).toList(),
+				secrets.stream().map(id -> new SecretView(id, "The van is empty")).toList(), List.of());
+		doReturn(view).when(worlds).view(gm, campaign);
+	}
+
+	private static PersonView person(UUID id) {
+		return new PersonView(id, "Someone", "", false, "", "", "", "", "", List.of(), List.of(), "", Map.of(), List.of(), "", null, 1);
+	}
+
+	private ResultActions send(GmId as, MockHttpServletRequestBuilder request) throws Exception {
+		return mvc.perform(request.with(user(as.value().toString())).with(csrf()));
+	}
+
+	private ResultActions send(GmId as, MockHttpServletRequestBuilder request, String body) throws Exception {
+		return send(as, request.contentType(MediaType.APPLICATION_JSON).content(body));
+	}
+
+	private static UUID id(ResultActions answer) throws Exception {
+		return UUID.fromString(JsonPath.read(answer.andReturn().getResponse().getContentAsString(), "$.id"));
+	}
+}
