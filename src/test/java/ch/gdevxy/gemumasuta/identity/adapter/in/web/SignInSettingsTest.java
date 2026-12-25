@@ -1,0 +1,48 @@
+package ch.gdevxy.gemumasuta.identity.adapter.in.web;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+
+import ch.gdevxy.gemumasuta.identity.application.SignIn;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+
+class SignInSettingsTest {
+
+	private final ApplicationContextRunner application = new ApplicationContextRunner()
+			.withBean(SignIn.class, () -> mock(SignIn.class))
+			.withUserConfiguration(SignInBeans.class);
+
+	@Test
+	void without_settings_there_is_no_way_to_sign_in_and_the_application_still_starts() {
+		application.run(context -> {
+			assertThat(context).hasNotFailed().doesNotHaveBean(LocalSignInController.class);
+			assertThat(context.getBean(SignInProviders.class).names()).isEmpty();
+		});
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"", "false", "yes", "1"})
+	void local_sign_in_needs_exactly_true(String value) {
+		application.withPropertyValues("gemumasuta.identity.local-sign-in=" + value)
+				.run(context -> assertThat(context).doesNotHaveBean(LocalSignInController.class));
+	}
+
+	@Test
+	void only_providers_with_a_client_id_are_offered() {
+		application.withPropertyValues("gemumasuta.identity.google.client-id=", "gemumasuta.identity.github.client-id=id",
+						"gemumasuta.identity.github.client-secret=secret")
+				.run(context -> assertThat(context.getBean(SignInProviders.class).names()).containsExactly("github"));
+	}
+
+	@Configuration(proxyBeanMethods = false)
+	@EnableConfigurationProperties(IdentitySettings.class)
+	@Import({SignInProviders.class, LocalSignInController.class})
+	static class SignInBeans {
+	}
+}

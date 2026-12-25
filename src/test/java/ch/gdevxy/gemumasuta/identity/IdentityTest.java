@@ -1,0 +1,22 @@
+package ch.gdevxy.gemumasuta.identity;
+
+import ch.gdevxy.gemumasuta.TestDatabase;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.modulith.test.ApplicationModuleTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
+
+@Retention(RetentionPolicy.RUNTIME)
+@ApplicationModuleTest(extraIncludes = "shared")
+@AutoConfigureMockMvc
+@Import(TestDatabase.class)
+@ActiveProfiles("test")
+@TestPropertySource(properties = {
+		"gemumasuta.identity.google.client-id=google-id", "gemumasuta.identity.google.client-secret=google-secret",
+		"gemumasuta.identity.github.client-id=github-id", "gemumasuta.identity.github.client-secret=github-secret"
+})
+public @interface IdentityTest {
+}
