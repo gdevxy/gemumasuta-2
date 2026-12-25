@@ -9,6 +9,7 @@ import ch.gdevxy.gemumasuta.assistant.domain.SessionPlan.ScenePlan;
 import ch.gdevxy.gemumasuta.script.Mood;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -37,7 +38,7 @@ class SessionPlanTest {
 		assertThat(SecretChances.atRisk(BerthNine.STORY)).extracting(risk -> risk.secret().id(), risk -> risk.scenes().size())
 				.containsExactly(tuple(BerthNine.SOLD, 0));
 
-		Story notPlayed = new Story(BerthNine.STORY.game(), BerthNine.WORLD, Optional.of(BerthNine.SCRIPT), Optional.empty());
+		Story notPlayed = new Story(BerthNine.STORY.game(), BerthNine.WORLD, Optional.of(BerthNine.SCRIPT), Optional.empty(), Set.of());
 		assertThat(SecretChances.atRisk(notPlayed)).extracting(AtRisk::secret).extracting(secret -> secret.id())
 				.containsExactly(BerthNine.DAUGHTER, BerthNine.SOLD);
 	}

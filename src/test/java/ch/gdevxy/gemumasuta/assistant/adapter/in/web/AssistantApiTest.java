@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -45,6 +46,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
@@ -96,6 +98,7 @@ class AssistantApiTest {
 		doReturn(BerthNine.WORLD).when(worlds).view(gm, BerthNine.CAMPAIGN);
 		doReturn(BerthNine.SCRIPT).when(scripts).view(gm, BerthNine.SESSION);
 		when(evenings.of(gm, BerthNine.SESSION)).thenReturn(Optional.of(BerthNine.EVENING));
+		when(evenings.learned(gm, BerthNine.CAMPAIGN)).thenReturn(Set.copyOf(BerthNine.EVENING.learned()));
 		when(writer.available()).thenReturn(true);
 		when(writer.write(any())).thenAnswer(call -> Objects.requireNonNull(ANSWERS.get(call.<Assignment<?>>getArgument(0).answer())));
 	}
@@ -144,6 +147,19 @@ class AssistantApiTest {
 		when(evenings.of(gm, BerthNine.SESSION)).thenReturn(Optional.empty());
 
 		ask("gaps", "{" + SESSION + "}").andExpect(status().isOk());
+	}
+
+	@Test
+	void what_players_learned_in_an_earlier_session_is_known_before_the_next_one_starts() throws Exception {
+		when(evenings.of(gm, BerthNine.SESSION)).thenReturn(Optional.empty());
+		int known = BerthNine.EVENING.learned().size();
+
+		ask("cue", "{" + SESSION + ",\"sceneId\":\"" + BerthNine.YARD + "\",\"prompt\":\"They call the police\"}").andExpect(status().isOk());
+
+		ArgumentCaptor<Assignment<?>> assignment = ArgumentCaptor.captor();
+		verify(writer).write(assignment.capture());
+		assertThat(known).isPositive();
+		assertThat(assignment.getValue().toString().split("\\(The players know this\\.\\)", -1)).hasSize(known + 1);
 	}
 
 	@ParameterizedTest

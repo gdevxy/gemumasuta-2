@@ -1,5 +1,6 @@
 package ch.gdevxy.gemumasuta.script.domain;
 
+import ch.gdevxy.gemumasuta.shared.Inputs;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import java.util.List;
 
@@ -13,48 +14,25 @@ final class Written {
 	}
 
 	static String line(String what, String value) {
-		return limited(what, value, LINE).strip();
+		return Inputs.text(what, value, LINE);
 	}
 
 	static String requiredLine(String what, String value) {
-		var line = line(what, value);
-		if (line.isEmpty()) {
-			throw new InvalidInputException(what + " is missing.");
-		}
-		return line;
+		return Inputs.requiredText(what, value, LINE);
 	}
 
 	static String text(String what, String value) {
-		return limited(what, value, TEXT);
+		return Inputs.text(what, value, TEXT);
 	}
 
 	static <T> List<T> list(String what, List<T> items, int most) {
-		if (items == null) {
-			return List.of();
-		}
-		if (items.size() > most) {
-			throw new InvalidInputException("%s: at most %d are possible.".formatted(what, most));
-		}
-		if (items.stream().anyMatch(item -> item == null)) {
-			throw new InvalidInputException(what + ": one entry is empty.");
-		}
-		return List.copyOf(items);
+		return Inputs.list(what, items, most);
 	}
 
 	static <T> T chosen(String what, T value) {
 		if (value == null) {
-			throw new InvalidInputException(what + " is missing.");
+			throw new InvalidInputException(what + " is missing");
 		}
 		return value;
-	}
-
-	private static String limited(String what, String value, int most) {
-		if (value == null) {
-			return "";
-		}
-		if (value.length() > most) {
-			throw new InvalidInputException("%s is too long: at most %d characters are possible.".formatted(what, most));
-		}
-		return value.replace("\0", "");
 	}
 }

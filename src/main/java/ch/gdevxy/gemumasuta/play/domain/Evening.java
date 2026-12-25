@@ -3,6 +3,7 @@ package ch.gdevxy.gemumasuta.play.domain;
 import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.script.SessionView.SceneView;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.Inputs;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import ch.gdevxy.gemumasuta.world.CampaignId;
@@ -89,7 +90,7 @@ public final class Evening {
 	public void learn(UUID secret, Story story, Set<UUID> known) {
 		var text = story.secret(secret).text();
 		if (!known.contains(secret) && learned.add(secret)) {
-			log.add(new LogEntry(Typed.sentence("They learned: " + text.strip()), secret));
+			log.add(new LogEntry(Sentence.of("They learned: " + text.strip()), secret));
 		}
 	}
 
@@ -122,7 +123,7 @@ public final class Evening {
 	}
 
 	public void note(String text) {
-		var note = Typed.requiredText("The note", text, 3_000);
+		var note = Inputs.requiredText("The note", text, 3_000);
 		if (log.size() >= MOST_ENTRIES) {
 			throw new InvalidInputException("The log of this evening is full.");
 		}
@@ -136,13 +137,13 @@ public final class Evening {
 
 	public void endFight(String ending) {
 		battle = null;
-		var how = Typed.text("The ending", ending, 3_000);
+		var how = Inputs.text("The ending", ending, 3_000);
 		tell(how.isEmpty() ? "The fight was over" : "How the fight ended: " + how);
 	}
 
 	private void tell(String sentence) {
 		if (!sentence.isEmpty()) {
-			log.add(LogEntry.of(Typed.sentence(sentence)));
+			log.add(LogEntry.of(Sentence.of(sentence)));
 		}
 	}
 

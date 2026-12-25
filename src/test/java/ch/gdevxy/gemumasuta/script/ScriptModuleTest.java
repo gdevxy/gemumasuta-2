@@ -200,7 +200,7 @@ class ScriptModuleTest {
 
 		send(gm, post("/api/sessions/{id}/scenes", session.id().value()), scene(" "))
 				.andExpect(status().isUnprocessableContent())
-				.andExpect(jsonPath("$.detail").value("The name of the scene is missing."));
+				.andExpect(jsonPath("$.detail").value("The name of the scene is still empty"));
 	}
 
 	@Test

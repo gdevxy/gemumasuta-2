@@ -1,6 +1,7 @@
 package ch.gdevxy.gemumasuta.play.domain;
 
 import ch.gdevxy.gemumasuta.play.EveningView.Spoken;
+import ch.gdevxy.gemumasuta.shared.Inputs;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import java.util.List;
 import java.util.Objects;
@@ -19,8 +20,8 @@ public record Improvisation(String prompt, String read, List<Spoken> lines, Stri
 
 	/** Checks what the game master wrote. What was stored before is not checked again. */
 	public static Improvisation written(String prompt, String read, List<Spoken> lines, String note) {
-		var words = new Improvisation(Typed.text("What happened", prompt, 1_000), Typed.text("The text to read", read, 10_000),
-				written(lines), Typed.text("The note", note, 1_000));
+		var words = new Improvisation(Inputs.text("What happened", prompt, 1_000), Inputs.text("The text to read", read, 10_000),
+				written(lines), Inputs.text("The note", note, 1_000));
 		if (words.read.isEmpty() && words.lines.isEmpty() && words.note.isEmpty()) {
 			throw new InvalidInputException("There is nothing to say yet.");
 		}
@@ -35,7 +36,7 @@ public record Improvisation(String prompt, String read, List<Spoken> lines, Stri
 			throw new InvalidInputException("At most %d complete lines are possible.".formatted(MOST_LINES));
 		}
 		return lines.stream()
-				.map(line -> new Spoken(Typed.text("The speaker", line.who(), 300), Typed.text("A line", line.say(), 3_000), Typed.text("How to say it", line.how(), 1_000)))
+				.map(line -> new Spoken(Inputs.text("The speaker", line.who(), 300), Inputs.text("A line", line.say(), 3_000), Inputs.text("How to say it", line.how(), 1_000)))
 				.toList();
 	}
 
@@ -44,7 +45,7 @@ public record Improvisation(String prompt, String read, List<Spoken> lines, Stri
 		var happened = note.isEmpty() || (prompt.isEmpty() && !read.isEmpty()) ? read : note;
 		return Stream.of(prompt, happened)
 				.filter(part -> !part.isEmpty())
-				.map(Typed::sentence)
+				.map(Sentence::of)
 				.collect(Collectors.joining(" "));
 	}
 }

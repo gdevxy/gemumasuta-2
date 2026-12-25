@@ -119,6 +119,6 @@ class PromptsTest {
 		var past = IntStream.range(0, facts).mapToObj(i -> new FactView(new UUID(8, i), "fact " + i + " " + text, Origin.WRITTEN));
 		WorldView world = new WorldView(BerthNine.WORLD.campaign(), Stream.concat(BerthNine.WORLD.people().stream(), crowd).toList(),
 				BerthNine.WORLD.secrets(), Stream.concat(BerthNine.WORLD.facts().stream(), past).toList());
-		return new Story(STORY.game(), world, STORY.session(), STORY.evening());
+		return new Story(STORY.game(), world, STORY.session(), STORY.evening(), STORY.learned());
 	}
 }

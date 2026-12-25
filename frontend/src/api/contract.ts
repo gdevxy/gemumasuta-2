@@ -7,7 +7,7 @@
  * (`detail` can be shown to the GM), 429 daily AI limit reached, 503 the AI is not configured or did not answer.
  * PUT replaces the whole resource, carries the `version` that was read, and answers the new state.
  * Secrets are one line each and have no version: the last write wins.
- * References to people, secrets and scenes that no longer exist are dropped, never refused. Those of another campaign are 422.
+ * Unknown people, secrets and scenes in a PUT are dropped, never refused.
  */
 
 export type Id = string

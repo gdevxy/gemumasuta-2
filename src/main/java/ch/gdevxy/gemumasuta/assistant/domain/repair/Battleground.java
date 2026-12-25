@@ -4,7 +4,6 @@ import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers;
 import ch.gdevxy.gemumasuta.script.BattleMap;
 import ch.gdevxy.gemumasuta.script.Ground;
 import ch.gdevxy.gemumasuta.script.Piece;
-import ch.gdevxy.gemumasuta.script.PieceKind;
 import ch.gdevxy.gemumasuta.script.Spot;
 import java.util.ArrayDeque;
 import java.util.Comparator;
@@ -20,8 +19,6 @@ import java.util.stream.IntStream;
 final class Battleground {
 
 	private static final int SMALLEST = 8;
-	private static final int WIDEST = 40;
-	private static final int HIGHEST = 30;
 	private static final int MOST_PIECES = 60;
 
 	private final BattleMap map;
@@ -33,8 +30,8 @@ final class Battleground {
 	}
 
 	static Battleground of(Answers.BattleMap raw) {
-		int width = Math.clamp(raw.width(), SMALLEST, WIDEST);
-		int height = Math.clamp(raw.height(), SMALLEST, HIGHEST);
+		int width = Math.clamp(raw.width(), SMALLEST, BattleMap.WIDEST);
+		int height = Math.clamp(raw.height(), SMALLEST, BattleMap.HIGHEST);
 		List<Piece> pieces = Clean.list(raw.pieces(), MOST_PIECES, piece -> inside(piece, width, height));
 		return new Battleground(new BattleMap(width, height, raw.ground() == null ? Ground.CONCRETE : raw.ground(), pieces));
 	}
@@ -59,8 +56,8 @@ final class Battleground {
 	}
 
 	private static int distance(Spot spot, int x, int y) {
-		int dx = Math.clamp(x, 0, WIDEST) - spot.x();
-		int dy = Math.clamp(y, 0, HIGHEST) - spot.y();
+		int dx = Math.clamp(x, 0, BattleMap.WIDEST) - spot.x();
+		int dy = Math.clamp(y, 0, BattleMap.HIGHEST) - spot.y();
 		return dx * dx + dy * dy;
 	}
 
@@ -76,7 +73,7 @@ final class Battleground {
 	private static Set<Spot> largestArea(BattleMap map) {
 		Set<Spot> unseen = IntStream.range(0, map.height()).boxed()
 				.flatMap(y -> IntStream.range(0, map.width()).mapToObj(x -> new Spot(x, y)))
-				.filter(spot -> standable(map, spot)).collect(Collectors.toSet());
+				.filter(map::canStandOn).collect(Collectors.toSet());
 		Set<Spot> largest = Set.of();
 		while (unseen.size() > largest.size()) {
 			Set<Spot> area = areaAround(unseen.iterator().next(), unseen);
@@ -99,14 +96,5 @@ final class Battleground {
 			}
 		}
 		return area;
-	}
-
-	private static boolean standable(BattleMap map, Spot spot) {
-		Set<PieceKind> here = map.pieces().stream().filter(piece -> covers(piece, spot)).map(Piece::kind).collect(Collectors.toSet());
-		return here.contains(PieceKind.DOOR) || here.isEmpty() || here.equals(Set.of(PieceKind.LIGHT));
-	}
-
-	private static boolean covers(Piece piece, Spot spot) {
-		return spot.x() >= piece.x() && spot.x() < piece.x() + piece.w() && spot.y() >= piece.y() && spot.y() < piece.y() + piece.h();
 	}
 }

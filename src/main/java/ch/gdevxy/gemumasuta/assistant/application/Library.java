@@ -26,12 +26,13 @@ class Library {
 
 	Story campaign(GmId gm, CampaignId id) {
 		WorldView world = worlds.view(gm, id);
-		return Story.of(rulesets.get(world.campaign().game()), world);
+		return new Story(rulesets.get(world.campaign().game()), world, Optional.empty(), Optional.empty(), evenings.learned(gm, id));
 	}
 
 	Story session(GmId gm, SessionId id) {
 		SessionView session = scripts.view(gm, id);
 		WorldView world = worlds.view(gm, session.campaignId());
-		return new Story(rulesets.get(world.campaign().game()), world, Optional.of(session), evenings.of(gm, id));
+		return new Story(rulesets.get(world.campaign().game()), world, Optional.of(session), evenings.of(gm, id),
+				evenings.learned(gm, session.campaignId()));
 	}
 }

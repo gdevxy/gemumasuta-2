@@ -23,6 +23,7 @@ import ch.gdevxy.gemumasuta.world.WorldView.SecretView;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /** A Shadowrun story halfway through its evening. */
@@ -102,7 +103,8 @@ public final class BerthNine {
 					new Cue(id(53), BAR, "They set fire to the bar", "The curtains go up.", List.of(), "The bar is gone", false)),
 			List.of("Ines hired them, half the money now", "Psalm got her to say Elias is her father"), null);
 
-	public static final Story STORY = new Story(Games.SHADOWRUN, WORLD, Optional.of(SCRIPT), Optional.of(EVENING));
+	public static final Story STORY = new Story(Games.SHADOWRUN, WORLD, Optional.of(SCRIPT), Optional.of(EVENING),
+			Set.copyOf(EVENING.learned()));
 
 	private BerthNine() {
 	}

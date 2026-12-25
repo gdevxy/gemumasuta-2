@@ -82,6 +82,7 @@ class LiveDraftsTest {
 		when(worlds.view(GM, BerthNine.CAMPAIGN)).thenReturn(BerthNine.WORLD);
 		when(scripts.view(GM, BerthNine.SESSION)).thenReturn(BerthNine.SCRIPT);
 		when(evenings.of(GM, BerthNine.SESSION)).thenReturn(Optional.of(BerthNine.EVENING));
+		when(evenings.learned(GM, BerthNine.CAMPAIGN)).thenReturn(BerthNine.STORY.learned());
 		String idea = "A retired troll wants the runners to steal her own name plate back from the corporate stadium that is being torn down tomorrow";
 		SessionId session = BerthNine.SESSION;
 

@@ -4,25 +4,18 @@ import ch.gdevxy.gemumasuta.samples.domain.Story.Fight;
 import ch.gdevxy.gemumasuta.samples.domain.Story.Person;
 import ch.gdevxy.gemumasuta.samples.domain.Story.Scene;
 import ch.gdevxy.gemumasuta.samples.domain.Story.Secret;
-import ch.gdevxy.gemumasuta.script.BattleMap;
-import ch.gdevxy.gemumasuta.script.Piece;
-import ch.gdevxy.gemumasuta.script.PieceKind;
 import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.world.WorldView.Line;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Stream;
 
 /** Finds what would leave a GM without words, or a battle without room, before anyone plays the story. */
 public final class StoryCheck {
 
 	private static final int CHANCES_PER_SECRET = 2;
-	private static final int WIDEST_MAP = 40;
-	private static final int HIGHEST_MAP = 30;
-	private static final Set<PieceKind> SOLID = Set.of(PieceKind.WALL, PieceKind.VEHICLE, PieceKind.COVER);
 
 	private final Story story;
 	private final List<String> flaws = new ArrayList<>();
@@ -111,36 +104,21 @@ public final class StoryCheck {
 
 	private void map(Fight fight) {
 		var map = fight.map();
-		if (map.ground() == null || map.width() < 1 || map.width() > WIDEST_MAP || map.height() < 1 || map.height() > HIGHEST_MAP) {
+		if (map.ground() == null || !map.possibleSize()) {
 			flaws.add(fight.name() + " has an impossible map");
 		}
-		map.pieces().stream().filter(piece -> !fits(piece, map))
+		map.pieces().stream().filter(piece -> piece.kind() == null || !map.contains(piece))
 				.forEach(piece -> flaws.add(fight.name() + " has a piece off the map: " + piece));
 		var taken = new HashSet<Spot>();
 		Stream.concat(fight.foes().stream().map(foe -> new Spot(foe.x(), foe.y())), fight.playerSpots().stream())
 				.forEach(spot -> {
-					if (!isFree(spot, map)) {
+					if (!map.canStandOn(spot)) {
 						flaws.add(fight.name() + " puts someone off the map or inside something solid: " + spot);
 					}
 					if (!taken.add(spot)) {
 						flaws.add(fight.name() + " puts two people on one square: " + spot);
 					}
 				});
-	}
-
-	private static boolean fits(Piece piece, BattleMap map) {
-		return piece.kind() != null && piece.w() > 0 && piece.h() > 0 && piece.x() >= 0 && piece.y() >= 0
-				&& piece.x() + piece.w() <= map.width() && piece.y() + piece.h() <= map.height();
-	}
-
-	private static boolean isFree(Spot spot, BattleMap map) {
-		return spot.x() >= 0 && spot.y() >= 0 && spot.x() < map.width() && spot.y() < map.height()
-				&& map.pieces().stream().filter(piece -> SOLID.contains(piece.kind())).noneMatch(piece -> covers(piece, spot));
-	}
-
-	private static boolean covers(Piece piece, Spot spot) {
-		return spot.x() >= piece.x() && spot.x() < piece.x() + piece.w()
-				&& spot.y() >= piece.y() && spot.y() < piece.y() + piece.h();
 	}
 
 	private void known(Scene scene, String what, List<String> used, List<String> existing) {
