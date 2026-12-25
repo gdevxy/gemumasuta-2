@@ -6,6 +6,7 @@ import ch.gdevxy.gemumasuta.identity.domain.ExternalIdentity;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,11 @@ class JdbcAccounts implements Accounts {
 				.param("id", id.value())
 				.query(JdbcAccounts::account)
 				.optional();
+	}
+
+	@Override
+	public List<Account> all() {
+		return jdbc.sql("SELECT id, name, email FROM identity.account").query(JdbcAccounts::account).list();
 	}
 
 	@Override

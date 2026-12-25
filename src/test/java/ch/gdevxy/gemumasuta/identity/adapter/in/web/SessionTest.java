@@ -12,10 +12,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import ch.gdevxy.gemumasuta.identity.IdentityTest;
+import ch.gdevxy.gemumasuta.identity.application.SignIn;
 import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Base64;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -25,7 +27,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.core.context.SecurityContext;
-import org.springframework.session.SessionRepository;
+import org.springframework.session.FindByIndexNameSessionRepository;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
@@ -37,7 +39,9 @@ class SessionTest {
 	@Autowired
 	MockMvc http;
 	@Autowired
-	SessionRepository<?> sessions;
+	FindByIndexNameSessionRepository<?> sessions;
+	@Autowired
+	SignIn signIn;
 	@Autowired
 	JdbcClient jdbc;
 
@@ -112,6 +116,25 @@ class SessionTest {
 	}
 
 	@Test
+	void opening_the_application_renews_the_cookie() throws Exception {
+		var session = signInLocally();
+
+		http.perform(get("/api/me").cookie(session))
+				.andExpect(cookie().value(SESSION, session.getValue()));
+	}
+
+	@Test
+	void whoever_is_not_invited_any_more_is_signed_out_when_the_application_starts() throws Exception {
+		var session = signInLocally();
+		withdrawnInvitations("*").run(null);
+		http.perform(get("/api/me").cookie(session)).andExpect(status().isOk());
+
+		withdrawnInvitations("somebody.else@example.org").run(null);
+
+		http.perform(get("/api/me").cookie(session)).andExpect(status().isUnauthorized());
+	}
+
+	@Test
 	void a_session_this_version_cannot_read_counts_as_signed_out() throws Exception {
 		var session = signInLocally();
 		jdbc.sql("UPDATE identity.web_session_attributes SET attribute_bytes = 'old'::bytea").update();
@@ -130,6 +153,11 @@ class SessionTest {
 				.andExpect(header().string("X-Content-Type-Options", "nosniff"))
 				.andExpect(header().string("X-Frame-Options", "DENY"))
 				.andExpect(header().exists("Content-Security-Policy"));
+	}
+
+	private WithdrawnInvitations withdrawnInvitations(String invited) {
+		var nobody = new IdentitySettings.Client("", "");
+		return new WithdrawnInvitations(signIn, new GuestList(new IdentitySettings(nobody, nobody, "", Set.of(invited))), sessions);
 	}
 
 	private Cookie signInLocally() throws Exception {

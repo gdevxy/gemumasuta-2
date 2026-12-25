@@ -8,8 +8,8 @@ One key pays for all writing help and portraits, and every account may use it.
 Version 1 already runs behind a Cloudflare Worker, with its backend on Railway, and that has worked well.
 
 ## Decision
-- The Worker, its address and the backend's address stay the same, so version 2 takes over in place.
-- Only invited email addresses can sign in. When nobody is configured, nobody is invited.
+- The Worker and its address stay the same, so deploying it is the one moment version 2 takes over. The backend gets an address of its own, so version 1 stays intact until then.
+- Only invited email addresses can sign in. When nobody is configured, nobody is invited. Withdrawing an invitation ends the sessions of that person.
 - Besides the daily limit per game master there is one for everybody together.
 - Sessions are rows in PostgreSQL. A visitor's session ends after 30 minutes without use, a signed-in one after 30 days.
 - The public address is a setting. The backend ignores forwarded headers, since anyone can send them to its Railway address.

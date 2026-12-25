@@ -5,6 +5,7 @@ import ch.gdevxy.gemumasuta.identity.domain.Accounts;
 import ch.gdevxy.gemumasuta.identity.domain.ExternalIdentity;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
+import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -27,6 +28,11 @@ public class SignIn {
 	@Transactional(readOnly = true)
 	public Account account(GmId gm) {
 		return accounts.find(gm).orElseThrow(() -> new NotFoundException("Account"));
+	}
+
+	@Transactional(readOnly = true)
+	public List<Account> accounts() {
+		return accounts.all();
 	}
 
 	private Account refresh(Account known, Account.Profile profile) {

@@ -9,4 +9,4 @@ gemumasuta:
   identity:
     public-address: ${PUBLIC_ADDRESS:https://www.gemumasuta.com}
     invited: ${INVITED_EMAILS}
-  illustration.directory: ${RAILWAY_VOLUME_MOUNT_PATH}/pictures
+  illustration.directory: ${PICTURES_DIRECTORY:${RAILWAY_VOLUME_MOUNT_PATH}/pictures}

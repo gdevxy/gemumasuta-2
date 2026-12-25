@@ -154,6 +154,24 @@ test('the table keeps its picture while the connection is gone, and catches up b
   await expect(page.getByText('Round 4')).toBeVisible({ timeout: 10_000 })
 })
 
+test('the table survives a new version being installed, and still knows when the fight is over', async ({ page }) => {
+  const server = await useFakeApi(page)
+  await startFight(page)
+  const [battle] = [...server.battles.values()]
+  await page.goto(`/table/${battle?.tableCode}`)
+  await expect(page.getByText('Round 1')).toBeVisible()
+
+  await page.route('**/api/table/**', (route) => route.fulfill({ status: 502, contentType: 'application/problem+json', body: '{"status":502}' }))
+  await expect(page.getByText('Reconnecting')).toBeVisible()
+  await expect(token(page, 'Maren')).toBeVisible()
+  if (battle) battle.round = 4
+  await page.unroute('**/api/table/**')
+  await expect(page.getByText('Round 4')).toBeVisible({ timeout: 10_000 })
+
+  await page.route('**/api/table/**', (route) => route.fulfill({ status: 404, contentType: 'application/problem+json', body: '{"status":404}' }))
+  await expect(page.getByText('The fight is over.')).toBeVisible({ timeout: 10_000 })
+})
+
 test('once everybody has acted, whoever went last can open the next round', async ({ page }) => {
   const server = await useFakeApi(page)
   await page.goto('/sessions/perfect-day/play')

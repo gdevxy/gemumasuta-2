@@ -3,6 +3,7 @@ package ch.gdevxy.gemumasuta.identity.adapter.in.web;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.oidc.StandardClaimNames;
@@ -23,14 +24,14 @@ class GuestList {
 	}
 
 	void check(OAuth2User user) {
-		if (!invited.contains(EVERYBODY) && !isInvited(user)) {
+		String email = Boolean.FALSE.equals(user.getAttribute(StandardClaimNames.EMAIL_VERIFIED)) ? null : user.getAttribute(StandardClaimNames.EMAIL);
+		if (!invites(email)) {
 			throw new OAuth2AuthenticationException(new OAuth2Error(NOT_INVITED));
 		}
 	}
 
-	private boolean isInvited(OAuth2User user) {
-		String email = user.getAttribute(StandardClaimNames.EMAIL);
-		return email != null && !Boolean.FALSE.equals(user.getAttribute(StandardClaimNames.EMAIL_VERIFIED)) && invited.contains(normalised(email));
+	boolean invites(@Nullable String email) {
+		return invited.contains(EVERYBODY) || email != null && invited.contains(normalised(email));
 	}
 
 	private static String normalised(String email) {

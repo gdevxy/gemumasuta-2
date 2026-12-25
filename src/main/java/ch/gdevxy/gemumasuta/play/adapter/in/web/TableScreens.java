@@ -52,7 +52,7 @@ class TableScreens implements TableAudience {
 		tell(code, TableScreen::close);
 	}
 
-	/** Open streams would hold up the shutdown. Browsers connect again by themselves. */
+	/** Open streams would hold up the shutdown. The table page connects again by itself. */
 	@EventListener(ContextClosedEvent.class)
 	void disconnectAll() {
 		screens.values().forEach(watching -> watching.forEach(TableScreen::disconnect));

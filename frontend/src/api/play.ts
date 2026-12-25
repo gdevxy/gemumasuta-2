@@ -114,6 +114,8 @@ export type TableState =
   | { status: 'connecting' | 'closed'; view: TableView | null }
   | { status: 'live' | 'reconnecting'; view: TableView }
 
+const RETRY_AFTER = 2_000
+
 const CONNECTING: TableState = { status: 'connecting', view: null }
 
 /** What the players' screen shows, kept up to date by the server. */
@@ -123,21 +125,44 @@ export function useTableStream(code: string): TableState {
   useEffect(() => {
     const show = (next: (table: TableState) => TableState) =>
       setState((current) => ({ code, table: next(current.code === code ? current.table : CONNECTING) }))
-    const stream = new EventSource(`/api/table/${encodeURIComponent(code)}/stream`)
+    const path = `/table/${encodeURIComponent(code)}`
+    const over = new AbortController()
+    let stream: EventSource
+    let retry: ReturnType<typeof setTimeout>
     const close = () => {
       stream.close()
       show(({ view }) => ({ status: 'closed', view }))
     }
-    stream.addEventListener('table', (event) => {
-      const view = JSON.parse((event as MessageEvent<string>).data) as TableView
-      show(() => ({ status: 'live', view }))
-    })
-    stream.addEventListener('closed', close)
-    stream.addEventListener('error', () => {
-      if (stream.readyState === EventSource.CLOSED) close()
-      else show((table) => (table.status === 'live' ? { status: 'reconnecting', view: table.view } : table))
-    })
-    return () => stream.close()
+    const openAgain = () => {
+      clearTimeout(retry)
+      retry = setTimeout(() => {
+        api.get<TableView>(path, { signal: over.signal }).then(open, (error: unknown) => {
+          if (over.signal.aborted) return
+          if (hasStatus(error, 404)) close()
+          else openAgain()
+        })
+      }, RETRY_AFTER)
+    }
+    const open = () => {
+      if (over.signal.aborted) return
+      stream = new EventSource(`/api${path}/stream`)
+      stream.addEventListener('table', (event) => {
+        const view = JSON.parse((event as MessageEvent<string>).data) as TableView
+        show(() => ({ status: 'live', view }))
+      })
+      stream.addEventListener('closed', close)
+      stream.addEventListener('error', () => {
+        show((table) => (table.status === 'live' ? { status: 'reconnecting', view: table.view } : table))
+        // A browser gives up for good when it gets an error page, as it does while a new version starts.
+        if (stream.readyState === EventSource.CLOSED) openAgain()
+      })
+    }
+    open()
+    return () => {
+      over.abort()
+      clearTimeout(retry)
+      stream.close()
+    }
   }, [code])
 
   return state.code === code ? state.table : CONNECTING

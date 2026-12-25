@@ -2,9 +2,12 @@ package ch.gdevxy.gemumasuta.identity.adapter.in.web;
 
 import ch.gdevxy.gemumasuta.identity.application.SignIn;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.session.web.http.CookieSerializer;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -16,11 +19,14 @@ class IdentityController {
 
 	private final SignIn signIn;
 	private final SignInProviders providers;
+	private final CookieSerializer cookies;
 	private final Optional<LocalSignInController> localSignIn;
 
 	@GetMapping("/me")
-	MeResponse me(GmId gm) {
-		return MeResponse.of(signIn.account(gm));
+	MeResponse me(GmId gm, HttpServletRequest request, HttpServletResponse response) {
+		var account = signIn.account(gm);
+		WebSessions.renewCookie(cookies, request, response);
+		return MeResponse.of(account);
 	}
 
 	@GetMapping("/sign-in-options")

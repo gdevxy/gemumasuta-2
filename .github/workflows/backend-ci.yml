@@ -19,6 +19,7 @@ on:
       - 'Dockerfile'
       - '.dockerignore'
       - '.github/workflows/**'
+  workflow_dispatch:
 
 permissions:
   contents: read

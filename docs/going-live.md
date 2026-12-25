@@ -5,18 +5,22 @@ The reasons are in [decision 010](adr/010-production.md).
 
 ## The first time
 
-Do the steps in this order: the frontend must not go live before the backend it needs.
+Version 1 stays online until step 6, and can be brought back until step 8.
 
-1. **Keep a copy of the old database.** This version carries nothing over from version 1.
-2. **Database**: create a new, empty PostgreSQL on Railway. Version 1's database cannot be reused, because its migration history is a different one.
-3. **Backend**: create a service from this repository, on `main`. `railway.json` and the `Dockerfile` describe the rest.
-   - Attach a volume, mounted at `/data`. The application refuses to start without one.
+1. **Keep a copy of version 1's database.** Version 2 carries nothing over from it.
+2. **Stop version 1 from deploying.** Its deployment workflow must be gone from its `main` branch, because it would overwrite this version. Remove its Cloudflare secrets on GitHub as well.
+3. **Database**: create a new, empty PostgreSQL on Railway, and turn on its scheduled backups. Version 1's database cannot be reused, because its migration history is a different one.
+4. **Backend**: create a new service from this repository, on `main`. `railway.json` and the `Dockerfile` describe the rest.
+   - Attach a volume, mounted at `/data`, and turn on its backups. The application refuses to start without a volume.
    - Set the variables below.
-   - Give it the domain `gemumasuta-backend.up.railway.app`. With another domain, change `BACKEND_ORIGIN` in `edge/wrangler.toml`.
+   - Generate a domain for it, a new one. Leave version 1's domain alone, because the public site still uses it.
    - Turn on "Wait for CI", so that a failing build is never deployed.
-4. **Check** that `https://gemumasuta-backend.up.railway.app/actuator/health` answers `UP`.
-5. **Frontend**: add the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to this repository on GitHub, then run the workflow "Deploy Frontend" by hand. Until the secrets exist that workflow fails, and the public site stays as it is.
-6. **Sign in** at `https://www.gemumasuta.com`.
+5. **Check** that `https://<the new domain>/actuator/health` answers `UP`.
+6. **Frontend**: on GitHub, in this repository's settings for Actions, add the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, and the variable `BACKEND_ORIGIN` with `https://<the new domain>`, without a slash at the end. Then run the workflow "Frontend CI" on `main` by hand. This is the moment version 2 replaces version 1. Without the variable nothing is ever deployed.
+7. **Sign in** at `https://www.gemumasuta.com`, write something, and paint or upload a picture.
+8. **Remove version 1's** service and database from Railway.
+
+To go back before step 8, roll the Worker `gemumasuta-edge` back to its previous version in the Cloudflare dashboard.
 
 Google and GitHub need no change: the addresses they send people back to are the ones version 1 used.
 
@@ -26,7 +30,7 @@ Google and GitHub need no change: the addresses they send people back to are the
 |---|---|
 | `DATABASE_URL` | `jdbc:postgresql://<host>:<port>/<database>`. Railway's own `DATABASE_URL` lacks `jdbc:` and contains the password, so build it from the parts |
 | `DATABASE_USERNAME`, `DATABASE_PASSWORD` | |
-| `INVITED_EMAILS` | Who may sign in, separated by commas. Nobody when it is missing, everybody with `*` |
+| `INVITED_EMAILS` | Who may sign in, separated by commas. Nobody when it is missing, everybody with `*`. Whoever is removed is signed out |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | The same as version 1. A provider without an id is not offered |
 | `GEMINI_API_KEY` | Writing help and portraits. Everything else works without it |
 | `AI_DAILY_CALLS_TOGETHER`, `PAINTINGS_PER_DAY_TOGETHER` | Optional. What everybody together may use in a day, 1000 and 100 by default |
@@ -38,7 +42,9 @@ Somebody who signs in with GitHub is recognised only when their email address is
 ## Every time after that
 
 A push to `main` is tested by GitHub.
-Railway then deploys the backend when it changed, and "Deploy Frontend" the frontend.
+Railway then deploys the backend when it changed, and the last job of "Frontend CI" the frontend.
+Railway waits for all of them, so a failed deployment of the frontend, for example with an expired Cloudflare token, holds back the backend too.
+Each deployment of the backend interrupts it for some seconds, so avoid the evening of a game. The players' screen reconnects by itself.
 A change that needs both sides must keep working while only one of them is live, because they do not arrive at the same moment.
 
 ## Still open
@@ -46,4 +52,3 @@ A change that needs both sides must keep working while only one of them is live,
 | What | Why it can wait |
 |---|---|
 | Deleting an account | Only invited people have one. It must exist before `INVITED_EMAILS` becomes `*` |
-| Copies of the pictures | They exist only on the volume. Turn on Railway's volume backups |

@@ -135,6 +135,28 @@ describe("edge worker", () => {
     fetchSpy.mockRestore();
   });
 
+  it("answers 404 for a file of an older version, and never lets that be kept", async () => {
+    env.ASSETS.fetch.mockResolvedValueOnce(
+      new Response("<!DOCTYPE html>", { headers: { "content-type": "text/html; charset=utf-8" } }),
+    );
+
+    const response = await worker.fetch(new Request("https://www.gemumasuta.com/assets/old.js"), env);
+
+    expect(response.status).toBe(404);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(runWorkerFirstPatterns()).toContain("/assets/*");
+  });
+
+  it("serves a file of this version as it is", async () => {
+    env.ASSETS.fetch.mockResolvedValueOnce(
+      new Response("code", { headers: { "content-type": "text/javascript" } }),
+    );
+
+    const response = await worker.fetch(new Request("https://www.gemumasuta.com/assets/new.js"), env);
+
+    expect(await response.text()).toBe("code");
+  });
+
   it("returns a 502 problem response instead of throwing when the backend is unreachable", async () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")

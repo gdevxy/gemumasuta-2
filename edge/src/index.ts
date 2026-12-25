@@ -35,12 +35,22 @@ function browserResponse(response: Response, url: URL, backendOrigin: string): R
   return rewritten;
 }
 
+// An open tab still asks for the files of the version it was loaded from. The page the asset router
+// answers with instead would be kept under the script's address for a year.
+async function asset(request: Request, env: Env): Promise<Response> {
+  const response = await env.ASSETS.fetch(request);
+
+  return response.headers.get("content-type")?.startsWith("text/html")
+    ? new Response(null, { status: 404, headers: { "cache-control": "no-store" } })
+    : response;
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
     if (!isBackendPath(url.pathname)) {
-      return env.ASSETS.fetch(request);
+      return url.pathname.startsWith("/assets/") ? asset(request, env) : env.ASSETS.fetch(request);
     }
 
     try {
