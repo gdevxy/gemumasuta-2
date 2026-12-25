@@ -1,9 +1,9 @@
 import type { Id, Person } from '@/api/contract'
 import { Disclosure, Portrait } from '@/ui'
 
-const Card = ({ person, onOpen }: { person: Person; onOpen: () => void }) => (
-  <button type="button" onClick={onOpen}
-    className="grid w-full grid-cols-[74px_1fr] items-center gap-3.5 overflow-hidden rounded-panel bg-panel text-left leading-tight hover:bg-sheet">
+const Card = ({ person, voice, onOpen }: { person: Person; voice?: string; onOpen: () => void }) => (
+  <button type="button" onClick={onOpen} style={{ borderColor: voice }}
+    className="grid w-full border-r-6 border-transparent grid-cols-[74px_1fr] items-center gap-3.5 overflow-hidden rounded-panel bg-panel text-left leading-tight hover:bg-sheet">
     <Portrait person={person} className="h-21 w-full" />
     <span className="min-w-0 py-2 pr-3">
       <b className="mb-1 block font-display text-[25px] in-data-[game=paranoia-perfect]:text-[18px]">{person.name}</b>
@@ -12,14 +12,14 @@ const Card = ({ person, onOpen }: { person: Person; onOpen: () => void }) => (
   </button>
 )
 
-interface Props { here: Person[]; elsewhere: Person[]; onOpen: (personId: Id) => void }
+interface Props { voices: ReadonlyMap<string, string>; here: Person[]; elsewhere: Person[]; onOpen: (personId: Id) => void }
 
-export const WhosHere = ({ here, elsewhere, onOpen }: Props) => (
+export const WhosHere = ({ voices, here, elsewhere, onOpen }: Props) => (
   <section>
     <h2 className="near-title">Who's here</h2>
     <div className="grid gap-1.5">
       {here.length === 0 && <p className="rounded-panel bg-panel px-4 py-3 text-mute">Nobody you know.</p>}
-      {here.map((person) => <Card key={person.id} person={person} onOpen={() => onOpen(person.id)} />)}
+      {here.map((person) => <Card key={person.id} person={person} voice={voices.get(person.id)} onOpen={() => onOpen(person.id)} />)}
       {elsewhere.length > 0 && (
         <Disclosure title="Someone else turns up">
           <ul className="-mx-2">
@@ -38,11 +38,12 @@ export const WhosHere = ({ here, elsewhere, onOpen }: Props) => (
 )
 
 /** The same people within reach of a thumb, for narrow screens. */
-export const PeopleStrip = ({ here, onOpen }: Omit<Props, 'elsewhere'>) => here.length === 0 ? null : (
+export const PeopleStrip = ({ voices, here, onOpen }: Omit<Props, 'elsewhere'>) => here.length === 0 ? null : (
   <ul aria-label="Who's here" className="mb-3 flex gap-1.5 overflow-x-auto md:hidden">
     {here.map((person) => (
       <li key={person.id} className="shrink-0">
-        <button type="button" onClick={() => onOpen(person.id)} className="flex min-h-12 items-center gap-2.5 overflow-hidden rounded-panel bg-panel pr-4 font-bold">
+        <button type="button" onClick={() => onOpen(person.id)} style={{ borderColor: voices.get(person.id) }}
+          className="flex min-h-12 items-center gap-2.5 border-b-4 border-transparent overflow-hidden rounded-panel bg-panel pr-4 font-bold">
           <Portrait person={person} className="h-12 w-11" />{person.name}
         </button>
       </li>

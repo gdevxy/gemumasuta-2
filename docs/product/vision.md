@@ -25,7 +25,7 @@ A scene is a place or situation, not a step in a sequence, and can be opened in 
 
 | Part | What it contains |
 |---|---|
-| Read aloud | Full text, followed paragraph by paragraph |
+| Read aloud | Full text, followed paragraph by paragraph, with each speaker's face and colour, and stage directions set apart |
 | If they look closer | Things to notice, each with its own text |
 | Your notes | Tests, tactics and what is really going on, for the GM alone and never read out |
 | Who's here | People, with exact lines by topic, lines for when it gets serious, what they never say, their skills and their sheet |

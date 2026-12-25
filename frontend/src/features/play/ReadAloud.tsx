@@ -1,6 +1,8 @@
 import { useEffect, useEffectEvent, useRef, type KeyboardEvent } from 'react'
-import { classes, EditableText } from '@/ui'
+import type { Person } from '@/api/contract'
+import { classes, EditableText, Portrait } from '@/ui'
 import { scrollMotion } from './motion'
+import { voiceOf, type Part, type Passage } from './speech'
 
 const TAKES_SPACE = 'input, textarea, select, summary, a, button, [role="button"], [role="dialog"], [contenteditable="true"]'
 
@@ -22,14 +24,40 @@ export const useSpaceKey = (onSpace: () => void) => {
 
 const currentParagraph = (list: HTMLElement | null) => list?.querySelector<HTMLElement>('[aria-current]')
 
+const Words = ({ parts, voice, read }: { parts: Part[]; voice?: string; read: boolean }) => parts.map(({ text, kind }, index) => (
+  <span key={index} style={kind === 'spoken' && !read ? { color: voice } : undefined}
+    className={classes(kind === 'spoken' && !voice && 'font-semibold', kind === 'direction' && 'text-[.8em]', kind === 'direction' && !read && 'text-known')}>{text}</span>
+))
+
+/** Speech stands beside the face of whoever says it, so a glance is enough to find the voice. */
+const PassageText = ({ passage, voice, read, sameSpeaker }: { passage: Passage<Person>; voice?: string; read: boolean; sameSpeaker: boolean }) => {
+  const { speaker, manner, parts } = passage
+  const words = <Words parts={parts} voice={voice} read={read} />
+  if (passage.kind === 'direction') return <span className="block leading-[1.2]">{words}</span>
+  if (!speaker) return words
+  return (
+    <span className="grid grid-cols-[44px_minmax(0,1fr)] gap-x-3.5">
+      <span>{!sameSpeaker && speaker.person && <Portrait person={speaker.person} className={classes('mt-1 h-13 w-11', read && 'opacity-60')} />}</span>
+      <span>
+        <span className="block text-[17px] leading-snug">
+          <b style={{ color: voice }}>{speaker.name}</b>
+          {manner && <span className={classes(!read && 'text-known')}> ({manner})</span>}
+        </span>
+        {words}
+      </span>
+    </span>
+  )
+}
+
 interface Props {
-  paragraphs: string[]
+  passages: Passage<Person>[]
+  voices: ReadonlyMap<string, string>
   /** How many paragraphs were read. The next one is highlighted. */
   read: number
   onRead: (upTo: number) => void
 }
 
-export const ReadAloud = ({ paragraphs, read, onRead }: Props) => {
+export const ReadAloud = ({ passages, voices, read, onRead }: Props) => {
   const list = useRef<HTMLDivElement>(null)
   const lastSeen = useRef(read)
 
@@ -42,7 +70,7 @@ export const ReadAloud = ({ paragraphs, read, onRead }: Props) => {
     current?.scrollIntoView({ block: 'center', behavior: scrollMotion() })
   }, [read])
 
-  const goOn = () => { if (read < paragraphs.length) onRead(read + 1) }
+  const goOn = () => { if (read < passages.length) onRead(read + 1) }
   useSpaceKey(goOn)
 
   const goOnFromParagraph = (event: KeyboardEvent) => {
@@ -53,12 +81,13 @@ export const ReadAloud = ({ paragraphs, read, onRead }: Props) => {
 
   return (
     <div ref={list} role="group" aria-label="Read aloud" className="grid gap-1 rounded-t-panel bg-panel py-4 pr-4 text-read min-[74rem]:pr-6">
-      {paragraphs.map((text, index) => (
+      {passages.map((passage, index) => (
         <button key={index} type="button" aria-current={index === read ? 'step' : undefined} onKeyUp={(event) => event.key === ' ' && event.preventDefault()}
           onKeyDown={goOnFromParagraph} onClick={() => onRead(index === read ? index + 1 : index)}
           className={classes('w-full border-l-4 py-2.5 pr-1 pl-4 text-left whitespace-pre-line transition-colors min-[74rem]:pl-5',
             index === read ? 'border-accent' : 'border-transparent', index < read && 'text-mute')}>
-          {text}
+          <PassageText passage={passage} read={index < read} voice={passage.speaker ? voiceOf(voices, passage.speaker) : undefined}
+            sameSpeaker={passage.speaker !== null && passage.speaker.name === passages.slice(0, index).findLast(({ speaker }) => speaker)?.speaker?.name} />
           {index < read && <span className="sr-only"> (already read)</span>}
         </button>
       ))}

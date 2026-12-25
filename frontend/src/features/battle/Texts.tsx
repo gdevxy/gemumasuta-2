@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import type { Fight } from '@/api/contract'
+import { Told } from '@/features/play/Told'
 import { Button, Dialog, Disclosure, TextField } from '@/ui'
 
 const Passage = ({ title, text, open = false }: { title: string; text: string; open?: boolean }) => text.trim() === '' ? null : (
-  <Disclosure title={title} defaultOpen={open}><p className="text-read whitespace-pre-line">{text}</p></Disclosure>
+  <Disclosure title={title} defaultOpen={open}><Told text={text} /></Disclosure>
 )
 
 interface Props { fight: Fight | null; round: number; onEnd: (ending: string) => Promise<unknown> }
@@ -30,7 +31,7 @@ export const Texts = ({ fight, round, onEnd }: Props) => {
       <div className="grid gap-2.5">
         {fight?.endings.map(({ when, text }, index) => (
           <Disclosure key={index} title={when}>
-            <p className="text-read whitespace-pre-line">{text}</p>
+            <Told text={text} />
             <Button look="go" className="mt-4" onClick={() => setEnding(when)}>It ends like this</Button>
           </Disclosure>
         ))}

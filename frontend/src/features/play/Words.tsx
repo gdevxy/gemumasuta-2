@@ -3,6 +3,7 @@ import type { CueDraft } from '@/api/contract'
 import { Button, classes } from '@/ui'
 import { titleOf } from './evening'
 import { scrollMotion } from './motion'
+import { Told } from './Told'
 
 export const Spoken = ({ say, how, who }: { say: string; how: string; who?: string }) => (
   <div className="mt-3.5">
@@ -33,7 +34,7 @@ export const Words = ({ cue, kept = false, fresh = false, busy = false, onKeep, 
     <article ref={card} aria-label={titleOf(cue)}
       className={classes('scroll-mt-20 scroll-mb-4 rounded-panel border-t-4 border-known bg-panel px-5 py-5', fresh && 'animate-[rise_.3s]', kept && 'opacity-85')}>
       <h3 className="mb-2 font-display text-heading">{titleOf(cue)}</h3>
-      <p className="text-read whitespace-pre-line">{cue.read}</p>
+      <Told text={cue.read} />
       {cue.lines.map((line, index) => <Spoken key={index} {...line} />)}
       {cue.note && <p className="mt-3.5 text-[16.5px] leading-snug text-mute"><b className="text-ink">Only for you:</b> {cue.note}</p>}
       <div className="mt-4 flex flex-wrap items-center gap-2.5">

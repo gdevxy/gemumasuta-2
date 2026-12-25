@@ -226,6 +226,22 @@ test('a skill is written down and shown beside the person in play', async ({ pag
   await expect(drawer.getByText('12, 14 with a baton')).toBeVisible()
 })
 
+test('playing shows who says what, and what is only for the game master to do', async ({ page }) => {
+  const server = await useFakeApi(page)
+  const scene = server.sessions.get('berth-nine')?.scenes.find(({ id }) => id === 'scene-docks')
+  if (!scene) throw new Error('No scene')
+  scene.readAloud = ['The yard is dark.', 'Tolliver (quietly): "You are late."', '(He folds his arms.)', '"Come in."']
+  await page.goto('/sessions/berth-nine/play')
+  await page.getByRole('button', { name: 'Start the evening' }).click()
+  await page.getByRole('navigation', { name: 'Scenes' }).getByRole('button', { name: 'Outside Berth Nine' }).click()
+  const reading = page.getByRole('group', { name: 'Read aloud' })
+  await expect(reading.getByRole('button', { name: /^Tolliver Okafor \(quietly\)\s*"You are late\."/ })).toBeVisible()
+  await expect(reading.getByRole('button', { name: /^Tolliver Okafor\s*"Come in\."/ })).toBeVisible()
+  const colourOf = (text: string) => reading.getByText(text).evaluate((words) => getComputedStyle(words).color)
+  expect(await colourOf('"Come in."')).toBe(await colourOf('"You are late."'))
+  expect(await colourOf('"Come in."')).not.toBe(await colourOf('The yard is dark.'))
+})
+
 test('notes are one tap away while playing and are never part of the reading', async ({ page }) => {
   await useFakeApi(page)
   await page.goto('/sessions/berth-nine/play')

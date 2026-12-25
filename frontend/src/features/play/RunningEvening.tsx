@@ -13,6 +13,7 @@ import { PersonDrawer } from './PersonDrawer'
 import { SceneRail } from './SceneRail'
 import { SceneStage } from './SceneStage'
 import { Surprise } from './Surprise'
+import { passagesOf, voicesOf } from './speech'
 import { useEveningActions } from './useEveningActions'
 import { usePlaces } from './usePlaces'
 import { useReplies } from './useReplies'
@@ -68,6 +69,7 @@ export const RunningEvening = ({ evening: known }: { evening: Evening }) => {
     </Button>
   )
   const present = (at: Scene) => at.people.flatMap((id) => world.people.find((person) => person.id === id) ?? [])
+  const voices = voicesOf(scene ? passagesOf(scene.readAloud, present(scene), world.people) : [])
 
   return (
     <>
@@ -86,7 +88,8 @@ export const RunningEvening = ({ evening: known }: { evening: Evening }) => {
             ? <Opening session={session} started={evening.visited.length > 0} onScene={enter} onStartAgain={startAgain} />
             : <SceneStage key={scene.id} sessionId={session.id} scene={scene} evening={evening}
               onRead={(upTo) => void actions.read(scene.id, upTo)} onMoment={() => words.takeAMoment(scene)}
-              people={<PeopleStrip here={present(scene)} onOpen={setPersonId} />} fight={fightButton(scene, 'md:hidden')}>
+              here={present(scene)} everyone={world.people}
+              people={<PeopleStrip voices={voices} here={present(scene)} onOpen={setPersonId} />} fight={fightButton(scene, 'md:hidden')}>
               <div className="grid gap-2.5">
                 {words.looseIn(scene.id, evening.cues).map((loose) => (
                   <Words key={loose.key} cue={loose.cue} fresh busy={loose.storing} onKeep={() => void words.keep(loose)} onThrowAway={() => words.drop(loose.key)} />
@@ -103,7 +106,7 @@ export const RunningEvening = ({ evening: known }: { evening: Evening }) => {
         {!atOpening && (
           <aside aria-label="At a glance" className="grid gap-7 max-md:mt-9 md:sticky md:top-21 md:max-h-[calc(100dvh-6.25rem)] md:overflow-y-auto md:p-1">
             {fightButton(scene, 'w-full min-h-15 font-display text-[27px]! max-md:hidden')}
-            <WhosHere here={present(scene)} elsewhere={world.people.filter(({ id }) => !scene.people.includes(id))} onOpen={setPersonId} />
+            <WhosHere voices={voices} here={present(scene)} elsewhere={world.people.filter(({ id }) => !scene.people.includes(id))} onOpen={setPersonId} />
             <Learned items={learnables(world.secrets, session.scenes, evening, scene)} onSet={(secretId, learned) => void actions.setLearned(secretId, learned)} />
           </aside>
         )}

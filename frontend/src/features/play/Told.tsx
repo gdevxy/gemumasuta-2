@@ -1,0 +1,9 @@
+import { classes } from '@/ui'
+import { partsOfTelling } from './speech'
+
+/** Text to read, with what is said out loud standing out. */
+export const Told = ({ text, className }: { text: string; className?: string }) => (
+  <p className={classes('text-read whitespace-pre-line', className)}>
+    {partsOfTelling(text).map((part, index) => (part.kind === 'spoken' ? <span key={index} className="font-semibold">{part.text}</span> : part.text))}
+  </p>
+)

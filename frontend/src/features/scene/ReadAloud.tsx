@@ -49,6 +49,7 @@ export function ReadAloud({ paragraphs, onChange }: { paragraphs: string[]; onCh
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4">
         <h2 className="font-display text-title">Read aloud</h2>
         <p className="text-mute">{readingTime(paragraphs)}</p>
+        <p className="mt-1 w-full text-mute">To see who is talking when you play, write it like this: Name (how): "Their words." Put what they do in brackets.</p>
       </div>
       <div ref={list} className="grid gap-[.72em] text-read">
         {paragraphs.map((paragraph, index) => (

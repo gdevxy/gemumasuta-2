@@ -1,9 +1,11 @@
 import { useState, type ReactNode } from 'react'
-import type { Detail, Evening, Id, Scene } from '@/api/contract'
+import type { Detail, Evening, Id, Person, Scene } from '@/api/contract'
 import { useSceneEditor } from '@/editing'
 import { Button, Disclosure, EditableText } from '@/ui'
 import { minutesToRead, readInScene } from './evening'
 import { EditReadAloud, ReadAloud } from './ReadAloud'
+import { passagesOf, voicesOf } from './speech'
+import { Told } from './Told'
 
 const minutesText = (minutes: number) => (minutes === 0.5 ? 'half a minute' : `${minutes} min`)
 
@@ -19,7 +21,7 @@ const Details = ({ title, details, editing, onChange }: {
           <EditableText className="mt-1 text-read" label={`${title}: ${what}`} value={text}
             onChange={(next) => onChange(details.map((other, at) => (at === index ? { ...other, text: next } : other)))} />
         </div>
-        : <Disclosure key={index} title={what}><p className="text-read whitespace-pre-line">{text}</p></Disclosure>)}
+        : <Disclosure key={index} title={what}><Told text={text} /></Disclosure>)}
     </div>
   </section>
 )
@@ -30,17 +32,20 @@ interface Props {
   evening: Evening
   onRead: (upTo: number) => void
   onMoment: () => void
+  here: Person[]
+  everyone: Person[]
   people: ReactNode
   fight: ReactNode
   /** Words for the unexpected, right below what is being read. */
   children: ReactNode
 }
 
-export const SceneStage = ({ sessionId, scene: known, evening, onRead, onMoment, people, fight, children }: Props) => {
+export const SceneStage = ({ sessionId, scene: known, evening, onRead, onMoment, here, everyone, people, fight, children }: Props) => {
   const editor = useSceneEditor(sessionId, known)
   const [editing, setEditing] = useState(false)
   const scene = editor.value
   const read = readInScene(evening, scene)
+  const passages = passagesOf(scene.readAloud, here, everyone)
   const canReadOn = !editing && read < scene.readAloud.length
 
   const toggleEditing = () => {
@@ -58,7 +63,7 @@ export const SceneStage = ({ sessionId, scene: known, evening, onRead, onMoment,
       <div>
         {editing
           ? <EditReadAloud paragraphs={scene.readAloud} onChange={(readAloud) => editor.change({ readAloud })} />
-          : scene.readAloud.length > 0 && <ReadAloud paragraphs={scene.readAloud} read={read} onRead={onRead} />}
+          : scene.readAloud.length > 0 && <ReadAloud passages={passages} voices={voicesOf(passages)} read={read} onRead={onRead} />}
         {(canReadOn || scene.moments.length > 0) && (
           <div className="sticky bottom-0 z-10 flex flex-wrap gap-2.5 rounded-b-panel border-t border-line bg-sheet px-4 py-3">
             {canReadOn && <Button look="go" onClick={() => onRead(read + 1)}>Read, next</Button>}

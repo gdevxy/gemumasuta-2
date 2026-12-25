@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import type { Id, Scene, Session } from '@/api/contract'
 import { Button, Dialog, SceneArt } from '@/ui'
+import { Told } from './Told'
 
 const Passage = ({ title, text }: { title: string; text: string }) => text.trim() === '' ? null : (
   <section className="mb-6 rounded-panel bg-panel p-5 sm:p-6">
     <h2 className="mb-2 font-display text-title">{title}</h2>
-    <p className="text-read whitespace-pre-line">{text}</p>
+    <Told text={text} />
   </section>
 )
 
