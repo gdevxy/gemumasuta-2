@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -114,6 +116,31 @@ class WorldApiTest {
 				.hasPathSatisfying("$.detail", detail -> detail.assertThat().asString().startsWith("Security clearance must be one of"));
 		assertThat(send(gm, HttpMethod.POST, "/api/campaigns", CAMPAIGN.formatted(" ", 0)))
 				.hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"\"players\": [null]", "\"people\": [null]", "\"secrets\": [null]", "\"secrets\": [{}]",
+			"\"people\": [{\"group\": false}]",
+			"\"people\": [{\"id\": \"7b1f8f5e-0c55-4d57-8f0e-0a4f3c6f1d11\", \"group\": false, \"name\": \"Bob\", \"ask\": [null]}]",
+			"\"people\": [{\"id\": \"7b1f8f5e-0c55-4d57-8f0e-0a4f3c6f1d11\", \"group\": false, \"name\": \"Bob\", \"push\": [null]}]",
+			"\"people\": [{\"id\": \"7b1f8f5e-0c55-4d57-8f0e-0a4f3c6f1d11\", \"group\": false, \"name\": \"Bob\", \"attacks\": [null]}]"})
+	void a_new_campaign_with_something_missing_in_a_list_is_refused(String list) {
+		var world = "{\"game\": \"paranoia-perfect\", \"title\": \"Soap\", %s}".formatted(list);
+
+		assertThat(send(gm, HttpMethod.POST, "/api/campaigns", world)).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+	}
+
+	@Test
+	void a_gm_has_room_for_two_hundred_campaigns() {
+		for (int campaigns = 1; campaigns < 200; campaigns++) {
+			assertThat(send(gm, HttpMethod.POST, "/api/campaigns", CAMPAIGN.formatted("Soap", 0))).hasStatusOk();
+		}
+
+		assertThat(send(gm, HttpMethod.POST, "/api/campaigns", CAMPAIGN.formatted("One more", 0)))
+				.hasStatus(HttpStatus.UNPROCESSABLE_CONTENT).bodyJson()
+				.hasPathSatisfying("$.detail", detail -> detail.assertThat()
+						.isEqualTo("You already have 200 campaigns, which is the most. Remove one you no longer need first"));
+		assertThat(send(stranger, HttpMethod.POST, "/api/campaigns", CAMPAIGN.formatted("First", 0))).hasStatusOk();
 	}
 
 	@Test

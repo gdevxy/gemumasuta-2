@@ -38,5 +38,9 @@ class JdbcSecrets extends JdbcBelongings<Secret> implements Secrets {
 	}
 
 	private record StoredSecret(String text) {
+
+		StoredSecret {
+			text = Missing.asEmpty(text);
+		}
 	}
 }

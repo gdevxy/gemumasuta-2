@@ -35,6 +35,6 @@ class SheetCheckTest {
 		assertThat(paranoia.check(new Sheet(Map.of("mutantPower", "Speech")))).containsEntry("mutantPower", "Speech");
 		assertThatExceptionOfType(InvalidInputException.class)
 				.isThrownBy(() -> paranoia.check(new Sheet(Map.of("mutantPower", "x".repeat(501)))))
-				.withMessage("Mutant power can have at most 500 characters");
+				.withMessage("Mutant power is too long: 501 characters, and 500 is the most");
 	}
 }

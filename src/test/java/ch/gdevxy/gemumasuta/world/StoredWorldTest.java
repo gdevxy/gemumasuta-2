@@ -1,0 +1,123 @@
+package ch.gdevxy.gemumasuta.world;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.world.WorldView.Attack;
+import ch.gdevxy.gemumasuta.world.WorldView.Line;
+import ch.gdevxy.gemumasuta.world.WorldView.Origin;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
+
+/** Rows as they were once written. The samples are fixed: what was stored must stay readable. */
+@WorldIntegrationTest
+class StoredWorldTest {
+
+	private static final String FULL_PERSON = """
+			{"name": "Marta", "role": "Bartender", "group": true, "wants": "Sleep", "fears": "Her brother",
+			 "look": "Grey coat", "voice": "Low", "hello": "You again.",
+			 "ask": [{"topic": "The job", "say": "Ask somebody else.", "how": "Not looking up"}],
+			 "push": [{"topic": "Threats", "say": "Put it away.", "how": "Kindly"}], "never": "That she knew",
+			 "sheet": {"body": "4"}, "attacks": [{"name": "Bottle", "effect": "3 stun"}], "gear": "Keys",
+			 "portrait": "0d9d6a5e-52b5-4c67-9b43-2f5f7d1f6a01"}""";
+
+	@Autowired
+	private Worlds worlds;
+	@Autowired
+	private JdbcClient jdbc;
+
+	private GmId gm;
+	private CampaignId campaign;
+
+	@BeforeEach
+	void start_with_nobody() {
+		gm = new GmId(UUID.randomUUID());
+		campaign = CampaignId.random();
+	}
+
+	@Test
+	void everything_that_was_stored_is_read() {
+		storeCampaign("{\"title\": \"Wet Neon\", \"premise\": \"A quiet job\", \"tone\": \"Tired\", \"players\": [\"Ana\"]}");
+		store("person", FULL_PERSON);
+		store("secret", "{\"text\": \"The well is dry.\"}");
+		store("fact", "{\"text\": \"It rained.\", \"origin\": \"INVENTED\"}");
+
+		var world = worlds.view(gm, campaign);
+
+		assertThat(world.campaign().players()).containsExactly("Ana");
+		assertThat(world.people()).singleElement().satisfies(marta -> {
+			assertThat(marta.group()).isTrue();
+			assertThat(marta.ask()).containsExactly(new Line("The job", "Ask somebody else.", "Not looking up"));
+			assertThat(marta.push()).containsExactly(new Line("Threats", "Put it away.", "Kindly"));
+			assertThat(marta.sheet()).isEqualTo(Map.of("body", "4"));
+			assertThat(marta.attacks()).containsExactly(new Attack("Bottle", "3 stun"));
+			assertThat(marta.portraitId()).hasToString("0d9d6a5e-52b5-4c67-9b43-2f5f7d1f6a01");
+		});
+		assertThat(world.secrets()).extracting("text").containsExactly("The well is dry.");
+		assertThat(world.facts()).extracting("origin").containsExactly(Origin.INVENTED);
+	}
+
+	@Test
+	void missing_fields_and_lists_are_read_as_empty() {
+		storeCampaign("{}");
+		store("person", "{}");
+		store("person", "{\"name\": \"Bo\", \"ask\": [{\"say\": \"No.\"}], \"push\": null, \"attacks\": [{}]}");
+		store("secret", "{}");
+		store("fact", "{}");
+
+		var world = worlds.view(gm, campaign);
+
+		assertThat(world.campaign().title()).isEmpty();
+		assertThat(world.campaign().players()).isEmpty();
+		assertThat(world.people().getFirst()).satisfies(nobody -> {
+			assertThat(List.of(nobody.name(), nobody.role(), nobody.wants(), nobody.fears(), nobody.look(),
+					nobody.voice(), nobody.hello(), nobody.never(), nobody.gear())).containsOnly("");
+			assertThat(nobody.group()).isFalse();
+			assertThat(nobody.ask()).isEmpty();
+			assertThat(nobody.sheet()).isEmpty();
+			assertThat(nobody.portraitId()).isNull();
+		});
+		assertThat(world.people().getLast()).satisfies(bo -> {
+			assertThat(bo.ask()).containsExactly(new Line("", "No.", ""));
+			assertThat(bo.push()).isEmpty();
+			assertThat(bo.attacks()).containsExactly(new Attack("", ""));
+		});
+		assertThat(world.secrets()).extracting("text").containsExactly("");
+		assertThat(world.facts()).extracting("origin").containsExactly(Origin.WRITTEN);
+	}
+
+	@Test
+	void what_was_written_under_more_generous_limits_stays_readable() {
+		var epic = "x".repeat(100_000);
+		storeCampaign("{\"title\": \"%s\", \"premise\": \"%s\"}".formatted(epic, epic));
+		store("person", "{\"name\": \"%s\", \"wants\": \"%s\"}".formatted(epic, epic));
+		store("secret", "{\"text\": \"%s\"}".formatted(epic));
+		store("fact", "{\"text\": \"%s\", \"origin\": \"FOLLOWS\"}".formatted(epic));
+
+		var world = worlds.view(gm, campaign);
+
+		assertThat(world.campaign().title()).isEqualTo(epic);
+		assertThat(world.people()).extracting("wants").containsExactly(epic);
+		assertThat(world.secrets()).extracting("text").containsExactly(epic);
+		assertThat(world.facts()).extracting("text").containsExactly(epic);
+	}
+
+	private void storeCampaign(String content) {
+		jdbc.sql("""
+				INSERT INTO world.campaign (id, gm_id, game, version, content)
+				VALUES (:id, :gm, 'shadowrun-6e', 0, :content::jsonb)""")
+				.param("id", campaign.value()).param("gm", gm.value()).param("content", content).update();
+	}
+
+	private void store(String table, String content) {
+		jdbc.sql("INSERT INTO world." + table
+				+ " (id, campaign_id, gm_id, content) VALUES (:id, :campaign, :gm, :content::jsonb)")
+				.param("id", UUID.randomUUID()).param("campaign", campaign.value()).param("gm", gm.value())
+				.param("content", content).update();
+	}
+}

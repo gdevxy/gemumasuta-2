@@ -59,6 +59,6 @@ class ProfileTest {
 	}
 
 	private static Profile profile(String name, String wants, List<Line> ask) {
-		return new Profile(name, null, false, wants, null, null, null, null, ask, null, null, null, null, null);
+		return Profile.written(name, null, false, wants, null, null, null, null, ask, null, null, null, null, null);
 	}
 }

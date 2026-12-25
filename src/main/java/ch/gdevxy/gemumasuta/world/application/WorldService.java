@@ -3,6 +3,7 @@ package ch.gdevxy.gemumasuta.world.application;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.Inputs;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.WorldView;
@@ -49,11 +50,12 @@ class WorldService implements Worlds {
 
 	@Override
 	public CampaignId create(GmId gm, NewWorld world) {
+		Campaign.checkRoomForAnother(campaigns.count(gm));
 		var campaign = Campaign.begin(gm, supported(world.game()),
-				new CampaignDetails(world.title(), world.premise(), world.tone(), world.players()));
+				CampaignDetails.written(world.title(), world.premise(), world.tone(), world.players()));
 		campaigns.add(campaign);
-		addPeople(campaign, orNone(world.people()));
-		addSecrets(campaign, orNone(world.secrets()));
+		addPeople(campaign, Inputs.list("People", world.people(), Campaign.MOST_PEOPLE));
+		addSecrets(campaign, Inputs.list("Secrets", world.secrets(), Campaign.MOST_SECRETS));
 		return campaign.id();
 	}
 
@@ -75,13 +77,11 @@ class WorldService implements Worlds {
 	}
 
 	private void addPeople(Campaign campaign, List<NewPerson> newPeople) {
-		campaign.checkRoomForPeople(newPeople.size());
 		newPeople.forEach(person -> peopleService.add(campaign, given(person.id()), profile(person)));
 	}
 
 	private void addSecrets(Campaign campaign, List<SecretView> newSecrets) {
-		campaign.checkRoomForSecrets(newSecrets.size());
-		newSecrets.forEach(secret -> secrets.add(campaign, new Secret(given(secret.id()), secret.text())));
+		newSecrets.forEach(secret -> secrets.add(campaign, Secret.written(given(secret.id()), secret.text())));
 	}
 
 	private static UUID given(UUID id) {
@@ -92,12 +92,8 @@ class WorldService implements Worlds {
 	}
 
 	private static Profile profile(NewPerson person) {
-		return new Profile(person.name(), person.role(), person.group(), person.wants(), person.fears(), person.look(),
+		return Profile.written(person.name(), person.role(), person.group(), person.wants(), person.fears(), person.look(),
 				person.voice(), person.hello(), person.ask(), person.push(), person.never(), person.sheet(),
 				person.attacks(), person.gear());
-	}
-
-	private static <T> List<T> orNone(List<T> items) {
-		return items == null ? List.of() : items;
 	}
 }

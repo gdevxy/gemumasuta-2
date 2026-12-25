@@ -40,7 +40,7 @@ class CampaignTest {
 
 	@Test
 	void empty_player_names_are_left_out() {
-		assertThat(new CampaignDetails("Wet Neon", null, null, List.of("Ana", " ")).players()).containsExactly("Ana");
+		assertThat(CampaignDetails.written("Wet Neon", null, null, List.of("Ana", " ")).players()).containsExactly("Ana");
 	}
 
 	@Test
@@ -52,6 +52,6 @@ class CampaignTest {
 	}
 
 	private static CampaignDetails details(String title) {
-		return new CampaignDetails(title, "", "", List.of());
+		return CampaignDetails.written(title, "", "", List.of());
 	}
 }

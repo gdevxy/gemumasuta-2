@@ -36,6 +36,12 @@ class JdbcCampaigns implements Campaigns {
 	}
 
 	@Override
+	public int count(GmId gm) {
+		return jdbc.sql("SELECT count(*) FROM world.campaign WHERE gm_id = :gm")
+				.param("gm", gm.value()).query(Integer.class).single();
+	}
+
+	@Override
 	public Optional<Campaign> find(GmId gm, CampaignId id) {
 		return find(BY_ID, gm, id);
 	}
@@ -102,6 +108,13 @@ class JdbcCampaigns implements Campaigns {
 	}
 
 	private record StoredCampaign(String title, String premise, String tone, List<String> players) {
+
+		StoredCampaign {
+			title = Missing.asEmpty(title);
+			premise = Missing.asEmpty(premise);
+			tone = Missing.asEmpty(tone);
+			players = Missing.asEmpty(players);
+		}
 
 		static StoredCampaign of(CampaignDetails details) {
 			return new StoredCampaign(details.title(), details.premise(), details.tone(), details.players());

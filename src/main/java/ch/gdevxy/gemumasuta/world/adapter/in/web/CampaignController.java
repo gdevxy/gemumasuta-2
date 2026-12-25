@@ -61,7 +61,7 @@ class CampaignController {
 	record CampaignRequest(GameKey game, String title, String premise, String tone, List<String> players, long version) {
 
 		CampaignDetails details() {
-			return new CampaignDetails(title, premise, tone, players);
+			return CampaignDetails.written(title, premise, tone, players);
 		}
 	}
 }
