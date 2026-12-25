@@ -35,6 +35,13 @@ export function StoryShell() {
   )
 }
 
+/** Opens a story where the GM is most likely to go on. */
+export function OpenStory() {
+  const { world, sessions } = useStory()
+  const latest = sessions.at(-1)
+  return <Navigate to={latest ? `/sessions/${latest.id}` : `/campaigns/${world.campaign.id}/people`} replace />
+}
+
 function StoryBar() {
   const { world, sessions } = useStory()
   const session = useMaybeSession()

@@ -1,0 +1,37 @@
+import { expect, type Page } from '@playwright/test'
+
+export const SIZES = [
+  { name: 'phone', width: 390, height: 844 },
+  { name: 'tablet', width: 768, height: 1024 },
+  { name: 'desktop', width: 1440, height: 900 },
+]
+
+export const STORIES = [
+  { game: 'shadowrun', campaign: 'harmon', title: 'The Harmon Files', session: 'berth-nine', scene: 'scene-floor', person: 'tolliver' },
+  { game: 'paranoia', campaign: 'smile-quota', title: 'The Smile Quota', session: 'perfect-day', scene: 'scene-pumps', person: 'gus' },
+]
+
+export async function expectNoSidewaysScroll(page: Page) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(overflow, 'the page scrolls sideways').toBeLessThanOrEqual(0)
+}
+
+/** Controls a finger has to hit, apart from links inside running text. */
+export async function expectComfortableTargets(page: Page) {
+  const small = await page.evaluate(() =>
+    [...document.querySelectorAll('button, a, select, summary')]
+      .filter((element) => {
+        const { width, height } = element.getBoundingClientRect()
+        const overlay = getComputedStyle(element, '::after').position === 'absolute'
+        const insideText = getComputedStyle(element).display === 'inline'
+        return width > 0 && height > 0 && !overlay && !insideText && (height < 43.5 || width < 43.5)
+      })
+      .map((element) => element.getAttribute('aria-label') ?? element.textContent),
+  )
+  expect(small).toEqual([])
+}
+
+export async function picture(page: Page, name: string, fullPage = true) {
+  await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((image) => image.decode().catch(() => undefined))]))
+  await page.screenshot({ path: `test-results/pictures/${name}.png`, fullPage, animations: 'disabled' })
+}

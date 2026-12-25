@@ -1,0 +1,49 @@
+import { expect, test } from '@playwright/test'
+import { useFakeApi } from './fake'
+import { expectComfortableTargets, expectNoSidewaysScroll, picture, SIZES, STORIES } from './helpers'
+
+for (const { name: size, ...viewport } of SIZES) {
+  test.describe(size, () => {
+    test.use({ viewport })
+
+    test.beforeEach(({ page }) => {
+      page.on('pageerror', (error) => {
+        throw error
+      })
+    })
+
+    test('sign in and library', async ({ page }) => {
+      await useFakeApi(page, { signedIn: false })
+      await page.goto('/')
+      await expect(page.getByRole('link', { name: 'Sign in with Google' })).toBeVisible()
+      await expectNoSidewaysScroll(page)
+      await expectComfortableTargets(page)
+      await picture(page, `signin-${size}`)
+      await page.getByRole('button', { name: 'Go on without an account' }).click()
+      await expect(page.getByRole('link', { name: 'The Harmon Files' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Berth Nine' })).toBeVisible()
+      await expectNoSidewaysScroll(page)
+      await expectComfortableTargets(page)
+      await picture(page, `library-${size}`)
+    })
+
+    for (const story of STORIES) {
+      test(`script, scene and people in ${story.game}`, async ({ page }) => {
+        await useFakeApi(page)
+        const screens = [
+          { name: 'script', path: `/sessions/${story.session}` },
+          { name: 'scene', path: `/sessions/${story.session}/scenes/${story.scene}` },
+          { name: 'people', path: `/campaigns/${story.campaign}/people` },
+          { name: 'person', path: `/campaigns/${story.campaign}/people/${story.person}` },
+        ]
+        for (const { name, path } of screens) {
+          await page.goto(path)
+          await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeAttached()
+          await expectNoSidewaysScroll(page)
+          await expectComfortableTargets(page)
+          await picture(page, `${name}-${story.game}-${size}`)
+        }
+      })
+    }
+  })
+}
