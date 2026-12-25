@@ -297,10 +297,10 @@ export const perfectDay: Session = {
           { personId: 'joybot', name: 'Kevin', x: 13, y: 5 },
         ],
         playerSpots: [
-          { x: 2, y: 4 },
-          { x: 2, y: 6 },
-          { x: 4, y: 5 },
+          { x: 1, y: 3 },
+          { x: 2, y: 5 },
           { x: 5, y: 4 },
+          { x: 1, y: 7 },
         ],
       },
       version: 1,

@@ -35,7 +35,9 @@ export function paste(paragraphs: string[], { paragraph, offset }: Caret, end: n
   }
 }
 
-export function minutesToRead(paragraphs: string[]): number {
+export function readingTime(paragraphs: string[]): string {
   const words = paragraphs.join(' ').split(/\s+/).filter(Boolean).length
-  return Math.max(0.5, Math.round((words / WORDS_PER_MINUTE) * 2) / 2)
+  const minutes = Math.round((words / WORDS_PER_MINUTE) * 2) / 2
+  if (minutes < 1) return 'About half a minute'
+  return minutes === 1 ? 'About a minute' : `About ${minutes} minutes`
 }

@@ -25,7 +25,7 @@ export function PictureCard({
   const cover = 'text-left after:absolute after:inset-0 after:z-1 after:content-[""] focus-visible:outline-none focus-visible:after:rounded-panel focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-(--focus)'
   return (
     <article className={classes('group/card relative isolate flex flex-col justify-end overflow-hidden rounded-panel bg-sheet', className)}>
-      <div className="absolute inset-0 -z-1 overflow-hidden transition-transform duration-700 group-hover/card:scale-[1.04]">{art}</div>
+      <div className="card-art absolute inset-0 -z-1 overflow-hidden transition-transform duration-700 group-hover/card:scale-[1.04]">{art}</div>
       <div className="caption">
         <h3 className={classes('font-display wrap-anywhere', titleClass)}>
           {to ? (

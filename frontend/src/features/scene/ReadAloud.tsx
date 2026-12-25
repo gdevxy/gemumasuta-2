@@ -1,6 +1,6 @@
 import { type ClipboardEvent, type KeyboardEvent, useEffect, useRef } from 'react'
 import { Button, EditableText } from '@/ui'
-import { type Caret, joinWithPrevious, minutesToRead, paste, split } from './paragraphs'
+import { type Caret, joinWithPrevious, readingTime, paste, split } from './paragraphs'
 
 /** Text to read aloud, written like in any editor: Enter starts a new paragraph. */
 export function ReadAloud({ paragraphs, onChange }: { paragraphs: string[]; onChange: (paragraphs: string[]) => void }) {
@@ -48,7 +48,7 @@ export function ReadAloud({ paragraphs, onChange }: { paragraphs: string[]; onCh
     <section className="rounded-panel bg-panel p-5 sm:p-7">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4">
         <h2 className="font-display text-title">Read aloud</h2>
-        <p className="text-mute">About {minutesToRead(paragraphs)} min</p>
+        <p className="text-mute">{readingTime(paragraphs)}</p>
       </div>
       <div ref={list} className="grid gap-[.72em] text-read">
         {paragraphs.map((paragraph, index) => (

@@ -18,7 +18,7 @@ export function SignInPage() {
     <main className="relative isolate flex min-h-dvh items-end overflow-hidden">
       <TwoWorlds />
       <div className="gutter w-full pt-40 pb-[max(6vh,28px)]">
-        <h1 className="font-display text-[clamp(60px,10vw,150px)]">Gemumasuta</h1>
+        <h1 className="font-display text-[clamp(60px,10vw,140px)]">Gemumasuta</h1>
         <p className="mt-3 max-w-[560px] text-[clamp(20px,1.8vw,25px)] leading-snug">
           Write your story, know it by heart, and have an answer ready when your players do something else entirely.
         </p>
@@ -42,7 +42,7 @@ function SignInChoices() {
     return <p className="mt-8 max-w-[560px] bg-panel p-4.5">Nobody has set up a way to sign in on this server yet.</p>
   }
   return (
-    <div className="mt-8 grid max-w-[720px] gap-3">
+    <div className="mt-8 grid max-w-[560px] gap-3">
       <div className="flex flex-wrap gap-2.5">
         {providers.map((provider, index) => (
           <a
@@ -54,7 +54,7 @@ function SignInChoices() {
           </a>
         ))}
         {localAllowed && (
-          <Button look={providers.length === 0 ? 'go' : 'plain'} className="min-h-14 bg-panel! px-7 text-lg hover:bg-sheet!" disabled={local.isPending} onClick={() => local.mutate()}>
+          <Button look={providers.length === 0 ? 'go' : 'plain'} className="min-h-14 bg-sheet! px-7 text-lg hover:bg-panel!" disabled={local.isPending} onClick={() => local.mutate()}>
             Go on without an account
           </Button>
         )}
@@ -68,10 +68,10 @@ function TwoWorlds() {
   return (
     <div aria-hidden="true" className="absolute inset-0 -z-10 bg-ground">
       <SceneArt mood="STREET" className="object-[30%_50%]" />
-      <GameFace game="paranoia-perfect" className="absolute inset-0 [clip-path:polygon(62%_0,100%_0,100%_100%,44%_100%)] max-md:[clip-path:polygon(0_0,100%_0,100%_30%,0_46%)]">
+      <div className="absolute inset-0 bg-[linear-gradient(0deg,rgb(6_15_14/.95)_6%,rgb(6_15_14/.7)_45%,rgb(6_15_14/.1)_85%)]" />
+      <GameFace game="paranoia-perfect" className="absolute inset-0 [clip-path:polygon(72%_0,100%_0,100%_100%,56%_100%)] max-lg:bottom-auto max-lg:h-[38%] max-lg:[clip-path:polygon(0_0,100%_0,100%_72%,0_100%)]">
         <SceneArt mood="SKYLINE" />
       </GameFace>
-      <div className="absolute inset-0 bg-[linear-gradient(0deg,rgb(6_15_14/.96)_6%,rgb(6_15_14/.82)_38%,rgb(6_15_14/0)_72%)] max-md:bg-[linear-gradient(0deg,rgb(6_15_14/.97)_30%,rgb(6_15_14/.7)_58%,rgb(6_15_14/0)_78%)]" />
     </div>
   )
 }

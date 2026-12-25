@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import type { BattleMap, Piece } from '@/api/contract'
 
 const LOOK = {
@@ -6,7 +7,6 @@ const LOOK = {
   VEHICLE: { fill: 'var(--map-vehicle)', stroke: 'var(--map-cover-edge)' },
   DOOR: { fill: 'var(--map-door)', stroke: 'var(--map-wall-edge)' },
   WATER: { fill: 'var(--map-water)', stroke: 'none' },
-  LIGHT: { fill: 'var(--map-light)', stroke: 'none' },
 } as const
 
 const BEHIND = ['WATER', 'LIGHT']
@@ -18,20 +18,11 @@ const inOrder = (pieces: Piece[]) => [
 /** One piece of a battle map, drawn in metres inside any svg. */
 export function MapPiece({ piece }: { piece: Piece }) {
   const { kind, x, y, w, h } = piece
-  const { fill, stroke } = LOOK[kind]
   const inset = kind === 'WALL' || kind === 'WATER' ? 0 : 0.08
   const box = { x: x + inset, y: y + inset, width: w - 2 * inset, height: h - 2 * inset }
 
-  if (kind === 'LIGHT') {
-    const center = { cx: x + w / 2, cy: y + h / 2 }
-    return (
-      <g>
-        <ellipse {...center} rx={w / 2 + 2.6} ry={h / 2 + 2.6} fill={fill} opacity={0.13} />
-        <ellipse {...center} rx={w / 2 + 1.2} ry={h / 2 + 1.2} fill={fill} opacity={0.2} />
-        <ellipse {...center} rx={0.3} ry={0.3} fill={fill} />
-      </g>
-    )
-  }
+  if (kind === 'LIGHT') return <Light piece={piece} />
+  const { fill, stroke } = LOOK[kind]
   if (kind === 'WATER') return <rect {...box} rx={0.25} fill={fill} opacity={0.9} />
   if (kind === 'DOOR') return <rect {...box} rx={0.12} fill={fill} stroke={stroke} strokeWidth={0.06} />
   if (kind === 'WALL') return <rect {...box} fill={fill} stroke={stroke} strokeWidth={0.1} />
@@ -65,6 +56,22 @@ export function MapPiece({ piece }: { piece: Piece }) {
           opacity={0.42}
         />
       )}
+    </g>
+  )
+}
+
+function Light({ piece: { x, y, w, h } }: { piece: Piece }) {
+  const glow = useId()
+  const center = { cx: x + w / 2, cy: y + h / 2 }
+  return (
+    <g>
+      <radialGradient id={glow}>
+        <stop offset="0" stopColor="var(--map-light)" stopOpacity="0.75" />
+        <stop offset="0.35" stopColor="var(--map-light)" stopOpacity="0.28" />
+        <stop offset="1" stopColor="var(--map-light)" stopOpacity="0" />
+      </radialGradient>
+      <ellipse {...center} rx={w / 2 + 3} ry={h / 2 + 3} fill={`url(#${glow})`} pointerEvents="none" />
+      <circle {...center} r={0.24} fill="var(--map-light)" />
     </g>
   )
 }

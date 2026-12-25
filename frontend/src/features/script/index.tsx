@@ -38,7 +38,7 @@ function Script({ session }: { session: Session }) {
   return (
     <main className="gutter flex-1 pb-20">
       <Backdrop mood="SKYLINE" />
-      <header className="max-w-[900px] pt-[clamp(28px,11vh,110px)] pb-7">
+      <header className="hero">
         <p className="text-lg">Session {NUMBERS[session.number] ?? session.number}</p>
         <h1 className="sr-only">{head.title || 'Untitled session'}</h1>
         <EditableText
@@ -53,23 +53,19 @@ function Script({ session }: { session: Session }) {
 
       <SceneBoard session={session} scenes={scenes} onReorder={(sceneOrder) => change({ sceneOrder })} />
 
-      <section className="mt-14 grid gap-x-[4vw] gap-y-10 lg:grid-cols-2">
-        <Opening head={head} first={session.number === 1} onChange={change} />
-        <Timeline hours={head.timeline} onChange={(timeline) => change({ timeline })} />
-      </section>
-
-      <section className="mt-14 grid gap-x-[4vw] gap-y-12 lg:grid-cols-2">
-        <SecretsTable campaignId={world.campaign.id} secrets={secrets} scenes={scenes} sessionId={session.id} />
-        <div className="grid content-start gap-12">
+      <div className="mt-14 grid items-start gap-x-[4vw] gap-y-12 lg:grid-cols-2">
+        <div className="grid min-w-0 gap-12">
+          <Opening head={head} first={session.number === 1} onChange={change} />
+          <SecretsTable campaignId={world.campaign.id} secrets={secrets} scenes={scenes} sessionId={session.id} />
+        </div>
+        <div className="grid min-w-0 gap-12">
+          <Timeline hours={head.timeline} onChange={(timeline) => change({ timeline })} />
           <Gaps sessionId={session.id} campaignId={world.campaign.id} />
           <Facts campaignId={world.campaign.id} facts={world.facts} />
         </div>
-      </section>
-
-      <section className="mt-14 grid gap-x-[4vw] gap-y-12 lg:grid-cols-2">
         <OtherSessions campaignId={world.campaign.id} currentId={session.id} />
         <AboutTheStory campaign={world.campaign} />
-      </section>
+      </div>
     </main>
   )
 }

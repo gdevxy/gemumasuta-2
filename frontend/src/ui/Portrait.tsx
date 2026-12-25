@@ -74,10 +74,12 @@ function NightCard({ name }: { name: string }) {
 function Badge({ name }: { name: string }) {
   const { band, onBand } = clearanceOf(name)
   return (
-    <span className="absolute inset-0 block" style={{ background: band, color: onBand }}>
-      <span className="absolute top-[5%] left-1/2 h-[4%] w-[26%] -translate-x-1/2 rounded-full bg-current opacity-80" />
-      <span className="absolute inset-x-[-30%] top-[38%] aspect-square rounded-full bg-current opacity-12" />
-      <span className="absolute inset-x-0 top-[16%] text-center font-display text-[min(52cqw,60cqh)]/[1]">{initials(name)}</span>
+    <span className="absolute inset-0 block bg-[#fffefa]">
+      <span className="absolute inset-[4%] block overflow-hidden rounded-[inherit]" style={{ background: band, color: onBand }}>
+        <span className="absolute top-[5%] left-1/2 h-[4%] w-[26%] -translate-x-1/2 rounded-full bg-current opacity-80" />
+        <span className="absolute inset-x-[-30%] top-[38%] aspect-square rounded-full bg-current opacity-12" />
+        <span className="absolute inset-x-0 top-[16%] text-center font-display text-[min(52cqw,60cqh)]/[1]">{initials(name)}</span>
+    </span>
     </span>
   )
 }

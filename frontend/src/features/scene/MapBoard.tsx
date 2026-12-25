@@ -164,12 +164,12 @@ function Token({ cell, name, fill, text }: { cell: Cell; name: string; fill: str
       </text>
       <text
         x={cell.x + 0.5}
-        y={cell.y + 1.32}
+        y={cell.y + 1.28}
         textAnchor="middle"
-        fontSize={0.4}
+        fontSize={0.34}
         fill="var(--ink)"
         stroke="var(--sheet)"
-        strokeWidth={0.12}
+        strokeWidth={0.1}
         paintOrder="stroke"
         className="font-display"
       >
