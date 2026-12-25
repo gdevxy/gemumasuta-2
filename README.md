@@ -27,3 +27,4 @@ PostgreSQL starts by itself on port 5433, and pictures are kept in `.local/`.
 - [Vision](docs/product/vision.md)
 - [Architecture](docs/architecture/overview.md)
 - [Decisions](docs/adr/README.md)
+- [Before going online](docs/before-going-online.md)
