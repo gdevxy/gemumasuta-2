@@ -29,3 +29,9 @@ server:
       same-site: lax
 
 management.endpoints.web.exposure.include: health
+
+gemumasuta.assistant:
+  daily-limit: ${AI_DAILY_LIMIT:200}
+  quick-timeout: 20s
+  careful-timeout: 120s
+  parallel-calls: 6

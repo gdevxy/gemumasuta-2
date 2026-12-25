@@ -1,0 +1,216 @@
+package ch.gdevxy.gemumasuta.assistant.adapter.in.web;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import ch.gdevxy.gemumasuta.TestDatabase;
+import ch.gdevxy.gemumasuta.assistant.BerthNine;
+import ch.gdevxy.gemumasuta.assistant.Games;
+import ch.gdevxy.gemumasuta.assistant.Written;
+import ch.gdevxy.gemumasuta.assistant.domain.Assignment;
+import ch.gdevxy.gemumasuta.assistant.domain.UsageLedger;
+import ch.gdevxy.gemumasuta.assistant.domain.Writer;
+import ch.gdevxy.gemumasuta.assistant.domain.WriterUnavailableException;
+import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers;
+import ch.gdevxy.gemumasuta.play.Evenings;
+import ch.gdevxy.gemumasuta.ruleset.Rulesets;
+import ch.gdevxy.gemumasuta.script.Scripts;
+import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.NotFoundException;
+import ch.gdevxy.gemumasuta.world.Worlds;
+import com.jayway.jsonpath.JsonPath;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.IntStream;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.modulith.test.ApplicationModuleTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+
+@ApplicationModuleTest(module = "assistant", extraIncludes = "shared")
+@AutoConfigureMockMvc
+@Import(TestDatabase.class)
+@ActiveProfiles("test")
+@TestPropertySource(properties = "gemumasuta.assistant.daily-limit=3")
+class AssistantApiTest {
+
+	private static final String SESSION = "\"sessionId\":\"" + BerthNine.SESSION.value() + "\"";
+	private static final Map<Class<?>, Object> ANSWERS = Map.of(
+			Answers.Questions.class, new Answers.Questions(List.of(new Answers.Question("Who is lying?", List.of("Ada", "Bo")))),
+			Answers.Sketch.class, Written.SKETCH,
+			Answers.Person.class, Written.PERSON,
+			Answers.Scene.class, Written.SCENE,
+			Answers.Cue.class, new Answers.Cue("The line goes dead.", List.of(), "They know"),
+			Answers.Line.class, new Answers.Line("Tuna", "Not this one.", "A lie"),
+			Answers.Gaps.class, new Answers.Gaps(List.of(new Answers.Gap("Who pays?", "", "Ines")), List.of()),
+			Answers.Aftermath.class, new Answers.Aftermath(List.of(new Answers.Move("p1", "She waits."))),
+			Answers.Plan.class, new Answers.Plan("Two", "Last time.", "A knock.", List.of(), Written.SKETCH.session().scenes()));
+
+	@Autowired MockMvc mvc;
+	@Autowired UsageLedger ledger;
+	@MockitoBean Writer writer;
+	@MockitoBean Rulesets rulesets;
+	@MockitoBean Worlds worlds;
+	@MockitoBean Scripts scripts;
+	@MockitoBean Evenings evenings;
+
+	private GmId gm;
+
+	@BeforeEach
+	void a_story_of_this_game_master() {
+		gm = new GmId(UUID.randomUUID());
+		Games games = new Games();
+		when(rulesets.get(any())).thenAnswer(call -> games.get(call.getArgument(0)));
+		when(rulesets.check(any(), any())).thenAnswer(call -> games.check(call.getArgument(0), call.getArgument(1)));
+		when(worlds.view(any(), any())).thenThrow(new NotFoundException("Campaign"));
+		when(scripts.view(any(), any())).thenThrow(new NotFoundException("Session"));
+		doReturn(BerthNine.WORLD).when(worlds).view(gm, BerthNine.CAMPAIGN);
+		doReturn(BerthNine.SCRIPT).when(scripts).view(gm, BerthNine.SESSION);
+		when(evenings.of(gm, BerthNine.SESSION)).thenReturn(Optional.of(BerthNine.EVENING));
+		when(writer.available()).thenReturn(true);
+		when(writer.write(any())).thenAnswer(call -> Objects.requireNonNull(ANSWERS.get(call.<Assignment<?>>getArgument(0).answer())));
+	}
+
+	@Test
+	void an_outline_is_a_whole_story_whose_parts_belong_together() throws Exception {
+		String story = ask("outline", "{\"game\":\"shadowrun-6e\",\"idea\":\"A fish truck\",\"answers\":[{\"question\":\"Why?\",\"answer\":\"Money\"}]}")
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.people.length()").value(2))
+				.andExpect(jsonPath("$.people[0].name").value("Ada"))
+				.andExpect(jsonPath("$.people[0].hello").value("Are you them?"))
+				.andExpect(jsonPath("$.people[0].sheet.body").value("3"))
+				.andExpect(jsonPath("$.session.scenes[0].name").value("Bar"))
+				.andExpect(jsonPath("$.session.scenes[0].fight").isEmpty())
+				.andReturn().getResponse().getContentAsString();
+
+		String ada = JsonPath.read(story, "$.people[0].id");
+		assertThat(JsonPath.<List<String>>read(story, "$.session.scenes[0].people")).containsExactly(ada);
+		assertThat(ledger.usedToday(gm)).isEqualTo(1);
+	}
+
+	@Test
+	void questions_and_people_and_scenes_are_answered() throws Exception {
+		ask("questions", "{\"game\":\"shadowrun-6e\",\"idea\":\"A fish truck\"}").andExpect(jsonPath("$.questions[0].suggestions[1]").value("Bo"));
+		ask("person", "{\"campaignId\":\"" + BerthNine.CAMPAIGN.value() + "\",\"brief\":\"A courier\"}").andExpect(jsonPath("$.name").value("Joss"));
+		ask("scene", "{" + SESSION + ",\"brief\":\"His office\"}").andExpect(jsonPath("$.people[0]").value(BerthNine.INES.toString()));
+	}
+
+	@Test
+	void the_table_gets_words_for_what_nobody_wrote() throws Exception {
+		ask("cue", "{" + SESSION + ",\"sceneId\":\"" + BerthNine.YARD + "\",\"prompt\":\"They call the police\"}")
+				.andExpect(jsonPath("$.prompt").value("They call the police")).andExpect(jsonPath("$.read").value("The line goes dead."));
+		reply(BerthNine.INES).andExpect(jsonPath("$.say").value("Not this one."));
+	}
+
+	@Test
+	void the_evening_is_followed_by_moves_and_another_session() throws Exception {
+		ask("gaps", "{" + SESSION + "}").andExpect(jsonPath("$.gaps.length()").value(2));
+		ask("aftermath", "{" + SESSION + ",\"told\":\"They won\"}").andExpect(jsonPath("$.moves[0].personId").value(BerthNine.INES.toString()));
+		ask("next-session", "{" + SESSION + ",\"moves\":[\"She waits.\"]}").andExpect(jsonPath("$.recap").value("Last time."))
+				.andExpect(jsonPath("$.scenes.length()").value(3)).andExpect(jsonPath("$.campaign").doesNotExist());
+	}
+
+	@Test
+	void a_session_can_be_checked_before_it_was_ever_played() throws Exception {
+		when(evenings.of(gm, BerthNine.SESSION)).thenReturn(Optional.empty());
+
+		ask("gaps", "{" + SESSION + "}").andExpect(status().isOk());
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"scene", "gaps", "aftermath", "next-session", "cue", "reply", "person"})
+	void what_belongs_to_another_game_master_is_not_found(String task) throws Exception {
+		String anything = "{" + SESSION + ",\"campaignId\":\"" + BerthNine.CAMPAIGN.value() + "\",\"sceneId\":\"" + BerthNine.YARD + "\",\"personId\":\""
+				+ BerthNine.INES + "\",\"prompt\":\"x\",\"said\":\"x\"}";
+
+		ask(new GmId(UUID.randomUUID()), task, anything).andExpect(status().isNotFound());
+		verify(writer, never()).write(any());
+	}
+
+	@Test
+	void somebody_from_another_story_cannot_answer() throws Exception {
+		reply(UUID.randomUUID()).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void an_empty_idea_is_answered_with_advice() throws Exception {
+		ask("questions", "{\"game\":\"shadowrun-6e\",\"idea\":\" \"}").andExpect(status().isUnprocessableContent())
+				.andExpect(jsonPath("$.detail").value(containsString("One sentence")));
+		ask("questions", "{\"idea\":\"A truck\"}").andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void the_daily_limit_ends_the_help_until_tomorrow() throws Exception {
+		for (int i = 0; i < 3; i++) {
+			reply(BerthNine.INES).andExpect(status().isOk());
+		}
+
+		reply(BerthNine.INES).andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.detail").value(containsString("tomorrow")));
+		mvc.perform(get("/api/assistant").with(user(gm.value().toString()))).andExpect(jsonPath("$.available").value(true))
+				.andExpect(jsonPath("$.leftToday").value(0));
+	}
+
+	@Test
+	void a_failed_answer_is_not_counted() throws Exception {
+		doThrow(WriterUnavailableException.failed(null)).when(writer).write(any());
+
+		reply(BerthNine.INES).andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.detail").value(containsString("try again")));
+		assertThat(ledger.usedToday(gm)).isZero();
+	}
+
+	@Test
+	void without_a_writer_the_game_master_is_told_plainly() throws Exception {
+		when(writer.available()).thenReturn(false);
+
+		reply(BerthNine.INES).andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.detail").value(containsString("not set up")));
+		mvc.perform(get("/api/assistant").with(user(gm.value().toString()))).andExpect(jsonPath("$.available").value(false))
+				.andExpect(jsonPath("$.leftToday").value(3));
+	}
+
+	@Test
+	void many_requests_at_once_cannot_pass_the_limit() {
+		long granted = IntStream.range(0, 40).parallel().filter(i -> ledger.take(gm, 25).isPresent()).count();
+
+		assertThat(granted).isEqualTo(25);
+		assertThat(ledger.usedToday(gm)).isEqualTo(25);
+		assertThat(ledger.usedToday(new GmId(UUID.randomUUID()))).isZero();
+		assertThat(ledger.take(gm, 0)).isEmpty();
+	}
+
+	private ResultActions reply(UUID person) throws Exception {
+		return ask("reply", "{" + SESSION + ",\"sceneId\":\"" + BerthNine.BAR + "\",\"personId\":\"" + person + "\",\"said\":\"Tuna?\"}");
+	}
+
+	private ResultActions ask(String task, String body) throws Exception {
+		return ask(gm, task, body);
+	}
+
+	private ResultActions ask(GmId who, String task, String body) throws Exception {
+		return mvc.perform(post("/api/assistant/" + task).with(user(who.value().toString())).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body));
+	}
+}
