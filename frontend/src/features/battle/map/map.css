@@ -1,29 +1,21 @@
-.map-frame, [data-game='shadowrun-6e'] .map-frame {
-  --map-concrete: #2f3b3a;
-  --map-asphalt: #262e2f;
-  --map-tile: #33413f;
-  --map-wood: #46372b;
-  --map-grass: #24372b;
-  --map-metal: #2c363a;
-  --map-dark: rgb(0 8 8 / 0.24);
-  --map-light: rgb(214 240 230 / 0.055);
+/* Colours shared with other drawings of a map come from tokens.css. Here is what only the full drawing needs. */
+.map-frame,
+[data-game='shadowrun-6e'] .map-frame {
+  --map-tint-dark: rgb(0 8 8 / 0.24);
+  --map-tint-light: rgb(214 240 230 / 0.055);
   --map-joint: rgb(4 12 12 / 0.55);
   --map-joint-light: rgb(222 244 234 / 0.07);
   --map-lane: #e8c46a;
   --map-kerb: #c9d3cc;
   --map-tuft: rgb(146 196 150 / 0.34);
-  --map-grid: rgb(216 235 226 / 0.11);
   --map-grain: 0.2;
   --map-shadow: 0.45;
-  --map-wall: #18221f;
   --map-wall-lit: #5d736c;
-  --map-wall-shaded: #050a0a;
-  --map-cover-0: #62766f;
-  --map-cover-1: #8c4534;
-  --map-cover-2: #57646c;
+  --map-wall-shaded: var(--map-wall-edge);
+  --map-cover-warm: color-mix(in oklab, var(--map-cover), var(--map-vehicle) 70%);
+  --map-cover-cold: color-mix(in oklab, var(--map-cover), #2a3a48 40%);
   --map-cover-rib: rgb(0 0 0 / 0.26);
   --map-cover-rim: rgb(223 238 230 / 0.32);
-  --map-vehicle: #45645f;
   --map-trailer: #cdd7d0;
   --map-trailer-rib: #93a49d;
   --map-glass: #0b1314;
@@ -31,15 +23,12 @@
   --map-taillight: #ff5a3c;
   --map-outline: transparent;
   --map-outline-width: 0;
-  --map-water: #0c2a30;
   --map-wave: rgb(150 220 220 / 0.28);
   --map-shore: rgb(170 214 204 / 0.4);
   --map-shore-deep: rgb(0 0 0 / 0.4);
   --map-threshold: #3a4846;
-  --map-door: #c99b3a;
   --map-jamb: #8fa69e;
   --map-night: 0.5;
-  --map-lamp: #ffd9a0;
   --map-glow: 1;
   --map-reach: transparent;
   --map-ring: #fff;
@@ -47,65 +36,48 @@
   --map-label-halo: #07100f;
   --map-label-weight: 800;
   --map-label-font: var(--font-display);
-  --map-foe-body: #3b130b;
+  --map-foe-body: color-mix(in oklab, var(--foe), #000 72%);
   --map-foe-ink: #ffd9d0;
-  --map-player-body: var(--player);
-  --map-player-ink: #06211a;
 }
 
 [data-game='paranoia-perfect'] .map-frame {
-  --map-concrete: #fff;
-  --map-asphalt: #ecebe8;
-  --map-tile: #fff;
-  --map-wood: #fbeed3;
-  --map-grass: #dff3d8;
-  --map-metal: #edf1f5;
-  --map-dark: rgb(23 18 15 / 0.05);
-  --map-light: rgb(23 18 15 / 0);
-  --map-joint: rgb(23 18 15 / 0.17);
+  --map-tint-dark: rgb(27 18 64 / 0.05);
+  --map-tint-light: transparent;
+  --map-joint: rgb(27 18 64 / 0.16);
   --map-joint-light: transparent;
-  --map-lane: #17120f;
-  --map-kerb: #17120f;
-  --map-tuft: rgb(21 132 60 / 0.4);
-  --map-grid: rgb(23 18 15 / 0.12);
+  --map-lane: #fffefa;
+  --map-kerb: #fffefa;
+  --map-tuft: rgb(10 117 68 / 0.4);
   --map-grain: 0;
   --map-shadow: 0;
-  --map-wall: #17120f;
-  --map-wall-lit: #17120f;
-  --map-wall-shaded: #17120f;
-  --map-cover-0: #ffd21f;
-  --map-cover-1: #ffd21f;
-  --map-cover-2: #ffd21f;
-  --map-cover-rib: #17120f;
+  --map-wall-lit: var(--map-wall);
+  --map-wall-shaded: var(--map-wall);
+  --map-cover-warm: var(--map-cover);
+  --map-cover-cold: var(--map-cover);
+  --map-cover-rib: var(--map-edge);
   --map-cover-rim: transparent;
-  --map-vehicle: #ff7a1a;
-  --map-trailer: #ffb27a;
-  --map-trailer-rib: #17120f;
-  --map-glass: #fff;
-  --map-headlight: #fff;
-  --map-taillight: #17120f;
-  --map-outline: #17120f;
+  --map-trailer: #c9bdf5;
+  --map-trailer-rib: var(--map-edge);
+  --map-glass: #fffefa;
+  --map-headlight: #fffefa;
+  --map-taillight: var(--map-edge);
+  --map-outline: var(--map-edge);
   --map-outline-width: 4;
-  --map-water: #7cc4ff;
-  --map-wave: #fff;
-  --map-shore: #17120f;
+  --map-wave: #fffefa;
+  --map-shore: var(--map-edge);
   --map-shore-deep: transparent;
-  --map-threshold: #fff;
-  --map-door: #17a34a;
-  --map-jamb: #17120f;
+  --map-threshold: #fffefa;
+  --map-jamb: var(--map-edge);
   --map-night: 0;
-  --map-lamp: #ffd21f;
   --map-glow: 0;
-  --map-reach: #a87f00;
-  --map-ring: #17120f;
-  --map-label: #17120f;
-  --map-label-halo: #fff;
-  --map-label-weight: 700;
+  --map-reach: #8a6a00;
+  --map-ring: var(--map-edge);
+  --map-label: var(--map-edge);
+  --map-label-halo: #fffefa;
+  --map-label-weight: 900;
   --map-label-font: var(--font-text);
-  --map-foe-body: #d8102a;
-  --map-foe-ink: #fff;
-  --map-player-body: #1257e6;
-  --map-player-ink: #fff;
+  --map-foe-body: var(--foe);
+  --map-foe-ink: var(--on-foe);
 }
 
 .map-frame { position: relative; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -126,8 +98,8 @@
 .map-ground[data-ground='GRASS'] { fill: var(--map-grass); }
 .map-ground[data-ground='METAL'] { fill: var(--map-metal); }
 .map-grain { opacity: var(--map-grain); }
-.map-tint-dark { fill: var(--map-dark); }
-.map-tint-light { fill: var(--map-light); }
+.map-tint-dark { fill: var(--map-tint-dark); }
+.map-tint-light { fill: var(--map-tint-light); }
 .map-joint { stroke: var(--map-joint); stroke-width: 2; fill: none; }
 .map-joint-light { stroke: var(--map-joint-light); stroke-width: 1.5; fill: none; }
 .map-grid { stroke: var(--map-grid); stroke-width: 1; }
@@ -149,9 +121,9 @@
 .map-door { fill: var(--map-door); stroke: var(--map-outline); stroke-width: 2; }
 .map-door-split { stroke: var(--map-wall); stroke-width: 3; }
 .map-jamb { stroke: var(--map-jamb); stroke-width: 6; }
-.map-cover-body { fill: var(--map-cover-0); stroke: var(--map-outline); stroke-width: var(--map-outline-width); }
-.map-cover[data-tone='1'] .map-cover-body { fill: var(--map-cover-1); }
-.map-cover[data-tone='2'] .map-cover-body { fill: var(--map-cover-2); }
+.map-cover-body { fill: var(--map-cover); stroke: var(--map-outline); stroke-width: var(--map-outline-width); }
+.map-cover[data-tone='1'] .map-cover-body { fill: var(--map-cover-warm); }
+.map-cover[data-tone='2'] .map-cover-body { fill: var(--map-cover-cold); }
 .map-cover-rib { stroke: var(--map-cover-rib); stroke-width: 4; fill: none; }
 .map-cover-rim { fill: none; stroke: var(--map-cover-rim); stroke-width: 2.5; }
 .map-vehicle { fill: var(--map-vehicle); stroke: var(--map-outline); stroke-width: var(--map-outline-width); }
@@ -163,23 +135,24 @@
 .map-taillight { fill: var(--map-taillight); }
 
 .map-night { fill: #02090a; opacity: var(--map-night); }
-.map-lamp-stop { stop-color: var(--map-lamp); }
+.map-lamp-stop { stop-color: var(--map-light); }
 .map-glow, .map-beam { opacity: var(--map-glow); mix-blend-mode: screen; }
 .map-reach { fill: none; stroke: var(--map-reach); stroke-width: 3; stroke-dasharray: 4 10; stroke-linecap: round; }
-.map-bulb { fill: var(--map-lamp); stroke: var(--map-outline); stroke-width: 3; }
+.map-bulb { fill: var(--map-light); stroke: var(--map-outline); stroke-width: 3; }
 
 .map-token { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); outline: none; }
 .map-token[role='button'] { cursor: grab; touch-action: none; }
+.map-token[data-dragging='true'] .map-focus-ring { display: none; }
 .map-token[data-dragging='true'] { cursor: grabbing; transition: none; }
 .map-token[data-out='true'] .map-token-face { opacity: 0.5; filter: grayscale(1); }
 .map-token[data-hidden='true'] .map-token-face { opacity: 0.6; }
 .map-token-body { fill: var(--map-foe-body); }
 .map-token-rim { fill: none; stroke: var(--foe); stroke-width: 4; }
-.map-token[data-side='player'] .map-token-body { fill: var(--map-player-body); }
-.map-token[data-side='player'] .map-token-rim { stroke: var(--map-player-body); }
+.map-token[data-side='player'] .map-token-body { fill: var(--player); }
+.map-token[data-side='player'] .map-token-rim { stroke: var(--player); }
 .map-token[data-hidden='true'] .map-token-rim { stroke-dasharray: 7 6; }
 .map-initials { font: var(--map-label-weight) 25px var(--map-label-font); text-anchor: middle; fill: var(--map-foe-ink); }
-.map-token[data-side='player'] .map-initials { fill: var(--map-player-ink); }
+.map-token[data-side='player'] .map-initials { fill: var(--on-player); }
 .map-turn-ring { fill: none; stroke: var(--map-ring); stroke-width: 5; animation: map-turn 2.4s ease-in-out infinite; }
 .map-selected-ring { fill: none; stroke: var(--map-ring); stroke-width: 2.5; stroke-dasharray: 5 5; }
 .map-focus-ring { fill: none; stroke: none; stroke-width: 4; }

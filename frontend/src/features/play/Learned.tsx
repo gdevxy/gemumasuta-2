@@ -1,0 +1,28 @@
+import type { Id } from '@/api/contract'
+import { classes, Icon } from '@/ui'
+import type { Learnable } from './evening'
+
+export const Learned = ({ items, onSet }: { items: Learnable[]; onSet: (secretId: Id, learned: boolean) => void }) => items.length === 0 ? null : (
+  <section>
+    <h2 className="near-title">What they've learned</h2>
+    <ul className="rounded-panel bg-panel px-3 py-1">
+      {items.map(({ secret, here, learned, lastChance }) => (
+        <li key={secret.id} className="border-b border-line last:border-0">
+          <button type="button" aria-pressed={learned} onClick={() => onSet(secret.id, !learned)}
+            className={classes('grid min-h-11 w-full grid-cols-[24px_1fr] gap-3 px-1 py-2.5 text-left leading-snug', learned && 'text-known')}>
+            <span aria-hidden="true" className={classes('mt-px grid size-[22px] place-items-center rounded-[min(var(--round-panel),6px)] border-2',
+              learned ? 'border-known bg-known text-ground' : 'border-mute')}>
+              {learned && <Icon name="check" size={16} />}
+            </span>
+            <span>
+              {secret.text}
+              {here && !learned && <b className={classes('mt-0.5 block text-[15px]', lastChance ? 'text-warn' : 'text-known')}>
+                {lastChance ? 'Only comes out here' : 'Can come out here'}
+              </b>}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </section>
+)

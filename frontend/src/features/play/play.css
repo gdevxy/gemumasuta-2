@@ -1,0 +1,16 @@
+.near-title {
+  margin-bottom: 0.6rem;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: var(--size-title);
+  line-height: 1.05;
+}
+/* Titles stand on the picture where the game keeps it dark, and on a card where the picture is bright. */
+[data-game='paranoia-perfect'] .play-title > * {
+  width: fit-content;
+  padding: 0.35em 0.7em;
+  border-radius: var(--round-panel);
+  background: var(--panel);
+}
+[data-game='paranoia-perfect'] .play-title > * + * { margin-top: 0.4rem; }
+[data-game='paranoia-perfect'] .near-title { width: fit-content; padding: 0.2em 0.7em; border-radius: var(--round-control); background: var(--panel); }

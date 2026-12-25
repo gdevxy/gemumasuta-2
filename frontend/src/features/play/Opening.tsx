@@ -1,0 +1,46 @@
+import { useState } from 'react'
+import type { Id, Scene, Session } from '@/api/contract'
+import { Button, Dialog, SceneArt } from '@/ui'
+
+const Passage = ({ title, text }: { title: string; text: string }) => text.trim() === '' ? null : (
+  <section className="mb-6 rounded-panel bg-panel p-5 sm:p-6">
+    <h2 className="mb-2 font-display text-title">{title}</h2>
+    <p className="text-read whitespace-pre-line">{text}</p>
+  </section>
+)
+
+interface Props { session: Session; started: boolean; onScene: (sceneId: Id) => void; onStartAgain: () => void }
+
+/** What is read before the first scene. */
+export const Opening = ({ session, started, onScene, onStartAgain }: Props) => {
+  const [asking, setAsking] = useState(false)
+  return (
+    <section>
+      <header className="play-title mb-6 pt-[clamp(8px,9vh,90px)]"><h1 className="font-display text-hero">{session.title}</h1></header>
+      <Passage title="Read this first" text={session.recap} />
+      <Passage title="Then begin" text={session.opening} />
+      <h2 className="near-title">{started ? 'Go on in' : 'Where does it start?'}</h2>
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {session.scenes.map((scene: Scene) => (
+          <li key={scene.id}>
+            <button type="button" onClick={() => onScene(scene.id)}
+              className="group relative flex min-h-36 w-full items-end overflow-hidden rounded-panel text-left">
+              <SceneArt mood={scene.mood} pictureId={scene.pictureId} seed={scene.name} />
+              <span className="relative m-2.5 rounded-[min(var(--round-panel),14px)] bg-panel px-3.5 py-2 group-hover:bg-sheet">
+                <b className="block font-display text-heading">{scene.name}</b>{scene.place}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {started && <Button className="mt-8" onClick={() => setAsking(true)}>Play again from the top</Button>}
+      <Dialog open={asking} onClose={() => setAsking(false)} title="Play again from the top?"
+        actions={<>
+          <Button look="go" onClick={() => { setAsking(false); onStartAgain() }}>Start again</Button>
+          <Button onClick={() => setAsking(false)}>Keep this evening</Button>
+        </>}>
+        Everything that happened this evening is forgotten, and a running fight ends. The script and what you kept as true stay.
+      </Dialog>
+    </section>
+  )
+}

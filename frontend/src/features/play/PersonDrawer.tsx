@@ -1,0 +1,101 @@
+import type { FormEvent, ReactNode } from 'react'
+import { useAssistant } from '@/api/assistant'
+import type { Game, Id, Line, Person } from '@/api/contract'
+import { usePersonEditor } from '@/editing'
+import { Busy, Button, Disclosure, Drawer, ErrorNote, Portrait, TextField, useToast } from '@/ui'
+import { Sheet } from './Sheet'
+import type { Replies } from './useReplies'
+import { Spoken } from './Words'
+
+const Lines = ({ title, lines }: { title: string; lines: Line[] }) => lines.length === 0 ? null : (
+  <section className="mt-7">
+    <h3 className="mb-2.5 font-display text-heading">{title}</h3>
+    <div className="grid gap-1.5">
+      {lines.map((line, index) => (
+        <Disclosure key={`${index}${line.topic}`} title={line.topic} className="bg-soft!"><Spoken say={line.say} how={line.how} /></Disclosure>
+      ))}
+    </div>
+  </section>
+)
+
+const Aside = ({ label, children }: { label: string; children: ReactNode }) => (
+  <p className="mt-2"><b>{label}</b> {children}</p>
+)
+
+const Ask = ({ person, replies, onKeep }: { person: Person; replies: Replies; onKeep: (line: Line) => void }) => {
+  const helpless = useAssistant().data?.available === false
+  const thinking = replies.thinking?.personId === person.id ? replies.thinking : null
+  const failed = replies.failed?.personId === person.id ? replies.failed : null
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    void replies.ask(person.id)
+  }
+  if (helpless) return null
+  return (
+    <section aria-label="They ask something else" className="mt-3 grid gap-2">
+      <form onSubmit={submit} className="flex items-start gap-2">
+        <TextField label="They ask something else" hideLabel placeholder="They ask something else" autoComplete="off" className="flex-1"
+          value={replies.typedFor(person.id)} onChange={(text) => replies.type(person.id, text)} />
+        <Button type="submit" look="go">Answer</Button>
+      </form>
+      {thinking && <Busy what={`${person.name} is thinking`} startedAt={thinking.startedAt} onStop={replies.stop} />}
+      {failed && <ErrorNote error={failed.error} title="No answer this time" onRetry={() => void replies.ask(person.id)} />}
+      {replies.linesOf(person.id).map((line, index) => (
+        <article key={index} className="animate-[rise_.3s] rounded-panel border-t-4 border-known bg-soft px-4.5 py-4">
+          <h4 className="font-bold">{line.topic}</h4>
+          <Spoken say={line.say} how={line.how} />
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <Button look="go" onClick={() => onKeep(line)}>They said it</Button>
+            <Button onClick={() => replies.drop(person.id, line)}>Not this</Button>
+          </div>
+        </article>
+      ))}
+    </section>
+  )
+}
+
+const Cover = ({ person }: { person: Person }) => (
+  <div className="relative">
+    <Portrait person={person} className="h-[clamp(220px,40dvh,380px)] w-full" />
+    <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-sheet via-sheet/85 to-transparent px-5 pt-20 sm:px-7">
+      <p aria-hidden="true" className="font-display text-[clamp(36px,8vw,56px)] in-data-[game=paranoia-perfect]:text-[clamp(28px,6vw,42px)]">{person.name}</p>
+      <p>{person.role}</p>
+    </div>
+  </div>
+)
+
+const Contents = ({ person: known, campaignId, game, replies }: Omit<Props, 'onClose' | 'person'> & { person: Person }) => {
+  const editor = usePersonEditor(campaignId, known)
+  const toast = useToast()
+  const person = editor.value
+  const keep = (line: Line) => {
+    editor.change((current) => ({ ask: [line, ...current.ask] }))
+    replies.drop(person.id, line)
+    toast('Remembered as something they say')
+  }
+  return (
+    <>
+      {person.look && <p className="text-read">{person.look}</p>}
+      {person.voice && <p className="mt-2 text-known">{person.voice}</p>}
+      {person.hello && <p className="mt-4 font-display text-quote">"{person.hello}"</p>}
+      <Lines title="If they ask about" lines={person.ask} />
+      <Ask person={person} replies={replies} onKeep={keep} />
+      <Lines title="If it gets serious" lines={person.push} />
+      {person.never && <p className="mt-6 text-warn"><b>Never says:</b> {person.never}</p>}
+      <div className="mt-6 rounded-panel bg-soft px-4.5 pt-2.5 pb-4">
+        {person.wants && <Aside label="Wants:">{person.wants}</Aside>}
+        {person.fears && <Aside label="Fears:">{person.fears}</Aside>}
+      </div>
+      <Sheet game={game} person={person} />
+    </>
+  )
+}
+
+interface Props { person: Person | undefined; campaignId: Id; game: Game; replies: Replies; onClose: () => void }
+
+/** Everything a person says, and their numbers, beside whatever is on screen. */
+export const PersonDrawer = ({ person, onClose, ...rest }: Props) => (
+  <Drawer open={person !== undefined} onClose={onClose} title={person?.name ?? ''} cover={person && <Cover person={person} />}>
+    {person && <Contents key={person.id} person={person} {...rest} />}
+  </Drawer>
+)

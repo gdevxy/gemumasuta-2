@@ -1,0 +1,27 @@
+import type { Battle, Combatant } from '@/api/contract'
+import { damaging, levelAfterPress, nextInOrder } from './battle'
+
+const fighter = (id: string, out = false): Combatant => ({
+  id, name: id, personId: null, x: 0, y: 0, hidden: false, initiative: null, profile: null, attacks: [], damage: {}, out, condition: 'UNHURT',
+})
+const battle = (turnOf: string | null, ...combatants: Combatant[]): Battle => ({
+  id: 'b', eveningId: 'e', sceneId: 's', tableCode: 'c', round: 1, turnOf, map: { width: 1, height: 1, ground: 'TILE', pieces: [] }, combatants,
+})
+
+it('gives the turn to the next one still standing, and starts over at the end', () => {
+  expect(nextInOrder(battle(null, fighter('a'), fighter('b')))).toBe('a')
+  expect(nextInOrder(battle('a', fighter('a'), fighter('b', true), fighter('c')))).toBe('c')
+  expect(nextInOrder(battle('c', fighter('a'), fighter('c')))).toBe('a')
+  expect(nextInOrder(battle('a', fighter('a', true)))).toBeNull()
+})
+
+it('takes the last damage step back when it is pressed again', () => {
+  expect(levelAfterPress(0, 3)).toBe(3)
+  expect(levelAfterPress(3, 3)).toBe(2)
+  expect(levelAfterPress(3, 1)).toBe(1)
+})
+
+it('changes one track of one combatant', () => {
+  const hurt = damaging('a', 'stun', 2)(battle(null, { ...fighter('a'), damage: { physical: 1 } }, fighter('b')))
+  expect(hurt.combatants.map(({ damage }) => damage)).toEqual([{ physical: 1, stun: 2 }, {}])
+})
