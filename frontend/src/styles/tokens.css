@@ -1,18 +1,107 @@
-@import '@fontsource-variable/sofia-sans';
-@import '@fontsource/sofia-sans-extra-condensed/800.css';
-
 /* Names describe a role, so each game can answer with its own look through data-game on a wrapper. */
-:root, [data-game='shadowrun-6e'] {
+:root,
+[data-game='shadowrun-6e'] {
+  color-scheme: dark;
   --ink: #f1f4ee;
   --mute: #b3c3bc;
   --ground: #081312;
   --panel: rgb(8 19 18 / 0.84);
+  --sheet: #0b1716;
   --line: rgb(200 228 216 / 0.18);
+  --soft: rgb(200 228 216 / 0.13);
+  --soft-strong: rgb(200 228 216 / 0.24);
+  --field: rgb(3 10 9 / 0.66);
   --accent: #ff5a3c;
+  --accent-strong: #ff7960;
   --on-accent: #1c0602;
   --known: #94efd0;
+  --warn: #ff9b86;
   --player: #94efd0;
+  --on-player: #06231b;
   --foe: #ff5a3c;
-  --font-display: 'Sofia Sans Extra Condensed', sans-serif;
-  --font-text: 'Sofia Sans Variable', sans-serif;
+  --on-foe: #1c0602;
+  --focus: #94efd0;
+  --veil: rgb(3 9 8 / 0.82);
+  --font-display: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+  --font-text: 'Sofia Sans Variable', system-ui, sans-serif;
+  --display-weight: 800;
+  --display-leading: 0.98;
+  --size-hero: clamp(50px, 6.6vw, 104px);
+  --size-title: clamp(32px, 3vw, 44px);
+  --size-heading: 28px;
+  --size-read: clamp(21px, 1.85vw, 27px);
+  --size-quote: clamp(28px, 3vw, 36px);
+  --round-control: 0px;
+  --round-panel: 0px;
+  --round-token: 999px;
+
+  --map-edge: #0a1213;
+  --map-grid: rgb(216 235 226 / 0.09);
+  --map-concrete: #2b3736;
+  --map-asphalt: #262f2f;
+  --map-tile: #3a4c4b;
+  --map-wood: #46372b;
+  --map-grass: #263d2c;
+  --map-metal: #35414a;
+  --map-wall: #16211f;
+  --map-wall-edge: #050a0a;
+  --map-cover: #61756f;
+  --map-cover-edge: #dfeee6;
+  --map-vehicle: #a34b38;
+  --map-door: #e8c46a;
+  --map-water: #12414a;
+  --map-light: #ffb36b;
+}
+
+[data-game='paranoia-perfect'] {
+  color-scheme: light;
+  --ink: #1b1240;
+  --mute: #554c74;
+  --ground: #ffd23d;
+  --panel: #fffefa;
+  --sheet: #fffefa;
+  --line: rgb(27 18 64 / 0.2);
+  --soft: #ece6fb;
+  --soft-strong: #d9cff6;
+  --field: #f4f0fd;
+  --accent: #d81f34;
+  --accent-strong: #b8142a;
+  --on-accent: #ffffff;
+  --known: #0a7544;
+  --warn: #b5121f;
+  --player: #1760d6;
+  --on-player: #ffffff;
+  --foe: #d81f34;
+  --on-foe: #ffffff;
+  --focus: #1760d6;
+  --veil: rgb(27 18 64 / 0.72);
+  --font-display: 'M PLUS Rounded 1c', 'Arial Rounded MT Bold', sans-serif;
+  --font-text: 'M PLUS Rounded 1c', 'Arial Rounded MT Bold', sans-serif;
+  --display-weight: 900;
+  --display-leading: 1.08;
+  --size-hero: clamp(36px, 5vw, 76px);
+  --size-title: clamp(25px, 2.3vw, 34px);
+  --size-heading: 21px;
+  --size-read: clamp(19px, 1.6vw, 23px);
+  --size-quote: clamp(23px, 2.4vw, 29px);
+  --round-control: 999px;
+  --round-panel: 22px;
+  --round-token: 999px;
+
+  --map-edge: #1b1240;
+  --map-grid: rgb(27 18 64 / 0.12);
+  --map-concrete: #ece9f2;
+  --map-asphalt: #cfcadd;
+  --map-tile: #e2f4ee;
+  --map-wood: #f7dcb0;
+  --map-grass: #c5ebbd;
+  --map-metal: #d3e3f2;
+  --map-wall: #362a69;
+  --map-wall-edge: #1b1240;
+  --map-cover: #ff9a3d;
+  --map-cover-edge: #1b1240;
+  --map-vehicle: #6d4fd0;
+  --map-door: #ffd23d;
+  --map-water: #58b7ff;
+  --map-light: #ffe063;
 }
