@@ -22,7 +22,7 @@ final class ScriptViews {
 
 	static SceneView of(Scene scene, Cast cast) {
 		var text = cast.onlyKnown(scene.text());
-		return new SceneView(scene.id(), text.name(), text.place(), text.mood(), null, text.readAloud(), text.lookCloser(),
+		return new SceneView(scene.id(), text.name(), text.place(), text.mood(), null, text.readAloud(), text.lookCloser(), text.notes(),
 				text.people(), text.secrets(), text.moments(), of(text.fight()), scene.version());
 	}
 

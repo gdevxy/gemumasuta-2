@@ -143,7 +143,7 @@ public class ScriptService implements Scripts {
 		if (draft == null) {
 			throw new InvalidInputException("One scene is empty.");
 		}
-		return SceneText.written(draft.name(), draft.place(), draft.mood(), draft.readAloud(), draft.lookCloser(), draft.people(),
+		return SceneText.written(draft.name(), draft.place(), draft.mood(), draft.readAloud(), draft.lookCloser(), draft.notes(), draft.people(),
 				draft.secrets(), draft.moments(), fightOf(draft.fight()));
 	}
 

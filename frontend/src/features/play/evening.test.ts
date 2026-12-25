@@ -2,7 +2,7 @@ import type { Evening, Scene } from '@/api/contract'
 import { enteringScene, learnables, learning, minutesToRead, nextMoment, readInScene, readingUpTo } from './evening'
 
 const scene = (id: string, secrets: string[] = []): Scene => ({
-  id, name: id, place: '', mood: 'STREET', readAloud: ['One.', 'Two.'], lookCloser: [], people: [], secrets, moments: [],
+  id, name: id, place: '', mood: 'STREET', readAloud: ['One.', 'Two.'], lookCloser: [], notes: [], people: [], secrets, moments: [],
   fight: null, pictureId: null, version: 0,
 })
 const evening: Evening = {

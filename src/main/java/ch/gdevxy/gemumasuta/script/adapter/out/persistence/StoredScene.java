@@ -7,19 +7,27 @@ import ch.gdevxy.gemumasuta.script.domain.SceneText;
 import java.util.List;
 import java.util.UUID;
 
-record StoredScene(String name, String place, Mood mood, List<String> readAloud, List<StoredDetail> lookCloser,
+record StoredScene(String name, String place, Mood mood, List<String> readAloud, List<StoredDetail> lookCloser, List<StoredDetail> notes,
 		List<UUID> people, List<UUID> secrets, List<String> moments, StoredFight fight) {
 
 	static StoredScene of(SceneText text) {
 		return new StoredScene(text.name(), text.place(), text.mood(), text.readAloud(),
-				text.lookCloser().stream().map(detail -> new StoredDetail(detail.what(), detail.text())).toList(), text.people(),
+				stored(text.lookCloser()), stored(text.notes()), text.people(),
 				text.secrets(), text.moments(), text.fight() == null ? null : StoredFight.of(text.fight()));
 	}
 
 	SceneText toText() {
 		return new SceneText(name, place, mood, Missing.toList(readAloud),
-				Missing.toList(lookCloser, detail -> new Detail(detail.what, detail.text)),
+				details(lookCloser), details(notes),
 				Missing.toList(people), Missing.toList(secrets), Missing.toList(moments), fight == null ? null : fight.toFight());
+	}
+
+	private static List<StoredDetail> stored(List<Detail> details) {
+		return details.stream().map(detail -> new StoredDetail(detail.what(), detail.text())).toList();
+	}
+
+	private static List<Detail> details(List<StoredDetail> stored) {
+		return Missing.toList(stored, detail -> new Detail(detail.what, detail.text));
 	}
 
 	record StoredDetail(String what, String text) {

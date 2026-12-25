@@ -48,6 +48,7 @@ public final class StoryCheck {
 	private void person(Person person) {
 		words(person.id(), person.name(), person.role(), person.wants(), person.fears(), person.look(), person.voice(),
 				person.hello(), person.never());
+		person.skills().forEach(skill -> words(person.id(), skill.name(), skill.level()));
 		lines(person, "ask", person.ask());
 		lines(person, "push", person.push());
 	}
@@ -77,6 +78,7 @@ public final class StoryCheck {
 		some(scene.name(), "moments", scene.moments());
 		scene.readAloud().forEach(paragraph -> words(scene.name(), paragraph));
 		scene.lookCloser().forEach(detail -> words(scene.name(), detail.what(), detail.text()));
+		scene.notes().forEach(note -> words(scene.name(), note.what(), note.text()));
 		scene.moments().forEach(moment -> words(scene.name(), moment));
 		known(scene, "person", scene.people(), story.campaign().people().stream().map(Person::id).toList());
 		known(scene, "secret", scene.secrets(), story.campaign().secrets().stream().map(Secret::id).toList());

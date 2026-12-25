@@ -10,7 +10,7 @@ public record SessionView(SessionId id, CampaignId campaignId, int number, Strin
 
 	/** @param mood one of the {@link Mood} values, which picks a backdrop until a picture is painted */
 	public record SceneView(UUID id, String name, String place, Mood mood, UUID pictureId, List<String> readAloud,
-			List<Detail> lookCloser, List<UUID> people, List<UUID> secrets, List<String> moments, FightView fight,
+			List<Detail> lookCloser, List<Detail> notes, List<UUID> people, List<UUID> secrets, List<String> moments, FightView fight,
 			long version) {
 	}
 

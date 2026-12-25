@@ -40,7 +40,7 @@ public final class Answers {
 	}
 
 	public record Person(String name, String role, boolean group, String wants, String fears, String look, String voice, String hello,
-			List<Line> ask, List<Line> push, String never, List<SheetValue> sheet, List<Attack> attacks, String gear) {
+			List<Line> ask, List<Line> push, String never, List<SheetValue> sheet, List<Skill> skills, List<Attack> attacks, String gear) {
 	}
 
 	public record Line(String topic, String say, String how) {
@@ -49,10 +49,13 @@ public final class Answers {
 	public record SheetValue(String key, String value) {
 	}
 
+	public record Skill(String name, String level) {
+	}
+
 	public record Attack(String name, String effect) {
 	}
 
-	public record Scene(String name, String place, Mood mood, List<String> readAloud, List<Detail> lookCloser, List<String> people,
+	public record Scene(String name, String place, Mood mood, List<String> readAloud, List<Detail> lookCloser, List<Detail> notes, List<String> people,
 			List<String> secrets, List<String> moments, List<Fight> fight) {
 	}
 

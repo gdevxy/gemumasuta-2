@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.UUID;
 
 record StoredPerson(String name, String role, Boolean group, String wants, String fears, String look, String voice,
-		String hello, List<Line> ask, List<Line> push, String never, Map<String, String> sheet, List<Attack> attacks,
+		String hello, List<Line> ask, List<Line> push, String never, Map<String, String> sheet, List<Skill> skills, List<Attack> attacks,
 		String gear, UUID portrait) {
 
 	StoredPerson {
@@ -24,6 +24,7 @@ record StoredPerson(String name, String role, Boolean group, String wants, Strin
 		push = Missing.asEmpty(push);
 		never = Missing.asEmpty(never);
 		sheet = sheet == null ? Map.of() : sheet;
+		skills = Missing.asEmpty(skills);
 		attacks = Missing.asEmpty(attacks);
 		gear = Missing.asEmpty(gear);
 	}
@@ -45,6 +46,14 @@ record StoredPerson(String name, String role, Boolean group, String wants, Strin
 		}
 	}
 
+	record Skill(String name, String level) {
+
+		Skill {
+			name = Missing.asEmpty(name);
+			level = Missing.asEmpty(level);
+		}
+	}
+
 	record Attack(String name, String effect) {
 
 		Attack {
@@ -58,6 +67,7 @@ record StoredPerson(String name, String role, Boolean group, String wants, Strin
 		return new StoredPerson(profile.name(), profile.role(), profile.group(), profile.wants(), profile.fears(),
 				profile.look(), profile.voice(), profile.hello(), Line.of(profile.ask()), Line.of(profile.push()),
 				profile.never(), profile.sheet(),
+				profile.skills().stream().map(skill -> new Skill(skill.name(), skill.level())).toList(),
 				profile.attacks().stream().map(attack -> new Attack(attack.name(), attack.effect())).toList(),
 				profile.gear(), person.portrait());
 	}
@@ -65,6 +75,7 @@ record StoredPerson(String name, String role, Boolean group, String wants, Strin
 	Person toPerson(UUID id, long version) {
 		var profile = new Profile(name, role, group, wants, fears, look, voice, hello, Line.toLines(ask),
 				Line.toLines(push), never, sheet,
+				skills.stream().map(skill -> new WorldView.Skill(skill.name, skill.level)).toList(),
 				attacks.stream().map(attack -> new WorldView.Attack(attack.name, attack.effect)).toList(), gear);
 		return new Person(id, profile, portrait, version);
 	}

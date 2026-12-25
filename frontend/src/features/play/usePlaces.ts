@@ -6,7 +6,7 @@ import { useAddScene } from '@/api/script'
 import { useToast } from '@/ui'
 
 const emptyPlace = (name: string, mood: Mood): SceneDraft => ({
-  name, place: '', mood, readAloud: [''], lookCloser: [], people: [], secrets: [], moments: [], fight: null,
+  name, place: '', mood, readAloud: [''], lookCloser: [], notes: [], people: [], secrets: [], moments: [], fight: null,
 })
 
 /** Places nobody prepared. `onReady` is told where the GM was when they asked. */

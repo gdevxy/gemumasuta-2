@@ -58,6 +58,12 @@ export const Sheet = ({ game, person }: { game: Game; person: Person }) => {
       <Facts facts={[...(profile.data ? factsOfProfile(profile.data) : []), ...factsOfAttacks(person.attacks)]} />
       <h3 className="mt-8 font-display text-heading">Sheet</h3>
       {game.sheet.map((section) => <Section key={section.label} section={section} sheet={person.sheet} />)}
+      {person.skills.length > 0 && (
+        <section className="mt-5">
+          <h4 className="font-bold text-mute">Skills</h4>
+          <Facts facts={person.skills.map(({ name, level }) => ({ label: name, value: level }))} />
+        </section>
+      )}
       {person.gear && <Facts facts={[{ label: 'Carries', value: person.gear }]} />}
       {!game.checkedAgainstRulebook && <p className="mt-4 text-[15px] text-mute">These numbers were not checked against the rulebook. When in doubt, trust the book.</p>}
     </section>

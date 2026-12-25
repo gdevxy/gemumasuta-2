@@ -15,11 +15,15 @@ public record WorldView(CampaignView campaign, List<PersonView> people, List<Sec
 	/** @param group true for a kind of person met several at a time, such as a guard */
 	public record PersonView(UUID id, String name, String role, boolean group, String wants, String fears, String look,
 			String voice, String hello, List<Line> ask, List<Line> push, String never, Map<String, String> sheet,
-			List<Attack> attacks, String gear, UUID portraitId, long version) {
+			List<Skill> skills, List<Attack> attacks, String gear, UUID portraitId, long version) {
 	}
 
 	/** Exact words for a topic, and how to say them. */
 	public record Line(String topic, String say, String how) {
+	}
+
+	/** @param level in the notation of the game, such as "13" or "9, 11 in crowds" */
+	public record Skill(String name, String level) {
 	}
 
 	public record Attack(String name, String effect) {

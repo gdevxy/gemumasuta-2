@@ -9,6 +9,7 @@ import ch.gdevxy.gemumasuta.script.Mood;
 import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.world.WorldView.Attack;
 import ch.gdevxy.gemumasuta.world.WorldView.Line;
+import ch.gdevxy.gemumasuta.world.WorldView.Skill;
 import java.util.List;
 import java.util.Map;
 
@@ -29,7 +30,7 @@ public record Story(String key, GameKey game, String line, Campaign campaign, Se
 
 	public record Person(String id, String name, String role, boolean group, String wants, String fears, String look,
 			String voice, String hello, List<Line> ask, List<Line> push, String never, Map<String, String> sheet,
-			List<Attack> attacks, String gear) {
+			List<Skill> skills, List<Attack> attacks, String gear) {
 	}
 
 	public record Secret(String id, String text) {
@@ -38,7 +39,7 @@ public record Story(String key, GameKey game, String line, Campaign campaign, Se
 	public record Session(String title, String recap, String opening, List<Hour> timeline, List<Scene> scenes) {
 	}
 
-	public record Scene(String name, String place, Mood mood, List<String> readAloud, List<Detail> lookCloser,
+	public record Scene(String name, String place, Mood mood, List<String> readAloud, List<Detail> lookCloser, List<Detail> notes,
 			List<String> people, List<String> secrets, List<String> moments, Fight fight) {
 	}
 

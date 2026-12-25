@@ -6,6 +6,7 @@ import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.world.WorldView.Attack;
 import ch.gdevxy.gemumasuta.world.WorldView.Line;
 import ch.gdevxy.gemumasuta.world.WorldView.Origin;
+import ch.gdevxy.gemumasuta.world.WorldView.Skill;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -23,7 +24,7 @@ class StoredWorldTest {
 			 "look": "Grey coat", "voice": "Low", "hello": "You again.",
 			 "ask": [{"topic": "The job", "say": "Ask somebody else.", "how": "Not looking up"}],
 			 "push": [{"topic": "Threats", "say": "Put it away.", "how": "Kindly"}], "never": "That she knew",
-			 "sheet": {"body": "4"}, "attacks": [{"name": "Bottle", "effect": "3 stun"}], "gear": "Keys",
+			 "sheet": {"body": "4"}, "skills": [{"name": "Athletics", "level": "9"}], "attacks": [{"name": "Bottle", "effect": "3 stun"}], "gear": "Keys",
 			 "portrait": "0d9d6a5e-52b5-4c67-9b43-2f5f7d1f6a01"}""";
 
 	@Autowired
@@ -55,6 +56,7 @@ class StoredWorldTest {
 			assertThat(marta.ask()).containsExactly(new Line("The job", "Ask somebody else.", "Not looking up"));
 			assertThat(marta.push()).containsExactly(new Line("Threats", "Put it away.", "Kindly"));
 			assertThat(marta.sheet()).isEqualTo(Map.of("body", "4"));
+			assertThat(marta.skills()).containsExactly(new Skill("Athletics", "9"));
 			assertThat(marta.attacks()).containsExactly(new Attack("Bottle", "3 stun"));
 			assertThat(marta.portraitId()).hasToString("0d9d6a5e-52b5-4c67-9b43-2f5f7d1f6a01");
 		});
@@ -85,6 +87,7 @@ class StoredWorldTest {
 		assertThat(world.people().getLast()).satisfies(bo -> {
 			assertThat(bo.ask()).containsExactly(new Line("", "No.", ""));
 			assertThat(bo.push()).isEmpty();
+			assertThat(bo.skills()).isEmpty();
 			assertThat(bo.attacks()).containsExactly(new Attack("", ""));
 		});
 		assertThat(world.secrets()).extracting("text").containsExactly("");

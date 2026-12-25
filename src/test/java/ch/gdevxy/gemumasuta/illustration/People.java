@@ -50,7 +50,7 @@ public final class People {
 
 	private static PersonView person(String role, String look, String voice, Map<String, String> sheet, UUID portrait) {
 		return new PersonView(UUID.randomUUID(), "Maro Venn", role, false, "To sell the manifest", "That his daughter finds out", look, voice,
-				"", List.of(), List.of(), "He never says who pays him", sheet, List.of(), "", portrait, 1);
+				"", List.of(), List.of(), "He never says who pays him", sheet, List.of(), List.of(), "", portrait, 1);
 	}
 
 	private static GameSystem game(GameKey key, SheetField choice, String painting) {

@@ -24,7 +24,7 @@ final class Views {
 		var profile = person.profile();
 		return new PersonView(person.id(), profile.name(), profile.role(), profile.group(), profile.wants(),
 				profile.fears(), profile.look(), profile.voice(), profile.hello(), profile.ask(), profile.push(),
-				profile.never(), profile.sheet(), profile.attacks(), profile.gear(), person.portrait(), person.version());
+				profile.never(), profile.sheet(), profile.skills(), profile.attacks(), profile.gear(), person.portrait(), person.version());
 	}
 
 	static SecretView of(Secret secret) {

@@ -40,6 +40,8 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 @ExtendWith(OutputCaptureExtension.class)
 class GeminiPortraitPainterTest {
 
+	private static final int PORT_NOBODY_LISTENS_ON = 1;
+
 	@ParameterizedTest
 	@ValueSource(strings = {"", " ", "not-configured"})
 	void without_a_key_there_is_no_painter(String key) {
@@ -90,13 +92,8 @@ class GeminiPortraitPainterTest {
 	}
 
 	@Test
-	void a_provider_that_cannot_be_reached_is_free() throws Exception {
-		int unused;
-		try (var closed = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
-			unused = closed.getLocalPort();
-		}
-
-		assertThatThrownBy(() -> paintWith(modelAt(unused), Duration.ofSeconds(20)))
+	void a_provider_that_cannot_be_reached_is_free() {
+		assertThatThrownBy(() -> paintWith(modelAt(PORT_NOBODY_LISTENS_ON), Duration.ofSeconds(20)))
 				.isInstanceOfSatisfying(PaintingFailedException.class, failure -> assertThat(failure.isFree()).isTrue());
 	}
 

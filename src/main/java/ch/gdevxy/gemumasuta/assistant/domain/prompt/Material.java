@@ -78,6 +78,7 @@ final class Material {
 				+ lines("If asked about", person.ask()) + lines("When it gets serious:", person.push()));
 		dossier.add(near ? Weight.ESSENTIAL : Weight.DETAIL_ELSEWHERE, told("Carries", person.gear())
 				+ told("Sheet", person.sheet().entrySet().stream().map(value -> value.getKey() + " " + value.getValue()).collect(Collectors.joining(", ")))
+				+ told("Skills", person.skills().stream().map(skill -> skill.name() + " " + skill.level()).collect(Collectors.joining(", ")))
 				+ told("Attacks", person.attacks().stream().map(attack -> attack.name() + " " + attack.effect()).collect(Collectors.joining(", "))));
 	}
 
@@ -102,6 +103,8 @@ final class Material {
 				+ "\n" + told("People", handles(scene.people())) + told("Can come out here", handles(scene.secrets())));
 		dossier.add(near ? Weight.ESSENTIAL : Weight.TEXT_ELSEWHERE, readAloud(scene)
 				+ scene.lookCloser().stream().map(detail -> "If they look at " + safe(detail.what()) + ": " + safe(detail.text()) + "\n")
+						.collect(Collectors.joining())
+				+ scene.notes().stream().map(note -> "Only the game master knows, " + safe(note.what()) + ": " + safe(note.text()) + "\n")
 						.collect(Collectors.joining()));
 		dossier.add(near ? Weight.ESSENTIAL : Weight.DETAIL_ELSEWHERE, scene.moments().stream().map(moment -> "Small event: " + safe(moment) + "\n")
 				.collect(Collectors.joining()) + (scene.fight() == null ? "" : fight(scene.fight())));

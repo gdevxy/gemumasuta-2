@@ -72,6 +72,16 @@ function ScenePreview({ scene }: { scene: SceneDraft }) {
           ))}
         </dl>
       )}
+      {scene.notes.length > 0 && (
+        <section className="grid gap-3">
+          <h4 className="font-display text-heading">Your notes</h4>
+          {scene.notes.map(({ what, text }) => (
+            <p key={what}>
+              <b>{what}</b> {text}
+            </p>
+          ))}
+        </section>
+      )}
       {people.length > 0 && <p>With {people.join(', ')}.</p>}
       {secrets.length > 0 && <p>Can come out here: {secrets.join('. ')}.</p>}
       {scene.fight && <p className="font-bold text-warn">Comes with a fight: {scene.fight.name}</p>}

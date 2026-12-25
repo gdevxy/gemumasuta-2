@@ -69,6 +69,7 @@ export const harmonFiles: World = {
         armor: '0',
         initiativeDice: '1',
       },
+      skills: [],
       attacks: [],
       gear: "Commlink, credstick, a child's drawing of a tower",
       portraitId: null,
@@ -127,6 +128,7 @@ export const harmonFiles: World = {
         armor: '1',
         initiativeDice: '1',
       },
+      skills: [{ name: 'Engineering', level: '11' }],
       attacks: [{ name: 'Stun baton', effect: '6 dice, 5S' }],
       gear: 'Stun baton, a radio he hates, a locker key',
       portraitId: null,
@@ -185,6 +187,7 @@ export const harmonFiles: World = {
         armor: '0',
         initiativeDice: '1',
       },
+      skills: [],
       attacks: [],
       gear: 'Medkit, a keycard to every door',
       portraitId: null,
@@ -243,6 +246,7 @@ export const harmonFiles: World = {
         armor: '2',
         initiativeDice: '1',
       },
+      skills: [],
       attacks: [{ name: 'Light pistol', effect: '7 dice, 2P' }],
       gear: 'Control rig, light pistol, lucky gloves',
       portraitId: null,
@@ -296,6 +300,7 @@ export const harmonFiles: World = {
         armor: '2',
         initiativeDice: '1',
       },
+      skills: [],
       attacks: [{ name: 'Shotgun', effect: '8 dice, 4P' }],
       gear: 'Shotgun, a photograph of two young men',
       portraitId: null,
@@ -344,6 +349,7 @@ export const harmonFiles: World = {
         armor: '0',
         initiativeDice: '1',
       },
+      skills: [],
       attacks: [],
       gear: 'A dock tag, wired to his wrist',
       portraitId: null,
@@ -381,6 +387,7 @@ export const harmonFiles: World = {
         armor: '3',
         initiativeDice: '1',
       },
+      skills: [],
       attacks: [{ name: 'Heavy pistol', effect: '7 dice, 3P' }, { name: 'Baton', effect: '6 dice, 3S' }],
       gear: 'Heavy pistol, baton, armour jacket',
       portraitId: null,
@@ -418,6 +425,7 @@ export const harmonFiles: World = {
         armor: '1',
         initiativeDice: '1',
       },
+      skills: [],
       attacks: [{ name: 'Rented pistol', effect: '5 dice, 3P' }],
       gear: 'Rented pistol, a thermos, a list of names',
       portraitId: null,
@@ -470,6 +478,7 @@ export const berthNine: Session = {
         'She looks at each of you in turn, as if she were counting. Then she slides a credstick to the middle of the table, and keeps one finger on it.',
         '"It\'s a truck," she says. "It leaves at four. I would like it to leave with you."',
       ],
+      notes: [],
       lookCloser: [
         {
           what: 'Her hands',
@@ -505,6 +514,7 @@ export const berthNine: Session = {
         "There's a truck in bay two. White, clean, engine ticking as it cools. No company name. Just a small sticker of a fish, a bit crooked, as if someone had been told to put it there.",
         "And there's a man on the steps, under the only dry square metre in the whole yard. An ork, enormous, with reading glasses on a cord. He's eating soup. He sees you, and very carefully puts the lid back on.",
       ],
+      notes: [],
       lookCloser: [
         {
           what: 'The power cables',
@@ -540,6 +550,7 @@ export const berthNine: Session = {
         'Three guards stand around a heater in the middle of the floor. They have the look of people who have been told to be alert, and were, for about ten minutes. One of them is doing a crossword.',
         '"Seven letters," he says. "Something you can\'t take back."',
       ],
+      notes: [{ what: 'The side door', text: 'Hard to open quietly. If they fail, Sarge looks up.\nThe key is on Tolliver.' }],
       lookCloser: [
         {
           what: 'The crates',
@@ -623,6 +634,7 @@ export const berthNine: Session = {
         "There's a man in it.",
         "He's standing. His eyes are closed. Frost has grown in his beard. And around his wrist, on a twist of wire, someone has hung an ordinary dock tag, the kind you'd put on a crate. It says: this way up.",
       ],
+      notes: [],
       lookCloser: [
         {
           what: 'The tag',
@@ -659,6 +671,7 @@ export const berthNine: Session = {
         "The one in the middle is a woman of about sixty, with short grey hair. She's holding a hunting shotgun the way you'd hold an umbrella. She walks into your headlights and raises her free hand, politely, like someone stopping traffic for children.",
         '"Engine off, please," she says.',
       ],
+      notes: [],
       lookCloser: [
         {
           what: 'Their guns',
@@ -733,6 +746,7 @@ export const berthNine: Session = {
         "Ines doesn't run to him. She stands where she is, with her good coat buttoned up wrong, holding a folded piece of paper in both hands.",
         "The man opens his eyes. He looks at the ceiling. He looks at you. Then he looks at her, for a long time, the way you'd look at a word you used to know.",
       ],
+      notes: [],
       lookCloser: [
         {
           what: 'The drawing',
@@ -769,6 +783,7 @@ export const tolliversFlat: SceneDraft = {
     "Inside, it's one room, and very tidy. A bed made like a soldier's. A kettle. And on every windowsill, on the table, on top of the wardrobe, flowerpots. Dozens of them. All of them full of earth, and nothing growing in any of them.",
     "On the wall there's a calendar with eleven days left on it.",
   ],
+  notes: [],
   lookCloser: [
     { what: 'The flowerpots', text: "You push a finger into the earth. It's damp. He waters them." },
     { what: 'The calendar', text: 'The last day has a word in it, in capitals. "GARDEN."' },
@@ -828,6 +843,7 @@ export const theNinthFloor: NewSession = {
       place: '',
       mood: 'STREET',
       readAloud: ['A church hall, eleven chairs, bad coffee. Someone in the circle works for Meridian.'],
+      notes: [],
       lookCloser: [],
       people: [],
       secrets: [],
@@ -839,6 +855,7 @@ export const theNinthFloor: NewSession = {
       place: '',
       mood: 'STREET',
       readAloud: ['A hole with a fence around it, and one lift that still answers when you press the button.'],
+      notes: [],
       lookCloser: [],
       people: [],
       secrets: [],
@@ -850,6 +867,7 @@ export const theNinthFloor: NewSession = {
       place: '',
       mood: 'STREET',
       readAloud: ["She's been hiding in the one place nobody looks: another hospital."],
+      notes: [],
       lookCloser: [],
       people: [],
       secrets: [],

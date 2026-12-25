@@ -25,6 +25,7 @@ import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.world.WorldView;
 import ch.gdevxy.gemumasuta.world.WorldView.Attack;
 import ch.gdevxy.gemumasuta.world.WorldView.Line;
+import ch.gdevxy.gemumasuta.world.WorldView.Skill;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -57,6 +58,8 @@ public final class Repair {
 				Clean.text(raw.wants(), Clean.SHORT), Clean.text(raw.fears(), Clean.SHORT), Clean.text(raw.look(), Clean.LONG),
 				Clean.text(raw.voice(), Clean.LONG), Clean.spoken(needed(raw.hello(), Clean.LONG), Clean.LONG), lines(raw.ask()), lines(raw.push()),
 				Clean.text(raw.never(), Clean.SHORT), sheets.repair(raw.sheet()),
+				Clean.list(raw.skills(), 12, skill -> isBlank(skill.name()) || isBlank(skill.level()) ? null
+						: new Skill(Clean.text(skill.name(), Clean.NAME), Clean.text(skill.level(), Clean.NAME))),
 				Clean.list(raw.attacks(), 6, attack -> isBlank(attack.name()) ? null
 						: new Attack(Clean.text(attack.name(), Clean.NAME), Clean.text(attack.effect(), Clean.SHORT))),
 				Clean.text(raw.gear(), Clean.SHORT));
@@ -77,7 +80,7 @@ public final class Repair {
 	/** What the plan decided stands, because other scenes were written relying on it. */
 	public NewScene scene(Answers.Scene raw, ScenePlan plan) {
 		NewScene scene = scene(raw, plan.people(), plan.secrets(), plan.hasFight());
-		return new NewScene(plan.name(), plan.place(), plan.mood(), scene.readAloud(), scene.lookCloser(), scene.people(),
+		return new NewScene(plan.name(), plan.place(), plan.mood(), scene.readAloud(), scene.lookCloser(), scene.notes(), scene.people(),
 				scene.secrets(), scene.moments(), scene.fight());
 	}
 
@@ -86,9 +89,13 @@ public final class Repair {
 		Stream<UUID> foes = fight == null ? Stream.empty() : fight.foes().stream().map(Foe::personId);
 		return new NewScene(needed(raw.name(), Clean.NAME), Clean.text(raw.place(), Clean.SHORT), moodOr(raw.mood()),
 				needed(Clean.texts(raw.readAloud(), 10, Clean.LONG)),
-				Clean.list(raw.lookCloser(), 8, detail -> isBlank(detail.what()) || isBlank(detail.text()) ? null
-						: new Detail(Clean.text(detail.what(), Clean.NAME), Clean.text(detail.text(), Clean.LONG))),
+				details(raw.lookCloser()), details(raw.notes()),
 				Stream.concat(people.stream(), foes).distinct().toList(), secrets, Clean.texts(raw.moments(), 6, Clean.LONG), fight);
+	}
+
+	private static List<Detail> details(List<Answers.Detail> raw) {
+		return Clean.list(raw, 8, detail -> isBlank(detail.what()) || isBlank(detail.text()) ? null
+				: new Detail(Clean.text(detail.what(), Clean.NAME), Clean.text(detail.text(), Clean.LONG)));
 	}
 
 	private FightView fight(Answers.Fight raw) {

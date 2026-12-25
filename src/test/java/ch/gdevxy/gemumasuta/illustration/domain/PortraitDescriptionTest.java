@@ -45,6 +45,6 @@ class PortraitDescriptionTest {
 
 	private static PersonView lookingLike(String look) {
 		return new PersonView(UUID.randomUUID(), "Someone", "", false, "", "", look, "", "", List.of(), List.of(), "",
-				Map.of(), List.of(), "", null, 0);
+				Map.of(), List.of(), List.of(), "", null, 0);
 	}
 }

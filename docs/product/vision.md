@@ -27,7 +27,8 @@ A scene is a place or situation, not a step in a sequence, and can be opened in 
 |---|---|
 | Read aloud | Full text, followed paragraph by paragraph |
 | If they look closer | Things to notice, each with its own text |
-| Who's here | People, with exact lines by topic, lines for when it gets serious, what they never say, and their sheet |
+| Your notes | Tests, tactics and what is really going on, for the GM alone and never read out |
+| Who's here | People, with exact lines by topic, lines for when it gets serious, what they never say, their skills and their sheet |
 | What can come out | The secrets this scene can reveal, with a warning when a secret has only one chance |
 | The fight | Opponents, map, how they fight, and text for the start, a twist and each ending |
 | A moment to think | Small events to read while the GM decides |

@@ -82,6 +82,18 @@ function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene:
             </EntryList>
           </section>
           <section>
+            <h2 className="font-display text-title">Your notes</h2>
+            <p className="mt-1 mb-3 text-mute">Tests, tactics, what is really going on. For you alone, never read out.</p>
+            <EntryList items={scene.notes} onChange={(notes) => change({ notes })} blank={{ what: '', text: '' }} entryName="Note" addLabel="Another note">
+              {(note, edit) => (
+                <>
+                  <EditableText singleLine label="What it is about" value={note.what} onChange={(what) => edit({ ...note, what })} className="font-display text-heading" />
+                  <EditableText label="What to remember" value={note.text} onChange={(text) => edit({ ...note, text })} className="text-lg" />
+                </>
+              )}
+            </EntryList>
+          </section>
+          <section>
             <h2 className="font-display text-title">A moment to think</h2>
             <p className="mt-1 mb-3 text-mute">Something small that happens while you decide what comes next.</p>
             <EntryList items={scene.moments} onChange={(moments) => change({ moments })} blank="" entryName="Moment" addLabel="Another moment">

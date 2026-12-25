@@ -22,6 +22,7 @@ const NOBODY: PersonDraft = {
   push: [],
   never: '',
   sheet: {},
+  skills: [],
   attacks: [],
   gear: '',
 }

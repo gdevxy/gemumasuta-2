@@ -71,7 +71,7 @@ export interface PersonDraft {
   name: string; role: string; group: boolean
   wants: string; fears: string; look: string; voice: string
   hello: string; ask: Line[]; push: Line[]; never: string
-  sheet: Record<string, string>; attacks: { name: string; effect: string }[]; gear: string
+  sheet: Record<string, string>; skills: { name: string; level: string }[]; attacks: { name: string; effect: string }[]; gear: string
 }
 export interface Person extends PersonDraft { id: Id; portraitId: Id | null; version: number }
 export interface Secret { id: Id; text: string }
@@ -98,9 +98,10 @@ export interface Session {
   timeline: Hour[]; scenes: Scene[]; version: number
 }
 export type Mood = 'STREET' | 'INTERIOR' | 'INDUSTRIAL' | 'CLINICAL' | 'OPEN_ROAD' | 'SKYLINE'
+export interface Detail { what: string; text: string }
 export interface SceneDraft {
   name: string; place: string; mood: Mood
-  readAloud: string[]; lookCloser: { what: string; text: string }[]
+  readAloud: string[]; lookCloser: Detail[]; notes: Detail[] /* for the GM alone */
   people: Id[]; secrets: Id[]; moments: string[]; fight: Fight | null
 }
 export interface Scene extends SceneDraft { id: Id; pictureId: Id | null; version: number }

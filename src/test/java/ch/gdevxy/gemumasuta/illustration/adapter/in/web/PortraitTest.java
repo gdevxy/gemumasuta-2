@@ -312,6 +312,6 @@ class PortraitTest {
 	private PersonView withPortrait(UUID picture) {
 		return new PersonView(person.id(), person.name(), person.role(), person.group(), person.wants(), person.fears(),
 				person.look(), person.voice(), person.hello(), person.ask(), person.push(), person.never(), person.sheet(),
-				person.attacks(), person.gear(), picture, person.version() + 1);
+				person.skills(), person.attacks(), person.gear(), picture, person.version() + 1);
 	}
 }

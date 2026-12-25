@@ -16,6 +16,8 @@ final class Shapes {
 			- lookCloser: exactly 3 things from the read-aloud text or beside it. "what" names the thing in a few words, as a player would ask for it.
 			  "text" is 1 to 3 sentences that reward the question with something they did not know. This is where a secret starts to show:
 			  give evidence they can put together, not the conclusion. One look shows one piece, never a file that explains everything.
+			- notes: 1 to 3, for the game master alone and never read out. "what" is a short title, "text" is 1 to 4 sentences:
+			  what is hard here and what happens when it fails, what is really going on, or what helps when the players are stuck.
 			- people: handles of those who are there. secrets: handles of the secrets that can truly come out here,
 			  through something to look at or someone to talk to.
 			- moments: 2 small events, each 2 to 4 sentences, for reading while the game master thinks. Something happens, it raises an eyebrow,
@@ -69,6 +71,7 @@ final class Shapes {
 				  This is where a secret they know can be told, in their own words.
 				- never: one thing they will not admit, even then. A clause that starts with "That".
 				- gear: what they carry, in a few words, with one personal thing.
+				- skills: 3 to 6 things they are good at, by the names the game uses. "level" is short, in the game's usual notation.
 				- attacks: only if they would really fight. "effect" is short, in the game's usual notation.
 				- sheet: pairs of key and value. Use only these keys, with values that suit an ordinary person of this kind, and leave out what does not apply:
 				""" + game.sheet().stream().flatMap(section -> section.fields().stream()).map(Shapes::field).collect(Collectors.joining());

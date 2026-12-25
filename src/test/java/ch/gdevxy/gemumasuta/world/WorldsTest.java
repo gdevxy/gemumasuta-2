@@ -12,6 +12,7 @@ import ch.gdevxy.gemumasuta.world.WorldView.Line;
 import ch.gdevxy.gemumasuta.world.WorldView.Origin;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
 import ch.gdevxy.gemumasuta.world.WorldView.SecretView;
+import ch.gdevxy.gemumasuta.world.WorldView.Skill;
 import ch.gdevxy.gemumasuta.world.Worlds.NewPerson;
 import ch.gdevxy.gemumasuta.world.Worlds.NewWorld;
 import java.util.List;
@@ -146,6 +147,6 @@ class WorldsTest {
 		return new NewPerson(id, "Marta", "Bartender", true, "Sleep", "Her brother", "Grey coat", "Low", "You again.",
 				List.of(new Line("The job", "Ask somebody else.", "Not looking up")),
 				List.of(new Line("Threats", "Put it away.", "Kindly")), "That she knew", sheet,
-				List.of(new Attack("Bottle", "3 stun")), "Keys");
+				List.of(new Skill("Athletics", "9, 11 when climbing")), List.of(new Attack("Bottle", "3 stun")), "Keys");
 	}
 }

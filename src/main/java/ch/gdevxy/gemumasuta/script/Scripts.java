@@ -24,7 +24,7 @@ public interface Scripts {
 	}
 
 	record NewScene(String name, String place, Mood mood, List<String> readAloud,
-			List<Detail> lookCloser, List<UUID> people, List<UUID> secrets, List<String> moments,
+			List<Detail> lookCloser, List<Detail> notes, List<UUID> people, List<UUID> secrets, List<String> moments,
 			SessionView.FightView fight) {
 	}
 }

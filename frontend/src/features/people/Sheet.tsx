@@ -30,6 +30,18 @@ export function Sheet({ game, person, onChange }: { game: Game; person: Person; 
       <InAFight game={game.key} sheet={person.sheet} />
 
       <div>
+        <h3 className="mb-2 font-display text-heading">Skills</h3>
+        <EntryList items={person.skills} onChange={(skills) => onChange({ skills })} blank={{ name: '', level: '' }} entryName="Skill" addLabel="Another skill">
+          {(skill, edit) => (
+            <div className="grid gap-x-5 gap-y-1 sm:grid-cols-2">
+              <EditableText singleLine label="Good at" value={skill.name} onChange={(name) => edit({ ...skill, name })} className="font-bold" />
+              <EditableText singleLine label="How good" value={skill.level} onChange={(level) => edit({ ...skill, level })} />
+            </div>
+          )}
+        </EntryList>
+      </div>
+
+      <div>
         <h3 className="mb-2 font-display text-heading">Attacks</h3>
         <EntryList items={person.attacks} onChange={(attacks) => onChange({ attacks })} blank={{ name: '', effect: '' }} entryName="Attack" addLabel="Another attack">
           {(attack, edit) => (

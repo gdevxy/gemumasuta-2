@@ -21,7 +21,7 @@ public final class PersonPrompt {
 
 	private static final String SKETCHED = """
 			Write out one person who has already been decided. Everything the material says about them stands: repeat it, and add their words, sheet,
-			attacks and gear. They only know the secrets listed for them, plus what anyone in their position would know.
+			skills, attacks and gear. They only know the secrets listed for them, plus what anyone in their position would know.
 			What they know comes out under "push", never under "ask". What they do not know, they may be wrong about.
 			""";
 

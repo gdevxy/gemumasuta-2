@@ -70,6 +70,16 @@
           "charisma": "5",
           "armor": "0"
         },
+        "skills": [
+          {
+            "name": "Influence",
+            "level": "9"
+          },
+          {
+            "name": "Perception",
+            "level": "6"
+          }
+        ],
         "attacks": [],
         "gear": "Commlink, credstick, a child's drawing of a tower"
       },
@@ -125,6 +135,20 @@
           "charisma": "3",
           "armor": "2"
         },
+        "skills": [
+          {
+            "name": "Close combat",
+            "level": "6"
+          },
+          {
+            "name": "Engineering",
+            "level": "7"
+          },
+          {
+            "name": "Perception",
+            "level": "6"
+          }
+        ],
         "attacks": [
           {
             "name": "Stun baton",
@@ -185,6 +209,16 @@
           "charisma": "5",
           "armor": "0"
         },
+        "skills": [
+          {
+            "name": "Biotech",
+            "level": "13"
+          },
+          {
+            "name": "Perception",
+            "level": "7"
+          }
+        ],
         "attacks": [],
         "gear": "Medkit, a keycard to every door"
       },
@@ -240,6 +274,20 @@
           "charisma": "3",
           "armor": "2"
         },
+        "skills": [
+          {
+            "name": "Piloting",
+            "level": "11, 13 on wheels"
+          },
+          {
+            "name": "Firearms",
+            "level": "7"
+          },
+          {
+            "name": "Con",
+            "level": "6"
+          }
+        ],
         "attacks": [
           {
             "name": "Light pistol",
@@ -295,6 +343,20 @@
           "charisma": "4",
           "armor": "2"
         },
+        "skills": [
+          {
+            "name": "Firearms",
+            "level": "8"
+          },
+          {
+            "name": "Influence",
+            "level": "8"
+          },
+          {
+            "name": "Perception",
+            "level": "6"
+          }
+        ],
         "attacks": [
           {
             "name": "Shotgun",
@@ -345,6 +407,12 @@
           "charisma": "3",
           "armor": "0"
         },
+        "skills": [
+          {
+            "name": "Engineering",
+            "level": "10"
+          }
+        ],
         "attacks": [],
         "gear": "A dock tag, wired to his wrist"
       },
@@ -386,6 +454,20 @@
           "armor": "3",
           "rating": "3"
         },
+        "skills": [
+          {
+            "name": "Firearms",
+            "level": "7"
+          },
+          {
+            "name": "Close combat",
+            "level": "6"
+          },
+          {
+            "name": "Perception",
+            "level": "5"
+          }
+        ],
         "attacks": [
           {
             "name": "Heavy pistol",
@@ -436,6 +518,16 @@
           "armor": "2",
           "rating": "1"
         },
+        "skills": [
+          {
+            "name": "Firearms",
+            "level": "5"
+          },
+          {
+            "name": "Athletics",
+            "level": "5"
+          }
+        ],
         "attacks": [
           {
             "name": "Rented pistol",
@@ -528,6 +620,16 @@
             "text": "He's been drawing on it. A road, with two bends. There's a cross on the second bend, and next to it a time: 4:25. Underneath he's written a sum of money, crossed it out, and written a smaller one."
           }
         ],
+        "notes": [
+          {
+            "what": "What Ines leaves out",
+            "text": "She won't lie if they ask her straight out, but she waits to be asked. If they turn the job down, she tells them about the drawing."
+          },
+          {
+            "what": "Switchback at the bar",
+            "text": "He's selling the route while they talk. Noticing him takes a good look, not luck. If they confront him he runs, and the crew on the coast road changes nothing."
+          }
+        ],
         "people": [
           "ines",
           "switchback"
@@ -566,6 +668,12 @@
             "text": "A skylight, propped open with a paint tin. Warm air comes out of it. That's wrong, for a cold store."
           }
         ],
+        "notes": [
+          {
+            "what": "Getting past Tolliver",
+            "text": "Talking works better than sneaking: he wants to be told a story he can write down. If they're caught on the roof, he puts the ladder back for them and asks what they were thinking."
+          }
+        ],
         "people": [
           "tolliver"
         ],
@@ -600,6 +708,16 @@
           {
             "what": "The numbers on the floor",
             "text": "They run from one to thirteen. Then there's a gap, where the paint has been scrubbed away, and a line of small green lights."
+          }
+        ],
+        "notes": [
+          {
+            "what": "Crossing the floor unseen",
+            "text": "Hard while the guards sit by the heater, easy once something moves them. The heater's hose is the obvious something. If it goes wrong, they get a shout first, not a shot."
+          },
+          {
+            "what": "The crossword",
+            "text": "The word is regrets. A player who says it out loud gets a nod, and one free minute."
           }
         ],
         "people": [
@@ -816,6 +934,16 @@
             "text": "One line of text. \"Patient stable.\" Under it, a counter. It has been running for four thousand, three hundred and eighty-two days."
           }
         ],
+        "notes": [
+          {
+            "what": "Moving him",
+            "text": "The pod runs for twenty minutes on its own battery. Pulling the cables early sets off nothing, except Dr. Venn."
+          },
+          {
+            "what": "If they want to wake him here",
+            "text": "Forty minutes, and the guards change in thirty. Say both numbers out loud, and let them choose."
+          }
+        ],
         "people": [
           "venn",
           "koh"
@@ -854,6 +982,16 @@
           {
             "what": "The guard rail",
             "text": "It's bent outwards already, just here. There are old flowers tied to it."
+          }
+        ],
+        "notes": [
+          {
+            "what": "Who these people are",
+            "text": "Families from Harmon Tower. They think the truck carries the man who built it badly. They're right, and it isn't that simple."
+          },
+          {
+            "what": "Ways through without a fight",
+            "text": "Tell them who is in the pod. Give Maren five minutes alone with him. Or drive, and lose the mirrors."
           }
         ],
         "people": [
@@ -1040,6 +1178,12 @@
           {
             "what": "The news",
             "text": "A single line at the bottom of a silent screen. \"Meridian Cold Chain reports a minor equipment fault at its Tacoma site. No one was hurt.\""
+          }
+        ],
+        "notes": [
+          {
+            "what": "Let it be quiet",
+            "text": "Nobody attacks this scene. Read slowly, and wait after the question. The players decide whether anyone else hears what he knew."
           }
         ],
         "people": [

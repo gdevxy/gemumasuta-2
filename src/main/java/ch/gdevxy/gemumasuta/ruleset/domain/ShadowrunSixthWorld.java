@@ -76,7 +76,8 @@ public class ShadowrunSixthWorld implements GameRules {
 							number("willpower", "Willpower"), number("logic", "Logic"),
 							number("intuition", "Intuition"), number("charisma", "Charisma"))),
 					new SheetSection("Special", List.of(
-							number("edge", "Edge"), number("magic", "Magic"), number("armor", "Armor")))),
+							number("edge", "Edge"), number("magic", "Magic"), number("armor", "Armor"),
+							number("initiativeDice", "Initiative dice")))),
 			TurnOrder.INITIATIVE, new Words("runner", "runners", "gamemaster", "run"),
 			WRITING_GUIDANCE, PAINTING_GUIDANCE);
 
@@ -91,7 +92,7 @@ public class ShadowrunSixthWorld implements GameRules {
 		int reflexes = attribute(sheet, "reaction") + attribute(sheet, "intuition");
 		return new CombatProfile(
 				List.of(track("physical", "Physical", body), track("stun", "Stun", attribute(sheet, "willpower"))),
-				new Initiative(reflexes, INITIATIVE_DICE),
+				new Initiative(reflexes, Math.max(INITIATIVE_DICE, sheet.number("initiativeDice", INITIATIVE_DICE))),
 				List.of(new Derived("Defense Rating", String.valueOf(body + sheet.number("armor", UNARMORED))),
 						new Derived("Dodge", dice(reflexes)),
 						new Derived("Resist damage", dice(body))));

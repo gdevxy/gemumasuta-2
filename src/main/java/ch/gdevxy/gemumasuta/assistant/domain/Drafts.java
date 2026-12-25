@@ -6,6 +6,7 @@ import ch.gdevxy.gemumasuta.world.WorldView.Attack;
 import ch.gdevxy.gemumasuta.world.WorldView.Line;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
 import ch.gdevxy.gemumasuta.world.WorldView.SecretView;
+import ch.gdevxy.gemumasuta.world.WorldView.Skill;
 import ch.gdevxy.gemumasuta.world.Worlds.NewPerson;
 import java.util.List;
 import java.util.Map;
@@ -30,12 +31,12 @@ public final class Drafts {
 	}
 
 	public record PersonDraft(String name, String role, boolean group, String wants, String fears, String look, String voice,
-			String hello, List<Line> ask, List<Line> push, String never, Map<String, String> sheet, List<Attack> attacks, String gear) {
+			String hello, List<Line> ask, List<Line> push, String never, Map<String, String> sheet, List<Skill> skills, List<Attack> attacks, String gear) {
 
 		/** Who they are was decided before their words were written, and it stands. */
 		public NewPerson as(PersonView known) {
 			return new NewPerson(known.id(), known.name(), known.role(), known.group(), known.wants(), known.fears(), known.look(),
-					known.voice(), hello, ask, push, known.never(), sheet, attacks, gear);
+					known.voice(), hello, ask, push, known.never(), sheet, skills, attacks, gear);
 		}
 	}
 

@@ -14,6 +14,7 @@ const BLANK: SceneDraft = {
   mood: 'STREET',
   readAloud: [''],
   lookCloser: [],
+  notes: [],
   people: [],
   secrets: [],
   moments: [],

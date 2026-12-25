@@ -123,7 +123,8 @@ class WorldApiTest {
 			"\"people\": [{\"group\": false}]",
 			"\"people\": [{\"id\": \"7b1f8f5e-0c55-4d57-8f0e-0a4f3c6f1d11\", \"group\": false, \"name\": \"Bob\", \"ask\": [null]}]",
 			"\"people\": [{\"id\": \"7b1f8f5e-0c55-4d57-8f0e-0a4f3c6f1d11\", \"group\": false, \"name\": \"Bob\", \"push\": [null]}]",
-			"\"people\": [{\"id\": \"7b1f8f5e-0c55-4d57-8f0e-0a4f3c6f1d11\", \"group\": false, \"name\": \"Bob\", \"attacks\": [null]}]"})
+			"\"people\": [{\"id\": \"7b1f8f5e-0c55-4d57-8f0e-0a4f3c6f1d11\", \"group\": false, \"name\": \"Bob\", \"attacks\": [null]}]",
+			"\"people\": [{\"id\": \"7b1f8f5e-0c55-4d57-8f0e-0a4f3c6f1d11\", \"group\": false, \"name\": \"Bob\", \"skills\": [null]}]"})
 	void a_new_campaign_with_something_missing_in_a_list_is_refused(String list) {
 		var world = "{\"game\": \"paranoia-perfect\", \"title\": \"Soap\", %s}".formatted(list);
 

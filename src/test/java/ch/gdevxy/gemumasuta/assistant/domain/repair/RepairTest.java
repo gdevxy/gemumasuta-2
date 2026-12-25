@@ -12,12 +12,14 @@ import ch.gdevxy.gemumasuta.assistant.domain.SessionPlan.ScenePlan;
 import ch.gdevxy.gemumasuta.assistant.domain.WriterUnavailableException;
 import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.script.Detail;
 import ch.gdevxy.gemumasuta.script.Mood;
 import ch.gdevxy.gemumasuta.script.Scripts.NewScene;
 import ch.gdevxy.gemumasuta.script.SessionView.FightView;
 import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.world.WorldView.Line;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
+import ch.gdevxy.gemumasuta.world.WorldView.Skill;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -32,6 +34,7 @@ class RepairTest {
 
 		assertThat(person.sheet()).containsOnly(java.util.Map.entry("metatype", "Human"), java.util.Map.entry("body", "3"));
 		assertThat(person.ask()).containsExactly(new Line("The rain", "It's only water, mostly.", ""));
+		assertThat(person.skills()).containsExactly(new Skill("Stealth", "9"));
 	}
 
 	@Test
@@ -41,12 +44,13 @@ class RepairTest {
 		assertThat(scene.people()).containsExactly(BerthNine.INES);
 		assertThat(scene.secrets()).containsExactly(BerthNine.CARGO);
 		assertThat(scene.readAloud()).containsExactly("A desk.");
+		assertThat(scene.notes()).containsExactly(new Detail("Who cleaned it", "Joss, an hour ago."));
 		assertThat(scene.fight()).isNull();
 	}
 
 	@Test
 	void a_scene_without_words_is_rejected() {
-		Answers.Scene silent = new Answers.Scene("Office", "", Mood.INTERIOR, List.of(" "), List.of(), List.of(), List.of(), List.of(), List.of());
+		Answers.Scene silent = new Answers.Scene("Office", "", Mood.INTERIOR, List.of(" "), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
 
 		assertThatThrownBy(() -> repair.scene(silent)).isInstanceOf(WriterUnavailableException.class);
 	}

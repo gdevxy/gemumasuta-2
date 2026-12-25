@@ -35,6 +35,7 @@ class PromptsTest {
 				"The players have heard: The yard is a city of containers", "Not read to them yet: On the steps", "It is now 01:00",
 				"Psalm got her to say", "I forgot that was a thing people did", "Ines trusts them a little", "Tolliver's locker holds six years of notes",
 				"[s1] (The players do not know this.) The cargo is a living man, Elias Koh", "[s2] (The players know this.) Ines is his daughter",
+				"Only the game master knows, If they cut the power: He dies within four minutes.",
 				"<request>\nThey buy the company\n</request>");
 		assertThat(material).doesNotContain("They set fire to the bar", BerthNine.INES.toString());
 	}
@@ -115,7 +116,7 @@ class PromptsTest {
 	private static Story crowded(int strangers, String text, int facts) {
 		PersonView venn = STORY.person(BerthNine.VENN);
 		var crowd = IntStream.range(0, strangers).mapToObj(i -> new PersonView(new UUID(9, i), venn.name(), venn.role(), false, text, text, text, text,
-				venn.hello(), venn.ask(), venn.push(), text, venn.sheet(), venn.attacks(), venn.gear(), null, 0));
+				venn.hello(), venn.ask(), venn.push(), text, venn.sheet(), venn.skills(), venn.attacks(), venn.gear(), null, 0));
 		var past = IntStream.range(0, facts).mapToObj(i -> new FactView(new UUID(8, i), "fact " + i + " " + text, Origin.WRITTEN));
 		WorldView world = new WorldView(BerthNine.WORLD.campaign(), Stream.concat(BerthNine.WORLD.people().stream(), crowd).toList(),
 				BerthNine.WORLD.secrets(), Stream.concat(BerthNine.WORLD.facts().stream(), past).toList());

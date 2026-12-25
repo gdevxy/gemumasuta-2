@@ -67,6 +67,7 @@
         "sheet": {
           "clearance": "Ultraviolet"
         },
+        "skills": [],
         "attacks": [],
         "gear": "Everything. Including whatever you're holding"
       },
@@ -126,6 +127,16 @@
           "secretSociety": "The Friends of Carpet",
           "treason": "2"
         },
+        "skills": [
+          {
+            "name": "Bluff",
+            "level": "3"
+          },
+          {
+            "name": "Stealth",
+            "level": "0"
+          }
+        ],
         "attacks": [
           {
             "name": "Laser pistol",
@@ -190,6 +201,16 @@
           "secretSociety": "None. Nobody asked",
           "treason": "3"
         },
+        "skills": [
+          {
+            "name": "Stealth",
+            "level": "3"
+          },
+          {
+            "name": "Clockwork",
+            "level": "5"
+          }
+        ],
         "attacks": [],
         "gear": "Pencil, tiny screwdriver, one missing minute"
       },
@@ -249,6 +270,12 @@
           "secretSociety": "The Quiet Table, who meet once a week to be sad",
           "treason": "2"
         },
+        "skills": [
+          {
+            "name": "Charm",
+            "level": "4"
+          }
+        ],
         "attacks": [],
         "gear": "A tray of little paper cups, one very wet handkerchief"
       },
@@ -308,6 +335,12 @@
           "secretSociety": "None. He missed the deadline",
           "treason": "0"
         },
+        "skills": [
+          {
+            "name": "Bureaucracy",
+            "level": "5"
+          }
+        ],
         "attacks": [],
         "gear": "A stamp, two pairs of glasses, no stapler"
       },
@@ -367,6 +400,20 @@
           "secretSociety": "The Romantics, who love everything from before",
           "treason": "4"
         },
+        "skills": [
+          {
+            "name": "Guns",
+            "level": "4"
+          },
+          {
+            "name": "Intimidate",
+            "level": "2"
+          },
+          {
+            "name": "Dusting",
+            "level": "5"
+          }
+        ],
         "attacks": [
           {
             "name": "Very large gun",
@@ -427,6 +474,12 @@
           "moxie": "8",
           "treason": "0"
         },
+        "skills": [
+          {
+            "name": "Mopping",
+            "level": "5"
+          }
+        ],
         "attacks": [
           {
             "name": "Mop",
@@ -479,6 +532,12 @@
           "moxie": "4",
           "treason": "0"
         },
+        "skills": [
+          {
+            "name": "Guns",
+            "level": "2"
+          }
+        ],
         "attacks": [
           {
             "name": "Laser rifle",
@@ -592,6 +651,16 @@
             "text": "Somebody has started painting them RED, from the top down, and has run out of paint on the fourth step. The paint is still wet. One set of footprints goes down through it, and comes back up. They're the size of a nervous man."
           }
         ],
+        "notes": [
+          {
+            "what": "One battery too few",
+            "text": "Let them argue. Whoever goes without can ask for one at Returns, and will be given a form."
+          },
+          {
+            "what": "If they ask about the stairs",
+            "text": "Bud faints. This is the fastest way to end the briefing."
+          }
+        ],
         "moments": [
           "The screen plays four happy notes. \"Time for the happiness check,\" says Friend Computer. \"On a scale from ten to ten, how happy are you?\" A little light comes on above each of you, and waits.",
           "The door opens. A cleaning bot looks in. It looks at the stairs behind it. It looks at Bud's boots. \"Beep beep,\" it says, and closes the door again, very quietly.",
@@ -631,6 +700,12 @@
           {
             "what": "The badges behind the counter",
             "text": "Five old name badges, pinned up in a row. They all have the cook's name on them. He sees you looking. \"That's me,\" he says. \"All the ones before me. It remembered them. Yesterday. Nobody else ever has.\""
+          }
+        ],
+        "notes": [
+          {
+            "what": "If somebody takes a pill",
+            "text": "It's a sweet. Friend Computer doesn't know that. Ask the player, in private, what they'd like to have forgotten."
           }
         ],
         "moments": [
@@ -677,6 +752,16 @@
           {
             "what": "The letter on the desk",
             "text": "It's on thick BLUE paper. It says: I know you have it. I'm not angry. I would give it a good home. PS. Do you have any spoons? There's no name on it, only a drawing of a small velvet box."
+          }
+        ],
+        "notes": [
+          {
+            "what": "Finding the tape",
+            "text": "Anyone who listens to the boots gets it. Nobody needs to roll for that. Getting it off the foot politely is the hard part."
+          },
+          {
+            "what": "If they side with Dia",
+            "text": "Good. The troopers still come, and now somebody has to hide a very loud boot."
           }
         ],
         "moments": [
@@ -885,6 +970,12 @@
             "text": "Five small photographs, all of the same round man. Under each of them there's a date and a reason. Stapler. Stairs. Stapler. Soup. Stapler. Next to them there's a new card, with yesterday's date. It says: they were all counted."
           }
         ],
+        "notes": [
+          {
+            "what": "Getting to the front",
+            "text": "Cheating is easy, and everybody in the queue sees it. Queueing honestly takes seventy years. Tom respects a correctly filled in form above everything else."
+          }
+        ],
         "moments": [
           "The number above the window changes, and the whole queue stands up. It goes from four to three. The whole queue sits down again.",
           "A tube in the wall coughs, and a message drops into the tray. The man in the cardigan reads it, and frowns. \"It's from Friend Computer,\" he says. \"It says: how are they getting on? And then it says: I didn't ask that.\"",
@@ -925,6 +1016,12 @@
           {
             "what": "The shoeboxes",
             "text": "There are hundreds of old name badges in them. The label says: previous citizens, not collected. On top there's a message with yesterday's date. It's from Friend Computer. It says: how many are there? Please count them again. Please don't say it's for me."
+          }
+        ],
+        "notes": [
+          {
+            "what": "What the captain wants",
+            "text": "To be given something. Anything. A player who hands her a present, even a silly one, has a friend with a very large gun."
           }
         ],
         "moments": [
@@ -985,6 +1082,16 @@
           {
             "what": "When everything is over",
             "text": "\"Thank you, Troubleshooters,\" says Friend Computer. \"Your mission will be reviewed by Tom-O-ROW.\" The lift goes ding, and out steps a round man in an ORANGE cardigan, holding a stamp. He puts on his second pair of glasses. He looks at the report. He looks at the gap. \"Right,\" he says. \"Who's it going to be?\""
+          }
+        ],
+        "notes": [
+          {
+            "what": "Everybody has a reason to be here",
+            "text": "Bring in only those they've met. The others can be faces behind the glass."
+          },
+          {
+            "what": "The gap for the name",
+            "text": "Don't choose for them. If nobody signs, Tom does it himself, in his own name, and is very proud."
           }
         ],
         "moments": [

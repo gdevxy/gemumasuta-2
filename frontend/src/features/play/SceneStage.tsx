@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import type { Evening, Id, Scene } from '@/api/contract'
+import type { Detail, Evening, Id, Scene } from '@/api/contract'
 import { useSceneEditor } from '@/editing'
 import { Button, Disclosure, EditableText } from '@/ui'
 import { minutesToRead, readInScene } from './evening'
@@ -7,16 +7,16 @@ import { EditReadAloud, ReadAloud } from './ReadAloud'
 
 const minutesText = (minutes: number) => (minutes === 0.5 ? 'half a minute' : `${minutes} min`)
 
-const Closer = ({ details, editing, onChange }: {
-  details: Scene['lookCloser']; editing: boolean; onChange: (details: Scene['lookCloser']) => void
+const Details = ({ title, details, editing, onChange }: {
+  title: string; details: Detail[]; editing: boolean; onChange: (details: Detail[]) => void
 }) => details.length === 0 ? null : (
   <section className="mt-9">
-    <h2 className="near-title">If they look closer</h2>
+    <h2 className="near-title">{title}</h2>
     <div className="grid gap-1.5">
       {details.map(({ what, text }, index) => editing
         ? <div key={index} className="rounded-panel bg-panel px-4.5 py-4">
           <b className="text-lg">{what}</b>
-          <EditableText className="mt-1 text-read" label={`What they see: ${what}`} value={text}
+          <EditableText className="mt-1 text-read" label={`${title}: ${what}`} value={text}
             onChange={(next) => onChange(details.map((other, at) => (at === index ? { ...other, text: next } : other)))} />
         </div>
         : <Disclosure key={index} title={what}><p className="text-read whitespace-pre-line">{text}</p></Disclosure>)}
@@ -72,7 +72,8 @@ export const SceneStage = ({ sessionId, scene: known, evening, onRead, onMoment,
         {!editing && read > 0 && <Button className="bg-panel!" onClick={() => onRead(0)}>Read it again</Button>}
       </div>
       {children}
-      <Closer details={scene.lookCloser} editing={editing} onChange={(lookCloser) => editor.change({ lookCloser })} />
+      <Details title="If they look closer" details={scene.lookCloser} editing={editing} onChange={(lookCloser) => editor.change({ lookCloser })} />
+      <Details title="Your notes" details={scene.notes} editing={editing} onChange={(notes) => editor.change({ notes })} />
     </section>
   )
 }

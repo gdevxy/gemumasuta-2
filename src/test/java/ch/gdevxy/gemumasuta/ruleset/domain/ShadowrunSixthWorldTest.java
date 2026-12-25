@@ -32,6 +32,16 @@ class ShadowrunSixthWorldTest {
 	}
 
 	@Test
+	void faster_people_roll_more_initiative_dice_and_nobody_rolls_none() {
+		assertThat(initiativeWithDice("3")).isEqualTo(new Initiative(10, 3));
+		assertThat(initiativeWithDice("0")).isEqualTo(new Initiative(10, 1));
+	}
+
+	private Initiative initiativeWithDice(String dice) {
+		return shadowrun.combatProfile(new Sheet(Map.of("reaction", "6", "intuition", "4", "initiativeDice", dice))).initiative();
+	}
+
+	@Test
 	void an_empty_or_unreadable_sheet_is_an_average_person_without_armor() {
 		var average = shadowrun.combatProfile(new Sheet(null));
 

@@ -17,7 +17,7 @@ public record Cast(Set<UUID> people, Set<UUID> secrets) {
 	 * written. An id of another campaign looks the same, and must, so that nobody learns that it exists.
 	 */
 	public SceneText onlyKnown(SceneText scene) {
-		return new SceneText(scene.name(), scene.place(), scene.mood(), scene.readAloud(), scene.lookCloser(),
+		return new SceneText(scene.name(), scene.place(), scene.mood(), scene.readAloud(), scene.lookCloser(), scene.notes(),
 				scene.people().stream().filter(people::contains).toList(),
 				scene.secrets().stream().filter(secrets::contains).toList(),
 				scene.moments(), onlyKnown(scene.fight()));

@@ -85,11 +85,11 @@ class ScriptController {
 	record HeadRequest(String title, String recap, String opening, List<Hour> timeline, List<UUID> sceneOrder, long version) {
 	}
 
-	record SceneRequest(String name, String place, Mood mood, List<String> readAloud, List<Detail> lookCloser, List<UUID> people,
+	record SceneRequest(String name, String place, Mood mood, List<String> readAloud, List<Detail> lookCloser, List<Detail> notes, List<UUID> people,
 			List<UUID> secrets, List<String> moments, FightView fight, long version) {
 
 		NewScene text() {
-			return new NewScene(name, place, mood, readAloud, lookCloser, people, secrets, moments, fight);
+			return new NewScene(name, place, mood, readAloud, lookCloser, notes, people, secrets, moments, fight);
 		}
 	}
 }

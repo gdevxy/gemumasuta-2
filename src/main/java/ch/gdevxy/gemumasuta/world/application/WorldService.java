@@ -95,6 +95,6 @@ class WorldService implements Worlds {
 	private static Profile profile(NewPerson person) {
 		return Profile.written(person.name(), person.role(), person.group(), person.wants(), person.fears(), person.look(),
 				person.voice(), person.hello(), person.ask(), person.push(), person.never(), person.sheet(),
-				person.attacks(), person.gear());
+				person.skills(), person.attacks(), person.gear());
 	}
 }

@@ -37,7 +37,7 @@ final class SmallStory {
 	static Story with(Scene... scenes) {
 		var lines = List.of(new Line("The door", "It's locked.", ""));
 		var guard = new Person("guard", "Guard", "Guards", false, "Sleep", "Noise", "Tired", "Slow", "Halt.", lines, lines,
-				"That he is asleep", Map.of("body", "3"), List.of(), "");
+				"That he is asleep", Map.of("body", "3"), List.of(), List.of(), "");
 		return new Story("small", GameKey.SHADOWRUN, "A small story", new Campaign("Small", "A door", "Quiet",
 				List.of("Vesper"), List.of(guard), List.of(new Secret("key", "The key is under the mat"))),
 				new Session("Small", "", "Welcome.", List.of(new Hour("01:00", "Nothing")), List.of(scenes)));
@@ -58,7 +58,7 @@ final class SmallStory {
 	}
 
 	static Scene scene(List<String> readAloud, List<String> people, List<String> secrets, Fight fight) {
-		return new Scene("The door", "Outside", Mood.STREET, readAloud, List.of(new Detail("The mat", "It's crooked.")),
+		return new Scene("The door", "Outside", Mood.STREET, readAloud, List.of(new Detail("The mat", "It's crooked.")), List.of(),
 				people, secrets, List.of("It creaks."), fight);
 	}
 }

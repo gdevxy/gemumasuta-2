@@ -50,6 +50,7 @@ class StoredScriptTest {
 
 		assertThat(scene.readAloud()).isEmpty();
 		assertThat(scene.lookCloser()).isEmpty();
+		assertThat(scene.notes()).isEmpty();
 		assertThat(scene.people()).isEmpty();
 		assertThat(scene.secrets()).isEmpty();
 		assertThat(scene.moments()).isEmpty();

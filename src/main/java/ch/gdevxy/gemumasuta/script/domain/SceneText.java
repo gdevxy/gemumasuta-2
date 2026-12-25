@@ -5,17 +5,21 @@ import ch.gdevxy.gemumasuta.script.Mood;
 import java.util.List;
 import java.util.UUID;
 
-/** @param fight null when nobody fights here */
-public record SceneText(String name, String place, Mood mood, List<String> readAloud, List<Detail> lookCloser,
+/**
+ * @param notes for the game master alone, such as tests and tactics
+ * @param fight null when nobody fights here
+ */
+public record SceneText(String name, String place, Mood mood, List<String> readAloud, List<Detail> lookCloser, List<Detail> notes,
 		List<UUID> people, List<UUID> secrets, List<String> moments, Fight fight) {
 
 	private static final int MOST_PARAGRAPHS = 100;
 	private static final int MOST_DETAILS = 60;
+	private static final int MOST_NOTES = 60;
 	private static final int MOST_REFERENCES = 100;
 	private static final int MOST_MOMENTS = 60;
 
 	/** Checks what the game master wrote. What was stored before is not checked again. */
-	public static SceneText written(String name, String place, Mood mood, List<String> readAloud, List<Detail> lookCloser,
+	public static SceneText written(String name, String place, Mood mood, List<String> readAloud, List<Detail> lookCloser, List<Detail> notes,
 			List<UUID> people, List<UUID> secrets, List<String> moments, Fight fight) {
 		return new SceneText(Written.requiredLine("The name of the scene", name), Written.line("The place", place),
 				Written.chosen("The mood of the scene", mood),
@@ -24,6 +28,9 @@ public record SceneText(String name, String place, Mood mood, List<String> readA
 						.toList(),
 				Written.list("Things to notice", lookCloser, MOST_DETAILS).stream()
 						.map(detail -> new Detail(Written.line("A thing to notice", detail.what()), Written.text("What they notice", detail.text())))
+						.toList(),
+				Written.list("Your notes", notes, MOST_NOTES).stream()
+						.map(note -> new Detail(Written.line("The title of a note", note.what()), Written.text("A note", note.text())))
 						.toList(),
 				Written.list("People in the scene", people, MOST_REFERENCES).stream().distinct().toList(),
 				Written.list("Secrets of the scene", secrets, MOST_REFERENCES).stream().distinct().toList(),

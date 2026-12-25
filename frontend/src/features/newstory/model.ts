@@ -50,6 +50,7 @@ export const blankScene = (): SceneDraft => ({
   mood: 'STREET',
   readAloud: [''],
   lookCloser: [],
+  notes: [],
   people: [],
   secrets: [],
   moments: [],
@@ -70,6 +71,7 @@ export const blankPerson = (): PersonDraft & { id: Id } => ({
   push: [],
   never: '',
   sheet: {},
+  skills: [],
   attacks: [],
   gear: '',
 })

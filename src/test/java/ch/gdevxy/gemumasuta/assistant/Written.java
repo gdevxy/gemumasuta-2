@@ -13,7 +13,7 @@ public final class Written {
 			List.of(new Answers.Line("The rain", "It's only water\u2014mostly.", ""), new Answers.Line("Nothing", " ", "")), List.of(), "That she looked inside.",
 			List.of(new Answers.SheetValue("metatype", "human"), new Answers.SheetValue("body", "3 (4)"), new Answers.SheetValue("agility", "quick"),
 					new Answers.SheetValue("luck", "9")),
-			List.of(new Answers.Attack("Knife", "2P")), "A bag");
+			List.of(new Answers.Skill("Stealth", "9"), new Answers.Skill("Cooking", " ")), List.of(new Answers.Attack("Knife", "2P")), "A bag");
 
 	public static final Answers.Scene SCENE = scene("The office", List.of("p1", "p9"), List.of("s1", "s7"), List.of());
 
@@ -28,7 +28,8 @@ public final class Written {
 	}
 
 	public static Answers.Scene scene(String name, List<String> people, List<String> secrets, List<Answers.Fight> fight) {
-		return new Answers.Scene(name, "Third floor", Mood.INTERIOR, List.of("A desk.", " "), List.of(new Answers.Detail("The desk", "Clean.")), people,
+		return new Answers.Scene(name, "Third floor", Mood.INTERIOR, List.of("A desk.", " "), List.of(new Answers.Detail("The desk", "Clean.")),
+				List.of(new Answers.Detail("Who cleaned it", "Joss, an hour ago."), new Answers.Detail("Nothing", " ")), people,
 				secrets, List.of("The phone rings."), fight);
 	}
 

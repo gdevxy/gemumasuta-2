@@ -196,3 +196,43 @@ for (const { name, width, height } of [{ name: 'mouse', width: 1440, height: 900
     await expect.poll(() => map()?.pieces.length).toBe(before)
   })
 }
+
+test('notes for the game master are kept apart from what players notice', async ({ page }) => {
+  const server = await useFakeApi(page)
+  await page.goto(FLOOR)
+  await page.getByRole('button', { name: 'Another note' }).click()
+  await page.getByLabel('What it is about').last().fill('The alarm')
+  await page.getByLabel('What to remember').last().fill('Two guards come after three rounds.')
+  await saved(page)
+  const scene = () => server.sessions.get('berth-nine')?.scenes.find(({ id }) => id === 'scene-floor')
+  await expect.poll(() => scene()?.notes.at(-1)).toEqual({ what: 'The alarm', text: 'Two guards come after three rounds.' })
+  expect(scene()?.lookCloser.map(({ what }) => what)).not.toContain('The alarm')
+})
+
+test('a skill is written down and shown beside the person in play', async ({ page }) => {
+  await useFakeApi(page)
+  await page.goto('/campaigns/harmon/people/tolliver')
+  await page.getByRole('button', { name: 'Another skill' }).click()
+  await page.getByLabel('Good at').last().fill('Close combat')
+  await page.getByLabel('How good').last().fill('12, 14 with a baton')
+  await saved(page)
+
+  await page.goto('/sessions/berth-nine/play')
+  await page.getByRole('button', { name: 'Start the evening' }).click()
+  await page.getByRole('navigation', { name: 'Scenes' }).getByRole('button', { name: 'Outside Berth Nine' }).click()
+  await page.getByRole('button', { name: /^Tolliver/ }).first().click()
+  const drawer = page.getByRole('dialog')
+  await expect(drawer.getByText('Engineering')).toBeVisible()
+  await expect(drawer.getByText('12, 14 with a baton')).toBeVisible()
+})
+
+test('notes are one tap away while playing and are never part of the reading', async ({ page }) => {
+  await useFakeApi(page)
+  await page.goto('/sessions/berth-nine/play')
+  await page.getByRole('button', { name: 'Start the evening' }).click()
+  await page.getByRole('navigation', { name: 'Scenes' }).getByRole('button', { name: 'The loading floor' }).click()
+  await expect(page.getByRole('heading', { name: 'Your notes' })).toBeVisible()
+  await expect(page.getByText('The key is on Tolliver.')).toBeHidden()
+  await page.locator('summary', { hasText: 'The side door' }).click()
+  await expect(page.getByText('The key is on Tolliver.')).toBeVisible()
+})

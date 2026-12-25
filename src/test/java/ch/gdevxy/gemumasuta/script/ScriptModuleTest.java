@@ -111,6 +111,7 @@ class ScriptModuleTest {
 				.andExpect(jsonPath("$.scenes[*].name", contains("The booth", "The dock")))
 				.andExpect(jsonPath("$.scenes[0].pictureId").isEmpty())
 				.andExpect(jsonPath("$.scenes[0].lookCloser[0].text").value("Still warm"))
+				.andExpect(jsonPath("$.scenes[0].notes[0].text").value("Hard"))
 				.andExpect(jsonPath("$.scenes[0].fight.map.pieces[0].kind").value("WALL"))
 				.andExpect(jsonPath("$.scenes[0].fight.foes[0].name").value("Bob"))
 				.andExpect(jsonPath("$.scenes[0].fight.playerSpots[0].y").value(5));
@@ -356,12 +357,13 @@ class ScriptModuleTest {
 	private Scripts.NewScene draft(String name) {
 		var map = new BattleMap(10, 8, Ground.TILE, List.of());
 		var fight = new SessionView.FightView("Ambush", "", "", "", List.of(), map, List.of(new Foe(bob, "Bob", 1, 1)), List.of());
-		return new Scripts.NewScene(name, "", Mood.STREET, List.of("Rain."), List.of(), List.of(ann, bob), List.of(secret), List.of(), fight);
+		return new Scripts.NewScene(name, "", Mood.STREET, List.of("Rain."), List.of(), List.of(), List.of(ann, bob), List.of(secret), List.of(), fight);
 	}
 
 	private String scene(String name) {
 		return """
 				{"name": "%s", "place": "Docks", "mood": "INTERIOR", "readAloud": ["Rain."], "lookCloser": [{"what": "Cup", "text": "Still warm"}],
+				 "notes": [{"what": "The lock", "text": "Hard"}],
 				 "people": ["%s"], "secrets": ["%s"], "moments": ["A dog barks."],
 				 "fight": {"name": "Ambush", "begin": "Now!", "plan": "They flank.", "twist": "Lights out.", "endings": [{"when": "They win", "text": "Silence."}],
 				  "map": {"width": 10, "height": 8, "ground": "TILE", "pieces": [{"kind": "WALL", "x": 0, "y": 0, "w": 3, "h": 1}]},
@@ -380,7 +382,7 @@ class ScriptModuleTest {
 	}
 
 	private static PersonView person(UUID id) {
-		return new PersonView(id, "Someone", "", false, "", "", "", "", "", List.of(), List.of(), "", Map.of(), List.of(), "", null, 1);
+		return new PersonView(id, "Someone", "", false, "", "", "", "", "", List.of(), List.of(), "", Map.of(), List.of(), List.of(), "", null, 1);
 	}
 
 	private ResultActions send(GmId as, MockHttpServletRequestBuilder request) throws Exception {

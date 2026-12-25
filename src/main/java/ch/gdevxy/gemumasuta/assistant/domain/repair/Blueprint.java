@@ -51,7 +51,7 @@ public record Blueprint(WorldView world, SessionPlan plan, Map<UUID, List<UUID>>
 	private static PersonView person(SketchedPerson raw, UUID id) {
 		return new PersonView(id, Clean.text(raw.name(), Clean.NAME), Clean.text(raw.role(), Clean.NAME), raw.group(),
 				Clean.text(raw.wants(), Clean.SHORT), Clean.text(raw.fears(), Clean.SHORT), Clean.text(raw.look(), Clean.LONG),
-				Clean.text(raw.voice(), Clean.LONG), "", List.of(), List.of(), Clean.text(raw.never(), Clean.SHORT), Map.of(), List.of(), "",
+				Clean.text(raw.voice(), Clean.LONG), "", List.of(), List.of(), Clean.text(raw.never(), Clean.SHORT), Map.of(), List.of(), List.of(), "",
 				null, 0);
 	}
 

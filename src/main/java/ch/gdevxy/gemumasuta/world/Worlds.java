@@ -29,6 +29,6 @@ public interface Worlds {
 
 	record NewPerson(UUID id, String name, String role, boolean group, String wants, String fears, String look,
 			String voice, String hello, List<WorldView.Line> ask, List<WorldView.Line> push, String never,
-			Map<String, String> sheet, List<WorldView.Attack> attacks, String gear) {
+			Map<String, String> sheet, List<WorldView.Skill> skills, List<WorldView.Attack> attacks, String gear) {
 	}
 }

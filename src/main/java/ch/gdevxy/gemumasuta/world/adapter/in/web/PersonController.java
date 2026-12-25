@@ -6,6 +6,7 @@ import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.WorldView.Attack;
 import ch.gdevxy.gemumasuta.world.WorldView.Line;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
+import ch.gdevxy.gemumasuta.world.WorldView.Skill;
 import ch.gdevxy.gemumasuta.world.application.PeopleService;
 import ch.gdevxy.gemumasuta.world.domain.Profile;
 import java.util.List;
@@ -48,10 +49,10 @@ class PersonController {
 	/** @param version null for somebody new */
 	record PersonRequest(String name, String role, boolean group, String wants, String fears, String look, String voice,
 			String hello, List<Line> ask, List<Line> push, String never, Map<String, String> sheet,
-			List<Attack> attacks, String gear, Long version) {
+			List<Skill> skills, List<Attack> attacks, String gear, Long version) {
 
 		Profile profile() {
-			return Profile.written(name, role, group, wants, fears, look, voice, hello, ask, push, never, sheet, attacks, gear);
+			return Profile.written(name, role, group, wants, fears, look, voice, hello, ask, push, never, sheet, skills, attacks, gear);
 		}
 
 		long readVersion() {

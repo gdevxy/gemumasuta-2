@@ -48,11 +48,11 @@ public final class StoryCopy {
 	private NewPerson copy(Person person) {
 		return new NewPerson(people.get(person.id()), person.name(), person.role(), person.group(), person.wants(),
 				person.fears(), person.look(), person.voice(), person.hello(), person.ask(), person.push(),
-				person.never(), person.sheet(), person.attacks(), person.gear());
+				person.never(), person.sheet(), person.skills(), person.attacks(), person.gear());
 	}
 
 	private NewScene copy(Scene scene) {
-		return new NewScene(scene.name(), scene.place(), scene.mood(), scene.readAloud(), scene.lookCloser(),
+		return new NewScene(scene.name(), scene.place(), scene.mood(), scene.readAloud(), scene.lookCloser(), scene.notes(),
 				scene.people().stream().map(people::get).toList(), scene.secrets().stream().map(secrets::get).toList(),
 				scene.moments(), scene.fight() == null ? null : copy(scene.fight()));
 	}
