@@ -1,6 +1,6 @@
 import { useId, useMemo, useRef, type ReactNode } from 'react'
 import type { BattleMap, Id } from '@/api/contract'
-import { SQUARE, centreOf, metresBetween, type Spot } from './geometry'
+import { SQUARE, centreOf, drawnSpots, metresBetween, type Spot } from './geometry'
 import { labelSizeForTable, placeLabels } from './labels'
 import { Terrain } from './Terrain'
 import { Token } from './Token'
@@ -55,6 +55,7 @@ export const BattleMapView = ({
   const id = useId()
   const svg = useRef<SVGSVGElement>(null)
   const { held, handlersFor } = useTokenMove({ map, svg, onSelect, onMove })
+  const spots = useMemo(() => drawnSpots(tokens), [tokens])
   const labelSize = fit === 'table' ? labelSizeForTable(map) : DESK_LABEL
   const labels = useMemo(() => {
     const named = tokens.map((token) => ({ id: token.id, x: token.x, y: token.y, text: labelOf(token) }))
@@ -71,7 +72,7 @@ export const BattleMapView = ({
         {held && <Ruler held={held} />}
         {tokens.map((token) => {
           const isHeld = held?.id === token.id
-          return <Token key={token.id} token={token} at={isHeld ? held.drawnAt : centreOf(token)} clipId={`${id}-${token.id}`}
+          return <Token key={token.id} token={token} at={isHeld ? held.drawnAt : spots.get(token.id) ?? centreOf(token)} clipId={`${id}-${token.id}`}
             hasTurn={turnOf === token.id} selected={selectedId === token.id} dragging={isHeld && held.dragging}
             interactive={Boolean(onSelect)} {...(onSelect && handlersFor(token))} />
         })}

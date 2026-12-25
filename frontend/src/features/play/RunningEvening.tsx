@@ -72,7 +72,7 @@ export const RunningEvening = ({ evening: known }: { evening: Evening }) => {
   return (
     <>
       <Backdrop mood={scene?.mood ?? session.scenes[0]?.mood ?? 'STREET'} pictureId={scene?.pictureId} seed={scene?.name} />
-      <main className="gutter grid flex-1 items-start gap-x-[clamp(20px,3.2vw,56px)] pt-4 pb-24 md:grid-cols-[minmax(0,1fr)_300px] min-[1180px]:grid-cols-[210px_minmax(0,1fr)_minmax(290px,350px)] min-[1180px]:pt-5">
+      <main className="gutter grid flex-1 items-start gap-x-[clamp(20px,3.2vw,56px)] pt-4 pb-24 md:grid-cols-[minmax(0,1fr)_300px] min-[74rem]:grid-cols-[210px_minmax(0,1fr)_minmax(290px,350px)] min-[74rem]:pt-5">
         <SceneRail evening={evening} scenes={session.scenes} timeline={session.timeline} atOpening={atOpening} hasOpening={hasOpening}
           onOpening={() => setShowingOpening(true)} onScene={enter} onElsewhere={() => places.setOpen(true)} onHour={(hour) => void actions.setHour(hour)} />
         <div className={atOpening ? 'min-w-0 md:col-span-2' : 'min-w-0'}>
@@ -88,7 +88,7 @@ export const RunningEvening = ({ evening: known }: { evening: Evening }) => {
               onRead={(upTo) => void actions.read(scene.id, upTo)} onMoment={() => words.takeAMoment(scene)}
               people={<PeopleStrip here={present(scene)} onOpen={setPersonId} />} fight={fightButton(scene, 'md:hidden')}>
               <div className="grid gap-2.5">
-                {words.loose.filter(({ sceneId }) => sceneId === scene.id).map((loose) => (
+                {words.looseIn(scene.id, evening.cues).map((loose) => (
                   <Words key={loose.key} cue={loose.cue} fresh busy={loose.storing} onKeep={() => void words.keep(loose)} onThrowAway={() => words.drop(loose.key)} />
                 ))}
                 {evening.cues.filter(({ sceneId }) => sceneId === scene.id).toReversed().map((cue) => (

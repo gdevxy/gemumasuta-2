@@ -8,9 +8,10 @@
 /* Titles stand on the picture where the game keeps it dark, and on a card where the picture is bright. */
 [data-game='paranoia-perfect'] .play-title > * {
   width: fit-content;
-  padding: 0.35em 0.7em;
+  padding: 0.3em 0.45em;
   border-radius: var(--round-panel);
   background: var(--panel);
 }
+[data-game='paranoia-perfect'] .play-title > p { padding: 0.35em 0.9em; }
 [data-game='paranoia-perfect'] .play-title > * + * { margin-top: 0.4rem; }
-[data-game='paranoia-perfect'] .near-title { width: fit-content; padding: 0.2em 0.7em; border-radius: var(--round-control); background: var(--panel); }
+[data-game='paranoia-perfect'] .near-title { width: fit-content; padding: 0.2em 0.6em; border-radius: min(var(--round-panel), 16px); background: var(--panel); }

@@ -1,5 +1,5 @@
 import type { BattleMap, Piece } from '@/api/contract'
-import { Region, insideMap, metresBetween, squareAt } from './geometry'
+import { Region, drawnSpots, insideMap, metresBetween, squareAt } from './geometry'
 
 const map: BattleMap = { width: 4, height: 3, ground: 'TILE', pieces: [] }
 const wall = (x: number, y: number, w: number, h: number): Piece => ({ kind: 'WALL', x, y, w, h })
@@ -26,4 +26,10 @@ it('opens a wall where a door stands', () => {
   const open = Region.of([wall(0, 0, 3, 1), door], 'WALL').without(Region.of([door], 'DOOR'))
   expect(open.has(1, 0)).toBe(false)
   expect(open.fill).toBe('M0 0H50V50H0ZM100 0H150V50H100Z')
+})
+
+it('fans out tokens that share a square', () => {
+  const spots = drawnSpots([{ id: 'a', x: 1, y: 1 }, { id: 'b', x: 1, y: 1 }, { id: 'c', x: 2, y: 1 }])
+  expect(spots.get('a')).not.toEqual(spots.get('b'))
+  expect(spots.get('c')).toEqual({ x: 125, y: 75 })
 })

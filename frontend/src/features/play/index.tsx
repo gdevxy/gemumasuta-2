@@ -2,7 +2,7 @@ import { useEvening, useStartEvening } from '@/api/play'
 import { Loading, Trouble } from '@/app/states'
 import { useCurrentSession } from '@/app/story'
 import { Backdrop, Button, ButtonLink, EmptyState, ErrorNote } from '@/ui'
-import { RunningEvening } from './Evening'
+import { RunningEvening } from './RunningEvening'
 import './play.css'
 
 export const PlayPage = () => {

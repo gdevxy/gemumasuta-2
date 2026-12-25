@@ -82,3 +82,13 @@ export const chance = (x: number, y: number, salt = 0) => {
   const value = Math.sin(x * 127.1 + y * 311.7 + salt * 74.7) * 43758.5453
   return value - Math.floor(value)
 }
+
+const STACK_STEP = 13
+
+/** Where tokens are drawn. Those sharing a square are fanned out, so that nobody disappears under a friend. */
+export const drawnSpots = (tokens: (Spot & { id: string })[]): Map<string, Spot> => new Map(tokens.map((token) => {
+  const together = tokens.filter(({ x, y }) => x === token.x && y === token.y)
+  const shift = (together.findIndex(({ id }) => id === token.id) - (together.length - 1) / 2) * STACK_STEP
+  const { x, y } = centreOf(token)
+  return [token.id, { x: x + shift, y: y + shift }]
+}))

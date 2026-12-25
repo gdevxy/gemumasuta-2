@@ -14,11 +14,9 @@ export const conditionWord = (condition: Condition) => CONDITION_WORDS[condition
 export const labelOf = ({ name, condition }: MapToken) =>
   condition === 'UNHURT' ? name : `${name}, ${conditionWord(condition)}`
 
-export const initialsOf = (name: string) => {
-  const words = name.split(/[\s-]+/).filter(Boolean)
-  const picked = words.length > 1 ? [words[0], words.at(-1)].map((word) => word?.[0]) : [words[0]?.[0]]
-  return picked.join('').toUpperCase()
-}
+/** Numbers and articles say nothing about who somebody is. */
+export const initialsOf = (name: string) =>
+  name.split(/[\s-]+/).filter((word) => /^\p{L}/u.test(word) && !/^(the|dr\.?)$/iu.test(word)).slice(0, 2).map((word) => word.charAt(0)).join('').toUpperCase()
 
 export const tokensOfBattle = (battle: Battle, portraitOf: (personId: Id) => Id | null): MapToken[] =>
   battle.combatants.map(({ id, name, x, y, hidden, personId, condition }) => ({

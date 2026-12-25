@@ -19,6 +19,8 @@ export const useSpaceKey = (onSpace: () => void) => {
   }, [])
 }
 
+const currentParagraph = (list: HTMLElement | null) => list?.querySelector<HTMLElement>('[aria-current]')
+
 interface Props {
   paragraphs: string[]
   /** How many paragraphs were read. The next one is highlighted. */
@@ -30,10 +32,13 @@ export const ReadAloud = ({ paragraphs, read, onRead }: Props) => {
   const list = useRef<HTMLDivElement>(null)
   const lastSeen = useRef(read)
 
+  useEffect(() => currentParagraph(list.current)?.focus({ preventScroll: true }), [])
   useEffect(() => {
     if (lastSeen.current === read) return
     lastSeen.current = read
-    list.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    const current = currentParagraph(list.current)
+    if (list.current?.contains(document.activeElement)) current?.focus({ preventScroll: true })
+    current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }, [read])
 
   const goOn = () => { if (read < paragraphs.length) onRead(read + 1) }
@@ -46,11 +51,11 @@ export const ReadAloud = ({ paragraphs, read, onRead }: Props) => {
   }
 
   return (
-    <div ref={list} role="group" aria-label="Read aloud" className="grid gap-1 rounded-panel bg-panel py-4 pr-4 text-read min-[1180px]:pr-6">
+    <div ref={list} role="group" aria-label="Read aloud" className="grid gap-1 rounded-panel bg-panel py-4 pr-4 text-read min-[74rem]:pr-6">
       {paragraphs.map((text, index) => (
         <button key={index} type="button" aria-current={index === read ? 'step' : undefined} onKeyUp={(event) => event.key === ' ' && event.preventDefault()}
           onKeyDown={goOnFromParagraph} onClick={() => onRead(index === read ? index + 1 : index)}
-          className={classes('w-full border-l-4 py-2.5 pr-1 pl-4 text-left whitespace-pre-line transition-colors min-[1180px]:pl-5',
+          className={classes('w-full border-l-4 py-2.5 pr-1 pl-4 text-left whitespace-pre-line transition-colors min-[74rem]:pl-5',
             index === read ? 'border-accent' : 'border-transparent', index < read && 'text-mute')}>
           {text}
           {index < read && <span className="sr-only"> (already read)</span>}

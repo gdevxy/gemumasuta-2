@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import type { Evening, Hour, Id, Scene } from '@/api/contract'
 import { classes, SceneArt } from '@/ui'
 
-const ITEM = 'flex w-full items-center gap-3 text-left leading-tight max-[1179px]:w-45 max-[1179px]:shrink-0'
+const ITEM = 'flex w-full items-center gap-3 text-left leading-tight max-[74rem]:w-45 max-[74rem]:shrink-0'
 
 interface EntryProps { current: boolean; onOpen: () => void; art: ReactNode; children: ReactNode }
 
@@ -30,7 +30,7 @@ const SceneEntry = ({ scene, current, visited, onOpen }: { scene: Scene; current
 )
 
 const HourEntry = ({ hour, index, now, onSet }: { hour: Hour; index: number; now: number; onSet: () => void }) => (
-  <li className="max-[1179px]:shrink-0">
+  <li className="max-[74rem]:shrink-0">
     <button type="button" onClick={onSet} aria-current={index === now ? 'time' : undefined}
       className={classes(ITEM, 'min-h-11 items-baseline rounded-[min(var(--round-panel),10px)] px-2 py-1.5 text-[15px]',
         index === now ? 'bg-accent text-on-accent' : 'hover:bg-soft', index < now && 'text-known')}>
@@ -55,8 +55,8 @@ interface Props {
 }
 
 export const SceneRail = ({ evening, scenes, timeline, atOpening, hasOpening, onOpening, onScene, onElsewhere, onHour }: Props) => (
-  <div className="min-w-0 max-[1179px]:col-span-full min-[1180px]:sticky min-[1180px]:top-21 min-[1180px]:max-h-[calc(100dvh-6.25rem)] min-[1180px]:overflow-y-auto min-[1180px]:p-1">
-    <nav aria-label="Scenes" data-strip className="relative flex gap-1.5 overflow-x-auto p-1 [scrollbar-width:thin] min-[1180px]:flex-col min-[1180px]:overflow-visible min-[1180px]:p-0">
+  <div className="min-w-0 max-[74rem]:col-span-full min-[74rem]:sticky min-[74rem]:top-21 min-[74rem]:max-h-[calc(100dvh-6.25rem)] min-[74rem]:overflow-y-auto min-[74rem]:p-1">
+    <nav aria-label="Scenes" data-strip className="relative flex gap-1.5 overflow-x-auto p-1 [scrollbar-width:thin] min-[74rem]:flex-col min-[74rem]:overflow-visible min-[74rem]:p-0">
       {hasOpening && (
         <Entry current={atOpening} onOpen={onOpening}
           art={<span aria-hidden="true" className="grid size-full place-items-center font-display text-heading text-accent">"</span>}>
@@ -73,8 +73,8 @@ export const SceneRail = ({ evening, scenes, timeline, atOpening, hasOpening, on
       </button>
     </nav>
     {timeline.length > 0 && (
-      <section aria-label="The night, if nobody stops it" className="mt-3 min-[1180px]:mt-5">
-        <ol data-strip className="flex gap-1.5 overflow-x-auto rounded-panel bg-panel p-1.5 [scrollbar-width:thin] min-[1180px]:flex-col min-[1180px]:gap-0.5">
+      <section aria-label="The night, if nobody stops it" className="mt-3 min-[74rem]:mt-5">
+        <ol data-strip className="flex gap-1.5 overflow-x-auto rounded-panel bg-panel p-1.5 [scrollbar-width:thin] min-[74rem]:flex-col min-[74rem]:gap-0.5">
           {timeline.map((hour, index) => (
             <HourEntry key={index} hour={hour} index={index} now={evening.hour} onSet={() => onHour(index)} />
           ))}

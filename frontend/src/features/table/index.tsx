@@ -29,7 +29,7 @@ const Battleground = ({ view, live }: { view: TableView; live: boolean }) => {
         <p role="status" data-side={now && (now.player ? 'player' : 'foe')} className="table-turn font-display">
           {now ? now.name : 'Get ready'}
         </p>
-        {!live && <p className="table-quiet animate-[fade_.3s]">Reconnecting</p>}
+        {!live && <p className="table-quiet animate-[fade_.3s_3s_both]">Reconnecting</p>}
         <p className="table-round font-display">Round {view.round}</p>
       </footer>
       <p aria-hidden="true" className="table-hint">Click anywhere for full screen</p>
@@ -49,7 +49,7 @@ export const TablePage = () => {
         <h1 className="sr-only">The table</h1>
         {status === 'closed' && <Message title="The fight is over.">Eyes back on the story.</Message>}
         {status === 'connecting' && <Message title="Setting the table" />}
-        {status !== 'closed' && status !== 'connecting' && <Battleground view={view} live={status === 'live'} />}
+        {(status === 'live' || status === 'reconnecting') && <Battleground view={view} live={status === 'live'} />}
       </main>
     </GamePage>
   )

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useCueDraft } from '@/api/assistant'
-import type { CueDraft, Id, Scene } from '@/api/contract'
+import type { Cue, CueDraft, Id, Scene } from '@/api/contract'
 import { MOMENT_TITLE, momentCue, nextMoment } from './evening'
 import type { EveningActions } from './useEveningActions'
 
@@ -45,5 +45,9 @@ export const useWords = (sessionId: Id, actions: EveningActions) => {
 
   const keep = ({ key, sceneId, cue }: LooseWords) => storeBy(key, () => actions.storeAndKeep(sceneId, cue))
 
-  return { draft, typed, setTyped, loose, ask, takeAMoment, keep, drop }
+  /** Leaves out what the evening already shows. */
+  const looseIn = (sceneId: Id, cues: Cue[]) => loose.filter(({ sceneId: at, storing, cue }) =>
+    at === sceneId && !(storing && cues.some(({ read }) => read === cue.read)))
+
+  return { draft, typed, setTyped, looseIn, ask, takeAMoment, keep, drop }
 }

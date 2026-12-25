@@ -1,6 +1,6 @@
 import type { Person } from '@/api/contract'
 import { Button, EditableText, Icon, Portrait } from '@/ui'
-import type { WorldMove } from './moves'
+import type { WorldMove } from './worldMoves'
 
 interface Props {
   moves: WorldMove[]
@@ -15,7 +15,7 @@ const MoveRow = ({ move, person, onChange, onAccept, onTakeBack, onDrop }: Omit<
   const isTrue = move.factId !== null
   return (
     <li className="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-x-4 gap-y-1 overflow-hidden rounded-panel bg-panel sm:grid-cols-[84px_minmax(0,1fr)_auto]">
-      <Portrait person={person ?? { name: 'The world' }} className="h-full min-h-24 w-full max-sm:row-span-2" />
+      <Portrait person={person ?? { name: 'The world' }} className="h-27 w-full self-stretch max-sm:row-span-2 max-sm:h-36" />
       {isTrue
         ? <p className="py-3 pr-4 text-lg">{move.text}</p>
         : <EditableText className="py-3 pr-4 text-lg" label="What happens" value={move.text} onChange={(text) => onChange({ ...move, text })} />}

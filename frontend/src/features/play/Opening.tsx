@@ -18,7 +18,7 @@ export const Opening = ({ session, started, onScene, onStartAgain }: Props) => {
     <section>
       <header className="play-title mb-6 pt-[clamp(8px,9vh,90px)]"><h1 className="font-display text-hero">{session.title}</h1></header>
       <Passage title="Read this first" text={session.recap} />
-      <Passage title="Then begin" text={session.opening} />
+      <Passage title={session.recap.trim() ? 'Then begin' : 'Read this first'} text={session.opening} />
       <h2 className="near-title">{started ? 'Go on in' : 'Where does it start?'}</h2>
       <ul className="grid gap-2 sm:grid-cols-2">
         {session.scenes.map((scene: Scene) => (
