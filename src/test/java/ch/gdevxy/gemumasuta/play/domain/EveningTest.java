@@ -1,0 +1,147 @@
+package ch.gdevxy.gemumasuta.play.domain;
+
+import static ch.gdevxy.gemumasuta.play.domain.Stage.BOOTH;
+import static ch.gdevxy.gemumasuta.play.domain.Stage.DOCK;
+import static ch.gdevxy.gemumasuta.play.domain.Stage.EMPTY_VAN;
+import static ch.gdevxy.gemumasuta.play.domain.Stage.TRAITOR;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+
+import ch.gdevxy.gemumasuta.ruleset.GameSystem.TurnOrder;
+import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.InvalidInputException;
+import ch.gdevxy.gemumasuta.shared.NotFoundException;
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+
+class EveningTest {
+
+	private final Story story = Stage.story("Ana");
+	private final Evening evening = Evening.begin(new GmId(UUID.randomUUID()), story.session().campaignId(), story.session().id());
+
+	@Test
+	void coming_to_a_place_is_told_once() {
+		evening.enter(story.scene(BOOTH));
+		evening.enter(story.scene(DOCK));
+		evening.enter(story.scene(BOOTH));
+
+		assertThat(evening.currentScene()).isEqualTo(BOOTH);
+		assertThat(evening.visited()).containsExactly(BOOTH, DOCK);
+		assertThat(log()).containsExactly("They came to The booth.", "They came to The dock.");
+	}
+
+	@Test
+	void reading_stays_within_the_scene() {
+		evening.readUpTo(story.scene(BOOTH), 3);
+		assertThat(evening.readUpTo()).containsEntry(BOOTH, 3);
+
+		refused(() -> evening.readUpTo(story.scene(BOOTH), 4));
+		refused(() -> evening.readUpTo(story.scene(BOOTH), -1));
+	}
+
+	@Test
+	void the_clock_stays_within_the_timeline() {
+		evening.moveClockTo(1, story);
+		assertThat(evening.hour()).isEqualTo(1);
+
+		refused(() -> evening.moveClockTo(2, story));
+		refused(() -> evening.moveClockTo(-1, story));
+	}
+
+	@Test
+	void a_learned_secret_is_told_once_and_can_be_taken_back() {
+		evening.learn(EMPTY_VAN, story);
+		evening.learn(EMPTY_VAN, story);
+		evening.learn(TRAITOR, story);
+		assertThat(log()).containsExactly("They learned: The van is empty.", "They learned: Mr. Johnson lies!");
+
+		evening.unlearn(EMPTY_VAN);
+		evening.unlearn(EMPTY_VAN);
+
+		assertThat(evening.learned()).containsExactly(TRAITOR);
+		assertThat(log()).containsExactly("They learned: Mr. Johnson lies!");
+	}
+
+	@Test
+	void taking_a_secret_back_leaves_an_equal_note_alone() {
+		evening.note("They learned: The van is empty.");
+		evening.learn(EMPTY_VAN, story);
+
+		evening.unlearn(EMPTY_VAN);
+
+		assertThat(log()).containsExactly("They learned: The van is empty.");
+	}
+
+	@Test
+	void an_unknown_secret_cannot_be_learned() {
+		assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> evening.learn(UUID.randomUUID(), story));
+	}
+
+	@Test
+	void a_kept_improvisation_is_told_and_remembered_once() {
+		var cue = improvise("They search the locker", "It opens.", "The locker holds a notebook");
+
+		assertThat(evening.keep(cue)).contains("The locker holds a notebook");
+		assertThat(evening.keep(cue)).isEmpty();
+
+		assertThat(evening.cues()).singleElement().matches(Cue::kept);
+		assertThat(log()).containsExactly("They search the locker. The locker holds a notebook.");
+	}
+
+	@Test
+	void without_a_note_the_text_is_told_and_nothing_is_remembered() {
+		var cue = improvise("", "A dog barks.", " ");
+
+		assertThat(evening.keep(cue)).isEmpty();
+		assertThat(log()).containsExactly("A dog barks.");
+	}
+
+	@Test
+	void a_discarded_improvisation_never_happened() {
+		var cue = improvise("They wait", "Nothing moves.", "");
+
+		evening.discard(cue);
+		evening.discard(cue);
+
+		assertThat(evening.cues()).isEmpty();
+		assertThat(log()).isEmpty();
+		assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> evening.keep(cue));
+	}
+
+	@Test
+	void own_notes_are_kept_as_typed() {
+		evening.note("  Ana owes Bob 50 nuyen ");
+
+		assertThat(log()).containsExactly("Ana owes Bob 50 nuyen");
+		refused(() -> evening.note(" "));
+		refused(() -> evening.note("x".repeat(3_001)));
+	}
+
+	@Test
+	void a_fight_is_told_from_start_to_end() {
+		var scene = story.scene(DOCK);
+		var battle = new Muster(Stage.game(TurnOrder.INITIATIVE), _ -> Stage.PROFILE, () -> 1)
+				.begin(evening, scene, story);
+
+		evening.fight(battle, scene);
+		assertThat(evening.battle()).isEqualTo(battle.id());
+		evening.endFight("They run");
+
+		assertThat(evening.battle()).isNull();
+		assertThat(log()).containsExactly("A fight broke out: Ambush at the dock.", "How the fight ended: They run.");
+	}
+
+	private UUID improvise(String prompt, String read, String note) {
+		evening.improvise(story.scene(BOOTH), new Improvisation(prompt, read, List.of(), note));
+		return evening.cues().getLast().id();
+	}
+
+	private List<String> log() {
+		return evening.log().stream().map(LogEntry::text).toList();
+	}
+
+	private static void refused(Runnable command) {
+		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(command::run);
+	}
+}

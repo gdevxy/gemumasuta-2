@@ -1,0 +1,107 @@
+package ch.gdevxy.gemumasuta.play.domain;
+
+import static ch.gdevxy.gemumasuta.play.domain.Stage.DOCK;
+import static ch.gdevxy.gemumasuta.play.domain.Stage.GUARD;
+import static ch.gdevxy.gemumasuta.play.domain.Stage.MAP;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+
+import ch.gdevxy.gemumasuta.ruleset.GameSystem.TurnOrder;
+import ch.gdevxy.gemumasuta.script.SessionView.BattleMap;
+import ch.gdevxy.gemumasuta.script.SessionView.FightView;
+import ch.gdevxy.gemumasuta.script.SessionView.Foe;
+import ch.gdevxy.gemumasuta.script.SessionView.Ground;
+import ch.gdevxy.gemumasuta.script.SessionView.Spot;
+import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.InvalidInputException;
+import java.util.ArrayDeque;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.IntStream;
+import org.junit.jupiter.api.Test;
+
+class MusterTest {
+
+	private static final String[] SEVEN = {"A", "B", "C", "D", "E", "F", "G"};
+
+	@Test
+	void opponents_and_players_take_their_places() {
+		var battle = begin(TurnOrder.INITIATIVE, Stage.ambush(), "Ana", "Bo");
+
+		assertThat(battle.combatants()).extracting(Combatant::name).containsExactly("Ana", "Bo", "Left guard", "Mage");
+		assertThat(battle.combatants()).extracting(c -> new Square(c.x(), c.y()))
+				.containsExactly(new Square(1, 3), new Square(1, 4), new Square(7, 3), new Square(8, 4));
+		assertThat(battle.combatants().getLast().damage()).isEqualTo(Map.of("physical", 0, "stun", 0));
+		assertThat(battle.round()).isEqualTo(1);
+		assertThat(battle.turnOf()).isNull();
+	}
+
+	@Test
+	void each_opponent_rolls_initiative_and_players_say_theirs() {
+		var rolls = new ArrayDeque<>(List.of(3, 4, 6, 6));
+		var story = Stage.story("Ana");
+
+		var battle = new Muster(Stage.game(TurnOrder.INITIATIVE), _ -> Stage.PROFILE, rolls::pop).begin(evening(story), story.scene(DOCK), story);
+
+		assertThat(battle.combatants()).extracting(Combatant::initiative).containsExactly(null, 15, 20);
+		assertThat(battle.inTurnOrder()).extracting(Combatant::name).containsExactly("Mage", "Left guard", "Ana");
+	}
+
+	@Test
+	void nobody_rolls_when_the_game_master_calls_the_turns() {
+		assertThat(begin(TurnOrder.CALLED, Stage.ambush(), "Ana").combatants()).extracting(Combatant::initiative).containsOnlyNulls();
+	}
+
+	@Test
+	void more_players_than_places_still_get_a_square_each() {
+		assertOneSquareEach(begin(TurnOrder.INITIATIVE, Stage.ambush(), SEVEN));
+	}
+
+	@Test
+	void missing_or_occupied_places_are_no_problem() {
+		assertOneSquareEach(begin(TurnOrder.INITIATIVE, Stage.fight(MAP, List.of(), List.of()), SEVEN));
+		assertOneSquareEach(begin(TurnOrder.INITIATIVE,
+				Stage.fight(MAP, List.of(new Foe(GUARD, "", 9, 7), new Foe(GUARD, "", 9, 7)), List.of(new Spot(9, 7), new Spot(9, 7))), SEVEN));
+	}
+
+	@Test
+	void people_moved_aside_do_not_end_up_in_a_wall() {
+		var battle = begin(TurnOrder.INITIATIVE, Stage.fight(MAP, List.of(), List.of(new Spot(0, 1))), SEVEN);
+
+		assertThat(battle.combatants()).extracting(Combatant::y).doesNotContain(0);
+	}
+
+	@Test
+	void a_map_too_small_for_everyone_still_works() {
+		var closet = new BattleMap(1, 2, Ground.WOOD, List.of());
+
+		assertThat(begin(TurnOrder.INITIATIVE, Stage.fight(closet, List.of(), List.of()), SEVEN).combatants()).hasSize(7);
+	}
+
+	@Test
+	void a_scene_without_a_fight_cannot_start_one() {
+		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(() -> begin(TurnOrder.INITIATIVE, null, "Ana"));
+	}
+
+	@Test
+	void table_codes_are_long_url_safe_and_never_the_same() {
+		var codes = IntStream.range(0, 100).mapToObj(_ -> begin(TurnOrder.CALLED, Stage.ambush()).tableCode()).toList();
+
+		assertThat(codes).doesNotHaveDuplicates().allMatch(code -> code.matches("[A-Za-z0-9_-]{32}"));
+	}
+
+	private static void assertOneSquareEach(Battle battle) {
+		assertThat(battle.combatants()).extracting(c -> new Square(c.x(), c.y())).doesNotHaveDuplicates()
+				.allMatch(square -> square.x() >= 0 && square.x() < 10 && square.y() >= 0 && square.y() < 8);
+	}
+
+	private static Battle begin(TurnOrder order, FightView fight, String... players) {
+		var story = Stage.story(players);
+		return new Muster(Stage.game(order), _ -> Stage.PROFILE, () -> 1).begin(evening(story), Stage.scene(DOCK, "The dock", fight), story);
+	}
+
+	private static Evening evening(Story story) {
+		return Evening.begin(new GmId(UUID.randomUUID()), story.session().campaignId(), story.session().id());
+	}
+}

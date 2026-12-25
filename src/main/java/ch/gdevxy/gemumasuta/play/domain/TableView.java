@@ -1,0 +1,13 @@
+package ch.gdevxy.gemumasuta.play.domain;
+
+import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.script.SessionView.BattleMap;
+import java.util.List;
+import java.util.UUID;
+
+/** What players may see (ADR 006). Mirrors {@code TableView} in frontend/src/api/contract.ts. */
+public record TableView(GameKey game, int round, UUID turnOf, BattleMap map, List<Token> tokens) {
+
+	public record Token(UUID id, String name, int x, int y, boolean player, UUID portraitId, Condition condition) {
+	}
+}

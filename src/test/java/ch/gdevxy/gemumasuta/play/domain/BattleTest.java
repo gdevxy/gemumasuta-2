@@ -1,0 +1,276 @@
+package ch.gdevxy.gemumasuta.play.domain;
+
+import static ch.gdevxy.gemumasuta.play.domain.Stage.DOCK;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+
+import ch.gdevxy.gemumasuta.ruleset.GameSystem.TurnOrder;
+import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.InvalidInputException;
+import ch.gdevxy.gemumasuta.shared.NotFoundException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import tools.jackson.databind.json.JsonMapper;
+
+class BattleTest {
+
+	private final Battle battle = begin(TurnOrder.INITIATIVE);
+	private final Battle called = begin(TurnOrder.CALLED);
+
+	@Test
+	void the_highest_score_goes_first_and_missing_scores_last() {
+		scores(battle, null, 12, 9, 15);
+
+		assertThat(battle.inTurnOrder()).extracting(Combatant::name).containsExactly("Mage", "Bo", "Left guard", "Ana");
+		assertThat(turns(battle, 5)).containsExactly("Mage 1", "Bo 1", "Left guard 1", "Ana 1", "Mage 2");
+	}
+
+	@Test
+	void equal_scores_put_players_in_front() {
+		scores(battle, 10, 10, 10, 10);
+
+		assertThat(battle.inTurnOrder()).extracting(Combatant::name).containsExactly("Ana", "Bo", "Left guard", "Mage");
+	}
+
+	@Test
+	void those_who_are_out_are_skipped() {
+		scores(battle, 20, 15, 10, 5);
+		battle.setOut(id(battle, "Bo"), true);
+		battle.setOut(id(battle, "Mage"), true);
+
+		assertThat(turns(battle, 4)).containsExactly("Ana 1", "Left guard 1", "Ana 2", "Left guard 2");
+	}
+
+	@Test
+	void the_last_one_standing_keeps_acting() {
+		scores(battle, 20, 15, 10, 5);
+		for (var name : List.of("Bo", "Left guard", "Mage")) {
+			battle.setOut(id(battle, name), true);
+		}
+
+		assertThat(turns(battle, 3)).containsExactly("Ana 1", "Ana 2", "Ana 3");
+	}
+
+	@Test
+	void with_everybody_out_it_is_nobodys_turn_until_someone_is_back() {
+		scores(battle, 20, 15, 10, 5);
+		battle.nextTurn();
+		battle.combatants().stream().map(Combatant::id).toList().forEach(id -> battle.setOut(id, true));
+
+		battle.nextTurn();
+		battle.nextTurn();
+		assertThat(battle.turnOf()).isNull();
+		assertThat(battle.round()).isEqualTo(1);
+
+		battle.setOut(id(battle, "Bo"), false);
+		assertThat(turns(battle, 2)).containsExactly("Bo 1", "Bo 2");
+	}
+
+	@Test
+	void a_new_score_never_changes_whose_turn_it_is() {
+		scores(battle, 20, 15, 10, 5);
+		battle.nextTurn();
+		battle.nextTurn();
+
+		battle.setInitiative(id(battle, "Bo"), 1);
+		battle.setInitiative(id(battle, "Mage"), 99);
+
+		assertThat(battle.turnOf()).isEqualTo(id(battle, "Bo"));
+		assertThat(battle.round()).isEqualTo(1);
+	}
+
+	@Test
+	void everybody_acts_once_per_round_even_when_scores_change() {
+		scores(battle, 20, 15, 10, 5);
+		battle.nextTurn();
+		battle.nextTurn();
+		battle.setInitiative(id(battle, "Bo"), 1);
+		battle.setInitiative(id(battle, "Mage"), 99);
+
+		assertThat(turns(battle, 6)).containsExactly("Mage 1", "Left guard 1", "Mage 2", "Ana 2", "Left guard 2", "Bo 2");
+	}
+
+	@Test
+	void the_game_master_calls_the_turns_in_games_without_initiative() {
+		called.giveTurnTo(id(called, "Mage"));
+		called.giveTurnTo(id(called, "Mage"));
+		called.giveTurnTo(id(called, "Ana"));
+		called.giveTurnTo(id(called, "Bo"));
+		called.giveTurnTo(id(called, "Left guard"));
+		assertThat(called.round()).isEqualTo(1);
+
+		called.giveTurnTo(id(called, "Bo"));
+
+		assertThat(called.round()).isEqualTo(2);
+		assertThat(called.turnOf()).isEqualTo(id(called, "Bo"));
+	}
+
+	@Test
+	void next_offers_someone_who_has_not_acted_in_games_without_initiative() {
+		called.giveTurnTo(id(called, "Bo"));
+
+		assertThat(turns(called, 4)).containsExactly("Ana 1", "Left guard 1", "Mage 1", "Ana 2");
+	}
+
+	@Test
+	void turns_follow_the_way_of_the_game() {
+		called.setOut(id(called, "Bo"), true);
+
+		refused(() -> called.giveTurnTo(id(called, "Bo")));
+		refused(() -> called.setInitiative(id(called, "Ana"), 10));
+		refused(() -> battle.giveTurnTo(id(battle, "Ana")));
+	}
+
+	@ParameterizedTest
+	@CsvSource({"0, 0, UNHURT", "1, 0, HURT", "5, 5, HURT", "6, 0, BADLY_HURT", "1, 6, BADLY_HURT", "9, 0, BADLY_HURT", "10, 0, OUT", "0, 9, OUT"})
+	void the_worst_track_decides_the_condition(int physical, int stun, Condition condition) {
+		var guard = id(battle, "Left guard");
+		battle.damage(guard, "physical", physical);
+		battle.damage(guard, "stun", stun);
+
+		assertThat(combatant(battle, "Left guard").condition()).isEqualTo(condition);
+		assertThat(combatant(battle, "Left guard").out()).isEqualTo(condition == Condition.OUT);
+	}
+
+	@Test
+	void healing_brings_someone_back() {
+		var guard = id(battle, "Left guard");
+		battle.damage(guard, "physical", 10);
+		battle.damage(guard, "physical", 0);
+
+		assertThat(combatant(battle, "Left guard").condition()).isEqualTo(Condition.UNHURT);
+	}
+
+	@Test
+	void the_game_master_overrules_the_damage() {
+		var guard = id(battle, "Left guard");
+		battle.damage(guard, "physical", 10);
+		battle.setOut(guard, false);
+		assertThat(combatant(battle, "Left guard").condition()).isEqualTo(Condition.BADLY_HURT);
+
+		battle.damage(guard, "physical", 3);
+		battle.damage(guard, "physical", 10);
+		assertThat(combatant(battle, "Left guard").out()).isTrue();
+	}
+
+	@Test
+	void someone_put_out_by_hand_stays_out_when_treated() {
+		var guard = id(battle, "Left guard");
+		battle.damage(guard, "physical", 3);
+		battle.setOut(guard, true);
+		battle.damage(guard, "physical", 0);
+
+		assertThat(combatant(battle, "Left guard").out()).isTrue();
+	}
+
+	@Test
+	void damage_fits_the_tracks_of_the_opponent() {
+		refused(() -> battle.damage(id(battle, "Left guard"), "physical", 11));
+		refused(() -> battle.damage(id(battle, "Left guard"), "physical", -1));
+		refused(() -> battle.damage(id(battle, "Left guard"), "pride", 1));
+		refused(() -> battle.damage(id(battle, "Ana"), "physical", 1));
+	}
+
+	@Test
+	void nobody_leaves_the_map() {
+		battle.move(id(battle, "Ana"), 9, 7);
+		assertThat(combatant(battle, "Ana")).extracting(Combatant::x, Combatant::y).containsExactly(9, 7);
+
+		refused(() -> battle.move(id(battle, "Ana"), 10, 7));
+		refused(() -> battle.move(id(battle, "Ana"), 9, 8));
+		refused(() -> battle.move(id(battle, "Ana"), -1, 0));
+	}
+
+	@Test
+	void strangers_are_not_found() {
+		assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> battle.move(UUID.randomUUID(), 1, 1));
+		assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> battle.hide(null, true));
+	}
+
+	@Test
+	void players_find_no_trace_of_someone_hidden() {
+		scores(battle, 5, 4, 3, 20);
+		var mage = id(battle, "Mage");
+		battle.hide(mage, true);
+		battle.nextTurn();
+
+		var view = battle.asPlayersSeeIt();
+		var sent = JsonMapper.builder().build().writeValueAsString(view);
+
+		assertThat(battle.turnOf()).isEqualTo(mage);
+		assertThat(view.turnOf()).isNull();
+		assertThat(view.tokens()).extracting(TableView.Token::name).containsExactly("Ana", "Bo", "Left guard");
+		assertThat(sent).contains("Left guard").doesNotContain("Mage", mage.toString(), Stage.MAGE.toString());
+	}
+
+	@Test
+	void players_see_no_numbers_and_no_sheet() {
+		scores(battle, 71, 72, 73, 74);
+		battle.damage(id(battle, "Left guard"), "physical", 7);
+
+		var sent = JsonMapper.builder().build().writeValueAsString(battle.asPlayersSeeIt());
+
+		assertThat(sent).contains("BADLY_HURT")
+				.doesNotContain("initiative", "damage", "physical", "Pistol", "hidden", ":71", ":72", ":73", ":74", Stage.GUARD.toString());
+	}
+
+	@Test
+	void what_someone_hidden_does_changes_nothing_for_players() {
+		battle.hide(id(battle, "Mage"), true);
+		var before = battle.asPlayersSeeIt();
+
+		battle.move(id(battle, "Mage"), 5, 5);
+		battle.damage(id(battle, "Mage"), "stun", 9);
+		battle.setInitiative(id(battle, "Mage"), 50);
+
+		assertThat(battle.asPlayersSeeIt()).isEqualTo(before);
+	}
+
+	@Test
+	void the_order_of_tokens_does_not_give_the_scores_away() {
+		var before = battle.asPlayersSeeIt();
+
+		scores(battle, 1, 2, 3, 4);
+
+		assertThat(battle.asPlayersSeeIt()).isEqualTo(before);
+	}
+
+	private static Battle begin(TurnOrder order) {
+		var story = Stage.story("Ana", "Bo");
+		var evening = Evening.begin(new GmId(UUID.randomUUID()), story.session().campaignId(), story.session().id());
+		return new Muster(Stage.game(order), _ -> Stage.PROFILE, () -> 1).begin(evening, story.scene(DOCK), story);
+	}
+
+	private static void scores(Battle battle, Integer ana, Integer bo, Integer guard, Integer mage) {
+		battle.setInitiative(id(battle, "Ana"), ana);
+		battle.setInitiative(id(battle, "Bo"), bo);
+		battle.setInitiative(id(battle, "Left guard"), guard);
+		battle.setInitiative(id(battle, "Mage"), mage);
+	}
+
+	private static List<String> turns(Battle battle, int count) {
+		var turns = new ArrayList<String>();
+		for (var i = 0; i < count; i++) {
+			battle.nextTurn();
+			var name = battle.combatants().stream().filter(c -> c.id().equals(battle.turnOf())).map(Combatant::name).findFirst().orElseThrow();
+			turns.add(name + " " + battle.round());
+		}
+		return turns;
+	}
+
+	private static Combatant combatant(Battle battle, String name) {
+		return battle.combatants().stream().filter(c -> c.name().equals(name)).findFirst().orElseThrow();
+	}
+
+	private static UUID id(Battle battle, String name) {
+		return combatant(battle, name).id();
+	}
+
+	private static void refused(Runnable command) {
+		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(command::run);
+	}
+}
