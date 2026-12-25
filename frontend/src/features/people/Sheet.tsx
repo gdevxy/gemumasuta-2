@@ -1,0 +1,138 @@
+import { useEffect, useId, useState } from 'react'
+import type { Game, GameKey, Person, SheetField } from '@/api/contract'
+import { useCombatProfile } from '@/api/ruleset'
+import { classes, EditableText, EntryList, ErrorNote, Select } from '@/ui'
+
+export function Sheet({ game, person, onChange }: { game: Game; person: Person; onChange: (patch: Partial<Person>) => void }) {
+  const setField = (key: string, text: string) => {
+    const others = Object.fromEntries(Object.entries(person.sheet).filter(([name]) => name !== key))
+    onChange({ sheet: text === '' ? others : { ...others, [key]: text } })
+  }
+  return (
+    <section className="grid gap-8">
+      <div>
+        <h2 className="font-display text-title">Sheet</h2>
+        {!game.checkedAgainstRulebook && <p className="mt-1 text-mute">The numbers here haven't been compared with the rulebook yet, so keep the book at hand.</p>}
+        <div className="mt-4 grid gap-6">
+          {game.sheet.map(({ label, fields }) => (
+            <fieldset key={label}>
+              <legend className="mb-2 font-display text-heading">{label}</legend>
+              <div className={classes('grid grid-cols-2 gap-1.5', fields.length % 5 === 0 ? 'sm:grid-cols-5' : 'sm:grid-cols-4')}>
+                {fields.map((field) => (
+                  <SheetInput key={field.key} field={field} value={person.sheet[field.key] ?? ''} onChange={(text) => setField(field.key, text)} />
+                ))}
+              </div>
+            </fieldset>
+          ))}
+        </div>
+      </div>
+
+      <InAFight game={game.key} sheet={person.sheet} />
+
+      <div>
+        <h3 className="mb-2 font-display text-heading">Attacks</h3>
+        <EntryList items={person.attacks} onChange={(attacks) => onChange({ attacks })} blank={{ name: '', effect: '' }} entryName="Attack" addLabel="Another attack">
+          {(attack, edit) => (
+            <div className="grid gap-x-5 gap-y-1 sm:grid-cols-2">
+              <EditableText singleLine label="With what" value={attack.name} onChange={(name) => edit({ ...attack, name })} className="font-bold" />
+              <EditableText singleLine label="What it does" value={attack.effect} onChange={(effect) => edit({ ...attack, effect })} />
+            </div>
+          )}
+        </EntryList>
+      </div>
+
+      <div className="rounded-panel bg-panel p-5">
+        <h3 className="mb-1 font-display text-heading">Carries</h3>
+        <EditableText label="What they carry" value={person.gear} onChange={(gear) => onChange({ gear })} />
+      </div>
+    </section>
+  )
+}
+
+const CELL = 'grid min-w-0 content-between gap-1 rounded-[min(var(--round-panel),12px)] bg-panel px-3.5 pt-2.5 pb-2 focus-within:outline-3 focus-within:outline-(--focus)'
+
+function SheetInput({ field, value, onChange }: { field: SheetField; value: string; onChange: (value: string) => void }) {
+  const id = useId()
+  const label = (
+    <label htmlFor={id} className="text-[15px] leading-tight text-mute">
+      {field.label}
+    </label>
+  )
+  if (field.kind === 'CHOICE') {
+    return (
+      <div className={`${CELL} col-span-2`}>
+        {label}
+        <Select id={id} value={value} onChange={(event) => onChange(event.target.value)} className="bg-transparent text-lg font-bold outline-none">
+          <option value="">Not decided</option>
+          {field.options.map((option) => (
+            <option key={option}>{option}</option>
+          ))}
+        </Select>
+      </div>
+    )
+  }
+  if (field.kind === 'TEXT') {
+    return (
+      <div className={`${CELL} col-span-2`}>
+        {label}
+        <input id={id} value={value} onChange={(event) => onChange(event.target.value)} className="min-h-11 w-full bg-transparent text-lg font-bold outline-none" />
+      </div>
+    )
+  }
+  return (
+    <div className={CELL}>
+      {label}
+      <input
+        id={id}
+        inputMode="numeric"
+        maxLength={3}
+        placeholder="-"
+        value={value}
+        onChange={(event) => onChange(event.target.value.replace(/\D/g, ''))}
+        className="min-h-11 w-full bg-transparent font-display text-[31px] outline-none"
+      />
+    </div>
+  )
+}
+
+const PAUSE = 400
+
+function useSettled<T>(value: T): T {
+  const [settled, setSettled] = useState(value)
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), PAUSE)
+    return () => clearTimeout(timer)
+  }, [value])
+  return settled
+}
+
+function InAFight({ game, sheet }: { game: GameKey; sheet: Record<string, string> }) {
+  const { data: profile, error, refetch } = useCombatProfile(game, useSettled(sheet))
+  if (error) return <ErrorNote error={error} title="The numbers for a fight are missing" onRetry={() => void refetch()} />
+  if (!profile) return null
+  const { initiative, numbers, tracks } = profile
+  return (
+    <div>
+      <h3 className="mb-2 font-display text-heading">What that means in a fight</h3>
+      <dl className="grid gap-x-8 rounded-panel bg-panel px-5 py-2 sm:grid-cols-2">
+        {initiative && <Number label="Initiative" value={`${initiative.base} + ${initiative.dice}D6`} />}
+        {numbers.map(({ label, value }) => (
+          <Number key={label} label={label} value={value} />
+        ))}
+        {tracks.map(({ key, label, levels }) => {
+          const names = levels.filter(Boolean)
+          return <Number key={key} label={label} value={names.length > 0 ? names.join(', ') : `${levels.length} boxes`} />
+        })}
+      </dl>
+    </div>
+  )
+}
+
+function Number({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 border-b border-line py-2 last:border-0">
+      <dt className="text-mute">{label}</dt>
+      <dd className="text-right font-bold">{value}</dd>
+    </div>
+  )
+}

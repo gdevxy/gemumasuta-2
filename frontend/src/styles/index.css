@@ -1,2 +1,224 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/sofia-sans';
+@import '@fontsource/sofia-sans-extra-condensed/800.css';
+@import '@fontsource/m-plus-rounded-1c/latin-500.css';
+@import '@fontsource/m-plus-rounded-1c/latin-700.css';
+@import '@fontsource/m-plus-rounded-1c/latin-900.css';
+@import '@fontsource/m-plus-rounded-1c/latin-ext-500.css';
+@import '@fontsource/m-plus-rounded-1c/latin-ext-700.css';
+@import '@fontsource/m-plus-rounded-1c/latin-ext-900.css';
 @import './tokens.css';
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-sheet: var(--sheet);
+  --color-line: var(--line);
+  --color-soft: var(--soft);
+  --color-soft-strong: var(--soft-strong);
+  --color-field: var(--field);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-on-accent: var(--on-accent);
+  --color-known: var(--known);
+  --color-warn: var(--warn);
+  --color-player: var(--player);
+  --color-on-player: var(--on-player);
+  --color-foe: var(--foe);
+  --color-on-foe: var(--on-foe);
+  --color-veil: var(--veil);
+  --radius-control: var(--round-control);
+  --radius-panel: var(--round-panel);
+  --radius-token: var(--round-token);
+}
+
+@layer base {
+  html {
+    background: var(--ground);
+  }
+  body,
+  [data-game] {
+    color: var(--ink);
+    font-family: var(--font-text);
+  }
+  body {
+    min-height: 100dvh;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.5;
+    overflow-x: clip;
+  }
+  [data-game='shadowrun-6e'] {
+    font-weight: 400;
+  }
+  button:not(:disabled),
+  summary,
+  [role='button'] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  ::placeholder {
+    color: var(--mute);
+    opacity: 1;
+  }
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  line-height: var(--display-leading);
+}
+@utility text-hero {
+  font-size: var(--size-hero);
+  text-wrap: balance;
+}
+@utility text-title {
+  font-size: var(--size-title);
+}
+@utility text-heading {
+  font-size: var(--size-heading);
+}
+@utility text-read {
+  font-size: var(--size-read);
+  line-height: 1.5;
+}
+@utility text-quote {
+  font-size: var(--size-quote);
+  line-height: 1.14;
+}
+@utility gutter {
+  padding-inline: max(3.4vw, 16px);
+}
+
+/* The hidden copy of the text gives the field its height, so it grows without measuring anything. */
+.growing {
+  display: grid;
+}
+.growing::after {
+  content: attr(data-text) ' ';
+  visibility: hidden;
+  white-space: pre-wrap;
+}
+.growing > textarea {
+  resize: none;
+  overflow: hidden;
+}
+.growing::after,
+.growing > textarea {
+  grid-area: 1 / 1;
+  min-width: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  overflow-wrap: anywhere;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes working {
+  to {
+    transform: translateX(300%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer components {
+  .caption {
+    padding: 64px 20px 18px;
+    background: linear-gradient(0deg, rgb(4 11 10 / 0.96) 12%, rgb(4 11 10 / 0.72) 62%, transparent);
+    line-height: 1.35;
+  }
+  [data-game='paranoia-perfect'] .caption {
+    padding: 14px 20px 18px;
+    background: var(--panel);
+  }
+  [data-game='paranoia-perfect'] .card-art {
+    bottom: auto;
+    height: 72%;
+  }
+  .hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: stretch;
+    min-height: calc(var(--billboard) - 66px);
+    max-width: 900px;
+    padding-block: 28px;
+  }
+  @media (width >= 768px) {
+    [data-game='paranoia-perfect'] .hero {
+      max-width: min(52vw, 800px);
+    }
+  }
+  @media (width < 768px) {
+    .hero {
+      padding-top: 11vh;
+    }
+    [data-game='paranoia-perfect'] {
+      --billboard: 320px;
+    }
+    [data-game='paranoia-perfect'] .hero {
+      padding-top: 226px;
+    }
+  }
+  .story-bar {
+    background: rgb(6 15 14 / 0.86);
+  }
+  .story-tab.active::after {
+    content: '';
+    position: absolute;
+    inset: auto 10px 10px;
+    height: 3px;
+    background: var(--accent);
+  }
+  [data-game='paranoia-perfect'] .story-bar {
+    background: var(--panel);
+    border-bottom: 8px solid;
+    border-image: linear-gradient(
+        90deg,
+        #1b1240 0 12.5%,
+        #e0293e 0 25%,
+        #ff9a3d 0 37.5%,
+        #ffd23d 0 50%,
+        #3fc779 0 62.5%,
+        #3f9bf5 0 75%,
+        #4a35a8 0 87.5%,
+        #8c6cf0 0 100%
+      )
+      1;
+  }
+  [data-game='paranoia-perfect'] .story-tab.active::after {
+    inset: auto 10px 7px;
+    height: 6px;
+    border-radius: 99px;
+  }
+}

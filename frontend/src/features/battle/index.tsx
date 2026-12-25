@@ -1,0 +1,74 @@
+import { useState } from 'react'
+import { useNavigate, useParams } from 'react-router'
+import type { Battle, Id } from '@/api/contract'
+import { useBattle } from '@/api/play'
+import { Loading, Trouble } from '@/app/states'
+import { useCurrentSession, useStory } from '@/app/story'
+import { PersonDrawer } from '@/features/play/PersonDrawer'
+import { useReplies } from '@/features/play/useReplies'
+import { Backdrop, ButtonLink, useToast } from '@/ui'
+import { BattleMapView, tokensOfBattle } from './map'
+import { Selected } from './Selected'
+import { ShowTable } from './ShowTable'
+import { Texts } from './Texts'
+import { TurnOrder } from './TurnOrder'
+import { useBattleActions } from './useBattleActions'
+import '@/features/play/play.css'
+
+const RunningFight = ({ battle: known }: { battle: Battle }) => {
+  const { world, game } = useStory()
+  const session = useCurrentSession()
+  const navigate = useNavigate()
+  const toast = useToast()
+  const actions = useBattleActions(known)
+  const { battle } = actions
+  const replies = useReplies(session.id, battle.sceneId)
+  const [chosenId, setChosenId] = useState<Id | null>(null)
+  const [personId, setPersonId] = useState<Id | null>(null)
+
+  const scene = session.scenes.find(({ id }) => id === battle.sceneId)
+  const person = (id: Id | null) => world.people.find((one) => one.id === id)
+  const selected = battle.combatants.find(({ id }) => id === (chosenId ?? battle.turnOf))
+  const title = scene?.fight?.name || scene?.name || 'The fight'
+
+  const end = async (ending: string) => {
+    if (!(await actions.end(ending))) return
+    toast('The fight is over')
+    await navigate(`/sessions/${session.id}/play`)
+  }
+
+  return (
+    <>
+      <Backdrop tone="quiet" mood={scene?.mood ?? 'STREET'} pictureId={scene?.pictureId} seed={scene?.name} />
+      <main className="gutter flex-1 pt-4 pb-24">
+        <header className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="near-title mb-0! text-[clamp(30px,3.4vw,50px)]!">{title}</h1>
+          <div className="flex flex-wrap gap-2">
+            <ShowTable tableCode={battle.tableCode} />
+            <ButtonLink to={`/sessions/${session.id}/play`} className="bg-panel!">Back to the scene</ButtonLink>
+          </div>
+        </header>
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4.5 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]">
+          <div className="overflow-hidden rounded-panel bg-panel">
+            <BattleMapView map={battle.map} label={`Map: ${title}`} tokens={tokensOfBattle(battle, (id) => person(id)?.portraitId ?? null)}
+              turnOf={battle.turnOf} selectedId={selected?.id ?? null} onSelect={setChosenId} onMove={(id, to) => void actions.move(id, to)} />
+          </div>
+          <aside aria-label="Who is fighting" className="grid min-w-0 gap-3.5 lg:sticky lg:row-span-2 lg:top-21 lg:max-h-[calc(100dvh-6.25rem)] lg:overflow-y-auto">
+            <TurnOrder game={game} actions={actions} selectedId={selected?.id ?? null} onSelect={setChosenId} onTurn={() => setChosenId(null)} />
+            {selected && <Selected key={selected.id} combatant={selected} actions={actions} onTalk={setPersonId} />}
+          </aside>
+          <Texts fight={scene?.fight ?? null} round={battle.round} onEnd={end} />
+        </div>
+      </main>
+      <PersonDrawer person={person(personId)} campaignId={world.campaign.id} game={game} replies={replies} onClose={() => setPersonId(null)} />
+    </>
+  )
+}
+
+export const FightPage = () => {
+  const { battleId = '' } = useParams()
+  const battle = useBattle(battleId)
+  if (battle.data) return <RunningFight key={battle.data.id} battle={battle.data} />
+  if (battle.isError) return <Trouble error={battle.error} onRetry={() => void battle.refetch()} />
+  return <Loading />
+}

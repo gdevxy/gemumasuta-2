@@ -1,0 +1,180 @@
+import { expect, test, type Page } from '@playwright/test'
+import { useFakeApi } from './fake'
+
+const SESSION = '/sessions/berth-nine'
+const paragraphs = (page: Page) => page.getByRole('group', { name: 'Read aloud' }).getByRole('button')
+
+const enterFirstScene = async (page: Page) => {
+  await page.goto(`${SESSION}/play`)
+  await page.getByRole('button', { name: 'Start the evening' }).click()
+  await page.getByRole('navigation', { name: 'Scenes' }).getByRole('button', { name: 'The Wet Match' }).click()
+  await expect(paragraphs(page).first()).toBeVisible()
+}
+
+const startFight = async (page: Page) => {
+  await enterFirstScene(page)
+  await page.getByRole('navigation', { name: 'Scenes' }).getByRole('button', { name: 'The coast road' }).click()
+  await page.getByRole('button', { name: 'Start the fight' }).filter({ visible: true }).click()
+}
+
+const token = (page: Page, name: string) => page.locator(`[data-token][aria-label^="${name},"]`)
+
+test('a refused change is taken back, and the GM is told', async ({ page }) => {
+  const server = await useFakeApi(page)
+  await enterFirstScene(page)
+  server.slowDown(/learned/, 400)
+  server.fail('POST', /learned/, 503)
+  const secret = page.getByRole('button', { name: /Ines is his daughter/ })
+  await secret.click()
+  await expect(secret).toHaveAttribute('aria-pressed', 'true', { timeout: 300 })
+  await expect(page.getByText(/^Not saved\./)).toBeVisible()
+  await expect(secret).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('words can be stopped, failing keeps the question, and reading goes on meanwhile', async ({ page }) => {
+  const server = await useFakeApi(page)
+  await enterFirstScene(page)
+  const box = page.getByPlaceholder("They did something you didn't prepare?")
+  await box.fill('They set fire to the bar')
+  server.fail('POST', /assistant\/cue/, 503)
+  await page.getByRole('button', { name: 'Give me words' }).click()
+  await expect(page.getByRole('alert')).toContainText('No words this time')
+  await expect(box).toHaveValue('They set fire to the bar')
+
+  server.slowDown(/assistant\/cue/, 6000)
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByText("Writing what you'll say")).toBeVisible()
+  await page.getByRole('button', { name: 'Read, next' }).click()
+  await expect(paragraphs(page).nth(1)).toHaveAttribute('aria-current', 'step')
+  await page.getByRole('button', { name: 'Stop' }).click()
+  await expect(page.getByText("Writing what you'll say")).toBeHidden()
+  await expect(box).toHaveValue('They set fire to the bar')
+
+  server.slowDown(/assistant\/cue/, 0)
+  await page.getByRole('button', { name: 'Give me words' }).click()
+  await expect(page.getByRole('article', { name: 'They set fire to the bar' })).toBeVisible()
+  await expect(box).toHaveValue('')
+})
+
+test('the place in the text, and words that were not decided about, survive a reload', async ({ page }) => {
+  await useFakeApi(page)
+  await enterFirstScene(page)
+  await page.keyboard.press('Space')
+  await page.keyboard.press('Space')
+  await page.getByPlaceholder("They did something you didn't prepare?").fill('They dance')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('article', { name: 'They dance' }).getByRole('button', { name: 'It happened' })).toBeEnabled()
+  await page.reload()
+  await expect(paragraphs(page).nth(2)).toHaveAttribute('aria-current', 'step')
+  await page.getByRole('article', { name: 'They dance' }).getByRole('button', { name: 'Not this' }).click()
+  await expect(page.getByRole('article', { name: 'They dance' })).toHaveCount(0)
+})
+
+test('text is edited where it stands', async ({ page }) => {
+  const server = await useFakeApi(page)
+  await enterFirstScene(page)
+  await page.getByRole('button', { name: 'Edit the text' }).click()
+  await page.getByLabel('Paragraph 1', { exact: true }).fill('It is one in the morning, and it snows.')
+  await page.getByRole('button', { name: 'Done editing' }).click()
+  await expect(paragraphs(page).first()).toContainText('it snows')
+  await expect.poll(() => server.sessions.get('berth-nine')?.scenes[0]?.readAloud[0]).toContain('it snows')
+})
+
+test('without writing help the evening still works', async ({ page }) => {
+  const server = await useFakeApi(page, { assistant: false })
+  await enterFirstScene(page)
+  await expect(page.getByRole('button', { name: 'Give me words' })).toHaveCount(0)
+  await page.getByPlaceholder('Something happened you want to remember?').fill('They bought a boat')
+  await page.getByRole('button', { name: 'Just note it' }).click()
+  await expect.poll(() => [...server.evenings.values()][0]?.log).toContain('They bought a boat')
+  await page.getByRole('button', { name: 'Somewhere else...' }).click()
+  await page.getByLabel('Place', { exact: true }).fill('The boat')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { level: 1, name: 'The boat' })).toBeVisible()
+})
+
+test('a place that is not written keeps its name, and a slow one never drags the GM away', async ({ page }) => {
+  const server = await useFakeApi(page)
+  await enterFirstScene(page)
+  server.fail('POST', /assistant\/scene/, 503)
+  await page.getByRole('button', { name: 'Somewhere else...' }).click()
+  await page.getByLabel('Place', { exact: true }).fill('A quiet roof')
+  await page.keyboard.press('Enter')
+  await page.getByRole('alert').getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByLabel('Place', { exact: true })).toHaveValue('A quiet roof')
+
+  server.slowDown(/assistant\/scene/, 1200)
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Writing A quiet roof')).toBeVisible()
+  await page.getByRole('navigation', { name: 'Scenes' }).getByRole('button', { name: 'Outside Berth Nine' }).click()
+  await expect(page.getByText("Tolliver's flat is ready")).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Outside Berth Nine' })).toBeVisible()
+})
+
+test('a token moves with the keyboard, and goes back when the server refuses', async ({ page }) => {
+  const server = await useFakeApi(page)
+  await startFight(page)
+  const maren = token(page, 'Maren')
+  await maren.focus()
+  await page.keyboard.press('Enter')
+  for (let step = 0; step < 3; step++) await page.keyboard.press('ArrowRight')
+  await expect(page.locator('.map-distance')).toHaveText('3 m')
+  await page.keyboard.press('Enter')
+  await expect(maren).toHaveAttribute('aria-label', /column 12, row 6/)
+
+  server.fail('POST', /move/, 422, { detail: 'That is outside the map.' })
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Not saved. That is outside the map.')).toBeVisible()
+  await expect(maren).toHaveAttribute('aria-label', /column 12, row 6/)
+})
+
+test('the initiative of a player changes the order', async ({ page }) => {
+  await useFakeApi(page)
+  await startFight(page)
+  await page.getByLabel('Initiative of Old Nine').fill('19')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('region', { name: 'Turns' }).getByRole('listitem').first()).toContainText('Old Nine')
+})
+
+test('the table keeps its picture while the connection is gone, and catches up by itself', async ({ page }) => {
+  const server = await useFakeApi(page)
+  await startFight(page)
+  await expect(token(page, 'Maren')).toBeVisible()
+  const [battle] = [...server.battles.values()]
+  await page.goto(`/table/${battle?.tableCode}`)
+  await expect(page.getByText('Round 1')).toBeVisible()
+  await expect(page.getByRole('button')).toHaveCount(0)
+
+  await page.route('**/api/table/**', (route) => route.abort('connectionrefused'))
+  await expect(page.getByText('Reconnecting')).toBeVisible()
+  await expect(token(page, 'Maren')).toBeVisible()
+  if (battle) battle.round = 4
+  await page.unroute('**/api/table/**')
+  await expect(page.getByText('Round 4')).toBeVisible({ timeout: 10_000 })
+})
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 }, contextOptions: { reducedMotion: 'reduce' } })
+
+  test('a token follows the finger and the page stays still', async ({ page }) => {
+    await useFakeApi(page)
+    await startFight(page)
+    const maren = token(page, 'Maren')
+    await maren.scrollIntoViewIfNeeded()
+    const before = await maren.getAttribute('aria-label')
+    const box = await maren.locator('.map-token-body').boundingBox()
+    if (!box) throw new Error('The token is not on screen')
+    const target = await maren.locator('rect').first().boundingBox()
+    expect(Math.min(target?.width ?? 0, target?.height ?? 0)).toBeGreaterThanOrEqual(44)
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+    const scrolled = await page.evaluate(() => window.scrollY)
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+    for (let step = 1; step <= 6; step++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - step * 6, y: y + step * 14 }] })
+    await expect(page.locator('.map-distance')).toBeVisible()
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect(maren).not.toHaveAttribute('aria-label', before ?? '')
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrolled)
+  })
+})

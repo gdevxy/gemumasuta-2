@@ -1,0 +1,208 @@
+import { useNavigate } from 'react-router'
+import { hasStatus } from '@/api/client'
+import type { Outline } from '@/api/contract'
+import { useCreateSession } from '@/api/script'
+import { useCreateCampaign } from '@/api/world'
+import { Button, Disclosure, EditableText, EntryList, ErrorNote, IconButton, Portrait, SceneArt, useToast } from '@/ui'
+import { removeAt, replaceAt } from '@/ui/lists'
+import { blankPerson, blankScene, campaignOf, sessionOf, type StoryPlan, withoutPerson, withoutSecret } from './model'
+
+export function Review({
+  plan,
+  outline,
+  onChange,
+  onDone,
+}: {
+  plan: StoryPlan
+  outline: Outline
+  onChange: (patch: Partial<StoryPlan>) => void
+  onDone: () => void
+}) {
+  const toast = useToast()
+  const edit = (patch: Partial<Outline>) => onChange({ outline: { ...outline, ...patch } })
+  const removeWithUndo = (next: Outline, message: string) => {
+    onChange({ outline: next })
+    toast(message, { undo: () => onChange({ outline }) })
+  }
+  const worldIsKept = plan.campaignId !== null
+
+  return (
+    <main className="flex flex-1 flex-col">
+      <div className="gutter flex-1 pt-8 pb-14">
+        <fieldset disabled={worldIsKept} className="min-w-0">
+          <legend className="sr-only">The story</legend>
+          <div className="max-w-[1000px]">
+            <h1 className="sr-only">{outline.title || 'Your new story'}</h1>
+            <EditableText
+              singleLine
+              label="Title of the story"
+              placeholder="What is it called?"
+              value={outline.title}
+              onChange={(title) => edit({ title })}
+              className="font-display text-hero"
+            />
+            <EditableText label="What it is about" value={outline.premise} onChange={(premise) => edit({ premise })} className="mt-3 text-read" />
+            <EditableText label="How it should feel" value={outline.tone} onChange={(tone) => edit({ tone })} className="mt-2 text-lg text-mute" />
+          </div>
+          <People outline={outline} onChange={edit} onRemove={(id) => removeWithUndo(withoutPerson(outline, id), 'Person removed')} />
+          <Secrets outline={outline} onChange={edit} onRemove={(id) => removeWithUndo(withoutSecret(outline, id), 'Secret removed')} />
+        </fieldset>
+        <FirstSession outline={outline} onChange={edit} />
+      </div>
+      <Keep plan={plan} outline={outline} onChange={onChange} onDone={onDone} />
+    </main>
+  )
+}
+
+interface PartProps {
+  outline: Outline
+  onChange: (patch: Partial<Outline>) => void
+}
+
+function People({ outline, onChange, onRemove }: PartProps & { onRemove: (id: string) => void }) {
+  const { people } = outline
+  return (
+    <section className="mt-12">
+      <h2 className="mb-3 font-display text-title">Who is in it</h2>
+      <ul className="grid gap-2.5 md:grid-cols-2">
+        {people.map((person, index) => {
+          const edit = (patch: Partial<typeof person>) => onChange({ people: replaceAt(people, index, { ...person, ...patch }) })
+          return (
+            <li key={person.id} className="flex items-start gap-4 overflow-hidden rounded-panel bg-panel pr-1.5">
+              <Portrait person={person} className="h-full min-h-44 w-[clamp(84px,10vw,130px)] shrink-0 rounded-none!" />
+              <div className="grid min-w-0 flex-1 gap-1 py-4">
+                <EditableText singleLine label="Name" value={person.name} onChange={(name) => edit({ name })} className="font-display text-[clamp(23px,2.2vw,31px)]" />
+                <EditableText singleLine label="Role" placeholder="Who are they in this story?" value={person.role} onChange={(role) => edit({ role })} className="text-mute" />
+                <EditableText label="What they want" value={person.wants} onChange={(wants) => edit({ wants })} className="mt-1.5" />
+                <EditableText label="What they never say" value={person.never} onChange={(never) => edit({ never })} className="text-warn" />
+              </div>
+              <IconButton icon="remove" label={`Remove ${person.name || 'this person'}`} className="mt-2" onClick={() => onRemove(person.id)} />
+            </li>
+          )
+        })}
+      </ul>
+      <Button icon="add" className="mt-3" onClick={() => onChange({ people: [...people, blankPerson()] })}>
+        Add a person
+      </Button>
+    </section>
+  )
+}
+
+function Secrets({ outline, onChange, onRemove }: PartProps & { onRemove: (id: string) => void }) {
+  const { secrets } = outline
+  return (
+    <section className="mt-12 max-w-[1000px]">
+      <h2 className="mb-3 font-display text-title">What only you know</h2>
+      <ul className="rounded-panel bg-panel empty:hidden">
+        {secrets.map((secret, index) => (
+          <li key={secret.id} className="flex items-start gap-2 border-b border-line py-1.5 pr-1.5 pl-5 last:border-0">
+            <EditableText
+              label={`Secret ${index + 1}`}
+              placeholder="Something nobody at the table knows"
+              value={secret.text}
+              onChange={(text) => onChange({ secrets: replaceAt(secrets, index, { ...secret, text }) })}
+              className="mt-2 min-w-0 flex-1 text-lg"
+            />
+            <IconButton icon="remove" label={`Remove secret ${index + 1}`} onClick={() => onRemove(secret.id)} />
+          </li>
+        ))}
+      </ul>
+      <Button icon="add" className="mt-3" onClick={() => onChange({ secrets: [...secrets, { id: crypto.randomUUID(), text: '' }] })}>
+        Add a secret
+      </Button>
+    </section>
+  )
+}
+
+function FirstSession({ outline, onChange }: PartProps) {
+  const { session } = outline
+  const toast = useToast()
+  const edit = (patch: Partial<typeof session>) => onChange({ session: { ...session, ...patch } })
+  const removeScene = (index: number) => {
+    edit({ scenes: removeAt(session.scenes, index) })
+    toast('Scene removed', { undo: () => onChange({ session }) })
+  }
+  return (
+    <section className="mt-12">
+      <h2 className="font-display text-title">The first evening</h2>
+      <div className="mt-3 max-w-[1000px] rounded-panel bg-panel p-5 sm:p-6">
+        <EditableText singleLine label="Title of the session" value={session.title} onChange={(title) => edit({ title })} className="font-display text-[clamp(26px,2.6vw,38px)]" />
+        <EditableText
+          label="How the evening opens"
+          placeholder="The first words you read when everyone is sitting down"
+          value={session.opening}
+          onChange={(opening) => edit({ opening })}
+          className="mt-2 text-read"
+        />
+      </div>
+      <ul className="mt-2.5 grid items-start gap-2.5 lg:grid-cols-2">
+        {session.scenes.map((scene, index) => {
+          const change = (patch: Partial<typeof scene>) => edit({ scenes: replaceAt(session.scenes, index, { ...scene, ...patch }) })
+          return (
+            <li key={index} className="relative overflow-hidden rounded-panel bg-panel">
+              <div className="relative h-36 overflow-hidden">
+                <SceneArt mood={scene.mood} seed={scene.name} />
+                <IconButton icon="remove" label={`Remove ${scene.name || 'this scene'}`} className="absolute top-2 right-2 bg-sheet! text-ink!" onClick={() => removeScene(index)} />
+              </div>
+              <div className="grid gap-1 p-5">
+                <EditableText singleLine label="Name of the scene" value={scene.name} onChange={(name) => change({ name })} className="font-display text-title" />
+                <EditableText singleLine label="Where it is" value={scene.place} onChange={(place) => change({ place })} className="text-mute" />
+              </div>
+              <Disclosure title="Read aloud" className="bg-transparent">
+                <EntryList items={scene.readAloud} onChange={(readAloud) => change({ readAloud })} blank="" entryName="Paragraph" addLabel="Add a paragraph">
+                  {(paragraph, editParagraph) => <EditableText label="Paragraph" value={paragraph} onChange={editParagraph} className="text-lg" />}
+                </EntryList>
+              </Disclosure>
+            </li>
+          )
+        })}
+      </ul>
+      <Button icon="add" className="mt-3" onClick={() => edit({ scenes: [...session.scenes, blankScene()] })}>
+        Add a scene
+      </Button>
+    </section>
+  )
+}
+
+function Keep({ plan, outline, onChange, onDone }: Parameters<typeof Review>[0]) {
+  const createCampaign = useCreateCampaign()
+  const createSession = useCreateSession()
+  const navigate = useNavigate()
+  const { game, campaignId } = plan
+  const keeping = createCampaign.isPending || createSession.isPending
+  const error = createSession.error ?? createCampaign.error
+
+  const keep = async () => {
+    if (!game) return
+    const world = campaignId ?? (await createCampaign.mutateAsync(campaignOf(game, outline))).campaign.id
+    onChange({ campaignId: world })
+    const { id } = await createSession.mutateAsync({ campaignId: world, session: sessionOf(outline) })
+    onDone()
+    await navigate(`/sessions/${id}`)
+  }
+  const tryToKeep = () => {
+    createCampaign.reset()
+    createSession.reset()
+    keep().catch((reason: unknown) => {
+      if (hasStatus(reason, 404)) onChange({ campaignId: null })
+    })
+  }
+
+  return (
+    <div className="gutter sticky bottom-0 z-10 grid gap-3 bg-sheet py-3.5">
+      {error && !keeping && (
+        <ErrorNote
+          error={error}
+          title={campaignId ? 'People and secrets are kept, the first evening is not yet' : 'Your story is not kept yet'}
+          className="p-0!"
+        />
+      )}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <Button look="go" className="min-h-13 px-7 text-lg" onClick={tryToKeep} disabled={keeping}>
+          {keeping ? 'Keeping it' : error ? 'Try again' : 'Keep this story'}
+        </Button>
+        <p className="text-mute max-sm:hidden">You can change everything later, too.</p>
+      </div>
+    </div>
+  )
+}
