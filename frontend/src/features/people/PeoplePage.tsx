@@ -43,7 +43,7 @@ export function PeoplePage() {
               to={`${base}/${person.id}`}
               art={<Portrait person={person} className="size-full rounded-none!" />}
               title={person.name || 'Somebody'}
-              titleClass="text-[clamp(20px,2.1vw,31px)]"
+              titleClass="text-[clamp(calc(var(--size-heading)*.8),2.1vw,31px)]"
               className="aspect-[3/4]"
             >
               <p className="mt-0.5 leading-tight max-sm:text-[15px]">{person.role}</p>

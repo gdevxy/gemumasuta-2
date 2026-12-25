@@ -70,7 +70,7 @@ function TwoWorlds() {
       <SceneArt mood="STREET" className="object-[30%_50%]" />
       <div className="absolute inset-0 bg-[linear-gradient(0deg,rgb(6_15_14/.95)_6%,rgb(6_15_14/.7)_45%,rgb(6_15_14/.1)_85%)]" />
       <GameFace game="paranoia-perfect" className="absolute inset-0 [clip-path:polygon(72%_0,100%_0,100%_100%,56%_100%)] max-lg:bottom-auto max-lg:h-[38%] max-lg:[clip-path:polygon(0_0,100%_0,100%_72%,0_100%)]">
-        <SceneArt mood="SKYLINE" />
+        <SceneArt mood="SKYLINE" className="lg:translate-x-[6%]" />
       </GameFace>
     </div>
   )

@@ -77,6 +77,10 @@
   font-size: var(--size-hero);
   text-wrap: balance;
 }
+@utility text-question {
+  font-size: calc(var(--size-hero) * 0.8);
+  text-wrap: balance;
+}
 @utility text-title {
   font-size: var(--size-title);
 }
@@ -165,18 +169,27 @@
     bottom: auto;
     height: 72%;
   }
+  .below-art {
+    padding-top: 40px;
+  }
   .hero {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     align-items: stretch;
-    min-height: calc(var(--billboard) - 66px);
+    min-height: var(--billboard);
     max-width: 900px;
     padding-block: 28px;
   }
   @media (width >= 768px) {
     [data-game='paranoia-perfect'] .hero {
-      max-width: min(52vw, 800px);
+      max-width: min(45vw, 800px);
+    }
+  }
+  @media (width < 1024px) {
+    [data-game='paranoia-perfect'] .below-art {
+      align-content: start;
+      padding-top: calc(var(--billboard) + 28px);
     }
   }
   @media (width < 768px) {
@@ -184,10 +197,10 @@
       padding-top: 11vh;
     }
     [data-game='paranoia-perfect'] {
-      --billboard: 320px;
+      --billboard: 188px;
     }
     [data-game='paranoia-perfect'] .hero {
-      padding-top: 226px;
+      padding-top: calc(var(--billboard) + 20px);
     }
   }
   .story-bar {

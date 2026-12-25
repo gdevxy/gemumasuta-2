@@ -31,7 +31,7 @@
   --size-heading: 28px;
   --size-read: clamp(21px, 1.85vw, 27px);
   --size-quote: clamp(28px, 3vw, 36px);
-  --billboard: min(46vh, 420px);
+  --billboard: min(40vh, 356px);
   --card-height: 272px;
   --round-control: 0px;
   --round-panel: 0px;

@@ -27,9 +27,11 @@ export function StoryShell() {
     <StoryProvider>
       <div className="relative isolate flex min-h-dvh flex-col">
         <StoryBar />
-        <Suspense fallback={<Loading />}>
-          <Outlet />
-        </Suspense>
+        <div className="relative isolate flex flex-1 flex-col">
+          <Suspense fallback={<Loading />}>
+            <Outlet />
+          </Suspense>
+        </div>
       </div>
     </StoryProvider>
   )

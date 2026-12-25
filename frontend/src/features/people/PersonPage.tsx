@@ -4,7 +4,7 @@ import type { Id, Line, Person } from '@/api/contract'
 import { useRemovePerson } from '@/api/world'
 import { useStory } from '@/app/story'
 import { usePersonEditor, useRemoval } from '@/editing'
-import { Backdrop, Button, ButtonLink, EditableText, EmptyState, EntryList } from '@/ui'
+import { Backdrop, Button, ButtonLink, CheckRow, EditableText, EmptyState, EntryList } from '@/ui'
 import { PortraitStudio } from './PortraitStudio'
 import { Sheet } from './Sheet'
 
@@ -51,10 +51,11 @@ function PersonEditor({ campaignId, person: stored }: { campaignId: Id; person: 
             <h1 className="sr-only">{person.name || 'Somebody'}</h1>
             <EditableText singleLine label="Name" value={person.name} onChange={(name) => change({ name })} className="font-display text-hero" />
             <EditableText singleLine label="Role" placeholder="Who are they in this story?" value={person.role} onChange={(role) => change({ role })} className="mt-1 text-xl" />
-            <label className="mt-2 inline-flex min-h-11 cursor-pointer items-center gap-3 text-mute">
-              <input type="checkbox" className="size-5 accent-(--accent)" checked={person.group} onChange={(event) => change({ group: event.target.checked })} />
-              There are several of them
-            </label>
+            <div className="mt-2 -ml-1.5 w-fit">
+              <CheckRow checked={person.group} onChange={(group) => change({ group })}>
+                There are several of them
+              </CheckRow>
+            </div>
           </header>
 
           <section className="grid gap-4 rounded-panel bg-panel p-5 sm:p-7">

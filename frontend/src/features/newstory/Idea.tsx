@@ -33,7 +33,7 @@ export function Idea({
   }
 
   return (
-    <main className="gutter grid flex-1 content-center py-10">
+    <main className="below-art gutter grid flex-1 content-start lg:content-center pb-10">
       <form onSubmit={submit} className="max-w-[760px]">
         <h1 className="font-display text-hero">One idea is enough</h1>
         <TextArea

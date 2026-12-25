@@ -27,10 +27,10 @@ export function Questions({
   }
 
   return (
-    <main className="gutter grid flex-1 content-start items-center gap-x-[5vw] gap-y-9 py-10 md:content-center lg:grid-cols-[minmax(0,1.25fr)_minmax(0,.9fr)]">
+    <main className="below-art gutter grid flex-1 content-start items-center gap-x-[5vw] gap-y-9 pb-10 lg:content-center lg:grid-cols-[minmax(0,1.25fr)_minmax(0,.9fr)]">
       {startedAt !== null ? (
         <section>
-          <h1 className="mb-7 font-display text-hero">Your story is being written</h1>
+          <h1 className="mb-7 font-display text-question">Your story is being written</h1>
           <Busy
             what="Sketching people, secrets and scenes"
             hint="It's a whole evening of text, so give it a minute or two."
@@ -41,13 +41,13 @@ export function Questions({
       ) : question ? (
         <section key={current} className="animate-[rise_.35s]">
           <Steps plan={plan} current={current} onOpen={setChosen} />
-          <h1 className="mb-7 font-display text-hero">{question.question}</h1>
+          <h1 className="mb-7 font-display text-question">{question.question}</h1>
           <Suggestions suggestions={question.suggestions} given={plan.answers[current] ?? ''} onAnswer={answer} />
         </section>
       ) : (
         <section>
           <Steps plan={plan} current={current} onOpen={setChosen} />
-          <h1 className="mb-7 font-display text-hero">Ready to sketch it</h1>
+          <h1 className="mb-7 font-display text-question">Ready to sketch it</h1>
           {error !== null && <ErrorNote error={error} title="The story isn't written yet" className="mb-4" />}
           <div className="flex flex-wrap gap-2.5">
             <Button look="go" className="min-h-14 px-7 text-lg" onClick={onSketch}>
