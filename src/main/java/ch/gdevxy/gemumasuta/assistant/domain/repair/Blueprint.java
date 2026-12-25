@@ -29,7 +29,7 @@ import java.util.stream.Stream;
  */
 public record Blueprint(WorldView world, SessionPlan plan, Map<UUID, List<UUID>> knows) {
 
-	private static final int MOST_PEOPLE = 8;
+	public static final int MOST_PEOPLE = 8;
 	private static final int MOST_SECRETS = 6;
 
 	public static Blueprint of(GameKey game, Answers.Sketch raw) {

@@ -5,6 +5,10 @@ public interface Writer {
 
 	boolean available();
 
-	/** @throws WriterUnavailableException when there is no usable answer in time */
+	/**
+	 * Asks the provider exactly once.
+	 *
+	 * @throws WriterUnavailableException when there is no usable answer in time
+	 */
 	<T> T write(Assignment<T> assignment);
 }

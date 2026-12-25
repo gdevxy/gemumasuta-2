@@ -20,6 +20,6 @@ public final class QuestionsPrompt {
 	}
 
 	public static Assignment<Questions> of(GameSystem game, String idea) {
-		return new Assignment<>(Questions.class, Effort.CAREFUL, Style.of(game, TASK), Quoted.block("idea", idea));
+		return new Assignment<>(Questions.class, Effort.CAREFUL, 8_000, Style.of(game, TASK), Quoted.block("idea", idea));
 	}
 }

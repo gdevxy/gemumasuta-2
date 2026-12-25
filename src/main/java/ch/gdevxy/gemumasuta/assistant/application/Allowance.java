@@ -6,11 +6,11 @@ import ch.gdevxy.gemumasuta.assistant.domain.Writer;
 import ch.gdevxy.gemumasuta.assistant.domain.WriterUnavailableException;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import java.time.LocalDate;
-import java.util.function.Supplier;
+import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-/** Counts what a game master asks for. One request counts once, however many calls it takes, and a failed one not at all. */
+/** Reserves the most a request can cost before it starts, and gives back what it did not use, so the limit holds whatever happens. */
 @Component
 @RequiredArgsConstructor
 class Allowance {
@@ -18,24 +18,26 @@ class Allowance {
 	private final Writer writer;
 	private final UsageLedger ledger;
 	private final AssistantSettings settings;
+	private final Desk desk = new Desk();
 
+	/** How many more answers can start, given that each needs room for a repeat. */
 	int leftToday(GmId gm) {
-		return Math.max(0, settings.dailyLimit() - ledger.usedToday(gm));
+		return Math.max(0, settings.dailyCalls() - ledger.usedToday(gm) - (Pen.MOST_ATTEMPTS - 1));
 	}
 
-	<T> T spend(GmId gm, Supplier<T> work) {
+	/** @param calls the most the work takes when nothing is repeated */
+	<T> T spend(GmId gm, int calls, Function<Pen, T> work) {
 		if (!writer.available()) {
 			throw WriterUnavailableException.notConfigured();
 		}
-		LocalDate day = ledger.take(gm, settings.dailyLimit()).orElseThrow(() -> new DailyLimitReachedException(settings.dailyLimit()));
-		boolean done = false;
-		try {
-			T result = work.get();
-			done = true;
-			return result;
-		} finally {
-			if (!done) {
-				ledger.giveBack(gm, day);
+		try (Desk.Place _ = desk.take(gm)) {
+			int reserved = calls * Pen.MOST_ATTEMPTS;
+			LocalDate day = ledger.take(gm, reserved, settings.dailyCalls()).orElseThrow(DailyLimitReachedException::new);
+			Pen pen = new Pen(writer);
+			try {
+				return work.apply(pen);
+			} finally {
+				ledger.giveBack(gm, day, reserved - pen.charged());
 			}
 		}
 	}

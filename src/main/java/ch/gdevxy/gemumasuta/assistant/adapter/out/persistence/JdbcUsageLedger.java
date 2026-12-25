@@ -23,15 +23,15 @@ class JdbcUsageLedger implements UsageLedger {
 	}
 
 	@Override
-	public Optional<LocalDate> take(GmId gm, int limit) {
-		return jdbc.sql("INSERT INTO assistant.daily_usage AS usage (gm_id, day, used) SELECT :gm, " + TODAY + ", 1 WHERE :limit > 0 "
-						+ "ON CONFLICT (gm_id, day) DO UPDATE SET used = usage.used + 1 WHERE usage.used < :limit RETURNING day")
-				.param("gm", gm.value()).param("limit", limit).query(LocalDate.class).optional();
+	public Optional<LocalDate> take(GmId gm, int calls, int limit) {
+		return jdbc.sql("INSERT INTO assistant.daily_usage AS usage (gm_id, day, used) SELECT :gm, " + TODAY + ", :calls WHERE :calls <= :limit "
+						+ "ON CONFLICT (gm_id, day) DO UPDATE SET used = usage.used + :calls WHERE usage.used + :calls <= :limit RETURNING day")
+				.param("gm", gm.value()).param("calls", calls).param("limit", limit).query(LocalDate.class).optional();
 	}
 
 	@Override
-	public void giveBack(GmId gm, LocalDate day) {
-		jdbc.sql("UPDATE assistant.daily_usage SET used = used - 1 WHERE gm_id = :gm AND day = :day AND used > 0")
-				.param("gm", gm.value()).param("day", day).update();
+	public void giveBack(GmId gm, LocalDate day, int calls) {
+		jdbc.sql("UPDATE assistant.daily_usage SET used = greatest(0, used - :calls) WHERE gm_id = :gm AND day = :day")
+				.param("gm", gm.value()).param("day", day).param("calls", calls).update();
 	}
 }

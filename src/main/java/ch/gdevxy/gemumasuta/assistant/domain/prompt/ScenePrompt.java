@@ -6,7 +6,8 @@ import ch.gdevxy.gemumasuta.assistant.domain.SessionPlan;
 import ch.gdevxy.gemumasuta.assistant.domain.SessionPlan.ScenePlan;
 import ch.gdevxy.gemumasuta.assistant.domain.Story;
 import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers.Scene;
-import ch.gdevxy.gemumasuta.ruleset.GameSystem;
+import java.util.List;
+import java.util.UUID;
 
 /** One scene, complete enough to be read as it is. */
 public final class ScenePrompt {
@@ -29,15 +30,16 @@ public final class ScenePrompt {
 	}
 
 	public static Assignment<Scene> asked(Story story, String brief) {
-		return assignment(story.game(), NEW, Material.everything(story, Effort.CAREFUL.room()) + Quoted.block("request", brief));
+		return assignment(story, NEW, List.of(), Quoted.block("request", brief));
 	}
 
 	public static Assignment<Scene> planned(Story story, SessionPlan plan, ScenePlan scene) {
-		return assignment(story.game(), PLANNED, Material.around(story, scene.people(), Effort.CAREFUL.room()) + Material.plan(story, plan)
+		return assignment(story, PLANNED, scene.people(), Material.plan(story, plan)
 				+ Quoted.block("request", "Write out scene " + (plan.scenes().indexOf(scene) + 1) + ", " + scene.name() + "."));
 	}
 
-	private static Assignment<Scene> assignment(GameSystem game, String task, String material) {
-		return new Assignment<>(Scene.class, Effort.CAREFUL, Style.of(game, task + Shapes.SCENE + Shapes.FIGHT), material);
+	private static Assignment<Scene> assignment(Story story, String task, List<UUID> present, String request) {
+		return Assignment.fitting(Scene.class, Effort.CAREFUL, 16_000, Style.of(story.game(), task + Shapes.SCENE + Shapes.FIGHT),
+				room -> Material.around(story, present, room), request);
 	}
 }

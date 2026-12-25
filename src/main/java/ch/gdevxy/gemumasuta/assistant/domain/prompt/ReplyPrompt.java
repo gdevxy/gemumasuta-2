@@ -29,8 +29,8 @@ public final class ReplyPrompt {
 	}
 
 	public static Assignment<Line> of(Story story, SceneView scene, PersonView person, String said) {
-		return new Assignment<>(Line.class, Effort.QUICK, Style.of(story.game(), TASK),
-				Material.at(story, scene, List.of(person.id()), Effort.QUICK.room()) + Quoted.block("request",
+		return Assignment.fitting(Line.class, Effort.QUICK, 4_000, Style.of(story.game(), TASK),
+				room -> Material.at(story, scene, List.of(person.id()), room), Quoted.block("request",
 						"Who answers: " + Handles.of(story.world()).of(person.id()) + ", " + person.name() + "\nThe players say: " + said));
 	}
 }

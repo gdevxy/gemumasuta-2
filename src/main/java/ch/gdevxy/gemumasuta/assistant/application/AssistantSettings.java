@@ -4,11 +4,11 @@ import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * @param dailyLimit how often one game master may ask per day
- * @param quickTimeout while the table is waiting
+ * @param dailyCalls how many calls to the provider one game master may cause per day. A table answer usually takes one, a whole story about 15
+ * @param quickTimeout for a single call while the table is waiting
  * @param carefulTimeout for a single call while preparing
  * @param parallelCalls how many parts of one story are written at the same time
  */
 @ConfigurationProperties("gemumasuta.assistant")
-public record AssistantSettings(int dailyLimit, Duration quickTimeout, Duration carefulTimeout, int parallelCalls) {
+public record AssistantSettings(int dailyCalls, Duration quickTimeout, Duration carefulTimeout, int parallelCalls) {
 }

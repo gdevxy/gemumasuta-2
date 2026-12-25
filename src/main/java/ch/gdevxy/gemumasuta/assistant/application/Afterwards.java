@@ -4,7 +4,6 @@ import ch.gdevxy.gemumasuta.assistant.domain.Drafts.Move;
 import ch.gdevxy.gemumasuta.assistant.domain.Drafts.SessionDraft;
 import ch.gdevxy.gemumasuta.assistant.domain.SessionPlan;
 import ch.gdevxy.gemumasuta.assistant.domain.Story;
-import ch.gdevxy.gemumasuta.assistant.domain.Writer;
 import ch.gdevxy.gemumasuta.assistant.domain.prompt.AftermathPrompt;
 import ch.gdevxy.gemumasuta.assistant.domain.prompt.NextSessionPrompt;
 import ch.gdevxy.gemumasuta.assistant.domain.prompt.ScenePrompt;
@@ -26,33 +25,32 @@ public class Afterwards {
 
 	private final Library library;
 	private final Rulesets rulesets;
-	private final Writer writer;
 	private final Allowance allowance;
 	private final SideBySide sideBySide;
 
 	public List<Move> aftermath(GmId gm, SessionId session, String told) {
 		Story story = library.session(gm, session);
 		String request = Request.optional(told);
-		return allowance.spend(gm, () -> repairFor(story).moves(writer.write(AftermathPrompt.of(story, request))));
+		return allowance.spend(gm, 1, pen -> pen.write(AftermathPrompt.of(story, request), repairFor(story)::moves));
 	}
 
 	public SessionDraft nextSession(GmId gm, SessionId session, List<String> moves) {
 		Story story = library.session(gm, session);
-		List<String> happened = moves.stream().map(Request::optional).filter(move -> !move.isBlank()).toList();
-		return allowance.spend(gm, () -> writtenOut(story, planned(story, happened)));
+		List<String> happened = Request.moves(moves);
+		return allowance.spend(gm, 1 + Repair.MOST_SCENES, pen -> writtenOut(pen, story, planned(pen, story, happened)));
 	}
 
-	private SessionPlan planned(Story story, List<String> moves) {
-		SessionPlan plan = repairFor(story).plan(writer.write(NextSessionPrompt.of(story, moves)));
+	private SessionPlan planned(Pen pen, Story story, List<String> moves) {
+		SessionPlan plan = pen.write(NextSessionPrompt.of(story, moves), repairFor(story)::plan);
 		List<UUID> comingUp = plan.scenes().stream().flatMap(scene -> scene.secrets().stream()).distinct()
 				.filter(secret -> !story.learned(secret)).toList();
 		return plan.withSecondChances(comingUp);
 	}
 
-	private SessionDraft writtenOut(Story story, SessionPlan plan) {
+	private SessionDraft writtenOut(Pen pen, Story story, SessionPlan plan) {
 		Repair repair = repairFor(story);
 		List<Callable<NewScene>> scenes = plan.scenes().stream()
-				.<Callable<NewScene>>map(scene -> () -> repair.scene(writer.write(ScenePrompt.planned(story, plan, scene)), scene)).toList();
+				.<Callable<NewScene>>map(scene -> () -> pen.write(ScenePrompt.planned(story, plan, scene), raw -> repair.scene(raw, scene))).toList();
 		return new SessionDraft(plan.title(), plan.recap(), plan.opening(), plan.timeline(), sideBySide.run(scenes));
 	}
 

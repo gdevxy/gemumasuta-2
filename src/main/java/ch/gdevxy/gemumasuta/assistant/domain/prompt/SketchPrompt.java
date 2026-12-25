@@ -36,6 +36,6 @@ public final class SketchPrompt {
 	public static Assignment<Sketch> of(GameSystem game, String idea, List<Answer> answers) {
 		String answered = answers.stream().map(answer -> "Question: " + answer.question() + "\nAnswer: " + answer.answer())
 				.collect(Collectors.joining("\n"));
-		return new Assignment<>(Sketch.class, Effort.DEEP, Style.of(game, TASK), Quoted.block("idea", idea) + Quoted.block("answers", answered));
+		return new Assignment<>(Sketch.class, Effort.DEEP, 32_000, Style.of(game, TASK), Quoted.block("idea", idea) + Quoted.block("answers", answered));
 	}
 }

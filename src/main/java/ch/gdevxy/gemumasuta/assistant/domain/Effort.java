@@ -1,6 +1,6 @@
 package ch.gdevxy.gemumasuta.assistant.domain;
 
-/** How long the writer may think, and how many characters of material are worth reading for it. */
+/** How long the writer may think, and how many characters of instructions and material it is given at most. */
 public enum Effort {
 
 	/** The table is waiting. */

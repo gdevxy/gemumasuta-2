@@ -34,6 +34,7 @@ import java.util.stream.Stream;
 /** Holds an answer against the contract: repairs what it can, drops what it cannot, and rejects what is then empty. */
 public final class Repair {
 
+	public static final int MOST_SCENES = 7;
 	private static final int USUAL_PLAYERS = 4;
 
 	private final Handles handles;
@@ -132,7 +133,7 @@ public final class Repair {
 		return new SessionPlan(needed(raw.title(), Clean.NAME), Clean.text(raw.recap(), Clean.LONG), needed(raw.opening(), Clean.LONG),
 				Clean.list(raw.timeline(), 12, hour -> isBlank(hour.at()) || isBlank(hour.what()) ? null
 						: new Hour(Clean.text(hour.at(), Clean.NAME), Clean.text(hour.what(), Clean.SHORT))),
-				needed(Clean.list(raw.scenes(), 7, scene -> isBlank(scene.name()) ? null
+				needed(Clean.list(raw.scenes(), MOST_SCENES, scene -> isBlank(scene.name()) ? null
 						: new ScenePlan(Clean.text(scene.name(), Clean.NAME), Clean.text(scene.place(), Clean.SHORT), moodOr(scene.mood()),
 								Clean.text(scene.idea(), Clean.LONG), handles.people(scene.people()), handles.secrets(scene.secrets()),
 								Clean.text(scene.fight(), Clean.SHORT)))));

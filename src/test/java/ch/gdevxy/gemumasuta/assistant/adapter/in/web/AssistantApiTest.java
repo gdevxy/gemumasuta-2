@@ -3,6 +3,7 @@ package ch.gdevxy.gemumasuta.assistant.adapter.in.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
@@ -36,6 +37,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -56,7 +60,7 @@ import org.springframework.test.web.servlet.ResultActions;
 @AutoConfigureMockMvc
 @Import(TestDatabase.class)
 @ActiveProfiles("test")
-@TestPropertySource(properties = "gemumasuta.assistant.daily-limit=3")
+@TestPropertySource(properties = "gemumasuta.assistant.daily-calls=40")
 class AssistantApiTest {
 
 	private static final String SESSION = "\"sessionId\":\"" + BerthNine.SESSION.value() + "\"";
@@ -110,7 +114,7 @@ class AssistantApiTest {
 
 		String ada = JsonPath.read(story, "$.people[0].id");
 		assertThat(JsonPath.<List<String>>read(story, "$.session.scenes[0].people")).containsExactly(ada);
-		assertThat(ledger.usedToday(gm)).isEqualTo(1);
+		assertThat(ledger.usedToday(gm)).isEqualTo(6);
 	}
 
 	@Test
@@ -166,9 +170,8 @@ class AssistantApiTest {
 
 	@Test
 	void the_daily_limit_ends_the_help_until_tomorrow() throws Exception {
-		for (int i = 0; i < 3; i++) {
-			reply(BerthNine.INES).andExpect(status().isOk());
-		}
+		ledger.take(gm, 38, 40);
+		reply(BerthNine.INES).andExpect(status().isOk());
 
 		reply(BerthNine.INES).andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.detail").value(containsString("tomorrow")));
 		mvc.perform(get("/api/assistant").with(user(gm.value().toString()))).andExpect(jsonPath("$.available").value(true))
@@ -176,11 +179,46 @@ class AssistantApiTest {
 	}
 
 	@Test
-	void a_failed_answer_is_not_counted() throws Exception {
-		doThrow(WriterUnavailableException.failed(null)).when(writer).write(any());
-
+	void only_a_refused_call_is_free() throws Exception {
+		doThrow(WriterUnavailableException.refused(null)).when(writer).write(any());
 		reply(BerthNine.INES).andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.detail").value(containsString("try again")));
 		assertThat(ledger.usedToday(gm)).isZero();
+
+		doThrow(WriterUnavailableException.tooSlow(null)).when(writer).write(any());
+		reply(BerthNine.INES).andExpect(status().isServiceUnavailable());
+		assertThat(ledger.usedToday(gm)).isEqualTo(1);
+	}
+
+	@Test
+	void a_third_request_at_once_is_told_to_wait() throws Exception {
+		CountDownLatch writing = new CountDownLatch(2);
+		CountDownLatch done = new CountDownLatch(1);
+		doAnswer(call -> {
+			writing.countDown();
+			done.await(10, TimeUnit.SECONDS);
+			return ANSWERS.get(Answers.Line.class);
+		}).when(writer).write(any());
+		try (var threads = Executors.newVirtualThreadPerTaskExecutor()) {
+			var first = threads.submit(() -> reply(BerthNine.INES).andExpect(status().isOk()));
+			var second = threads.submit(() -> reply(BerthNine.INES).andExpect(status().isOk()));
+			assertThat(writing.await(10, TimeUnit.SECONDS)).isTrue();
+
+			reply(BerthNine.INES).andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.detail").value(containsString("wait")));
+			done.countDown();
+			first.get();
+			second.get();
+		}
+		reply(BerthNine.INES).andExpect(status().isOk());
+	}
+
+	@Test
+	void too_much_text_is_turned_away_before_anything_is_spent() throws Exception {
+		String scene = SESSION + ",\"sceneId\":\"" + BerthNine.YARD + "\"";
+		ask("cue", "{" + scene + ",\"prompt\":\"" + "x".repeat(1_001) + "\"}").andExpect(status().isUnprocessableContent());
+		ask("next-session", "{" + SESSION + ",\"moves\":[\"" + "x".repeat(2_001) + "\"]}").andExpect(status().isUnprocessableContent());
+		ask("outline", "{\"game\":\"shadowrun-6e\",\"idea\":\"A truck\",\"answers\":[{\"question\":\"Why?\",\"answer\":\"" + "x".repeat(1_001) + "\"}]}")
+				.andExpect(status().isUnprocessableContent());
+		verify(writer, never()).write(any());
 	}
 
 	@Test
@@ -189,17 +227,17 @@ class AssistantApiTest {
 
 		reply(BerthNine.INES).andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.detail").value(containsString("not set up")));
 		mvc.perform(get("/api/assistant").with(user(gm.value().toString()))).andExpect(jsonPath("$.available").value(false))
-				.andExpect(jsonPath("$.leftToday").value(3));
+				.andExpect(jsonPath("$.leftToday").value(39));
 	}
 
 	@Test
 	void many_requests_at_once_cannot_pass_the_limit() {
-		long granted = IntStream.range(0, 40).parallel().filter(i -> ledger.take(gm, 25).isPresent()).count();
+		long granted = IntStream.range(0, 40).parallel().filter(i -> ledger.take(gm, 3, 25).isPresent()).count();
 
-		assertThat(granted).isEqualTo(25);
-		assertThat(ledger.usedToday(gm)).isEqualTo(25);
+		assertThat(granted).isEqualTo(8);
+		assertThat(ledger.usedToday(gm)).isEqualTo(24);
 		assertThat(ledger.usedToday(new GmId(UUID.randomUUID()))).isZero();
-		assertThat(ledger.take(gm, 0)).isEmpty();
+		assertThat(ledger.take(new GmId(UUID.randomUUID()), 3, 2)).isEmpty();
 	}
 
 	private ResultActions reply(UUID person) throws Exception {

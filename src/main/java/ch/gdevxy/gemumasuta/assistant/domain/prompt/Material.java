@@ -52,31 +52,37 @@ final class Material {
 	private String render(int room) {
 		Dossier dossier = new Dossier();
 		var campaign = story.world().campaign();
-		dossier.add("<story>\nTitle: " + safe(campaign.title()) + "\nPremise: " + safe(campaign.premise()) + "\nTone: " + safe(campaign.tone())
+		dossier.add("<story>\n");
+		dossier.add("Title: " + safe(campaign.title()) + "\nPremise: " + safe(campaign.premise()) + "\nTone: " + safe(campaign.tone())
 				+ "\nThe players' characters: " + (campaign.players().isEmpty() ? "not named yet" : safe(String.join(", ", campaign.players())))
 				+ "\n\nPEOPLE\n");
 		story.world().people().forEach(person -> add(dossier, person));
-		dossier.add("\nSECRETS\n" + story.world().secrets().stream().map(secret -> handle(secret.id()) + " " + safe(secret.text())
-				+ (story.learned(secret.id()) ? " (The players know this.)" : " (The players do not know this.)") + "\n").collect(Collectors.joining()));
-		dossier.add(story.world().facts().stream().map(fact -> "- " + safe(fact.text()) + "\n")
-				.collect(Collectors.joining("", "\nALSO TRUE\n", "")));
+		dossier.add("\nSECRETS\n");
+		story.world().secrets().forEach(secret -> dossier.add(handle(secret.id())
+				+ (story.learned(secret.id()) ? " (The players know this.) " : " (The players do not know this.) ") + safe(secret.text()) + "\n"));
+		dossier.add("\nALSO TRUE\n");
+		story.world().facts().forEach(fact -> dossier.add(Weight.PAST, "- " + safe(fact.text()) + "\n"));
 		story.session().ifPresent(session -> add(dossier, session));
 		dossier.add("</story>\n");
-		story.evening().ifPresent(evening -> dossier.add(tonight(evening)));
+		story.evening().ifPresent(evening -> addTonight(dossier, evening));
 		return dossier.render(room);
 	}
 
 	private void add(Dossier dossier, PersonView person) {
 		boolean near = present.contains(person.id());
-		dossier.add("\n" + handle(person.id()) + " " + safe(person.name()) + ", " + safe(person.role())
-				+ (person.group() ? " (a kind of person, met several at a time)" : "") + "\n"
-				+ told("Wants", person.wants()) + told("Fears", person.fears()) + told("Looks like", person.look())
-				+ told("Talks like", person.voice()) + told("Never admits", person.never()));
+		String who = "\n" + handle(person.id()) + " " + safe(person.name()) + ", " + safe(person.role())
+				+ (person.group() ? " (a kind of person, met several at a time)" : "") + "\n";
+		dossier.add(near ? Weight.ESSENTIAL : appears(person) ? Weight.PEOPLE_ELSEWHERE : Weight.STRANGERS, who + told("Wants", person.wants()) + told("Fears", person.fears()) + told("Looks like", person.look())
+				+ told("Talks like", person.voice()) + told("Never admits", person.never()), who);
 		dossier.add(near ? Weight.ESSENTIAL : Weight.WORDS_OF_THE_ABSENT, told("First words", person.hello())
 				+ lines("If asked about", person.ask()) + lines("When it gets serious:", person.push()));
 		dossier.add(near ? Weight.ESSENTIAL : Weight.DETAIL_ELSEWHERE, told("Carries", person.gear())
 				+ told("Sheet", person.sheet().entrySet().stream().map(value -> value.getKey() + " " + value.getValue()).collect(Collectors.joining(", ")))
 				+ told("Attacks", person.attacks().stream().map(attack -> attack.name() + " " + attack.effect()).collect(Collectors.joining(", "))));
+	}
+
+	private boolean appears(PersonView person) {
+		return story.scenes().stream().anyMatch(scene -> scene.people().contains(person.id()));
 	}
 
 	private static String lines(String when, List<Line> lines) {
@@ -115,10 +121,11 @@ final class Material {
 				+ fight.endings().stream().map(ending -> told("Ends when " + safe(ending.when()), ending.text())).collect(Collectors.joining());
 	}
 
-	private String tonight(EveningView evening) {
-		return "<tonight>\n" + story.session().map(session -> clock(session.timeline(), evening.hour())).orElse("")
-				+ evening.log().stream().map(entry -> "- " + safe(entry) + "\n").collect(Collectors.joining("", "What happened, in order:\n", ""))
-				+ evening.cues().stream().filter(Cue::kept).map(Material::happened).collect(Collectors.joining()) + "</tonight>\n";
+	private void addTonight(Dossier dossier, EveningView evening) {
+		dossier.add("<tonight>\n" + story.session().map(session -> clock(session.timeline(), evening.hour())).orElse("") + "What happened, in order:\n");
+		evening.log().forEach(entry -> dossier.add(Weight.PAST, "- " + safe(entry) + "\n"));
+		evening.cues().stream().filter(Cue::kept).forEach(cue -> dossier.add(Weight.PAST, happened(cue)));
+		dossier.add("</tonight>\n");
 	}
 
 	private static String clock(List<Hour> timeline, int hour) {

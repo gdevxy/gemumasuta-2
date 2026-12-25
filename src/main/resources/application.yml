@@ -44,7 +44,7 @@ gemumasuta:
     paintings-per-day: ${PAINTINGS_PER_DAY:40}
     painting-timeout: ${PAINTING_TIMEOUT:90s}
   assistant:
-    daily-limit: ${AI_DAILY_LIMIT:200}
+    daily-calls: ${AI_DAILY_CALLS:240}
     quick-timeout: 20s
     careful-timeout: 120s
     parallel-calls: 6

@@ -2,7 +2,7 @@ package ch.gdevxy.gemumasuta.assistant.domain;
 
 public class DailyLimitReachedException extends RuntimeException {
 
-	public DailyLimitReachedException(int limit) {
-		super("The assistant has already helped you " + limit + " times today, which is as often as it can. It is back tomorrow.");
+	public DailyLimitReachedException() {
+		super("This takes more help than the assistant has left for you today. It starts fresh tomorrow.");
 	}
 }
