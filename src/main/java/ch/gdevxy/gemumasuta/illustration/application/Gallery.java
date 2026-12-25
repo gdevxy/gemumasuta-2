@@ -7,6 +7,8 @@ import ch.gdevxy.gemumasuta.illustration.domain.PortraitPainter.Painting;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import ch.gdevxy.gemumasuta.world.CampaignId;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -15,6 +17,8 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class Gallery {
+
+	private static final Duration REPLACED_STAYS_FOR = Duration.ofDays(1);
 
 	private final Pictures pictures;
 	private final PictureFiles files;
@@ -28,8 +32,8 @@ public class Gallery {
 		return new Exhibit(picture.format().mediaType(), content);
 	}
 
-	Picture hang(GmId gm, CampaignId campaign, Painting painting) {
-		var picture = new Picture(UUID.randomUUID(), campaign, gm, painting.format());
+	Picture hang(GmId gm, CampaignId campaign, UUID person, Painting painting) {
+		var picture = new Picture(UUID.randomUUID(), campaign, person, gm, painting.format());
 		pictures.add(picture);
 		try {
 			files.write(picture.id(), painting.content());
@@ -40,14 +44,25 @@ public class Gallery {
 		return picture;
 	}
 
-	void remove(GmId gm, CampaignId campaign, UUID id) {
-		pictures.find(id)
-				.filter(picture -> picture.owner().equals(gm) && picture.campaign().equals(campaign))
-				.ifPresent(this::remove);
+	/** Keeps showing it for a while, because a running battle may still point at it. */
+	void replace(UUID id) {
+		pictures.markReplaced(id);
+	}
+
+	public void clearReplaced(Instant now) {
+		pictures.replacedBefore(now.minus(REPLACED_STAYS_FOR)).forEach(this::remove);
+	}
+
+	void clearReplaced(CampaignId campaign, UUID person) {
+		pictures.replacedOf(campaign, person).forEach(this::remove);
 	}
 
 	public void clear(CampaignId campaign) {
 		pictures.ofCampaign(campaign).forEach(this::remove);
+	}
+
+	public void clear(CampaignId campaign, UUID person) {
+		pictures.ofPerson(campaign, person).forEach(this::remove);
 	}
 
 	void remove(Picture picture) {

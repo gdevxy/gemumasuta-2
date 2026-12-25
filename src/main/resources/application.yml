@@ -42,6 +42,7 @@ gemumasuta:
   illustration:
     directory: ${PICTURES_DIRECTORY}
     paintings-per-day: ${PAINTINGS_PER_DAY:40}
+    painting-timeout: ${PAINTING_TIMEOUT:90s}
   assistant:
     daily-limit: ${AI_DAILY_LIMIT:200}
     quick-timeout: 20s

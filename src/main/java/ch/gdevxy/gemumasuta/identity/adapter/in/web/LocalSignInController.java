@@ -5,8 +5,10 @@ import ch.gdevxy.gemumasuta.identity.domain.Account;
 import ch.gdevxy.gemumasuta.identity.domain.ExternalIdentity;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -17,7 +19,6 @@ import org.springframework.web.bind.annotation.RestController;
 /** Signs anyone in as one fixed game master, so it exists only where the setting asks for it. */
 @RestController
 @ConditionalOnProperty(name = "gemumasuta.identity.local-sign-in", havingValue = "true")
-@RequiredArgsConstructor
 class LocalSignInController {
 
 	static final String PATH = "/api/sign-in/local";
@@ -26,6 +27,23 @@ class LocalSignInController {
 
 	private final SignIn signIn;
 	private final HttpSessionSecurityContextRepository sessions = new HttpSessionSecurityContextRepository();
+
+	LocalSignInController(SignIn signIn, @Value("${server.address:}") String serverAddress,
+			@Value("${server.servlet.session.cookie.secure:false}") boolean secureCookie) {
+		if (secureCookie || !isLoopback(serverAddress)) {
+			throw new IllegalStateException("gemumasuta.identity.local-sign-in lets anyone in. It needs server.address to be "
+					+ "a loopback address and server.servlet.session.cookie.secure to be false, so never use it in production.");
+		}
+		this.signIn = signIn;
+	}
+
+	private static boolean isLoopback(String address) {
+		try {
+			return !address.isBlank() && InetAddress.getByName(address).isLoopbackAddress();
+		} catch (UnknownHostException e) {
+			return false;
+		}
+	}
 
 	@PostMapping(PATH)
 	MeResponse signIn(HttpServletRequest request, HttpServletResponse response) {

@@ -7,6 +7,8 @@ import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -37,10 +39,42 @@ class JdbcPictures implements Pictures {
 	}
 
 	@Override
+	public List<Picture> ofPerson(CampaignId campaign, UUID person) {
+		return ofPerson(campaign, person, "");
+	}
+
+	@Override
+	public List<Picture> replacedOf(CampaignId campaign, UUID person) {
+		return ofPerson(campaign, person, " AND replaced_at IS NOT NULL");
+	}
+
+	private List<Picture> ofPerson(CampaignId campaign, UUID person, String condition) {
+		return jdbc.sql("SELECT * FROM illustration.picture WHERE campaign_id = :campaign AND person_id = :person" + condition)
+				.param("campaign", campaign.value())
+				.param("person", person)
+				.query(JdbcPictures::picture)
+				.list();
+	}
+
+	@Override
+	public List<Picture> replacedBefore(Instant moment) {
+		return jdbc.sql("SELECT * FROM illustration.picture WHERE replaced_at < :moment")
+				.param("moment", moment.atOffset(ZoneOffset.UTC))
+				.query(JdbcPictures::picture)
+				.list();
+	}
+
+	@Override
+	public void markReplaced(UUID id) {
+		jdbc.sql("UPDATE illustration.picture SET replaced_at = now() WHERE id = :id").param("id", id).update();
+	}
+
+	@Override
 	public void add(Picture picture) {
-		jdbc.sql("INSERT INTO illustration.picture (id, campaign_id, owner_id, media_type) VALUES (:id, :campaign, :owner, :mediaType)")
+		jdbc.sql("INSERT INTO illustration.picture (id, campaign_id, person_id, owner_id, media_type) VALUES (:id, :campaign, :person, :owner, :mediaType)")
 				.param("id", picture.id())
 				.param("campaign", picture.campaign().value())
+				.param("person", picture.person())
 				.param("owner", picture.owner().value())
 				.param("mediaType", picture.format().mediaType())
 				.update();
@@ -53,6 +87,6 @@ class JdbcPictures implements Pictures {
 
 	private static Picture picture(ResultSet row, int index) throws SQLException {
 		return new Picture(row.getObject("id", UUID.class), new CampaignId(row.getObject("campaign_id", UUID.class)),
-				new GmId(row.getObject("owner_id", UUID.class)), ImageFormat.ofMediaType(row.getString("media_type")));
+				row.getObject("person_id", UUID.class), new GmId(row.getObject("owner_id", UUID.class)), ImageFormat.ofMediaType(row.getString("media_type")));
 	}
 }

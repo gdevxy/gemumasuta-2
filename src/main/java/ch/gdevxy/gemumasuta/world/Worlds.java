@@ -4,6 +4,7 @@ import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /** How other contexts read and extend a world. Unknown or foreign campaigns are NotFoundException. */
@@ -16,7 +17,11 @@ public interface Worlds {
 
 	void remember(GmId gm, CampaignId campaign, String fact, WorldView.Origin origin);
 
-	void givePortrait(GmId gm, CampaignId campaign, UUID person, UUID picture);
+	/**
+	 * @param picture null takes the portrait away
+	 * @return the portrait this one replaced, which nobody else is told about
+	 */
+	Optional<UUID> givePortrait(GmId gm, CampaignId campaign, UUID person, UUID picture);
 
 	record NewWorld(GameKey game, String title, String premise, String tone, List<String> players,
 			List<NewPerson> people, List<WorldView.SecretView> secrets) {

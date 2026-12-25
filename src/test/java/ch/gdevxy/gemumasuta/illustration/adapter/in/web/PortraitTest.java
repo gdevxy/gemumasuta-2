@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
@@ -21,6 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import ch.gdevxy.gemumasuta.illustration.IllustrationTest;
 import ch.gdevxy.gemumasuta.illustration.People;
+import ch.gdevxy.gemumasuta.illustration.application.Gallery;
 import ch.gdevxy.gemumasuta.illustration.application.IllustrationSettings;
 import ch.gdevxy.gemumasuta.illustration.domain.ImageFormat;
 import ch.gdevxy.gemumasuta.illustration.domain.PaintingFailedException;
@@ -32,11 +34,18 @@ import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.CampaignRemoved;
+import ch.gdevxy.gemumasuta.world.PersonRemoved;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
 import ch.gdevxy.gemumasuta.world.Worlds;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,6 +65,8 @@ class PortraitTest {
 	MockMvc http;
 	@Autowired
 	IllustrationSettings settings;
+	@Autowired
+	Gallery gallery;
 	@MockitoBean
 	Worlds worlds;
 	@MockitoBean
@@ -76,8 +87,13 @@ class PortraitTest {
 		when(painter.isAvailable()).thenReturn(true);
 		when(painter.paint(any())).thenReturn(new Painting(IMAGE, ImageFormat.PNG));
 		when(worlds.view(any(), any())).thenThrow(new NotFoundException("Campaign"));
+		when(worlds.givePortrait(any(), any(), any(), any())).thenThrow(new NotFoundException("Campaign"));
 		doAnswer(call -> People.worldOf(campaign, person)).when(worlds).view(gm, campaign);
-		doAnswer(call -> person = withPortrait(call.getArgument(3))).when(worlds).givePortrait(any(), any(), any(), any());
+		doAnswer(call -> {
+			var previous = Optional.ofNullable(person.portraitId());
+			person = withPortrait(call.getArgument(3));
+			return previous;
+		}).when(worlds).givePortrait(eq(gm), eq(campaign), any(), any());
 	}
 
 	@Test
@@ -107,25 +123,51 @@ class PortraitTest {
 	}
 
 	@Test
-	void a_new_portrait_replaces_the_old_file() throws Exception {
+	void a_replaced_portrait_stays_for_a_day_because_a_battle_may_still_show_it() throws Exception {
 		paint();
 		var old = person.portraitId();
 		paint().andExpect(status().isOk());
-
 		assertThat(person.portraitId()).isNotEqualTo(old);
+
+		gallery.clearReplaced(Instant.now().plus(Duration.ofHours(23)));
+		see(old).andExpect(status().isOk());
+
+		gallery.clearReplaced(Instant.now().plus(Duration.ofHours(25)));
+		see(old).andExpect(status().isNotFound());
 		assertThat(fileOf(old)).doesNotExist();
-		assertThat(fileOf(person.portraitId())).exists();
-		http.perform(get("/api/pictures/" + old)).andExpect(status().isNotFound());
+		see(person.portraitId()).andExpect(status().isOk());
 	}
 
 	@Test
-	void a_removed_portrait_leaves_neither_id_nor_file() throws Exception {
+	void removing_a_portrait_deletes_it_and_the_ones_it_replaced_at_once() throws Exception {
 		paint();
-		var old = person.portraitId();
+		var replaced = person.portraitId();
+		paint();
+		var current = person.portraitId();
 
 		as(gm, delete(portrait())).andExpect(status().isOk()).andExpect(jsonPath("$.portraitId").isEmpty());
 
-		assertThat(fileOf(old)).doesNotExist();
+		assertThat(fileOf(replaced)).doesNotExist();
+		assertThat(fileOf(current)).doesNotExist();
+	}
+
+	@Test
+	void removing_a_person_deletes_all_their_pictures_and_nobody_elses(Scenario scenario) throws Exception {
+		var other = person;
+		paint();
+		var kept = person.portraitId();
+		person = People.foreman(null);
+		paint();
+		var replaced = fileOf(person.portraitId());
+		paint();
+		var current = fileOf(person.portraitId());
+		assertThat(person.id()).isNotEqualTo(other.id());
+
+		scenario.publish(new PersonRemoved(campaign, person.id()))
+				.andWaitForStateChange(() -> Files.exists(current) || Files.exists(replaced), exist -> !exist)
+				.andVerify(exist -> assertThat(exist).isFalse());
+
+		see(kept).andExpect(status().isOk());
 	}
 
 	@Test
@@ -153,16 +195,52 @@ class PortraitTest {
 	}
 
 	@Test
-	void the_daily_limit_counts_only_paintings_that_came() throws Exception {
-		doThrow(PaintingFailedException.noAnswer(null)).when(painter).paint(any());
-		paint().andExpect(status().isServiceUnavailable())
-				.andExpect(jsonPath("$.detail").value("The painter did not answer. Try again in a moment."));
+	void a_refused_painting_does_not_count_for_the_day() throws Exception {
+		doThrow(PaintingFailedException.refused(null)).when(painter).paint(any());
+		paint().andExpect(status().isServiceUnavailable());
 		doAnswer(call -> new Painting(IMAGE, ImageFormat.PNG)).when(painter).paint(any());
 
-		paint().andExpect(status().isOk());
-		paint().andExpect(status().isOk());
+		for (int painted = 0; painted < 3; painted++) {
+			paint().andExpect(status().isOk());
+		}
 		paint().andExpect(status().isTooManyRequests())
-				.andExpect(jsonPath("$.detail").value("All 2 portraits for today are painted. You can paint more tomorrow."));
+				.andExpect(jsonPath("$.detail").value("All 3 portraits for today are painted. You can paint more tomorrow."));
+	}
+
+	@Test
+	void a_painting_the_provider_may_have_worked_on_counts_even_when_it_never_came() throws Exception {
+		doThrow(PaintingFailedException.noAnswer(null)).when(painter).paint(any());
+
+		for (int failed = 0; failed < 3; failed++) {
+			paint().andExpect(status().isServiceUnavailable())
+					.andExpect(jsonPath("$.detail").value("The painter did not answer. Try again in a moment."));
+		}
+		paint().andExpect(status().isTooManyRequests());
+	}
+
+	@Test
+	void a_gm_has_at_most_two_paintings_at_once() throws Exception {
+		var started = new CountDownLatch(2);
+		var finish = new CountDownLatch(1);
+		doAnswer(call -> {
+			started.countDown();
+			finish.await();
+			return new Painting(IMAGE, ImageFormat.PNG);
+		}).when(painter).paint(any());
+
+		try (var browser = Executors.newVirtualThreadPerTaskExecutor()) {
+			var first = browser.submit(this::paint);
+			var second = browser.submit(this::paint);
+			assertThat(started.await(10, TimeUnit.SECONDS)).isTrue();
+
+			paint().andExpect(status().isTooManyRequests())
+					.andExpect(jsonPath("$.detail").value("Two portraits are already being painted. Wait until one is ready."));
+
+			finish.countDown();
+			first.get().andExpect(status().isOk());
+			second.get().andExpect(status().isOk());
+		}
+		paint().andExpect(status().isOk());
 	}
 
 	@Test
@@ -214,6 +292,10 @@ class PortraitTest {
 
 	private String portrait() {
 		return "/api/campaigns/" + campaign.value() + "/people/" + person.id() + "/portrait";
+	}
+
+	private ResultActions see(UUID picture) throws Exception {
+		return http.perform(get("/api/pictures/" + picture));
 	}
 
 	private Path fileOf(UUID picture) {

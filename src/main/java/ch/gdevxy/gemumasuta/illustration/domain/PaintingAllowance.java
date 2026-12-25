@@ -9,6 +9,6 @@ public interface PaintingAllowance {
 	/** @return false when the limit is already reached, and then nothing is counted */
 	boolean take(GmId gm, LocalDate day, int limit);
 
-	/** Gives back what was taken for a painting that never came. */
+	/** Gives back what was taken for a painting nobody has to pay for. */
 	void giveBack(GmId gm, LocalDate day);
 }

@@ -19,6 +19,7 @@ import ch.gdevxy.gemumasuta.world.domain.Profile;
 import ch.gdevxy.gemumasuta.world.domain.Secret;
 import ch.gdevxy.gemumasuta.world.domain.Secrets;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -65,8 +66,8 @@ class WorldService implements Worlds {
 	}
 
 	@Override
-	public void givePortrait(GmId gm, CampaignId campaign, UUID person, UUID picture) {
-		peopleService.givePortrait(gm, campaign, person, picture);
+	public Optional<UUID> givePortrait(GmId gm, CampaignId campaign, UUID person, UUID picture) {
+		return peopleService.givePortrait(gm, campaign, person, picture);
 	}
 
 	private GameKey supported(GameKey game) {

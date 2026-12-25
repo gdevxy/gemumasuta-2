@@ -33,6 +33,29 @@ class SignInSettingsTest {
 				.run(context -> assertThat(context).doesNotHaveBean(LocalSignInController.class));
 	}
 
+	@ParameterizedTest
+	@ValueSource(strings = {"127.0.0.1", "::1", "localhost"})
+	void local_sign_in_works_on_this_machine_only(String address) {
+		localSignInAt(address, "false").run(context -> assertThat(context).hasSingleBean(LocalSignInController.class));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"", "0.0.0.0", "::", "192.168.1.20"})
+	void the_application_refuses_to_start_when_others_could_reach_local_sign_in(String address) {
+		localSignInAt(address, "false").run(context -> assertThat(context).getFailure().rootCause()
+				.hasMessageContaining("gemumasuta.identity.local-sign-in"));
+	}
+
+	@Test
+	void the_application_refuses_to_start_with_local_sign_in_and_production_cookies() {
+		localSignInAt("127.0.0.1", "true").run(context -> assertThat(context).hasFailed());
+	}
+
+	private ApplicationContextRunner localSignInAt(String address, String secureCookie) {
+		return application.withPropertyValues("gemumasuta.identity.local-sign-in=true", "server.address=" + address,
+				"server.servlet.session.cookie.secure=" + secureCookie);
+	}
+
 	@Test
 	void only_providers_with_a_client_id_are_offered() {
 		application.withPropertyValues("gemumasuta.identity.google.client-id=", "gemumasuta.identity.github.client-id=id",
