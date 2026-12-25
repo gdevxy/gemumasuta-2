@@ -24,6 +24,13 @@ class CleanTest {
 	}
 
 	@Test
+	void spoken_words_lose_the_quotation_marks_around_them() {
+		assertThat(Clean.spoken("\"Wanda, Vat 6. Is that the right one?\"", 100)).isEqualTo("Wanda, Vat 6. Is that the right one?");
+		assertThat(Clean.spoken("\"No,\" he said. \"Never.\"", 100)).isEqualTo("\"No,\" he said. \"Never.\"");
+		assertThat(Clean.spoken("He called it \"soup\"", 100)).isEqualTo("He called it \"soup\"");
+	}
+
+	@Test
 	void too_long_a_text_ends_after_a_whole_sentence() {
 		assertThat(Clean.text("One thing. Another thing. A third thing.", 30)).isEqualTo("One thing. Another thing.");
 		assertThat(Clean.text("one two three", 9)).isEqualTo("one two");

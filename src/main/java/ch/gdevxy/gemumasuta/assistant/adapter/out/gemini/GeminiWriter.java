@@ -29,8 +29,6 @@ import org.springframework.stereotype.Component;
 @Component
 class GeminiWriter implements Writer {
 
-	private static final String NO_KEY = "not-configured";
-
 	private final ChatClient gemini;
 	private final AssistantSettings settings;
 	private final boolean available;
@@ -39,7 +37,7 @@ class GeminiWriter implements Writer {
 	GeminiWriter(ChatModel gemini, AssistantSettings settings, @Value("${spring.ai.google.genai.api-key:}") String key) {
 		this.gemini = ChatClient.create(gemini);
 		this.settings = settings;
-		this.available = !key.isBlank() && !key.equals(NO_KEY);
+		this.available = !key.isBlank() && !key.equals(MissingKey.NOT_CONFIGURED);
 	}
 
 	@Override

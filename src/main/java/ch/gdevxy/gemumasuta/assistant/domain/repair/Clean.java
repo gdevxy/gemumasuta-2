@@ -31,6 +31,11 @@ public final class Clean {
 		return text.length() <= longest ? text : shortened(text, longest);
 	}
 
+	/** Words somebody says, without quotation marks around the whole of it. */
+	public static String spoken(String raw, int longest) {
+		return text(raw, longest).replaceFirst("^[\"\u201C\u00AB]\\s*([^\"\u201C\u201D\u00AB\u00BB]*?)\\s*[\"\u201D\u00BB]$", "$1");
+	}
+
 	/** Ends after a whole sentence when it can, because half a sentence cannot be read aloud. */
 	private static String shortened(String text, int longest) {
 		String start = text.substring(0, longest);

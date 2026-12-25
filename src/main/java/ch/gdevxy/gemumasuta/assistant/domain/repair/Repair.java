@@ -54,7 +54,7 @@ public final class Repair {
 	public PersonDraft person(Answers.Person raw) {
 		return new PersonDraft(needed(raw.name(), Clean.NAME), Clean.text(raw.role(), Clean.NAME), raw.group(),
 				Clean.text(raw.wants(), Clean.SHORT), Clean.text(raw.fears(), Clean.SHORT), Clean.text(raw.look(), Clean.LONG),
-				Clean.text(raw.voice(), Clean.LONG), needed(raw.hello(), Clean.LONG), lines(raw.ask()), lines(raw.push()),
+				Clean.text(raw.voice(), Clean.LONG), Clean.spoken(needed(raw.hello(), Clean.LONG), Clean.LONG), lines(raw.ask()), lines(raw.push()),
 				Clean.text(raw.never(), Clean.SHORT), sheets.repair(raw.sheet()),
 				Clean.list(raw.attacks(), 6, attack -> isBlank(attack.name()) ? null
 						: new Attack(Clean.text(attack.name(), Clean.NAME), Clean.text(attack.effect(), Clean.SHORT))),
@@ -66,7 +66,7 @@ public final class Repair {
 	}
 
 	public static Line line(Answers.Line raw) {
-		return new Line(Clean.text(raw.topic(), Clean.NAME), needed(raw.say(), Clean.LONG), Clean.text(raw.how(), Clean.SHORT));
+		return new Line(Clean.text(raw.topic(), Clean.NAME), Clean.spoken(needed(raw.say(), Clean.LONG), Clean.LONG), Clean.text(raw.how(), Clean.SHORT));
 	}
 
 	public NewScene scene(Answers.Scene raw) {
@@ -141,7 +141,7 @@ public final class Repair {
 	public static CueDraft cue(String prompt, Answers.Cue raw) {
 		return new CueDraft(prompt, needed(raw.read(), Clean.LONG),
 				Clean.list(raw.lines(), 4, line -> isBlank(line.who()) || isBlank(line.say()) ? null
-						: new Spoken(Clean.text(line.who(), Clean.NAME), Clean.text(line.say(), Clean.LONG), Clean.text(line.how(), Clean.SHORT))),
+						: new Spoken(Clean.text(line.who(), Clean.NAME), Clean.spoken(line.say(), Clean.LONG), Clean.text(line.how(), Clean.SHORT))),
 				Clean.text(raw.note(), Clean.SHORT));
 	}
 

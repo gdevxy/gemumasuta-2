@@ -14,8 +14,9 @@ import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.time.Duration;
-import java.util.Map;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -71,8 +72,18 @@ class GeminiWriterTest {
 	}
 
 	@Test
-	void a_refusal_becomes_a_sentence_for_the_game_master() {
-		answers(400, List.of(""));
+	void broken_json_is_asked_for_again_and_then_given_up() {
+		answers(200, List.of("{\"topic\":", "{\"topic\":\"Rain\",\"say\":\"Still raining.\",\"how\":\"\"}"));
+		assertThat(writer("key", Duration.ofSeconds(20)).write(REPLY).say()).isEqualTo("Still raining.");
+
+		google.removeContext("/");
+		answers(200, Collections.nCopies(10, "{\"topic\":"));
+		assertThatThrownBy(() -> writer("key", Duration.ofSeconds(20)).write(REPLY)).isInstanceOf(WriterUnavailableException.class);
+	}
+
+	@Test
+	void a_rejected_key_becomes_a_sentence_for_the_game_master() {
+		answers(400, List.of());
 
 		assertThatThrownBy(() -> writer("key", Duration.ofSeconds(20)).write(REPLY)).isInstanceOf(WriterUnavailableException.class)
 				.hasMessageContaining("Please try again");
@@ -107,7 +118,7 @@ class GeminiWriterTest {
 		BlockingQueue<String> left = new LinkedBlockingQueue<>(texts);
 		google.createContext("/", exchange -> {
 			requests.add(JSON.readTree(exchange.getRequestBody().readAllBytes()));
-			byte[] body = JSON.writeValueAsBytes(status == 200 ? answer(left.remove()) : Map.of("error", Map.of("code", status, "message", "No")));
+			byte[] body = JSON.writeValueAsBytes(status == 200 ? answer(left.remove()) : Map.of("error", Map.of("code", status, "message", "API key not valid", "status", "INVALID_ARGUMENT")));
 			exchange.getResponseHeaders().add("Content-Type", "application/json");
 			exchange.sendResponseHeaders(status, body.length);
 			exchange.getResponseBody().write(body);

@@ -15,7 +15,7 @@ final class Shapes {
 			  The last leaves something in the room that asks for a reaction: a person who has noticed them, a question, a thing that moves.
 			- lookCloser: exactly 3 things from the read-aloud text or beside it. "what" names the thing in a few words, as a player would ask for it.
 			  "text" is 1 to 3 sentences that reward the question with something they did not know. This is where a secret starts to show:
-			  give evidence they can put together, not the conclusion.
+			  give evidence they can put together, not the conclusion. One look shows one piece, never a file that explains everything.
 			- people: handles of those who are there. secrets: handles of the secrets that can truly come out here,
 			  through something to look at or someone to talk to.
 			- moments: 2 small events, each 2 to 4 sentences, for reading while the game master thinks. Something happens, it raises an eyebrow,
