@@ -53,7 +53,7 @@ class ScriptController {
 
 	@PutMapping("/sessions/{id}")
 	SessionView rewrite(GmId gm, @PathVariable UUID id, @RequestBody HeadRequest head) {
-		return scripts.rewrite(gm, new SessionId(id), new SessionHead(head.title(), head.recap(), head.opening(), head.timeline()),
+		return scripts.rewrite(gm, new SessionId(id), SessionHead.written(head.title(), head.recap(), head.opening(), head.timeline()),
 				head.sceneOrder(), head.version());
 	}
 

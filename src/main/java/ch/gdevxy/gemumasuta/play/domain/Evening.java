@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.SequencedSet;
+import java.util.Set;
 import java.util.UUID;
 import lombok.Getter;
 import lombok.experimental.Accessors;
@@ -84,16 +85,18 @@ public final class Evening {
 		hour = newHour;
 	}
 
-	public void learn(UUID secret, Story story) {
+	/** @param known what the players learned in any session, which is no news */
+	public void learn(UUID secret, Story story, Set<UUID> known) {
 		var text = story.secret(secret).text();
-		if (learned.add(secret)) {
+		if (!known.contains(secret) && learned.add(secret)) {
 			log.add(new LogEntry(Typed.sentence("They learned: " + text.strip()), secret));
 		}
 	}
 
-	public void unlearn(UUID secret) {
-		learned.remove(secret);
+	/** @return false when this evening did not reveal it */
+	public boolean unlearn(UUID secret) {
 		log.removeIf(entry -> entry.about() != null && entry.about().equals(secret));
+		return learned.remove(secret);
 	}
 
 	public void improvise(SceneView scene, Improvisation words) {

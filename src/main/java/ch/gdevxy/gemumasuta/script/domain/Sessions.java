@@ -10,12 +10,17 @@ public interface Sessions {
 
 	Optional<Session> find(GmId owner, SessionId id);
 
+	/** @return false when there is no such session. Otherwise nobody can remove it until the transaction ends */
+	boolean hold(GmId owner, SessionId id);
+
 	/** Nobody else can change the session until the transaction ends. */
 	Optional<Session> lock(GmId owner, SessionId id);
 
 	List<Session> ofCampaign(GmId owner, CampaignId campaign);
 
-	/** Reserves the number until the transaction ends. */
+	/** Makes everyone else who adds or removes sessions of the campaign wait until the transaction ends. */
+	void reserve(CampaignId campaign);
+
 	int nextNumber(CampaignId campaign);
 
 	void add(Session session);

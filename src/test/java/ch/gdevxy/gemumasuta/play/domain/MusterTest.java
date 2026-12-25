@@ -10,6 +10,8 @@ import ch.gdevxy.gemumasuta.ruleset.GameSystem.TurnOrder;
 import ch.gdevxy.gemumasuta.script.BattleMap;
 import ch.gdevxy.gemumasuta.script.Foe;
 import ch.gdevxy.gemumasuta.script.Ground;
+import ch.gdevxy.gemumasuta.script.Piece;
+import ch.gdevxy.gemumasuta.script.PieceKind;
 import ch.gdevxy.gemumasuta.script.SessionView.FightView;
 import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.shared.GmId;
@@ -30,8 +32,8 @@ class MusterTest {
 		var battle = begin(TurnOrder.INITIATIVE, Stage.ambush(), "Ana", "Bo");
 
 		assertThat(battle.combatants()).extracting(Combatant::name).containsExactly("Ana", "Bo", "Left guard", "Mage");
-		assertThat(battle.combatants()).extracting(c -> new Square(c.x(), c.y()))
-				.containsExactly(new Square(1, 3), new Square(1, 4), new Square(7, 3), new Square(8, 4));
+		assertThat(battle.combatants()).extracting(c -> new Spot(c.x(), c.y()))
+				.containsExactly(new Spot(1, 3), new Spot(1, 4), new Spot(7, 3), new Spot(8, 4));
 		assertThat(battle.combatants().getLast().damage()).isEqualTo(Map.of("physical", 0, "stun", 0));
 		assertThat(battle.round()).isEqualTo(1);
 		assertThat(battle.turnOf()).isNull();
@@ -73,6 +75,19 @@ class MusterTest {
 	}
 
 	@Test
+	void nobody_starts_inside_something_solid() {
+		var pieces = List.of(new Piece(PieceKind.WALL, 0, 0, 10, 2), new Piece(PieceKind.COVER, 4, 4, 2, 1), new Piece(PieceKind.DOOR, 9, 1, 1, 1));
+		var map = new BattleMap(10, 8, Ground.CONCRETE, pieces);
+
+		var withoutSpots = begin(TurnOrder.INITIATIVE, Stage.fight(map, List.of(), List.of()), "Ana");
+		var withSpots = begin(TurnOrder.INITIATIVE, Stage.fight(map, List.of(new Foe(GUARD, "", 4, 4)), List.of(new Spot(5, 1), new Spot(9, 1))), "Ana", "Bo");
+
+		assertThat(withoutSpots.combatants()).allMatch(c -> map.canStandOn(new Spot(c.x(), c.y())));
+		assertThat(withSpots.combatants()).allMatch(c -> map.canStandOn(new Spot(c.x(), c.y())));
+		assertThat(withSpots.combatants().get(1)).extracting(Combatant::x, Combatant::y).containsExactly(9, 1);
+	}
+
+	@Test
 	void a_map_too_small_for_everyone_still_works() {
 		var closet = new BattleMap(1, 2, Ground.WOOD, List.of());
 
@@ -92,7 +107,7 @@ class MusterTest {
 	}
 
 	private static void assertOneSquareEach(Battle battle) {
-		assertThat(battle.combatants()).extracting(c -> new Square(c.x(), c.y())).doesNotHaveDuplicates()
+		assertThat(battle.combatants()).extracting(c -> new Spot(c.x(), c.y())).doesNotHaveDuplicates()
 				.allMatch(square -> square.x() >= 0 && square.x() < 10 && square.y() >= 0 && square.y() < 8);
 	}
 

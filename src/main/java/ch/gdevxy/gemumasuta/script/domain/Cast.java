@@ -1,7 +1,6 @@
 package ch.gdevxy.gemumasuta.script.domain;
 
 import ch.gdevxy.gemumasuta.script.Foe;
-import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import java.util.Set;
 import java.util.UUID;
 
@@ -13,20 +12,10 @@ public record Cast(Set<UUID> people, Set<UUID> secrets) {
 		secrets = Set.copyOf(secrets);
 	}
 
-	public SceneText check(SceneText scene) {
-		if (!people.containsAll(scene.people())) {
-			throw new InvalidInputException("Someone in this scene does not belong to the campaign.");
-		}
-		if (!secrets.containsAll(scene.secrets())) {
-			throw new InvalidInputException("A secret of this scene does not belong to the campaign.");
-		}
-		if (scene.fight() != null && !scene.fight().foes().stream().allMatch(this::knows)) {
-			throw new InvalidInputException("An opponent in this fight does not belong to the campaign.");
-		}
-		return scene;
-	}
-
-	/** Leaves out people and secrets that were deleted after the scene was written. */
+	/**
+	 * Leaves out people and secrets the campaign does not have. They were deleted while the scene was open or after it was
+	 * written. An id of another campaign looks the same, and must, so that nobody learns that it exists.
+	 */
 	public SceneText onlyKnown(SceneText scene) {
 		return new SceneText(scene.name(), scene.place(), scene.mood(), scene.readAloud(), scene.lookCloser(),
 				scene.people().stream().filter(people::contains).toList(),

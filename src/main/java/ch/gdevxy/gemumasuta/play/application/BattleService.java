@@ -28,6 +28,7 @@ public class BattleService {
 	private final EveningRepository evenings;
 	private final BattleRepository battles;
 	private final TableAnnouncer tables;
+	private final EveningViews views;
 
 	public BattleView start(GmId gm, UUID eveningId, UUID sceneId) {
 		var evening = lockEvening(gm, eveningId);
@@ -94,7 +95,7 @@ public class BattleService {
 			evenings.update(evening);
 			tables.closed(battle);
 		}
-		return EveningViews.of(evening, stories.of(gm, evening.session()));
+		return views.of(evening, stories.of(gm, evening.session()));
 	}
 
 	private BattleView change(GmId gm, UUID id, Consumer<Battle> command) {

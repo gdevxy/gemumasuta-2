@@ -4,6 +4,7 @@ import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.TurnOrder;
 import ch.gdevxy.gemumasuta.script.BattleMap;
+import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
@@ -39,6 +40,8 @@ public final class Battle {
 	private final Set<UUID> hadTheirTurn;
 	private UUID turnOf;
 	private int round;
+	private UUID lastSeenTurn;
+	private int lastSeenRound;
 	private boolean ended;
 	private final long version;
 
@@ -56,16 +59,18 @@ public final class Battle {
 		this.hadTheirTurn = new HashSet<>(state.hadTheirTurn());
 		this.turnOf = state.turnOf();
 		this.round = state.round();
+		this.lastSeenTurn = state.lastSeenTurn();
+		this.lastSeenRound = state.lastSeenRound();
 		this.version = version;
 	}
 
 	static Battle begin(Evening evening, UUID scene, GameSystem game, BattleMap map, List<Combatant> combatants) {
 		return new Battle(UUID.randomUUID(), evening.owner(), evening.id(), TableCode.unguessable(), false,
-				new State(scene, game.key(), game.turnOrder(), map, combatants, Set.of(), null, 1), 1);
+				new State(scene, game.key(), game.turnOrder(), map, combatants, Set.of(), null, 1, null, 1), 1);
 	}
 
 	public State state() {
-		return new State(scene, game, turnOrder, map, List.copyOf(combatants), Set.copyOf(hadTheirTurn), turnOf, round);
+		return new State(scene, game, turnOrder, map, List.copyOf(combatants), Set.copyOf(hadTheirTurn), turnOf, round, lastSeenTurn, lastSeenRound);
 	}
 
 	/** Highest initiative first and unknown scores last. Equal scores, and games without scores, keep players in front. */
@@ -74,10 +79,11 @@ public final class Battle {
 	}
 
 	public void move(UUID who, int x, int y) {
-		if (x < 0 || y < 0 || x >= map.width() || y >= map.height()) {
+		var spot = new Spot(x, y);
+		if (!map.contains(spot)) {
 			throw new InvalidInputException("That is outside the map.");
 		}
-		change(who, combatant -> combatant.at(new Square(x, y)));
+		change(who, combatant -> combatant.at(spot));
 	}
 
 	public void setInitiative(UUID who, Integer score) {
@@ -97,6 +103,7 @@ public final class Battle {
 
 	public void hide(UUID who, boolean hidden) {
 		change(who, combatant -> combatant.withHidden(hidden));
+		noticeTurn();
 	}
 
 	/** Everyone still standing acts once per round, even when scores change in the middle of it. */
@@ -116,11 +123,10 @@ public final class Battle {
 		if (chosen.out()) {
 			throw new InvalidInputException(chosen.name() + " is out of the fight.");
 		}
-		if (who.equals(turnOf)) {
-			return;
-		}
 		if (waiting().findAny().isEmpty()) {
 			startNewRound();
+		} else if (who.equals(turnOf)) {
+			return;
 		}
 		giveTurnTo(chosen);
 	}
@@ -134,8 +140,8 @@ public final class Battle {
 
 	public TableView asPlayersSeeIt() {
 		var visible = combatants.stream().filter(combatant -> !combatant.hidden()).toList();
-		var visibleTurn = visible.stream().map(Combatant::id).filter(id -> id.equals(turnOf)).findFirst().orElse(null);
-		return new TableView(game, round, visibleTurn, map, visible.stream().map(Battle::token).toList());
+		var visibleTurn = visible.stream().map(Combatant::id).filter(id -> id.equals(lastSeenTurn)).findFirst().orElse(null);
+		return new TableView(game, lastSeenRound, visibleTurn, map, visible.stream().map(Battle::token).toList());
 	}
 
 	private static TableView.Token token(Combatant combatant) {
@@ -160,6 +166,15 @@ public final class Battle {
 	private void giveTurnTo(Combatant combatant) {
 		turnOf = combatant.id();
 		hadTheirTurn.add(combatant.id());
+		noticeTurn();
+	}
+
+	/** Players go on seeing the last turn they could follow, so that nothing moves while someone hidden acts. */
+	private void noticeTurn() {
+		combatants.stream().filter(combatant -> combatant.id().equals(turnOf) && !combatant.hidden()).findFirst().ifPresent(_ -> {
+			lastSeenTurn = turnOf;
+			lastSeenRound = round;
+		});
 	}
 
 	private void change(UUID who, UnaryOperator<Combatant> change) {
@@ -173,8 +188,11 @@ public final class Battle {
 				.orElseThrow(() -> new NotFoundException("Combatant"));
 	}
 
-	/** @param combatants players first, in the order they were written, which also settles equal scores */
+	/**
+	 * @param combatants players first, in the order they were written, which also settles equal scores
+	 * @param lastSeenTurn whose turn players see, who may be hidden by now, or null when they saw nobody act yet
+	 */
 	public record State(UUID scene, GameKey game, TurnOrder turnOrder, BattleMap map, List<Combatant> combatants,
-			Set<UUID> hadTheirTurn, UUID turnOf, int round) {
+			Set<UUID> hadTheirTurn, UUID turnOf, int round, UUID lastSeenTurn, int lastSeenRound) {
 	}
 }

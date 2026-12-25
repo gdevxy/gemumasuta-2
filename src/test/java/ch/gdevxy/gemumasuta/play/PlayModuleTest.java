@@ -4,7 +4,9 @@ import static ch.gdevxy.gemumasuta.play.domain.Stage.BOOTH;
 import static ch.gdevxy.gemumasuta.play.domain.Stage.DOCK;
 import static ch.gdevxy.gemumasuta.play.domain.Stage.EMPTY_VAN;
 import static ch.gdevxy.gemumasuta.play.domain.Stage.MAGE;
+import static ch.gdevxy.gemumasuta.play.domain.Stage.TRAITOR;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
@@ -126,6 +128,15 @@ class PlayModuleTest {
 	}
 
 	@Test
+	void an_evening_only_starts_when_its_session_can_be_held() {
+		doThrow(new NotFoundException("Session")).when(scripts).hold(gm, session);
+
+		assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> evenings.start(gm, session));
+
+		assertThat(evenings.of(gm, session)).isEmpty();
+	}
+
+	@Test
 	void an_evening_is_remembered() throws Exception {
 		var id = start();
 		send(gm, post("/api/evenings/{id}/scene", id), "{\"sceneId\": \"%s\"}".formatted(BOOTH)).andExpect(status().isOk());
@@ -180,6 +191,7 @@ class PlayModuleTest {
 		evenings.readUpTo(gm, id, BOOTH, 1);
 		evenings.learn(gm, id, EMPTY_VAN);
 		evenings.moveClockTo(gm, id, 1);
+		improvise(id, "");
 		var written = Stage.session(session, campaign);
 		doReturn(new SessionView(session, campaign, 1, "Friday", "", "", List.of(), written.scenes().subList(1, 2), 2))
 				.when(scripts).view(gm, session);
@@ -194,6 +206,35 @@ class PlayModuleTest {
 		assertThat(evening.learned()).isEmpty();
 		assertThat(evening.hour()).isZero();
 		assertThat(evening.log()).hasSize(2);
+		assertThat(evening.cues()).singleElement().matches(cue -> cue.sceneId() == null && cue.read().equals("It opens."));
+	}
+
+	@Test
+	void what_was_learned_in_one_session_is_still_known_in_the_next() throws Exception {
+		var next = SessionId.random();
+		doReturn(Stage.session(next, campaign)).when(scripts).view(gm, next);
+		var first = start();
+		evenings.learn(gm, first, EMPTY_VAN);
+
+		var second = evenings.start(gm, next);
+		assertThat(second.learned()).containsExactly(EMPTY_VAN);
+		assertThat(evenings.learn(gm, second.id(), EMPTY_VAN).log()).isEmpty();
+		evenings.learn(gm, second.id(), TRAITOR);
+		assertThat(evenings.of(gm, session).orElseThrow().learned()).containsExactlyInAnyOrder(EMPTY_VAN, TRAITOR);
+
+		assertThat(evenings.unlearn(gm, second.id(), EMPTY_VAN).learned()).containsExactly(TRAITOR);
+		assertThat(evenings.of(gm, session).orElseThrow().learned()).containsExactly(TRAITOR);
+		assertThat(evenings.of(gm, session).orElseThrow().log()).isEmpty();
+	}
+
+	@Test
+	void what_players_know_can_be_asked_before_the_next_session_starts() throws Exception {
+		assertThat(evenings.learned(gm, campaign)).isEmpty();
+		evenings.learn(gm, start(), EMPTY_VAN);
+
+		assertThat(evenings.learned(gm, campaign)).containsExactly(EMPTY_VAN);
+		doThrow(new NotFoundException("Campaign")).when(worlds).view(stranger, campaign);
+		assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> evenings.learned(stranger, campaign));
 	}
 
 	@Test
@@ -328,6 +369,8 @@ class PlayModuleTest {
 		try (var table = watch(battle)) {
 			var first = table.nextTable();
 			battles.move(gm, battle, mage, 5, 5);
+			battles.setInitiative(gm, battle, mage, 99);
+			battles.nextTurn(gm, battle);
 			battles.damage(gm, battle, mage, "stun", 9);
 			battles.move(gm, battle, combatant(battle, "Ana"), 6, 6);
 			var second = table.nextTable();

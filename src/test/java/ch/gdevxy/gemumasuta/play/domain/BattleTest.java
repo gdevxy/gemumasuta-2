@@ -110,6 +110,17 @@ class BattleTest {
 	}
 
 	@Test
+	void the_last_to_act_can_be_chosen_to_open_the_next_round() {
+		turns(called, 4);
+		assertThat(called.turnOf()).isEqualTo(id(called, "Mage"));
+
+		called.giveTurnTo(id(called, "Mage"));
+
+		assertThat(called.round()).isEqualTo(2);
+		assertThat(turns(called, 1)).containsExactly("Ana 2");
+	}
+
+	@Test
 	void next_offers_someone_who_has_not_acted_in_games_without_initiative() {
 		called.giveTurnTo(id(called, "Bo"));
 
@@ -193,19 +204,71 @@ class BattleTest {
 
 	@Test
 	void players_find_no_trace_of_someone_hidden() {
-		scores(battle, 5, 4, 3, 20);
 		var mage = id(battle, "Mage");
 		battle.hide(mage, true);
-		battle.nextTurn();
 
 		var view = battle.asPlayersSeeIt();
 		var sent = JsonMapper.builder().build().writeValueAsString(view);
 
-		assertThat(battle.turnOf()).isEqualTo(mage);
-		assertThat(view.turnOf()).isNull();
 		assertThat(view.tokens()).extracting(TableView.Token::name).containsExactly("Ana", "Bo", "Left guard");
 		assertThat(sent).contains("Left guard").doesNotContain("Mage", mage.toString(), Stage.MAGE.toString());
 	}
+
+	@ParameterizedTest
+	@CsvSource({"20", "4", "1"})
+	void players_never_notice_the_turn_of_someone_hidden(int mageScore) {
+		scores(battle, 5, 3, 2, mageScore);
+		var mage = id(battle, "Mage");
+		battle.hide(mage, true);
+
+		var turnsSeen = new ArrayList<String>();
+		for (var i = 0; i < 12; i++) {
+			var before = battle.asPlayersSeeIt();
+			battle.nextTurn();
+			var after = battle.asPlayersSeeIt();
+			if (mage.equals(battle.turnOf())) {
+				assertThat(after).isEqualTo(before);
+			} else {
+				turnsSeen.add(nameOf(battle, after.turnOf()) + " " + after.round());
+			}
+		}
+
+		assertThat(turnsSeen).containsExactly("Ana 1", "Bo 1", "Left guard 1", "Ana 2", "Bo 2", "Left guard 2", "Ana 3", "Bo 3", "Left guard 3");
+	}
+
+	@Test
+	void players_never_notice_that_only_someone_hidden_is_left() {
+		scores(battle, 5, 3, 2, 20);
+		battle.hide(id(battle, "Mage"), true);
+		battle.nextTurn();
+		battle.nextTurn();
+		for (var name : List.of("Ana", "Bo", "Left guard")) {
+			battle.setOut(id(battle, name), true);
+		}
+		var before = battle.asPlayersSeeIt();
+
+		battle.nextTurn();
+		battle.nextTurn();
+		battle.setOut(id(battle, "Mage"), true);
+		battle.nextTurn();
+
+		assertThat(battle.asPlayersSeeIt()).isEqualTo(before);
+	}
+
+	@Test
+	void someone_who_steps_out_of_hiding_is_seen_taking_the_turn() {
+		scores(battle, 5, 3, 2, 20);
+		var mage = id(battle, "Mage");
+		battle.hide(mage, true);
+		turns(battle, 5);
+
+		battle.hide(mage, false);
+		assertThat(battle.asPlayersSeeIt()).extracting(TableView::turnOf, TableView::round).containsExactly(mage, 2);
+
+		battle.hide(mage, true);
+		assertThat(battle.asPlayersSeeIt().turnOf()).isNull();
+	}
+
 
 	@Test
 	void players_see_no_numbers_and_no_sheet() {
@@ -260,6 +323,10 @@ class BattleTest {
 			turns.add(name + " " + battle.round());
 		}
 		return turns;
+	}
+
+	private static String nameOf(Battle battle, UUID id) {
+		return battle.combatants().stream().filter(c -> c.id().equals(id)).map(Combatant::name).findFirst().orElse("nobody");
 	}
 
 	private static Combatant combatant(Battle battle, String name) {

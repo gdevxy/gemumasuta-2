@@ -17,7 +17,7 @@ class SceneTextTest {
 
 	@Test
 	void parts_left_out_are_empty() {
-		var scene = new SceneText(" The booth ", null, Mood.INTERIOR, null, null, null, null, null, null);
+		var scene = SceneText.written(" The booth ", null, Mood.INTERIOR, null, null, null, null, null, null);
 
 		assertThat(scene.name()).isEqualTo("The booth");
 		assertThat(scene.place()).isEmpty();
@@ -26,8 +26,8 @@ class SceneTextTest {
 
 	@Test
 	void a_scene_needs_a_name_and_a_mood() {
-		refused(() -> new SceneText(" ", "", Mood.STREET, null, null, null, null, null, null));
-		refused(() -> new SceneText("The booth", "", null, null, null, null, null, null, null));
+		refused(() -> SceneText.written(" ", "", Mood.STREET, null, null, null, null, null, null));
+		refused(() -> SceneText.written("The booth", "", null, null, null, null, null, null, null));
 	}
 
 	@Test
@@ -48,11 +48,10 @@ class SceneTextTest {
 	}
 
 	@Test
-	void only_people_of_the_campaign_can_be_added() {
+	void people_the_campaign_does_not_have_are_left_out() {
 		var cast = new Cast(Set.of(ANN), Set.of());
 
-		assertThat(cast.check(withPeople(ANN)).people()).containsExactly(ANN);
-		refused(() -> cast.check(withPeople(ANN, UUID.randomUUID())));
+		assertThat(cast.onlyKnown(withPeople(ANN, UUID.randomUUID())).people()).containsExactly(ANN);
 	}
 
 	private static void refused(Runnable writing) {
@@ -60,10 +59,10 @@ class SceneTextTest {
 	}
 
 	private static SceneText paragraphs(List<String> readAloud) {
-		return new SceneText("The booth", "", Mood.INTERIOR, readAloud, null, null, null, null, null);
+		return SceneText.written("The booth", "", Mood.INTERIOR, readAloud, null, null, null, null, null);
 	}
 
 	private static SceneText withPeople(UUID... people) {
-		return new SceneText("The booth", "", Mood.INTERIOR, null, null, List.of(people), null, null, null);
+		return SceneText.written("The booth", "", Mood.INTERIOR, null, null, List.of(people), null, null, null);
 	}
 }

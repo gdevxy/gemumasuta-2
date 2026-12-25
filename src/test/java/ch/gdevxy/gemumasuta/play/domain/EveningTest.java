@@ -12,6 +12,7 @@ import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -51,9 +52,9 @@ class EveningTest {
 
 	@Test
 	void a_learned_secret_is_told_once_and_can_be_taken_back() {
-		evening.learn(EMPTY_VAN, story);
-		evening.learn(EMPTY_VAN, story);
-		evening.learn(TRAITOR, story);
+		evening.learn(EMPTY_VAN, story, Set.of());
+		evening.learn(EMPTY_VAN, story, Set.of());
+		evening.learn(TRAITOR, story, Set.of());
 		assertThat(log()).containsExactly("They learned: The van is empty.", "They learned: Mr. Johnson lies!");
 
 		evening.unlearn(EMPTY_VAN);
@@ -66,7 +67,7 @@ class EveningTest {
 	@Test
 	void taking_a_secret_back_leaves_an_equal_note_alone() {
 		evening.note("They learned: The van is empty.");
-		evening.learn(EMPTY_VAN, story);
+		evening.learn(EMPTY_VAN, story, Set.of());
 
 		evening.unlearn(EMPTY_VAN);
 
@@ -74,8 +75,16 @@ class EveningTest {
 	}
 
 	@Test
+	void a_secret_known_from_an_earlier_session_is_no_news() {
+		evening.learn(EMPTY_VAN, story, Set.of(EMPTY_VAN));
+
+		assertThat(evening.learned()).isEmpty();
+		assertThat(log()).isEmpty();
+	}
+
+	@Test
 	void an_unknown_secret_cannot_be_learned() {
-		assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> evening.learn(UUID.randomUUID(), story));
+		assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> evening.learn(UUID.randomUUID(), story, Set.of()));
 	}
 
 	@Test
@@ -94,6 +103,13 @@ class EveningTest {
 		var cue = improvise("", "A dog barks.", " ");
 
 		assertThat(evening.keep(cue)).isEmpty();
+		assertThat(log()).containsExactly("A dog barks.");
+	}
+
+	@Test
+	void a_moment_is_told_in_its_own_words() {
+		assertThat(evening.keep(improvise(" ", "A dog barks.", "There is a dog"))).contains("There is a dog");
+
 		assertThat(log()).containsExactly("A dog barks.");
 	}
 
@@ -133,7 +149,7 @@ class EveningTest {
 	}
 
 	private UUID improvise(String prompt, String read, String note) {
-		evening.improvise(story.scene(BOOTH), new Improvisation(prompt, read, List.of(), note));
+		evening.improvise(story.scene(BOOTH), Improvisation.written(prompt, read, List.of(), note));
 		return evening.cues().getLast().id();
 	}
 

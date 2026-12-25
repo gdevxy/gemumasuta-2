@@ -36,15 +36,15 @@ public record Muster(GameSystem game, Function<PersonView, CombatProfile> rules,
 	private List<Combatant> foes(FightView fight, Story story, Floor floor) {
 		var foes = new ArrayList<Combatant>();
 		for (var foe : fight.foes()) {
-			story.findPerson(foe.personId()).ifPresent(person -> foes.add(foe(foe, person, floor.take(new Square(foe.x(), foe.y())))));
+			story.findPerson(foe.personId()).ifPresent(person -> foes.add(foe(foe, person, floor.take(foe.spot()))));
 		}
 		return foes;
 	}
 
-	private Combatant foe(Foe foe, PersonView person, Square square) {
+	private Combatant foe(Foe foe, PersonView person, Spot spot) {
 		var profile = rules.apply(person);
 		var name = foe.name().isBlank() ? person.name() : foe.name();
-		return new Combatant(UUID.randomUUID(), name, person.id(), person.portraitId(), square.x(), square.y(), false, initiative(profile),
+		return new Combatant(UUID.randomUUID(), name, person.id(), person.portraitId(), spot.x(), spot.y(), false, initiative(profile),
 				profile, person.attacks(), unhurt(profile), null);
 	}
 
@@ -62,10 +62,7 @@ public record Muster(GameSystem game, Function<PersonView, CombatProfile> rules,
 	private static List<Combatant> players(FightView fight, List<String> names, Floor floor) {
 		var spots = fight.playerSpots().isEmpty() ? List.of(new Spot(0, 0)) : fight.playerSpots();
 		return IntStream.range(0, names.size())
-				.mapToObj(i -> {
-					var spot = spots.get(i % spots.size());
-					return Combatant.player(names.get(i), floor.take(new Square(spot.x(), spot.y())));
-				})
+				.mapToObj(i -> Combatant.player(names.get(i), floor.take(spots.get(i % spots.size()))))
 				.toList();
 	}
 }

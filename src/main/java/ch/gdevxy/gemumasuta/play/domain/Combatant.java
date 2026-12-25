@@ -2,6 +2,7 @@ package ch.gdevxy.gemumasuta.play.domain;
 
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.DamageTrack;
+import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.world.WorldView.Attack;
 import java.util.HashMap;
@@ -23,8 +24,8 @@ public record Combatant(UUID id, String name, UUID personId, UUID portraitId, in
 	private static final int LOWEST_SCORE = -99;
 	private static final int HIGHEST_SCORE = 999;
 
-	static Combatant player(String name, Square square) {
-		return new Combatant(UUID.randomUUID(), name, null, null, square.x(), square.y(), false, null, null, List.of(), Map.of(), null);
+	static Combatant player(String name, Spot spot) {
+		return new Combatant(UUID.randomUUID(), name, null, null, spot.x(), spot.y(), false, null, null, List.of(), Map.of(), null);
 	}
 
 	public boolean player() {
@@ -45,8 +46,8 @@ public record Combatant(UUID id, String name, UUID personId, UUID portraitId, in
 		return tracks().stream().anyMatch(track -> damageOn(track) > 0) ? Condition.HURT : Condition.UNHURT;
 	}
 
-	Combatant at(Square square) {
-		return new Combatant(id, name, personId, portraitId, square.x(), square.y(), hidden, initiative, profile, attacks, damage, outByHand);
+	Combatant at(Spot spot) {
+		return new Combatant(id, name, personId, portraitId, spot.x(), spot.y(), hidden, initiative, profile, attacks, damage, outByHand);
 	}
 
 	Combatant withHidden(boolean nowHidden) {

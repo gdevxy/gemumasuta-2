@@ -66,6 +66,6 @@ class FightTest {
 	}
 
 	private static Fight fight(BattleMap map, List<Foe> foes, List<Spot> spots) {
-		return new Fight("Ambush", "", "", "", List.of(), map, foes, spots);
+		return Fight.written("Ambush", "", "", "", List.of(), map, foes, spots);
 	}
 }
