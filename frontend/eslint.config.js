@@ -6,5 +6,5 @@ export default tseslint.config(
   { ignores: ['dist', 'test-results', 'playwright-report'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
-  { files: ['**/*.{ts,tsx}'], plugins: { 'react-hooks': reactHooks }, rules: reactHooks.configs.recommended.rules },
+  { files: ['**/*.{ts,tsx}'], plugins: { 'react-hooks': reactHooks }, rules: { ...reactHooks.configs.recommended.rules, '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }] } },
 )

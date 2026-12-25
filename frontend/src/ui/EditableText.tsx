@@ -1,0 +1,47 @@
+import type { KeyboardEvent, Ref, TextareaHTMLAttributes } from 'react'
+import { classes } from './classes'
+
+type EditableTextProps = {
+  /** Says what the text is, for screen readers. */
+  label: string
+  value: string
+  onChange: (value: string) => void
+  /** Enter leaves the field instead of starting a new line. */
+  singleLine?: boolean
+  ref?: Ref<HTMLTextAreaElement>
+} & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'value' | 'onChange' | 'aria-label'>
+
+/** Text that looks like text until it is touched, and takes the font of whatever surrounds it. */
+export function EditableText({
+  label,
+  value,
+  onChange,
+  singleLine = false,
+  className,
+  onKeyDown,
+  placeholder = label,
+  ...rest
+}: EditableTextProps) {
+  const leaveOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    onKeyDown?.(event)
+    if (singleLine && event.key === 'Enter' && !event.defaultPrevented) {
+      event.preventDefault()
+      event.currentTarget.blur()
+    }
+  }
+
+  return (
+    <div className={classes('growing', className)} data-text={value || placeholder}>
+      <textarea
+        rows={1}
+        aria-label={label}
+        placeholder={placeholder}
+        value={value}
+        onChange={(event) => onChange(singleLine ? event.target.value.replace(/\s*\n\s*/g, ' ') : event.target.value)}
+        onKeyDown={leaveOnEnter}
+        className="-mx-1.5 rounded-[min(var(--round-panel),8px)] bg-transparent px-1.5 text-inherit transition-colors hover:bg-soft focus:bg-soft focus:outline-2 focus:outline-offset-0"
+        {...rest}
+      />
+    </div>
+  )
+}

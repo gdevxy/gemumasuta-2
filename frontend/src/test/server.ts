@@ -1,0 +1,534 @@
+import type {
+  Battle,
+  Campaign,
+  CampaignCard,
+  Combatant,
+  Condition,
+  CueDraft,
+  Evening,
+  Fact,
+  GameKey,
+  Id,
+  Me,
+  NewCampaign,
+  NewSession,
+  Outline,
+  Person,
+  PersonDraft,
+  Scene,
+  SceneDraft,
+  Secret,
+  Session,
+  SessionCard,
+  SessionHead,
+  SignInOptions,
+  TableView,
+  World,
+} from '../api/contract'
+import { combatProfile, games, samples } from './data/games'
+import { afterLunch, lostProperty, perfectDay, reportThemselves, smileQuota, theFrownInquiry } from './data/paranoia'
+import { berthNine, buyTheCompany, harmonFiles, morningAfter, theNinthFloor, tolliversFlat } from './data/shadowrun'
+
+export interface FakeServerOptions {
+  signedIn?: boolean
+  signInOptions?: SignInOptions
+  assistant?: boolean
+  /** Starts with the Shadowrun and the Paranoia story, or with nothing. */
+  stories?: boolean
+}
+
+export interface FakeResponse {
+  status: number
+  contentType: string
+  body: string
+}
+
+type Method = 'GET' | 'POST' | 'PUT' | 'DELETE'
+type Params = Record<string, string>
+type Handler = (params: Params, body: never) => unknown
+
+class Refusal extends Error {
+  readonly status: number
+
+  constructor(status: number, detail: string) {
+    super(detail)
+    this.status = status
+  }
+}
+
+/** For answers that are not JSON. */
+class Raw {
+  readonly contentType: string
+  readonly body: string
+
+  constructor(contentType: string, body: string) {
+    this.contentType = contentType
+    this.body = body
+  }
+}
+
+const PUBLIC = ['/sign-in-options', '/sign-in/local', '/table/', '/pictures/']
+
+const DRAFTS = {
+  'shadowrun-6e': {
+    scene: tolliversFlat,
+    cue: buyTheCompany,
+    moves: morningAfter,
+    next: theNinthFloor,
+    world: harmonFiles,
+    session: berthNine,
+    questions: [
+      { question: 'What is really in the truck?', suggestions: ['A living man, asleep in ice', 'Evidence nobody wants to exist', 'Exactly what the manifest says'] },
+      { question: 'Who is guarding it?', suggestions: ['A tired foreman, eleven shifts from his pension', 'A doctor who stopped asking', 'Three bored guards and a heater'] },
+      { question: 'Why does it have to be tonight?', suggestions: ['At four it goes somewhere nobody can follow', 'The power is being cut', 'The client has run out of money'] },
+      { question: 'And who makes all of this worse?', suggestions: ['The driver, who already sold the route', 'A shaman who wants it set free', 'A corporate cleaner, six hours early'] },
+      { question: 'How should it feel when the sun comes up?', suggestions: ['Quiet, and a little ashamed', 'Like getting away with it', 'Like the start of a war'] },
+    ],
+    gaps: [
+      { question: 'What if they never meet the doctor?', why: 'Only Dr. Venn knows how to wake Koh safely, and she is in one scene.', suggestion: 'The pod has a phone number on it, handwritten. Dr. Venn answers on the first ring.' },
+      { question: 'What if they open the truck in the bar?', why: 'Nothing says what is in it before four in the morning.', suggestion: 'It is empty, scrubbed clean, with four bolts in the floor. Whatever goes in there stands upright.' },
+      { question: 'Who pays them if Ines is dead?', why: 'She is the only one who promised money.', suggestion: 'The credstick is already in their hands, and the second half is in a locker under her father\'s name.' },
+    ],
+  },
+  'paranoia-perfect': {
+    scene: lostProperty,
+    cue: reportThemselves,
+    moves: afterLunch,
+    next: theFrownInquiry,
+    world: smileQuota,
+    session: perfectDay,
+    questions: [
+      { question: 'What is perfectly fine, officially?', suggestions: ['Everyone is happy, and has been for 211 days', 'The food has always been that colour', 'There was never a fourth reactor'] },
+      { question: 'Who signed the form?', suggestions: ['A Happiness Officer who wanted one day off', 'Someone two clearances above their fear', 'All of them, apparently'] },
+      { question: 'What equipment will they have to return in one piece?', suggestions: ['A balloon', 'A very sensitive flamethrower', 'Each other'] },
+      { question: 'Who is secretly being kind?', suggestions: ['The man who runs the pumps', 'A robot that used to be a coffee machine', 'Nobody has admitted it'] },
+      { question: 'How should it end?', suggestions: ['With a promotion nobody wants', 'With a small fire and a large bin', 'With applause, briefly'] },
+    ],
+    gaps: [
+      { question: 'What if nobody takes the balloon?', why: 'Three scenes assume that somebody is holding it.', suggestion: 'It follows them. It has been told to.' },
+      { question: 'What if they report the sad citizens at once?', why: 'The story has no answer when they do exactly as they are told.', suggestion: 'The booth asks them to fill in thirty forms, by hand, in front of the thirty.' },
+    ],
+  },
+}
+
+const copy = <T>(value: T): T => structuredClone(value)
+
+/** A small in-memory stand-in for the backend that follows contract.ts. */
+export function createFakeServer({
+  signedIn = true,
+  signInOptions = { providers: ['google', 'github'], local: true },
+  assistant = true,
+  stories = true,
+}: FakeServerOptions = {}) {
+  let me: Me | null = signedIn ? { name: 'Robin', email: 'robin@example.org' } : null
+  let nextId = 1
+  let leftToday = 40
+  const worlds = new Map<Id, World>(stories ? [harmonFiles, smileQuota].map((world) => [world.campaign.id, copy(world)]) : [])
+  const sessions = new Map<Id, Session>(stories ? [berthNine, perfectDay].map((session) => [session.id, copy(session)]) : [])
+  const evenings = new Map<Id, Evening>()
+  const battles = new Map<Id, Battle>()
+  const failures: { method: Method; path: RegExp; status: number; detail: string; times: number }[] = []
+  const delays: { path: RegExp; milliseconds: number }[] = []
+  const requests: { method: Method; path: string; body: unknown }[] = []
+
+  const newId = (kind: string) => `${kind}-new-${nextId++}`
+
+  function known<T>(items: Map<Id, T>, id: Id | undefined): T {
+    const item = items.get(id ?? '')
+    if (item === undefined) throw new Refusal(404, 'Unknown')
+    return item
+  }
+  function among<T extends { id: Id }>(items: T[], id: Id | undefined): T {
+    const item = items.find((candidate) => candidate.id === id)
+    if (!item) throw new Refusal(404, 'Unknown')
+    return item
+  }
+  function current(stored: { version: number }, sent: { version: number }) {
+    if (stored.version !== sent.version) throw new Refusal(409, 'Stale version')
+  }
+  const eveningById = (id: Id | undefined) => {
+    const evening = [...evenings.values()].find((candidate) => candidate.id === id)
+    if (!evening) throw new Refusal(404, 'Unknown')
+    return evening
+  }
+  const gameOf = (sessionId: Id) => known(worlds, known(sessions, sessionId).campaignId).campaign.game
+  const written = (scene: SceneDraft): Scene => ({ ...copy(scene), id: newId('scene'), pictureId: null, version: 1 })
+
+  function addWorld({ people, secrets, ...head }: NewCampaign): World {
+    const world: World = {
+      campaign: { ...head, id: newId('campaign'), version: 1 },
+      people: people.map((person) => ({ ...copy(person), portraitId: null, version: 1 })),
+      secrets: copy(secrets),
+      facts: [],
+    }
+    worlds.set(world.campaign.id, world)
+    return world
+  }
+  function addSession(campaignId: Id, { scenes, ...head }: NewSession): Session {
+    const number = [...sessions.values()].filter((session) => session.campaignId === campaignId).length + 1
+    const session: Session = { ...copy(head), id: newId('session'), campaignId, number, scenes: scenes.map(written), version: 1 }
+    sessions.set(session.id, session)
+    return session
+  }
+
+  function draft(game: GameKey) {
+    if (!assistant) throw new Refusal(503, 'Not configured')
+    if (leftToday === 0) throw new Refusal(429, 'Limit reached')
+    leftToday -= 1
+    return copy(DRAFTS[game])
+  }
+
+  function condition(combatant: Combatant): Condition {
+    if (combatant.out) return 'OUT'
+    const worst = Math.max(0, ...(combatant.profile?.tracks ?? []).map(({ key, outAt }) => (combatant.damage[key] ?? 0) / outAt))
+    if (worst >= 1) return 'OUT'
+    if (worst >= 0.6) return 'BADLY_HURT'
+    return worst > 0 ? 'HURT' : 'UNHURT'
+  }
+
+  function startBattle(evening: Evening, sceneId: Id): Battle {
+    const running = evening.battleId && battles.get(evening.battleId)
+    if (running) return running
+    const { campaignId, scenes } = known(sessions, evening.sessionId)
+    const { campaign, people } = known(worlds, campaignId)
+    const { fight } = among(scenes, sceneId)
+    if (!fight) throw new Refusal(422, 'This scene has no fight.')
+    const byInitiative = campaign.game === 'shadowrun-6e'
+    const blank = { hidden: false, damage: {}, out: false, condition: 'UNHURT' as const }
+    const foes = fight.foes.map(({ personId, name, x, y }, index): Combatant => {
+      const person = people.find(({ id }) => id === personId)
+      const profile = combatProfile(campaign.game, person?.sheet ?? {})
+      const initiative = profile.initiative && profile.initiative.base + 1 + (index % 6)
+      return { ...blank, id: newId('foe'), name, personId, x, y, initiative, profile, attacks: person?.attacks ?? [] }
+    })
+    const players = campaign.players.map((name, index): Combatant => {
+      const { x, y } = fight.playerSpots[index] ?? { x: index, y: 0 }
+      return { ...blank, id: newId('player'), name, personId: null, x, y, initiative: byInitiative ? 12 - index : null, profile: null, attacks: [] }
+    })
+    const combatants = [...foes, ...players].sort((one, other) => (other.initiative ?? 0) - (one.initiative ?? 0))
+    const battle: Battle = {
+      id: newId('battle'),
+      eveningId: evening.id,
+      sceneId,
+      tableCode: newId('table'),
+      round: 1,
+      turnOf: combatants[0]?.id ?? null,
+      map: copy(fight.map),
+      combatants,
+    }
+    battles.set(battle.id, battle)
+    evening.battleId = battle.id
+    return battle
+  }
+
+  function command(battleId: Id | undefined, run: (battle: Battle) => void): Battle {
+    const battle = known(battles, battleId)
+    run(battle)
+    for (const combatant of battle.combatants) combatant.condition = condition(combatant)
+    return battle
+  }
+
+  function nextTurn(battle: Battle, chosen: Id | undefined) {
+    if (chosen) {
+      battle.turnOf = among(battle.combatants, chosen).id
+      return
+    }
+    const standing = battle.combatants.filter(({ out }) => !out)
+    const index = standing.findIndex(({ id }) => id === battle.turnOf) + 1
+    if (index >= standing.length) battle.round += 1
+    battle.turnOf = standing[index % standing.length]?.id ?? null
+  }
+
+  function table(code: string | undefined): TableView {
+    const battle = [...battles.values()].find(({ tableCode }) => tableCode === code)
+    if (!battle) throw new Refusal(404, 'Unknown')
+    const evening = eveningById(battle.eveningId)
+    const { campaign, people } = known(worlds, known(sessions, evening.sessionId).campaignId)
+    const visible = battle.combatants.filter(({ hidden }) => !hidden)
+    return {
+      game: campaign.game,
+      round: battle.round,
+      turnOf: visible.some(({ id }) => id === battle.turnOf) ? battle.turnOf : null,
+      map: battle.map,
+      tokens: visible.map(({ id, name, x, y, personId, condition: shown }) => ({
+        id,
+        name,
+        x,
+        y,
+        player: personId === null,
+        portraitId: people.find((person) => person.id === personId)?.portraitId ?? null,
+        condition: shown,
+      })),
+    }
+  }
+
+  const change = <T extends object>(target: T, patch: Partial<T>) => Object.assign(target, patch)
+  const dropFrom = <T extends { id: Id }>(items: T[], id: Id | undefined) => items.splice(items.indexOf(among(items, id)), 1)
+
+  const routes: [Method, string, Handler][] = [
+    ['GET', '/me', () => me],
+    ['GET', '/sign-in-options', () => signInOptions],
+    ['POST', '/sign-in/local', () => (me = { name: 'Local GM', email: null })],
+    ['POST', '/sign-out', () => { me = null }],
+
+    ['GET', '/games', () => games],
+    ['POST', '/games/:game/combat-profile', ({ game }, { sheet }: { sheet: Record<string, string> }) => combatProfile(game as GameKey, sheet)],
+
+    ['GET', '/campaigns', () => [...worlds.values()].reverse().map(({ campaign: { id, game, title, premise }, people }): CampaignCard => ({ id, game, title, premise, people: people.length }))],
+    ['POST', '/campaigns', (_, campaign: NewCampaign) => addWorld(campaign)],
+    ['GET', '/campaigns/:id', ({ id }) => known(worlds, id)],
+    ['PUT', '/campaigns/:id', ({ id }, sent: Campaign) => {
+      const world = known(worlds, id)
+      current(world.campaign, sent)
+      return (world.campaign = { ...sent, version: sent.version + 1 })
+    }],
+    ['DELETE', '/campaigns/:id', ({ id }) => {
+      worlds.delete(known(worlds, id).campaign.id)
+      for (const session of [...sessions.values()]) if (session.campaignId === id) sessions.delete(session.id)
+    }],
+    ['POST', '/campaigns/:id/people', ({ id }, sent: PersonDraft) => {
+      const person: Person = { ...sent, id: newId('person'), portraitId: null, version: 1 }
+      known(worlds, id).people.push(person)
+      return person
+    }],
+    ['PUT', '/campaigns/:id/people/:person', ({ id, person }, sent: Person) => {
+      const stored = among(known(worlds, id).people, person)
+      current(stored, sent)
+      return change(stored, { ...sent, version: sent.version + 1 })
+    }],
+    ['DELETE', '/campaigns/:id/people/:person', ({ id, person }) => void dropFrom(known(worlds, id).people, person)],
+    ['POST', '/campaigns/:id/people/:person/portrait', ({ id, person }) => {
+      if (!assistant) throw new Refusal(503, 'Not configured')
+      const stored = among(known(worlds, id).people, person)
+      return change(stored, { portraitId: newId('picture'), version: stored.version + 1 })
+    }],
+    ['DELETE', '/campaigns/:id/people/:person/portrait', ({ id, person }) => {
+      const stored = among(known(worlds, id).people, person)
+      return change(stored, { portraitId: null, version: stored.version + 1 })
+    }],
+    ['POST', '/campaigns/:id/secrets', ({ id }, { text }: { text: string }) => {
+      const secret: Secret = { id: newId('secret'), text }
+      known(worlds, id).secrets.push(secret)
+      return secret
+    }],
+    ['PUT', '/campaigns/:id/secrets/:secret', ({ id, secret }, { text }: { text: string }) => change(among(known(worlds, id).secrets, secret), { text })],
+    ['DELETE', '/campaigns/:id/secrets/:secret', ({ id, secret }) => void dropFrom(known(worlds, id).secrets, secret)],
+    ['POST', '/campaigns/:id/facts', ({ id }, sent: Omit<Fact, 'id'>) => {
+      const fact: Fact = { ...sent, id: newId('fact') }
+      known(worlds, id).facts.push(fact)
+      return fact
+    }],
+    ['DELETE', '/campaigns/:id/facts/:fact', ({ id, fact }) => void dropFrom(known(worlds, id).facts, fact)],
+
+    ['GET', '/campaigns/:id/sessions', ({ id }) => {
+      known(worlds, id)
+      return [...sessions.values()].filter(({ campaignId }) => campaignId === id).map((session): SessionCard => ({ id: session.id, number: session.number, title: session.title, scenes: session.scenes.length }))
+    }],
+    ['POST', '/campaigns/:id/sessions', ({ id }, sent: NewSession) => addSession(known(worlds, id).campaign.id, sent)],
+    ['GET', '/sessions/:id', ({ id }) => known(sessions, id)],
+    ['PUT', '/sessions/:id', ({ id }, { sceneOrder, ...head }: SessionHead) => {
+      const session = known(sessions, id)
+      current(session, head)
+      if (sceneOrder.length !== session.scenes.length) throw new Refusal(422, 'The order has to name every scene once.')
+      return change(session, { ...head, scenes: sceneOrder.map((scene) => among(session.scenes, scene)), version: head.version + 1 })
+    }],
+    ['DELETE', '/sessions/:id', ({ id }) => void sessions.delete(known(sessions, id).id)],
+    ['POST', '/sessions/:id/scenes', ({ id }, sent: SceneDraft) => {
+      const scene = written(sent)
+      known(sessions, id).scenes.push(scene)
+      return scene
+    }],
+    ['PUT', '/sessions/:id/scenes/:scene', ({ id, scene }, sent: Scene) => {
+      const stored = among(known(sessions, id).scenes, scene)
+      current(stored, sent)
+      return change(stored, { ...sent, version: sent.version + 1 })
+    }],
+    ['DELETE', '/sessions/:id/scenes/:scene', ({ id, scene }) => void dropFrom(known(sessions, id).scenes, scene)],
+
+    ['GET', '/sessions/:id/evening', ({ id }) => known(evenings, id)],
+    ['POST', '/sessions/:id/evening', ({ id }) => {
+      const session = known(sessions, id)
+      const started: Evening = { id: newId('evening'), sessionId: session.id, currentSceneId: null, visited: [], hour: 0, readUpTo: {}, learned: [], cues: [], log: [], battleId: null }
+      const evening = evenings.get(session.id) ?? started
+      evenings.set(session.id, evening)
+      return evening
+    }],
+    ['DELETE', '/sessions/:id/evening', ({ id }) => void evenings.delete(id ?? '')],
+    ['POST', '/evenings/:id/scene', ({ id }, { sceneId }: { sceneId: Id }) => {
+      const evening = eveningById(id)
+      return change(evening, { currentSceneId: sceneId, visited: [...new Set([...evening.visited, sceneId])] })
+    }],
+    ['POST', '/evenings/:id/reading', ({ id }, { sceneId, upTo }: { sceneId: Id; upTo: number }) => {
+      const evening = eveningById(id)
+      return change(evening, { readUpTo: { ...evening.readUpTo, [sceneId]: upTo } })
+    }],
+    ['POST', '/evenings/:id/hour', ({ id }, { hour }: { hour: number }) => change(eveningById(id), { hour })],
+    ['POST', '/evenings/:id/learned', ({ id }, { secretId, learned }: { secretId: Id; learned: boolean }) => {
+      const evening = eveningById(id)
+      const others = evening.learned.filter((secret) => secret !== secretId)
+      return change(evening, { learned: learned ? [...others, secretId] : others })
+    }],
+    ['POST', '/evenings/:id/cues', ({ id }, { sceneId, cue }: { sceneId: Id; cue: CueDraft }) => {
+      const evening = eveningById(id)
+      return change(evening, { cues: [...evening.cues, { ...cue, id: newId('cue'), sceneId, kept: false }] })
+    }],
+    ['POST', '/evenings/:id/cues/:cue/keep', ({ id, cue }) => {
+      const evening = eveningById(id)
+      const kept = among(evening.cues, cue)
+      kept.kept = true
+      evening.log.push(kept.prompt)
+      if (kept.note) {
+        known(worlds, known(sessions, evening.sessionId).campaignId).facts.push({ id: newId('fact'), text: kept.note, origin: 'INVENTED' })
+      }
+      return evening
+    }],
+    ['DELETE', '/evenings/:id/cues/:cue', ({ id, cue }) => {
+      const evening = eveningById(id)
+      dropFrom(evening.cues, cue)
+      return evening
+    }],
+    ['POST', '/evenings/:id/log', ({ id }, { text }: { text: string }) => {
+      const evening = eveningById(id)
+      return change(evening, { log: [...evening.log, text] })
+    }],
+    ['POST', '/evenings/:id/battle', ({ id }, { sceneId }: { sceneId: Id }) => startBattle(eveningById(id), sceneId)],
+
+    ['GET', '/battles/:id', ({ id }) => known(battles, id)],
+    ['POST', '/battles/:id/move', ({ id }, { combatantId, x, y }: { combatantId: Id; x: number; y: number }) => command(id, ({ combatants }) => change(among(combatants, combatantId), { x, y }))],
+    ['POST', '/battles/:id/initiative', ({ id }, { combatantId, score }: { combatantId: Id; score: number }) =>
+      command(id, ({ combatants }) => {
+        change(among(combatants, combatantId), { initiative: score })
+        combatants.sort((one, other) => (other.initiative ?? 0) - (one.initiative ?? 0))
+      })],
+    ['POST', '/battles/:id/damage', ({ id }, { combatantId, track, level }: { combatantId: Id; track: string; level: number }) =>
+      command(id, ({ combatants }) => {
+        const combatant = among(combatants, combatantId)
+        combatant.damage = { ...combatant.damage, [track]: level }
+        combatant.out = (combatant.profile?.tracks ?? []).some(({ key, outAt }) => (combatant.damage[key] ?? 0) >= outAt)
+      })],
+    ['POST', '/battles/:id/out', ({ id }, { combatantId, out }: { combatantId: Id; out: boolean }) => command(id, ({ combatants }) => change(among(combatants, combatantId), { out }))],
+    ['POST', '/battles/:id/hide', ({ id }, { combatantId, hidden }: { combatantId: Id; hidden: boolean }) => command(id, ({ combatants }) => change(among(combatants, combatantId), { hidden }))],
+    ['POST', '/battles/:id/turn', ({ id }, body: { combatantId?: Id } | undefined) => command(id, (battle) => nextTurn(battle, body?.combatantId))],
+    ['POST', '/battles/:id/end', ({ id }, { ending }: { ending: string }) => {
+      const battle = known(battles, id)
+      battles.delete(battle.id)
+      const evening = eveningById(battle.eveningId)
+      return change(evening, { battleId: null, log: [...evening.log, ending] })
+    }],
+    ['GET', '/table/:code', ({ code }) => table(code)],
+    ['GET', '/table/:code/stream', ({ code }) => new Raw('text/event-stream', `retry: 300\nevent: table\ndata: ${JSON.stringify(table(code))}\n\n`)],
+
+    ['GET', '/assistant', () => ({ available: assistant, leftToday })],
+    ['POST', '/assistant/questions', (_, { game }: { game: GameKey }) => ({ questions: draft(game).questions })],
+    ['POST', '/assistant/outline', (_, { game }: { game: GameKey }): Outline => {
+      const { world, session } = draft(game)
+      const { title, recap, opening, timeline, scenes } = session
+      return {
+        title: world.campaign.title,
+        premise: world.campaign.premise,
+        tone: world.campaign.tone,
+        secrets: world.secrets,
+        people: world.people.map(({ portraitId, version, ...person }) => person),
+        session: { title, recap, opening, timeline, scenes: scenes.map(({ id, pictureId, version, ...scene }) => scene) },
+      }
+    }],
+    ['POST', '/assistant/person', (_, { campaignId, brief }: { campaignId: Id; brief: string }): PersonDraft => {
+      const { world } = draft(known(worlds, campaignId).campaign.game)
+      const { id, portraitId, version, ...person } = among(world.people, world.people[1]?.id)
+      return { ...person, name: person.name.includes('-') ? 'Lou-R-NEW-1' : 'Marguerite Oyelaran', role: brief }
+    }],
+    ['POST', '/assistant/scene', (_, { sessionId }: { sessionId: Id }) => draft(gameOf(sessionId)).scene],
+    ['POST', '/assistant/cue', (_, { sessionId, prompt }: { sessionId: Id; prompt: string }) => ({ ...draft(gameOf(sessionId)).cue, prompt })],
+    ['POST', '/assistant/reply', (_, { sessionId, personId, said }: { sessionId: Id; personId: Id; said: string }) => {
+      const { world } = draft(gameOf(sessionId))
+      const speaker = world.people.find(({ id }) => id === personId) ?? world.people[0]
+      return { topic: said, say: speaker?.push[0]?.say ?? 'I would rather not say.', how: 'After a pause.' }
+    }],
+    ['POST', '/assistant/gaps', (_, { sessionId }: { sessionId: Id }) => ({ gaps: draft(gameOf(sessionId)).gaps })],
+    ['POST', '/assistant/aftermath', (_, { sessionId }: { sessionId: Id }) => ({ moves: draft(gameOf(sessionId)).moves })],
+    ['POST', '/assistant/next-session', (_, { sessionId }: { sessionId: Id }) => draft(gameOf(sessionId)).next],
+
+    ['GET', '/pictures/:id', () => new Raw('image/svg+xml', PAINTED)],
+
+    ['GET', '/samples', () => samples],
+    ['POST', '/samples/:key', ({ key }) => {
+      const sample = samples.find((candidate) => candidate.key === key)
+      if (!sample) throw new Refusal(404, 'Unknown')
+      const { world, session } = DRAFTS[sample.game]
+      const { campaign } = addWorld({ ...copy(world.campaign), people: copy(world.people), secrets: copy(world.secrets) })
+      return { campaignId: campaign.id, sessionId: addSession(campaign.id, copy(session)).id }
+    }],
+  ]
+
+  const matchers = routes.map(([method, path, handler]) => ({
+    method,
+    handler,
+    pattern: new RegExp(`^${path.replace(/:(\w+)/g, '(?<$1>[^/]+)')}$`),
+  }))
+
+  function answer(method: Method, path: string, body: unknown): unknown {
+    const failure = failures.find((candidate) => candidate.times > 0 && candidate.method === method && candidate.path.test(path))
+    if (failure) {
+      failure.times -= 1
+      throw new Refusal(failure.status, failure.detail)
+    }
+    if (!me && !PUBLIC.some((start) => path.startsWith(start))) throw new Refusal(401, 'Signed out')
+    for (const { method: expected, pattern, handler } of matchers) {
+      const match = expected === method && pattern.exec(path)
+      if (match) return handler({ ...match.groups }, body as never)
+    }
+    throw new Refusal(404, 'No such endpoint')
+  }
+
+  /** `path` starts after /api. */
+  async function handle(method: string, path: string, body?: unknown): Promise<FakeResponse> {
+    const verb = method as Method
+    requests.push({ method: verb, path, body })
+    const wait = delays.find((delay) => delay.path.test(path))
+    if (wait) await new Promise((resolve) => setTimeout(resolve, wait.milliseconds))
+    try {
+      const result = answer(verb, path, body === undefined ? undefined : copy(body))
+      if (result instanceof Raw) return { status: 200, contentType: result.contentType, body: result.body }
+      if (result === undefined) return { status: 204, contentType: 'application/json', body: '' }
+      return { status: 200, contentType: 'application/json', body: JSON.stringify(result) }
+    } catch (error) {
+      if (!(error instanceof Refusal)) throw error
+      const problem = { type: 'about:blank', status: error.status, detail: error.message }
+      return { status: error.status, contentType: 'application/problem+json', body: JSON.stringify(problem) }
+    }
+  }
+
+  return {
+    handle,
+    /** Everything asked so far, oldest first. */
+    requests,
+    /** The stored state, to look at or to change behind the back of the page. */
+    worlds,
+    sessions,
+    evenings,
+    battles,
+    /** The next matching requests are refused. */
+    fail(method: Method, path: RegExp, status: number, { times = 1, detail = 'Refused' } = {}) {
+      failures.push({ method, path, status, detail, times })
+    },
+    slowDown(path: RegExp, milliseconds: number) {
+      delays.unshift({ path, milliseconds })
+    },
+    /** A stand-in for window.fetch in unit tests. */
+    async fetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
+      const path = String(input).replace(/^.*\/api/, '')
+      const pending = handle(init.method ?? 'GET', path, typeof init.body === 'string' ? JSON.parse(init.body) : undefined)
+      const aborted = new Promise<never>((_, reject) => {
+        const abort = () => reject(new DOMException('Aborted', 'AbortError'))
+        if (init.signal?.aborted) abort()
+        init.signal?.addEventListener('abort', abort)
+      })
+      const { status, contentType, body } = await Promise.race([pending, aborted])
+      return new Response(status === 204 ? null : body, { status, headers: { 'Content-Type': contentType } })
+    },
+  }
+}
+
+export type FakeServer = ReturnType<typeof createFakeServer>
+
+const PAINTED = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#d9775a"/><stop offset="1" stop-color="#143c3c"/></linearGradient></defs><rect width="300" height="400" fill="url(#g)"/><path d="M20 400q10-120 130-120t130 120" fill="#0b1716"/><ellipse cx="150" cy="190" rx="68" ry="88" fill="#e8b79c"/><path d="M78 190q-10-120 72-120t72 120q-20-60-72-60t-72 60" fill="#231815"/></svg>`

@@ -11,6 +11,9 @@ importers:
       '@fontsource-variable/sofia-sans':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/m-plus-rounded-1c':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource/sofia-sans-extra-condensed':
         specifier: ^5.3.1
         version: 5.3.1
@@ -210,6 +213,9 @@ packages:
 
   '@fontsource-variable/sofia-sans@5.3.1':
     resolution: {integrity: sha512-qjgEQNQ1HWPF43WRbzQ76zElXdy1wOmQTOE/yVR1Ako+O+NFp0cVZcEW6yUqsrSkrmkYHgniJI/ijTKZw9uQsQ==}
+
+  '@fontsource/m-plus-rounded-1c@5.3.1':
+    resolution: {integrity: sha512-G6Ta2plpcS/OD2h2djA3kpxeuyhd36b8WEdNpb1poyhKF7PMTFC2jTuWGb250Ds6QeIZm7hB0ztlVITgZ5E/Pw==}
 
   '@fontsource/sofia-sans-extra-condensed@5.3.1':
     resolution: {integrity: sha512-qWvJPxdYLx4mo86DGDHqZjgHWt92alW3v200vuEs86sbgNqJy/F4LzjEc3HKvwyY/Wn8FgK/jIl5JQfWgRKmBA==}
@@ -1892,6 +1898,8 @@ snapshots:
   '@exodus/bytes@1.16.0': {}
 
   '@fontsource-variable/sofia-sans@5.3.1': {}
+
+  '@fontsource/m-plus-rounded-1c@5.3.1': {}
 
   '@fontsource/sofia-sans-extra-condensed@5.3.1': {}
 
