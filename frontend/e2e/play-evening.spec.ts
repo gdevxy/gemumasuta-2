@@ -140,7 +140,7 @@ for (const story of STORIES) {
       const selected = page.getByRole('region', { name: story.foe, exact: true })
       const track = selected.getByRole('group').first()
       await track.getByRole('button', { name: /2/ }).first().click()
-      await expect(foe).toHaveAttribute('aria-label', /hurt/)
+      await expect(foe).toHaveAttribute('aria-label', /, hurt/)
       await shot(page, name('12-hurt'))
       await expect(page.getByRole('region', { name: 'Turns' }).locator('[aria-current]')).toHaveCount(0)
       if (story.called) await page.getByRole('button', { name: 'Go now, Chuckles' }).click()

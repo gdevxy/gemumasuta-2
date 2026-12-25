@@ -89,7 +89,7 @@ for (const story of STORIES) {
     await turns.getByRole('button', { name: /^(First turn|Go now)/ }).first().click()
     await turns.getByRole('button', { name: new RegExp(`^${story.hurt}`) }).click()
     await page.getByRole('region', { name: story.hurt, exact: true }).getByRole('group').first().getByRole('button').first().click()
-    await expect(table.locator(`[aria-label^="${story.hurt},"]`)).toHaveAttribute('aria-label', /hurt/)
+    await expect(table.locator(`[aria-label^="${story.hurt},"]`)).toHaveAttribute('aria-label', /, hurt/)
     const everything = await heard()
     expect(everything.length).toBeGreaterThan(messages)
     expect(hiddenId).toBeTruthy()
