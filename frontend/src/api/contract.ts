@@ -6,6 +6,8 @@
  * Errors are RFC 9457 problems: 401 signed out, 404 unknown or not yours, 409 stale version, 422 broken rule
  * (`detail` can be shown to the GM), 429 daily AI limit reached, 503 the AI is not configured or did not answer.
  * PUT replaces the whole resource, carries the `version` that was read, and answers the new state.
+ * Secrets are one line each and have no version: the last write wins.
+ * References to people, secrets and scenes that no longer exist are dropped, never refused. Those of another campaign are 422.
  */
 
 export type Id = string
@@ -80,7 +82,8 @@ export interface Fact { id: Id; text: string; origin: Origin }
  * GET    /campaigns/{id}/sessions                   -> SessionCard[]    by number
  * POST   /campaigns/{id}/sessions    NewSession     -> Session
  * GET    /sessions/{id}                             -> Session
- * PUT    /sessions/{id}              SessionHead    -> Session          title, recap, opening, timeline, scene order
+ * PUT    /sessions/{id}              SessionHead    -> Session          title, recap, opening, timeline, scene order (unknown ids are
+ *                                                                       ignored, missing scenes go last)
  * DELETE /sessions/{id}                             -> 204
  * POST   /sessions/{id}/scenes       SceneDraft     -> Scene
  * PUT    /sessions/{id}/scenes/{id}  Scene          -> Scene
@@ -131,7 +134,8 @@ export interface Piece { kind: PieceKind; x: number; y: number; w: number; h: nu
  * POST   /battles/{id}/damage        { combatantId, track, level } -> Battle   0 heals fully
  * POST   /battles/{id}/out           { combatantId, out } -> Battle
  * POST   /battles/{id}/hide          { combatantId, hidden } -> Battle
- * POST   /battles/{id}/turn          { combatantId? } -> Battle         next, or a chosen one for CALLED games
+ * POST   /battles/{id}/turn          { combatantId? } -> Battle         next, or a chosen one for CALLED games.
+ *                                                                       Choosing starts a new round when everyone has acted
  * POST   /battles/{id}/end           { ending }     -> Evening          logged; the battle stops being shown
  * GET    /table/{code}               PUBLIC         -> TableView        404 once the battle ended
  * GET    /table/{code}/stream        PUBLIC  SSE    event "table": TableView, sent at once and on every change;
@@ -139,10 +143,11 @@ export interface Piece { kind: PieceKind; x: number; y: number; w: number; h: nu
  */
 export interface Evening {
   id: Id; sessionId: Id; currentSceneId: Id | null; visited: Id[]; hour: number
-  readUpTo: Record<Id, number>; learned: Id[]; cues: Cue[]; log: string[]; battleId: Id | null
+  readUpTo: Record<Id, number>; learned: Id[] /* in any session so far */; cues: Cue[]; log: string[]; battleId: Id | null
 }
 export interface CueDraft { prompt: string; read: string; lines: { who: string; say: string; how: string }[]; note: string }
-export interface Cue extends CueDraft { id: Id; sceneId: Id; kept: boolean }
+/** `sceneId` is null once the scene was removed: what was improvised there still happened. */
+export interface Cue extends CueDraft { id: Id; sceneId: Id | null; kept: boolean }
 export interface Battle {
   id: Id; eveningId: Id; sceneId: Id; tableCode: string; round: number; turnOf: Id | null
   map: BattleMap; combatants: Combatant[]

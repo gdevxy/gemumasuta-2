@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test'
 
 const port = Number(process.env.E2E_PORT ?? 3100)
 
+const built = 'node_modules/.e2e'
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -10,7 +12,7 @@ export default defineConfig({
   reporter: 'list',
   use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
   webServer: {
-    command: `pnpm exec vite --port ${port} --strictPort`,
+    command: `pnpm exec vite build --outDir ${built} --emptyOutDir && pnpm exec vite preview --outDir ${built} --port ${port} --strictPort`,
     url: `http://localhost:${port}`,
     reuseExistingServer: true,
   },
