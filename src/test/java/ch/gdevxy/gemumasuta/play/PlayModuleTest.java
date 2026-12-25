@@ -1,0 +1,478 @@
+package ch.gdevxy.gemumasuta.play;
+
+import static ch.gdevxy.gemumasuta.play.domain.Stage.BOOTH;
+import static ch.gdevxy.gemumasuta.play.domain.Stage.DOCK;
+import static ch.gdevxy.gemumasuta.play.domain.Stage.EMPTY_VAN;
+import static ch.gdevxy.gemumasuta.play.domain.Stage.MAGE;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import ch.gdevxy.gemumasuta.TestDatabase;
+import ch.gdevxy.gemumasuta.play.application.BattleService;
+import ch.gdevxy.gemumasuta.play.application.EveningService;
+import ch.gdevxy.gemumasuta.play.domain.Stage;
+import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameSystem.TurnOrder;
+import ch.gdevxy.gemumasuta.ruleset.Rulesets;
+import ch.gdevxy.gemumasuta.script.Scripts;
+import ch.gdevxy.gemumasuta.script.SessionId;
+import ch.gdevxy.gemumasuta.script.SessionRemoved;
+import ch.gdevxy.gemumasuta.script.SessionView;
+import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.NotFoundException;
+import ch.gdevxy.gemumasuta.world.CampaignId;
+import ch.gdevxy.gemumasuta.world.CampaignRemoved;
+import ch.gdevxy.gemumasuta.world.WorldView;
+import ch.gdevxy.gemumasuta.world.WorldView.Origin;
+import ch.gdevxy.gemumasuta.world.Worlds;
+import com.jayway.jsonpath.JsonPath;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
+import java.util.function.IntFunction;
+import java.util.stream.IntStream;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.Timeout;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.modulith.test.ApplicationModuleTest;
+import org.springframework.modulith.test.Scenario;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.support.TransactionTemplate;
+
+@ApplicationModuleTest(extraIncludes = "shared", webEnvironment = WebEnvironment.RANDOM_PORT)
+@AutoConfigureMockMvc
+@Import({TestDatabase.class, OpenTable.class})
+@ActiveProfiles("test")
+@TestPropertySource(properties = "gemumasuta.play.table-heartbeat=100ms")
+@TestInstance(TestInstance.Lifecycle.PER_METHOD)
+@Timeout(60)
+class PlayModuleTest {
+
+	@MockitoBean
+	Worlds worlds;
+	@MockitoBean
+	Scripts scripts;
+	@MockitoBean
+	Rulesets rulesets;
+	@Autowired
+	MockMvc mvc;
+	@Autowired
+	EveningService evenings;
+	@Autowired
+	BattleService battles;
+	@Autowired
+	TransactionTemplate transaction;
+	@LocalServerPort
+	int port;
+
+	private final GmId gm = new GmId(UUID.randomUUID());
+	private final GmId stranger = new GmId(UUID.randomUUID());
+	private final CampaignId campaign = CampaignId.random();
+	private final SessionId session = SessionId.random();
+
+	@BeforeEach
+	void a_written_session() {
+		doThrow(new NotFoundException("Session")).when(scripts).view(any(), any());
+		doReturn(Stage.session(session, campaign)).when(scripts).view(gm, session);
+		doReturn(Stage.world(campaign, "Ana", "Bo")).when(worlds).view(gm, campaign);
+		doReturn(Stage.game(TurnOrder.INITIATIVE)).when(rulesets).get(GameKey.SHADOWRUN);
+		doReturn(Stage.PROFILE).when(rulesets).combatProfile(any(), any());
+	}
+
+	@Test
+	void an_evening_starts_once_and_can_be_played_again_from_the_top() throws Exception {
+		send(gm, get("/api/sessions/{id}/evening", session.value())).andExpect(status().isNotFound());
+		var first = start();
+		assertThat(start()).isEqualTo(first);
+
+		send(gm, post("/api/evenings/{id}/scene", first), "{\"sceneId\": \"%s\"}".formatted(BOOTH)).andExpect(status().isOk());
+		send(gm, delete("/api/sessions/{id}/evening", session.value())).andExpect(status().isNoContent());
+		send(gm, delete("/api/sessions/{id}/evening", session.value())).andExpect(status().isNoContent());
+
+		assertThat(evenings.of(gm, session)).isEmpty();
+		assertThat(start()).isNotEqualTo(first);
+	}
+
+	@Test
+	void an_evening_is_remembered() throws Exception {
+		var id = start();
+		send(gm, post("/api/evenings/{id}/scene", id), "{\"sceneId\": \"%s\"}".formatted(BOOTH)).andExpect(status().isOk());
+		send(gm, post("/api/evenings/{id}/reading", id), "{\"sceneId\": \"%s\", \"upTo\": 2}".formatted(BOOTH)).andExpect(status().isOk());
+		send(gm, post("/api/evenings/{id}/hour", id), "{\"hour\": 1}").andExpect(status().isOk());
+		send(gm, post("/api/evenings/{id}/learned", id), "{\"secretId\": \"%s\", \"learned\": true}".formatted(EMPTY_VAN)).andExpect(status().isOk());
+		send(gm, post("/api/evenings/{id}/log", id), "{\"text\": \"Ana lost her gun\"}").andExpect(status().isOk());
+
+		send(gm, get("/api/sessions/{id}/evening", session.value()))
+				.andExpect(jsonPath("$.id").value(id.toString()))
+				.andExpect(jsonPath("$.sessionId").value(session.value().toString()))
+				.andExpect(jsonPath("$.currentSceneId").value(BOOTH.toString()))
+				.andExpect(jsonPath("$.visited", contains(BOOTH.toString())))
+				.andExpect(jsonPath("$.hour").value(1))
+				.andExpect(jsonPath("$.readUpTo['" + BOOTH + "']").value(2))
+				.andExpect(jsonPath("$.learned", contains(EMPTY_VAN.toString())))
+				.andExpect(jsonPath("$.log", contains("They came to The booth.", "They learned: The van is empty.", "Ana lost her gun")))
+				.andExpect(jsonPath("$.battleId").isEmpty());
+
+		send(gm, post("/api/evenings/{id}/learned", id), "{\"secretId\": \"%s\", \"learned\": false}".formatted(EMPTY_VAN))
+				.andExpect(jsonPath("$.learned", hasSize(0)))
+				.andExpect(jsonPath("$.log", contains("They came to The booth.", "Ana lost her gun")));
+	}
+
+	@Test
+	void a_kept_improvisation_becomes_true_in_the_campaign() throws Exception {
+		var id = start();
+		var cue = improvise(id, "The locker holds a notebook");
+		send(gm, post("/api/evenings/{id}/cues/{cue}/keep", id, cue)).andExpect(status().isOk());
+
+		send(gm, post("/api/evenings/{id}/cues/{cue}/keep", id, cue))
+				.andExpect(jsonPath("$.cues[0].kept").value(true))
+				.andExpect(jsonPath("$.cues[0].lines[0].say").value("Hey!"))
+				.andExpect(jsonPath("$.log", contains("They search the locker. The locker holds a notebook.")));
+
+		verify(worlds).remember(gm, campaign, "The locker holds a notebook", Origin.INVENTED);
+	}
+
+	@Test
+	void an_improvisation_without_a_note_or_thrown_away_changes_nothing_in_the_campaign() throws Exception {
+		var id = start();
+		send(gm, post("/api/evenings/{id}/cues/{cue}/keep", id, improvise(id, ""))).andExpect(status().isOk());
+		send(gm, delete("/api/evenings/{id}/cues/{cue}", id, improvise(id, "Never mind"))).andExpect(jsonPath("$.cues", hasSize(1)));
+
+		verify(worlds, never()).remember(any(), any(), any(), any());
+	}
+
+	@Test
+	void scenes_and_secrets_deleted_meanwhile_are_left_out() throws Exception {
+		var id = start();
+		evenings.enter(gm, id, BOOTH);
+		evenings.readUpTo(gm, id, BOOTH, 1);
+		evenings.learn(gm, id, EMPTY_VAN);
+		evenings.moveClockTo(gm, id, 1);
+		var written = Stage.session(session, campaign);
+		doReturn(new SessionView(session, campaign, 1, "Friday", "", "", List.of(), written.scenes().subList(1, 2), 2))
+				.when(scripts).view(gm, session);
+		var world = Stage.world(campaign);
+		doReturn(new WorldView(world.campaign(), world.people(), List.of(), List.of())).when(worlds).view(gm, campaign);
+
+		var evening = evenings.of(gm, session).orElseThrow();
+
+		assertThat(evening.currentSceneId()).isNull();
+		assertThat(evening.visited()).isEmpty();
+		assertThat(evening.readUpTo()).isEmpty();
+		assertThat(evening.learned()).isEmpty();
+		assertThat(evening.hour()).isZero();
+		assertThat(evening.log()).hasSize(2);
+	}
+
+	@Test
+	void a_fight_is_played_from_start_to_end() throws Exception {
+		var evening = start();
+		var battle = fight(evening);
+		assertThat(fight(evening)).isEqualTo(battle);
+		var mage = combatant(battle, "Mage");
+		var ana = combatant(battle, "Ana");
+
+		command(battle, "initiative", "\"combatantId\": \"%s\", \"score\": 99".formatted(ana)).andExpect(jsonPath("$.combatants[0].name").value("Ana"));
+		command(battle, "damage", "\"combatantId\": \"%s\", \"track\": \"physical\", \"level\": 6".formatted(mage)).andExpect(status().isOk());
+		command(battle, "move", "\"combatantId\": \"%s\", \"x\": 5, \"y\": 6".formatted(ana)).andExpect(status().isOk());
+		command(battle, "out", "\"combatantId\": \"%s\", \"out\": true".formatted(ana)).andExpect(jsonPath("$.combatants[0].condition").value("OUT"));
+		command(battle, "out", "\"combatantId\": \"%s\", \"out\": false".formatted(ana)).andExpect(status().isOk());
+		send(gm, post("/api/battles/{id}/turn", battle)).andExpect(jsonPath("$.turnOf").value(ana.toString()));
+		command(battle, "move", "\"combatantId\": \"%s\", \"x\": 10, \"y\": 6".formatted(ana)).andExpect(status().isUnprocessableContent());
+		command(battle, "move", "\"combatantId\": \"%s\", \"x\": 1".formatted(ana)).andExpect(status().isBadRequest());
+
+		send(gm, get("/api/battles/{id}", battle))
+				.andExpect(jsonPath("$.eveningId").value(evening.toString()))
+				.andExpect(jsonPath("$.sceneId").value(DOCK.toString()))
+				.andExpect(jsonPath("$.round").value(1))
+				.andExpect(jsonPath("$.combatants[0].x").value(5))
+				.andExpect(jsonPath("$.combatants[0].personId").isEmpty())
+				.andExpect(jsonPath("$.combatants[0].profile").isEmpty())
+				.andExpect(jsonPath("$.combatants[?(@.name == 'Mage')].condition").value("BADLY_HURT"))
+				.andExpect(jsonPath("$.combatants[?(@.name == 'Mage')].damage.physical").value(6))
+				.andExpect(jsonPath("$.combatants[?(@.name == 'Mage')].profile.tracks[0].outAt").value(10))
+				.andExpect(jsonPath("$.combatants[?(@.name == 'Mage')].personId").value(MAGE.toString()));
+
+		command(battle, "end", "\"ending\": \"They run\"").andExpect(status().isOk());
+		command(battle, "end", "\"ending\": \"They run\"")
+				.andExpect(jsonPath("$.battleId").isEmpty())
+				.andExpect(jsonPath("$.log", contains("A fight broke out: Ambush at the dock.", "How the fight ended: They run.")));
+		send(gm, get("/api/battles/{id}", battle)).andExpect(status().isNotFound());
+		command(battle, "move", "\"combatantId\": \"%s\", \"x\": 5, \"y\": 6".formatted(ana)).andExpect(status().isNotFound());
+		assertThat(fight(evening)).isNotEqualTo(battle);
+	}
+
+	@Test
+	void another_game_master_finds_nothing() throws Exception {
+		var evening = start();
+		var battle = fight(evening);
+		var who = "\"combatantId\": \"%s\"".formatted(combatant(battle, "Ana"));
+		var cue = improvise(evening, "Secret");
+		var scene = "{\"sceneId\": \"%s\"}".formatted(BOOTH);
+		var before = evenings.of(gm, session);
+
+		var attempts = new ArrayList<>(List.of(
+				send(stranger, get("/api/sessions/{id}/evening", session.value())),
+				send(stranger, post("/api/sessions/{id}/evening", session.value())),
+				send(stranger, delete("/api/sessions/{id}/evening", session.value())),
+				send(stranger, post("/api/evenings/{id}/scene", evening), scene),
+				send(stranger, post("/api/evenings/{id}/reading", evening), "{\"sceneId\": \"%s\", \"upTo\": 1}".formatted(BOOTH)),
+				send(stranger, post("/api/evenings/{id}/hour", evening), "{\"hour\": 1}"),
+				send(stranger, post("/api/evenings/{id}/learned", evening), "{\"secretId\": \"%s\", \"learned\": true}".formatted(EMPTY_VAN)),
+				send(stranger, post("/api/evenings/{id}/cues", evening), "{\"sceneId\": \"%s\", \"cue\": {\"read\": \"x\"}}".formatted(BOOTH)),
+				send(stranger, post("/api/evenings/{id}/cues/{cue}/keep", evening, cue)),
+				send(stranger, delete("/api/evenings/{id}/cues/{cue}", evening, cue)),
+				send(stranger, post("/api/evenings/{id}/log", evening), "{\"text\": \"x\"}"),
+				send(stranger, post("/api/evenings/{id}/battle", evening), scene),
+				send(stranger, get("/api/battles/{id}", battle)),
+				send(stranger, post("/api/battles/{id}/turn", battle))));
+		for (var command : List.of("move|, \"x\": 1, \"y\": 1", "initiative|, \"score\": 1", "damage|, \"track\": \"stun\", \"level\": 1",
+				"out|, \"out\": true", "hide|, \"hidden\": true", "end|, \"ending\": \"x\"")) {
+			var parts = command.split("\\|");
+			attempts.add(send(stranger, post("/api/battles/{id}/" + parts[0], battle), "{" + who + parts[1] + "}"));
+		}
+
+		for (var attempt : attempts) {
+			attempt.andExpect(status().isNotFound());
+		}
+		assertThat(evenings.of(gm, session)).isEqualTo(before);
+	}
+
+	@Test
+	void commands_given_at_the_same_time_are_all_kept() throws Exception {
+		var evening = start();
+		var battle = fight(evening);
+		var tracks = List.of("physical", "stun");
+		var foes = List.of(combatant(battle, "Mage"), combatant(battle, "Left guard"));
+
+		atOnce(12, i -> () -> evenings.note(gm, evening, "Note " + i));
+		atOnce(4, i -> () -> battles.damage(gm, battle, foes.get(i / 2), tracks.get(i % 2), 3));
+
+		assertThat(evenings.of(gm, session).orElseThrow().log()).hasSize(13);
+		assertThat(battles.view(gm, battle).combatants()).filteredOn(c -> c.personId() != null)
+				.allMatch(c -> c.damage().equals(Map.of("physical", 3, "stun", 3)));
+	}
+
+	@Test
+	void starting_twice_at_the_same_time_gives_one_evening_and_one_fight() throws Exception {
+		var started = atOnce(6, _ -> () -> evenings.start(gm, session).id());
+		assertThat(started).containsOnly(started.getFirst());
+
+		var fights = atOnce(6, _ -> () -> battles.start(gm, started.getFirst(), DOCK).id());
+		assertThat(fights).containsOnly(fights.getFirst());
+		assertThat(evenings.of(gm, session).orElseThrow().log()).hasSize(1);
+	}
+
+	@Test
+	void players_follow_the_table_without_signing_in() throws Exception {
+		var battle = fight(start());
+		var ana = combatant(battle, "Ana");
+
+		try (var table = watch(battle)) {
+			assertThat(table.contentType()).startsWith("text/event-stream");
+			assertThat(table.nextTable()).contains("Ana", "Mage");
+			battles.move(gm, battle, ana, 6, 6);
+			assertThat(JsonPath.<List<Integer>>read(table.nextTable(), "$.tokens[?(@.name == 'Ana')].x")).containsExactly(6);
+
+			mvc.perform(get("/api/table/{code}", code(battle))).andExpect(status().isOk()).andExpect(jsonPath("$.tokens", hasSize(4)));
+			var code = code(battle);
+			battles.end(gm, battle, "They run");
+
+			assertThat(table.next().name()).isEqualTo("closed");
+			table.expectEnd();
+			mvc.perform(get("/api/table/{code}", code)).andExpect(status().isNotFound());
+			try (var late = new TableStream(port, code)) {
+				assertThat(late.status()).isEqualTo(404);
+			}
+		}
+	}
+
+	@Test
+	void nothing_about_someone_hidden_reaches_the_table() throws Exception {
+		var battle = fight(start());
+		var mage = combatant(battle, "Mage");
+		battles.hide(gm, battle, mage, true);
+
+		try (var table = watch(battle)) {
+			var first = table.nextTable();
+			battles.move(gm, battle, mage, 5, 5);
+			battles.damage(gm, battle, mage, "stun", 9);
+			battles.move(gm, battle, combatant(battle, "Ana"), 6, 6);
+			var second = table.nextTable();
+
+			assertThat(first).contains("Left guard").doesNotContain("Mage", mage.toString(), MAGE.toString());
+			assertThat(second).doesNotContain("Mage", mage.toString(), MAGE.toString()).contains("\"x\":6");
+			mvc.perform(get("/api/table/{code}", code(battle)))
+					.andExpect(result -> assertThat(result.getResponse().getContentAsString()).doesNotContain("Mage", mage.toString()));
+
+			battles.hide(gm, battle, mage, false);
+			assertThat(table.nextTable()).contains("Mage");
+		}
+	}
+
+	@Test
+	void a_change_that_was_rolled_back_is_never_shown() throws Exception {
+		var battle = fight(start());
+		var ana = combatant(battle, "Ana");
+
+		try (var table = watch(battle)) {
+			table.nextTable();
+			transaction.executeWithoutResult(status -> {
+				battles.move(gm, battle, ana, 9, 7);
+				status.setRollbackOnly();
+			});
+			battles.move(gm, battle, ana, 6, 6);
+
+			assertThat(JsonPath.<List<Integer>>read(table.nextTable(), "$.tokens[?(@.name == 'Ana')].x")).containsExactly(6);
+		}
+	}
+
+	@Test
+	void a_screen_that_stops_reading_delays_nobody() throws Exception {
+		doReturn(Stage.sessionOnACrowdedMap(session, campaign)).when(scripts).view(gm, session);
+		var battle = fight(start());
+		var ana = combatant(battle, "Ana");
+
+		try (var stuck = new Socket(); var table = watch(battle)) {
+			stuck.setReceiveBufferSize(1_024);
+			stuck.connect(new InetSocketAddress("localhost", port));
+			stuck.getOutputStream().write("GET /api/table/%s/stream HTTP/1.1\r\nHost: localhost\r\n\r\n".formatted(code(battle)).getBytes(StandardCharsets.US_ASCII));
+			for (var i = 0; i < 1_000; i++) {
+				battles.move(gm, battle, ana, i % 10, 5);
+			}
+			battles.move(gm, battle, ana, 3, 7);
+
+			var y = 5;
+			while (y != 7) {
+				y = JsonPath.<List<Integer>>read(table.nextTable(), "$.tokens[?(@.name == 'Ana')].y").getFirst();
+			}
+		}
+	}
+
+	@Test
+	void screens_that_went_away_make_room_for_others() throws Exception {
+		var battle = fight(start());
+		var screens = new ArrayList<TableStream>();
+		for (var i = 0; i < 20; i++) {
+			screens.add(watch(battle));
+		}
+		try (var refused = new TableStream(port, code(battle))) {
+			assertThat(refused.status()).isEqualTo(429);
+		}
+
+		screens.forEach(TableStream::close);
+
+		await().until(() -> {
+			try (var table = new TableStream(port, code(battle))) {
+				return table.status() == 200;
+			}
+		});
+	}
+
+	@Test
+	void removing_the_session_removes_its_evening_and_closes_the_table(Scenario scenario) throws Exception {
+		var battle = fight(start());
+
+		try (var table = watch(battle)) {
+			table.nextTable();
+			scenario.publish(new SessionRemoved(session)).andWaitForStateChange(() -> evenings.of(gm, session).isEmpty(), gone -> gone).andVerify(gone -> assertThat(gone).isTrue());
+
+			assertThat(table.next().name()).isEqualTo("closed");
+		}
+	}
+
+	@Test
+	void removing_the_campaign_removes_its_evenings(Scenario scenario) throws Exception {
+		start();
+
+		scenario.publish(new CampaignRemoved(campaign)).andWaitForStateChange(() -> evenings.of(gm, session).isEmpty(), gone -> gone)
+				.andVerify(gone -> assertThat(gone).isTrue());
+	}
+
+	private UUID start() throws Exception {
+		return id(send(gm, post("/api/sessions/{id}/evening", session.value())), "$.id");
+	}
+
+	private UUID fight(UUID evening) throws Exception {
+		return id(send(gm, post("/api/evenings/{id}/battle", evening), "{\"sceneId\": \"%s\"}".formatted(DOCK)), "$.id");
+	}
+
+	private UUID improvise(UUID evening, String note) throws Exception {
+		return id(send(gm, post("/api/evenings/{id}/cues", evening), """
+				{"sceneId": "%s", "cue": {"prompt": "They search the locker", "read": "It opens.",
+				 "lines": [{"who": "Guard", "say": "Hey!", "how": "loud"}], "note": "%s"}}""".formatted(BOOTH, note)), "$.cues[-1].id");
+	}
+
+	private ResultActions command(UUID battle, String command, String body) throws Exception {
+		return send(gm, post("/api/battles/{id}/" + command, battle), "{" + body + "}");
+	}
+
+	private UUID combatant(UUID battle, String name) {
+		return battles.view(gm, battle).combatants().stream().filter(c -> c.name().equals(name)).findFirst().orElseThrow().id();
+	}
+
+	private String code(UUID battle) {
+		return battles.view(gm, battle).tableCode();
+	}
+
+	private TableStream watch(UUID battle) throws Exception {
+		var table = new TableStream(port, code(battle));
+		assertThat(table.status()).isEqualTo(200);
+		return table;
+	}
+
+	private static <T> List<T> atOnce(int times, IntFunction<Callable<T>> command) throws Exception {
+		try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
+			var results = new ArrayList<T>();
+			for (var running : pool.invokeAll(IntStream.range(0, times).mapToObj(command).toList())) {
+				results.add(running.get());
+			}
+			return results;
+		}
+	}
+
+	private ResultActions send(GmId as, MockHttpServletRequestBuilder request) throws Exception {
+		return mvc.perform(request.with(user(as.value().toString())).with(csrf()));
+	}
+
+	private ResultActions send(GmId as, MockHttpServletRequestBuilder request, String body) throws Exception {
+		return send(as, request.contentType(MediaType.APPLICATION_JSON).content(body));
+	}
+
+	private static UUID id(ResultActions answer, String path) throws Exception {
+		answer.andExpect(status().isOk());
+		return UUID.fromString(JsonPath.read(answer.andReturn().getResponse().getContentAsString(), path));
+	}
+}

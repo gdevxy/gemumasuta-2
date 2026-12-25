@@ -1,0 +1,28 @@
+package ch.gdevxy.gemumasuta.play.domain;
+
+import ch.gdevxy.gemumasuta.script.SessionId;
+import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.world.CampaignId;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/** "Lock" means that nobody else can change the evening until the transaction ends. */
+public interface EveningRepository {
+
+	Optional<Evening> find(GmId owner, SessionId session);
+
+	Optional<Evening> lock(GmId owner, UUID id);
+
+	List<Evening> lockAll(SessionId session);
+
+	List<Evening> lockAll(CampaignId campaign);
+
+	/** Does nothing when the session already has an evening. */
+	void addIfFirst(Evening evening);
+
+	void update(Evening evening);
+
+	/** Removes its battles too. */
+	void remove(Evening evening);
+}

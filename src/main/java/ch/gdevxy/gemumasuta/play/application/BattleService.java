@@ -1,0 +1,130 @@
+package ch.gdevxy.gemumasuta.play.application;
+
+import ch.gdevxy.gemumasuta.play.EveningView;
+import ch.gdevxy.gemumasuta.play.domain.Battle;
+import ch.gdevxy.gemumasuta.play.domain.BattleRepository;
+import ch.gdevxy.gemumasuta.play.domain.Dice;
+import ch.gdevxy.gemumasuta.play.domain.Evening;
+import ch.gdevxy.gemumasuta.play.domain.EveningRepository;
+import ch.gdevxy.gemumasuta.play.domain.Muster;
+import ch.gdevxy.gemumasuta.ruleset.Rulesets;
+import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.InvalidInputException;
+import ch.gdevxy.gemumasuta.shared.NotFoundException;
+import java.util.UUID;
+import java.util.function.Consumer;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional
+@RequiredArgsConstructor
+public class BattleService {
+
+	private final Stories stories;
+	private final Rulesets rulesets;
+	private final Dice dice;
+	private final EveningRepository evenings;
+	private final BattleRepository battles;
+	private final TableAnnouncer tables;
+
+	public BattleView start(GmId gm, UUID eveningId, UUID sceneId) {
+		var evening = lockEvening(gm, eveningId);
+		if (evening.battle() != null) {
+			return BattleView.of(running(gm, evening.battle(), sceneId));
+		}
+		var story = stories.of(gm, evening.session());
+		var scene = story.scene(sceneId);
+		var game = story.world().campaign().game();
+		var muster = new Muster(rulesets.get(game), person -> rulesets.combatProfile(game, person.sheet()), dice);
+		var battle = muster.begin(evening, scene, story);
+		evening.fight(battle, scene);
+		battles.add(battle);
+		evenings.update(evening);
+		return BattleView.of(battle);
+	}
+
+	@Transactional(readOnly = true)
+	public BattleView view(GmId gm, UUID id) {
+		return battles.find(gm, id).filter(battle -> !battle.ended()).map(BattleView::of).orElseThrow(BattleService::noBattle);
+	}
+
+	@Transactional(readOnly = true)
+	public TableState table(String code) {
+		return battles.findRunning(code).map(battle -> new TableState(battle.version(), battle.asPlayersSeeIt()))
+				.orElseThrow(() -> new NotFoundException("Table"));
+	}
+
+	public BattleView move(GmId gm, UUID id, UUID who, int x, int y) {
+		return change(gm, id, battle -> battle.move(who, x, y));
+	}
+
+	public BattleView setInitiative(GmId gm, UUID id, UUID who, Integer score) {
+		return change(gm, id, battle -> battle.setInitiative(who, score));
+	}
+
+	public BattleView damage(GmId gm, UUID id, UUID who, String track, int level) {
+		return change(gm, id, battle -> battle.damage(who, track, level));
+	}
+
+	public BattleView setOut(GmId gm, UUID id, UUID who, boolean out) {
+		return change(gm, id, battle -> battle.setOut(who, out));
+	}
+
+	public BattleView hide(GmId gm, UUID id, UUID who, boolean hidden) {
+		return change(gm, id, battle -> battle.hide(who, hidden));
+	}
+
+	public BattleView nextTurn(GmId gm, UUID id) {
+		return change(gm, id, Battle::nextTurn);
+	}
+
+	public BattleView giveTurnTo(GmId gm, UUID id, UUID who) {
+		return change(gm, id, battle -> battle.giveTurnTo(who));
+	}
+
+	/** The evening is locked before the battle, in the same order as everywhere else. */
+	public EveningView end(GmId gm, UUID id, String ending) {
+		var evening = lockEvening(gm, battles.find(gm, id).orElseThrow(BattleService::noBattle).evening());
+		var battle = lock(gm, id);
+		if (battle.end()) {
+			evening.endFight(ending);
+			battles.update(battle);
+			evenings.update(evening);
+			tables.closed(battle);
+		}
+		return EveningViews.of(evening, stories.of(gm, evening.session()));
+	}
+
+	private BattleView change(GmId gm, UUID id, Consumer<Battle> command) {
+		var battle = lock(gm, id);
+		if (battle.ended()) {
+			throw noBattle();
+		}
+		command.accept(battle);
+		battles.update(battle);
+		tables.changed(battle);
+		return BattleView.of(battle);
+	}
+
+	private Battle running(GmId gm, UUID id, UUID sceneId) {
+		var battle = battles.find(gm, id).orElseThrow(BattleService::noBattle);
+		if (!battle.scene().equals(sceneId)) {
+			throw new InvalidInputException("Another fight is still going on. End it first.");
+		}
+		return battle;
+	}
+
+	private Evening lockEvening(GmId gm, UUID id) {
+		return evenings.lock(gm, id).orElseThrow(EveningService::noEvening);
+	}
+
+	private Battle lock(GmId gm, UUID id) {
+		return battles.lock(gm, id).orElseThrow(BattleService::noBattle);
+	}
+
+	private static NotFoundException noBattle() {
+		return new NotFoundException("Fight");
+	}
+}
