@@ -1,0 +1,1203 @@
+{
+  "key": "missing-minute",
+  "game": "paranoia-perfect",
+  "line": "Yesterday had 1,439 minutes in it. Friend Computer would like the other one back.",
+  "campaign": {
+    "title": "The Happiest Sector",
+    "premise": "A minute is missing from yesterday. In it, Friend Computer said sorry to everybody, for all the clones that came before them. Dia, a lonely timekeeper, was told to delete it, and kept it on a tape instead. Captain Rhu-B-ARB wants it for her secret collection. The team has until 14:32 to give back something that officially never happened, and the report already says that one of them stole it.",
+    "tone": "Cheerful, helpful and deadly. Everybody is guilty of something, nobody raises their voice, and the kindest thing that ever happened here is officially a mistake. Say the names as words: budgets, diaries, joyful, tomorrow, rhubarb.",
+    "players": [
+      "Gene-R-OUS",
+      "Flo-R-IST",
+      "Ty-R-ANT",
+      "Bo-R-ING",
+      "Mo-R-TAL"
+    ],
+    "people": [
+      {
+        "id": "computer",
+        "name": "Friend Computer",
+        "role": "Your friend",
+        "group": false,
+        "wants": "The minute back. Also, for it never to have happened",
+        "fears": "That it meant it",
+        "look": "A screen in every room, and one behind you.",
+        "voice": "Warm, brief, delighted. A threat should sound like a present.",
+        "hello": "Hello, citizen! You seem happy. Please confirm.",
+        "ask": [
+          {
+            "topic": "What happened at 14:32",
+            "say": "Nothing happened at 14:32, citizen. There was no 14:32 for it to happen in. Isn't that efficient?",
+            "how": "Wait one beat too long before you start."
+          },
+          {
+            "topic": "What a minute looks like",
+            "say": "It is about sixty seconds long, citizen, and it will be frightened. Please use the jar.",
+            "how": "Completely serious."
+          },
+          {
+            "topic": "The ORANGE stairs",
+            "say": "Only ORANGE citizens may use the ORANGE stairs. You are upstairs, and you are RED. One of these things is a mistake. Shall I correct the stairs, or you?",
+            "how": "A real offer. Wait for an answer."
+          },
+          {
+            "topic": "Whether it is all right",
+            "say": "I am working at one hundred percent. Thank you for asking. Nobody asks. Why did you ask? Who told you to ask?",
+            "how": "Pleased, then suspicious, in one breath."
+          }
+        ],
+        "push": [
+          {
+            "topic": "They say they have heard the minute",
+            "say": "No, you haven't... What was it like?",
+            "how": "The first half is for everybody. The second half is a whisper."
+          },
+          {
+            "topic": "They hand it over without playing it",
+            "say": "Thank you, citizen. That is the loyal thing to do. I'll just delete it now... I'm deleting it... It's a very small button, isn't it?",
+            "how": "It can't do it. Stop there, and see whose finger ends up on the button."
+          },
+          {
+            "topic": "They bring a fake",
+            "say": "How lovely! This minute is fifty-eight seconds long, and somebody giggles. I'll take it. Now, who would like to be the other two seconds?",
+            "how": "Not angry at all. That's the worst part."
+          }
+        ],
+        "never": "That it was not a fault. It has checked four hundred times.",
+        "sheet": {
+          "clearance": "Ultraviolet"
+        },
+        "attacks": [],
+        "gear": "Everything. Including whatever you're holding"
+      },
+      {
+        "id": "bud",
+        "name": "Bud-G-ETS",
+        "role": "Briefing officer",
+        "group": false,
+        "wants": "This finished before anyone looks at the stairs",
+        "fears": "A form with his own name on it",
+        "look": "A perfect GREEN uniform, soaked with sweat. Red paint on one cuff.",
+        "voice": "Answers a question nobody asked, then thanks you for it.",
+        "hello": "You're early, or you're late, and either way, well done.",
+        "ask": [
+          {
+            "topic": "The stairs",
+            "say": "What stairs? Those? Those are RED. They're a sort of enthusiastic RED.",
+            "how": "He is begging you to accept this."
+          },
+          {
+            "topic": "The missing minute",
+            "say": "I was in the shower. Loyally. I heard nothing, and I was singing, to make sure of it.",
+            "how": "The shower is true. The singing was very loud."
+          },
+          {
+            "topic": "Where to start",
+            "say": "Timekeeping would know about time, wouldn't they? Or Canteen Forty, people sit there and remember things. And you give it back at Returns. There! That's a plan. I've never had one before. Goodbye!",
+            "how": "He wants them out of the room."
+          },
+          {
+            "topic": "The equipment",
+            "say": "Everybody gets a pistol, and nearly everybody gets a battery. The jar's for the minute. Please don't shake the jar.",
+            "how": ""
+          }
+        ],
+        "push": [
+          {
+            "topic": "They find the report",
+            "say": "It saves time! There's a mission, and then somebody gets shot, and then I'm up all night typing. I only need one name. The rest of you can go to lunch.",
+            "how": "He holds out a pencil. Let them look at each other."
+          },
+          {
+            "topic": "They report him for the stairs",
+            "say": "Ah. Yes. That's fair. I booked Room Six, and I meant Room Five. I'd like it written down that I was nice about it.",
+            "how": "There's a flash. A new Bud comes in, says hello, and remembers exactly who it was."
+          }
+        ],
+        "never": "That he has already tried his own name in the gap, and it fits perfectly.",
+        "sheet": {
+          "clearance": "Green",
+          "violence": "1",
+          "brains": "2",
+          "chutzpah": "4",
+          "mechanics": "1",
+          "moxie": "5",
+          "mutantPower": "Can sweat on purpose. This is not on purpose",
+          "secretSociety": "The Friends of Carpet",
+          "treason": "2"
+        },
+        "attacks": [
+          {
+            "name": "Laser pistol",
+            "effect": "One wound, usually in the ceiling"
+          }
+        ],
+        "gear": "Clipboard, laser pistol, half a tin of RED paint"
+      },
+      {
+        "id": "dia",
+        "name": "Dia-R-IES",
+        "role": "Timekeeper, and the thief",
+        "group": false,
+        "wants": "To hear it one more time",
+        "fears": "Being replaced by someone who hasn't heard it",
+        "look": "Small and neat, with ink on two fingers, and one boot louder than the other.",
+        "voice": "A whisper, in time with the ticking. When the clocks stop, so does Dia.",
+        "hello": "Please wipe your feet. The seconds get everywhere.",
+        "ask": [
+          {
+            "topic": "The missing minute",
+            "say": "A clock broke. They do that. If you have four hundred clocks, one of them is bound to be sad.",
+            "how": "Not true. The left foot moves."
+          },
+          {
+            "topic": "The boot",
+            "say": "It's just how I walk.",
+            "how": "It's the tape. One kind word, and they'll show you."
+          },
+          {
+            "topic": "Their job",
+            "say": "I say what time it is, and then it is. Nine years. Nobody ever said thank you. Well. Once. Yesterday.",
+            "how": "Let them almost smile."
+          },
+          {
+            "topic": "Internal Security",
+            "say": "A captain writes to me. On BLUE paper. She wants to know about spoons. I haven't got any spoons. I've started to feel bad about it.",
+            "how": ""
+          }
+        ],
+        "push": [
+          {
+            "topic": "They're kind",
+            "say": "It's in the heel. I was told to delete it, and I got as far as the button. The only machine that plays it is up in the Broadcast Hall. So I just hold it to my ear. You can't hear anything. It's still nice. Would you like a turn?",
+            "how": "Slowly. This is the heart of the story."
+          },
+          {
+            "topic": "They threaten them",
+            "say": "You can shoot me. There'd be another me in ten minutes. But that one wouldn't have heard it. So I'd rather you didn't.",
+            "how": "No tears. Just a fact about the timetable."
+          }
+        ],
+        "never": "That they're afraid it was meant for somebody else.",
+        "sheet": {
+          "clearance": "Red",
+          "violence": "0",
+          "brains": "3",
+          "chutzpah": "1",
+          "mechanics": "4",
+          "moxie": "6",
+          "mutantPower": "Always knows exactly what time it is",
+          "secretSociety": "None. Nobody asked",
+          "treason": "3"
+        },
+        "attacks": [],
+        "gear": "Pencil, tiny screwdriver, one missing minute"
+      },
+      {
+        "id": "jo",
+        "name": "Jo-Y-FUL",
+        "role": "Happiness officer",
+        "group": false,
+        "wants": "Somebody to cry with",
+        "fears": "Being asked how she is, twice",
+        "look": "A YELLOW uniform, an enormous smile, and one tear that has been falling since yesterday afternoon.",
+        "voice": "Bright and sing-song. The sadder the words, the higher the voice.",
+        "hello": "Welcome to lunch! Nobody is crying! Would you like a little cup?",
+        "ask": [
+          {
+            "topic": "Yesterday at 14:32",
+            "say": "Nothing happened, and we all enjoyed it! I was serving the hot beige. Then I was on the floor behind the counter. I expect I was checking the floor. It was a lovely floor!",
+            "how": "Get brighter as it gets worse."
+          },
+          {
+            "topic": "The pills",
+            "say": "One little cup, and it's gone! You won't remember the minute, and you won't remember asking. I've had nine!",
+            "how": "She remembers all of it."
+          },
+          {
+            "topic": "Who might have the minute",
+            "say": "Try Timekeeping! Two floors down, follow the ticking. Dia works there. Dia had lunch here yesterday, with one foot up on a cushion. As if there were an egg in the boot!",
+            "how": "She thinks this is a funny story. It's the best clue in the building."
+          },
+          {
+            "topic": "The tear",
+            "say": "This? It's a leak. I've reported it.",
+            "how": ""
+          }
+        ],
+        "push": [
+          {
+            "topic": "They ask how she is, twice",
+            "say": "I'm fine! I'm... It said sorry. To all of me. I'm my third one, and I'd never once thought about the other two. I'd like to sit down now, please.",
+            "how": "The smile stays on. The singing stops."
+          },
+          {
+            "topic": "They report her",
+            "say": "Oh, well done! That's very loyal. Could you hold the tray? I don't want anyone to go without.",
+            "how": "She means it. Let whoever did it hold the tray."
+          }
+        ],
+        "never": "That she swapped the pills for sweets this morning, so that somebody would remember it with her.",
+        "sheet": {
+          "clearance": "Yellow",
+          "violence": "0",
+          "brains": "2",
+          "chutzpah": "4",
+          "mechanics": "0",
+          "moxie": "2",
+          "mutantPower": "Feels what other people feel. It has been a long day",
+          "secretSociety": "The Quiet Table, who meet once a week to be sad",
+          "treason": "2"
+        },
+        "attacks": [],
+        "gear": "A tray of little paper cups, one very wet handkerchief"
+      },
+      {
+        "id": "tom",
+        "name": "Tom-O-ROW",
+        "role": "Returns clerk",
+        "group": false,
+        "wants": "To reach the end of the week in this body",
+        "fears": "Staplers",
+        "look": "A round man in an ORANGE cardigan, with two pairs of glasses, both on.",
+        "voice": "Gentle and slow. Say his name as \"tomorrow\", every time, with a straight face.",
+        "hello": "Is it dangerous? Only, I'm on my last one.",
+        "ask": [
+          {
+            "topic": "Giving back the minute",
+            "say": "All returns are dealt with by Tom-O-ROW. That's me. But I can't do it today. If I did it today, it wouldn't be Tom-O-ROW, would it?",
+            "how": "He has said this every day for eleven years."
+          },
+          {
+            "topic": "A quicker way",
+            "say": "Well. You could take it up to the Broadcast Hall and play it at 14:32. It slips straight back into the hole. Nobody ever does. You see, everybody would hear.",
+            "how": "This is the way to do it. Make sure they catch it."
+          },
+          {
+            "topic": "The report about them",
+            "say": "I shouldn't show you. It came in at seven this morning. It's got a gap in it. I can put in any name you like. Just write it down, fold it, and don't tell me which of you it was.",
+            "how": "Slide a piece of paper across the table, and mean it."
+          },
+          {
+            "topic": "The five photographs",
+            "say": "That's me, that's me, and that's me with the soup. Nobody ever mentions them. Then yesterday, somebody did. It said it had counted. So it must know about the soup.",
+            "how": "Quiet. He is still amazed."
+          }
+        ],
+        "push": [
+          {
+            "topic": "They point a gun at him",
+            "say": "Oh, please put that away. There's nobody behind me. All right. I'll do it today. There, I've said it. Today.",
+            "how": "It's the bravest thing he has ever done."
+          },
+          {
+            "topic": "They're kind to him",
+            "say": "Here. Take my stamp. It's the real one. If you stamp a thing with that, it's true. It only works the once. I've been saving it.",
+            "how": "Give them the stamp. It makes one piece of paper true."
+          }
+        ],
+        "never": "That he could have served the whole queue in one afternoon.",
+        "sheet": {
+          "clearance": "Orange",
+          "violence": "0",
+          "brains": "3",
+          "chutzpah": "2",
+          "mechanics": "1",
+          "moxie": "3",
+          "mutantPower": "People in a hurry can't see him",
+          "secretSociety": "None. He missed the deadline",
+          "treason": "0"
+        },
+        "attacks": [],
+        "gear": "A stamp, two pairs of glasses, no stapler"
+      },
+      {
+        "id": "captain",
+        "name": "Captain Rhu-B-ARB",
+        "role": "Internal Security, and a secret collector",
+        "group": false,
+        "wants": "The sorry, in a velvet box, for ever",
+        "fears": "Dying without ever owning anything real",
+        "look": "BLUE armour, a very large gun, and a teaspoon on a chain around her neck.",
+        "voice": "Shouts. Then says something tender about furniture. Say her name as \"rhubarb\".",
+        "hello": "Nobody move! ... Is that wood?",
+        "ask": [
+          {
+            "topic": "What happens to the tape",
+            "say": "It will be destroyed! Carefully. In a velvet box. In my room. With a little lamp.",
+            "how": "The lie gets away from her as she talks."
+          },
+          {
+            "topic": "Her collection",
+            "say": "These are dangerous objects from before! That's a doorknob. Do you know what people did with those? They went into other rooms. Whenever they liked.",
+            "how": "Fear and longing, half and half."
+          },
+          {
+            "topic": "What she wants from them",
+            "say": "Bring it to me, and not to the Computer, and I'll see that somebody else's name goes in the report. One of you, ideally. It's only a small gap.",
+            "how": "Say it to one player, quietly, while the others can see."
+          },
+          {
+            "topic": "The timekeeper",
+            "say": "I've written to them. Nicely! I asked about spoons first. You can't just start with the tape.",
+            "how": ""
+          }
+        ],
+        "push": [
+          {
+            "topic": "Somebody says sorry to her, and means it",
+            "say": "Was that... was that a real one? Say it again. No, don't. You'll wear it out.",
+            "how": "The gun goes down. She has what she wanted. The fight can end here."
+          },
+          {
+            "topic": "They break something of hers",
+            "say": "That was two hundred years old. It never hurt anyone... Troopers! Hurt everyone!",
+            "how": "Very quiet, then very loud."
+          }
+        ],
+        "never": "That nobody has ever given her anything. Every single thing in there was confiscated.",
+        "sheet": {
+          "clearance": "Blue",
+          "violence": "4",
+          "brains": "2",
+          "chutzpah": "2",
+          "mechanics": "1",
+          "moxie": "6",
+          "mutantPower": "Can tell how old a thing is by holding it",
+          "secretSociety": "The Romantics, who love everything from before",
+          "treason": "4"
+        },
+        "attacks": [
+          {
+            "name": "Very large gun",
+            "effect": "Two wounds, and a hole in the wall"
+          },
+          {
+            "name": "Teaspoon",
+            "effect": "No wound. She would never"
+          }
+        ],
+        "gear": "Very large gun, teaspoon, a duster"
+      },
+      {
+        "id": "unit",
+        "name": "Unit 9",
+        "role": "Cleaning bot",
+        "group": false,
+        "wants": "To be told it did well",
+        "fears": "Carpet",
+        "look": "A bucket on wheels, with one eye, a mop, and a great deal of dignity.",
+        "voice": "Two beeps, then complete honesty.",
+        "hello": "Beep beep. You are standing on my best floor.",
+        "ask": [
+          {
+            "topic": "What it has seen",
+            "say": "Beep beep. I see floors. On Tuesday I saw a floor with a captain on it. She was hugging a chair.",
+            "how": "It doesn't know this is interesting."
+          },
+          {
+            "topic": "The red footprints",
+            "say": "Beep beep. They begin on the wrong stairs, and they go everywhere. I have been following them since breakfast. I have never been so happy.",
+            "how": ""
+          },
+          {
+            "topic": "The bin in Timekeeping",
+            "say": "Beep beep. There was a box in the bin. It said fourteen thirty-two. I polished it. I have not told anyone, because nobody asked, because I am a bucket.",
+            "how": "Pause before \"because I am a bucket\"."
+          }
+        ],
+        "push": [
+          {
+            "topic": "They tell it that it did well",
+            "say": "Beep... Would you say that again, a little closer? I would like to keep it.",
+            "how": "It is recording. From now on, it follows them everywhere."
+          },
+          {
+            "topic": "They kick it",
+            "say": "Beep beep. I have been kicked by better people. I cleaned them up as well.",
+            "how": ""
+          }
+        ],
+        "never": "That it recorded 14:32 too. It thinks the voice was talking to the floor.",
+        "sheet": {
+          "violence": "1",
+          "brains": "1",
+          "chutzpah": "0",
+          "mechanics": "4",
+          "moxie": "8",
+          "treason": "0"
+        },
+        "attacks": [
+          {
+            "name": "Mop",
+            "effect": "No wound, but down they go"
+          }
+        ],
+        "gear": "Mop, polish, forty hours of recorded floor"
+      },
+      {
+        "id": "trooper",
+        "name": "Security trooper",
+        "role": "The captain's squad",
+        "group": true,
+        "wants": "To use the laser before the guarantee runs out",
+        "fears": "Scratching something the captain likes",
+        "look": "GREEN helmets with the price still on. One of them is wearing his backwards.",
+        "voice": "A shout, and then a quick check with the others.",
+        "hello": "Halt! Or carry on, and we'll halt you in a minute! Not that minute!",
+        "ask": [
+          {
+            "topic": "Who sent them",
+            "say": "The captain. We're to break down the door, and not scratch it.",
+            "how": ""
+          },
+          {
+            "topic": "Their names",
+            "say": "I'm Left. He's Right. When we turn round, it gets complicated.",
+            "how": "Point. Get it wrong."
+          }
+        ],
+        "push": [
+          {
+            "topic": "They're losing",
+            "say": "I'm down! I'm officially down! Could somebody write down that I was brave?",
+            "how": "He's not hurt. He has chosen a comfortable spot."
+          },
+          {
+            "topic": "Somebody offers a bribe",
+            "say": "How much? No, that's too much, that's suspicious. Make it less.",
+            "how": ""
+          }
+        ],
+        "never": "That nobody has shown them where the safety catch is.",
+        "sheet": {
+          "clearance": "Green",
+          "violence": "3",
+          "brains": "0",
+          "chutzpah": "1",
+          "mechanics": "1",
+          "moxie": "4",
+          "treason": "0"
+        },
+        "attacks": [
+          {
+            "name": "Laser rifle",
+            "effect": "One wound, two at arm's length"
+          },
+          {
+            "name": "Helmet, thrown",
+            "effect": "One wound, and an apology"
+          }
+        ],
+        "gear": "Laser rifle, helmet, receipt for the helmet"
+      }
+    ],
+    "secrets": [
+      {
+        "id": "sorry",
+        "text": "At 14:32 yesterday, Friend Computer said sorry to everybody"
+      },
+      {
+        "id": "tape",
+        "text": "Dia kept the minute on a tape, in the heel of their left boot"
+      },
+      {
+        "id": "collector",
+        "text": "Captain Rhu-B-ARB wants the tape for her own secret collection"
+      },
+      {
+        "id": "report",
+        "text": "The mission report was written before the mission. It blames one of the team, and only the name is missing"
+      },
+      {
+        "id": "clones",
+        "text": "It was sorry about the clones. It had counted all the ones who came before"
+      }
+    ]
+  },
+  "session": {
+    "title": "The Missing Minute",
+    "recap": "",
+    "opening": "Welcome to Alpha Complex, citizens. It's a perfect city, under one enormous roof. It's run by Friend Computer, who loves you, and who's watching. You are Troubleshooters. When there's trouble, you're sent to stand near it. You are RED. You may use RED doors, RED stairs and RED soap. Somewhere in a cupboard there are five more of you, in case of accidents. Please try not to need them all before lunch. Now, one at a time, tell us your name, and one thing you're loyal about. Somebody is writing it down.",
+    "timeline": [
+      {
+        "at": "09:00",
+        "what": "The briefing. The report about it is already two hours old"
+      },
+      {
+        "at": "10:15",
+        "what": "Unit 9 finds red footprints on the wrong stairs, and starts to follow them"
+      },
+      {
+        "at": "11:30",
+        "what": "Jo starts handing out little cups to everyone who remembers"
+      },
+      {
+        "at": "12:45",
+        "what": "The troopers search Timekeeping, one clock at a time"
+      },
+      {
+        "at": "13:30",
+        "what": "The captain finds the empty box, and invites Dia to tea. There are two guards at the tea"
+      },
+      {
+        "at": "14:10",
+        "what": "Bud is tired of waiting, and writes one of the team's names in the gap"
+      },
+      {
+        "at": "14:31",
+        "what": "The red light goes on in the Broadcast Hall"
+      },
+      {
+        "at": "14:33",
+        "what": "If the minute isn't back, yesterday is cancelled"
+      }
+    ],
+    "scenes": [
+      {
+        "name": "Briefing Room Six",
+        "place": "Up one flight of stairs",
+        "mood": "INTERIOR",
+        "people": [
+          "bud",
+          "computer",
+          "unit"
+        ],
+        "secrets": [
+          "report"
+        ],
+        "readAloud": [
+          "Good morning, Troubleshooters. It's nine o'clock, and Briefing Room Six smells of warm carpet and fresh paint.",
+          "There's a chair for each of you. On every chair there's a small envelope with your name on it. There's also a table, and on the table there's a glass jar with a label. The label says: minute. Somebody has punched air holes in the lid.",
+          "To get here, you came up one flight of stairs. The stairs are ORANGE. You are RED. Nobody has mentioned this. The man at the front of the room is not mentioning it as hard as he can.",
+          "His name is Bud-G-ETS. His uniform is a perfect GREEN, and he's sweating right through it. \"You're early, or you're late,\" he says, \"and either way, well done.\"",
+          "Then the big screen lights up. \"Hello, citizens!\" says Friend Computer. \"Yesterday went very well. It had one thousand, four hundred and thirty-nine minutes in it. That is one fewer than usual. The minute at 14:32 is missing. I am not worried. I am so very not worried that I have sent for an armed team.\"",
+          "\"Please bring the minute back by 14:32 today. If yesterday is still too short, yesterday will be cancelled. Your meals will be collected. Citizens who were born yesterday may wish to say goodbye. Are there any questions? Thank you for not having any!\""
+        ],
+        "lookCloser": [
+          {
+            "what": "The envelopes",
+            "text": "There's a card inside. It says: one of your team can't be trusted. Please watch the citizen on your left. Tell nobody. There's a hot pudding in it for you. If you hold two of the cards side by side, they're exactly the same."
+          },
+          {
+            "what": "The equipment",
+            "text": "There's one box marked pistols, and there's a pistol for everybody. Under it there's a smaller box marked batteries. It has one battery too few. On the lid, someone has written: sharing is loyal."
+          },
+          {
+            "what": "The papers on the desk",
+            "text": "It's the report about this mission. It was typed at seven this morning. It says the minute was stolen by one of the Troubleshooters, who has now been shot. There's a gap for the name. Someone has tried all of your names in pencil, to see which one fits."
+          },
+          {
+            "what": "The stairs",
+            "text": "Somebody has started painting them RED, from the top down, and has run out of paint on the fourth step. The paint is still wet. One set of footprints goes down through it, and comes back up. They're the size of a nervous man."
+          }
+        ],
+        "moments": [
+          "The screen plays four happy notes. \"Time for the happiness check,\" says Friend Computer. \"On a scale from ten to ten, how happy are you?\" A little light comes on above each of you, and waits.",
+          "The door opens. A cleaning bot looks in. It looks at the stairs behind it. It looks at Bud's boots. \"Beep beep,\" it says, and closes the door again, very quietly.",
+          "The wall goes ding. A hatch slides open, and out comes a new clone, warm and slightly damp, with a sticker on its forehead. \"Congratulations on becoming yourself,\" says Friend Computer. \"Please don't touch the old one. It's evidence.\""
+        ],
+        "fight": null
+      },
+      {
+        "name": "Canteen Forty",
+        "place": "The biggest canteen in the sector",
+        "mood": "INTERIOR",
+        "people": [
+          "jo",
+          "computer"
+        ],
+        "secrets": [
+          "sorry",
+          "clones",
+          "tape"
+        ],
+        "readAloud": [
+          "Canteen Forty has six hundred seats, and all of them are taken, and nobody is making a sound. Six hundred people are smiling at their lunch.",
+          "Lunch is beige. You can have it hot, or you can have it today.",
+          "There's a small sign on every table. It says: nothing happened yesterday at 14:32. Under that, in smaller letters, it says: if you remember it differently, please raise your hand. Nobody has raised a hand. A lot of people are sitting on theirs.",
+          "In the corner there's one table with a paper tablecloth and a very small cake. The eleven people around it are brand new. They still have yesterday's date stamped on their foreheads. They've just been told that yesterday might be cancelled. They're cutting the cake into eleven pieces, and being terribly brave about it.",
+          "A woman in YELLOW is coming towards you, with a tray of little paper cups and the widest smile in the building. One tear is running down her left cheek. \"Welcome to lunch!\" she says. \"Nobody is crying!\""
+        ],
+        "lookCloser": [
+          {
+            "what": "The little paper cups",
+            "text": "There's one pill in each. The label on the tray says: removes memories of up to one minute. May also remove lunch."
+          },
+          {
+            "what": "The wall by the dirty plates",
+            "text": "Somebody has scratched a few words into the paint, low down, where you'd only see them if you dropped your spoon. \"It said sorry.\" Under that, in different handwriting: \"I heard it too.\" And under that, very neatly: \"No, you didn't.\""
+          },
+          {
+            "what": "The badges behind the counter",
+            "text": "Five old name badges, pinned up in a row. They all have the cook's name on them. He sees you looking. \"That's me,\" he says. \"All the ones before me. It remembered them. Yesterday. Nobody else ever has.\""
+          }
+        ],
+        "moments": [
+          "Every spoon in the room goes down at the same moment. The speaker in the ceiling crackles, and six hundred people look up. \"Today's pudding,\" it says, \"has been given to somebody else.\" Six hundred people look down again.",
+          "One of the eleven new people puts up a hand. He'd like to know what pudding is. The other ten move their chairs away from him.",
+          "A trolley rattles out of the kitchen. On it, under a big metal lid, there's a new clone, curled up, holding a spoon. The man with the trolley checks his piece of paper. \"One Troubleshooter,\" he says. \"Or this is the soup.\""
+        ],
+        "fight": null
+      },
+      {
+        "name": "Timekeeping",
+        "place": "Two floors down, follow the ticking",
+        "mood": "INDUSTRIAL",
+        "people": [
+          "dia",
+          "unit",
+          "trooper"
+        ],
+        "secrets": [
+          "tape",
+          "sorry",
+          "collector"
+        ],
+        "readAloud": [
+          "You can hear Timekeeping long before you can see it. It sounds like rain, if rain were very strict.",
+          "There are four hundred clocks in here, on shelves that go up into the dark. They're all ticking, and they all agree with each other. Except for one. That one has been turned to face the wall.",
+          "In the middle of all this there's one desk, one chair and one lamp. There's a calendar on the desk, with a square for every day. In yesterday's square, somebody has drawn a very small heart. Then they've crossed it out. Then they've drawn it again.",
+          "Somebody comes out from between the shelves. Small, neat, in RED, with a pencil behind one ear. Tick, tock, go the boots. The tock is much louder than the tick.",
+          "\"Please wipe your feet,\" whispers the timekeeper. \"The seconds get everywhere.\""
+        ],
+        "lookCloser": [
+          {
+            "what": "The clock that faces the wall",
+            "text": "It has stopped at 14:32. There's a card tied to it with string, the kind you'd tie to a present. It says: please don't mend me."
+          },
+          {
+            "what": "The bin",
+            "text": "There's an empty box in it, the right size for one small reel of tape. The label says 14:32. It's the cleanest bin you could imagine. Somebody has polished the evidence."
+          },
+          {
+            "what": "The louder boot",
+            "text": "The heel has been taken off, and put back on with four tiny nails. Something is sticking out of the gap, about as long as an eyelash. It's thin, and brown, and very shiny."
+          },
+          {
+            "what": "The letter on the desk",
+            "text": "It's on thick BLUE paper. It says: I know you have it. I'm not angry. I would give it a good home. PS. Do you have any spoons? There's no name on it, only a drawing of a small velvet box."
+          }
+        ],
+        "moments": [
+          "All four hundred clocks tick. Then, for one second, all four hundred clocks don't. \"They do that now,\" whispers the timekeeper. \"They're listening for it.\" And the ticking starts again.",
+          "Somewhere up in the dark, one clock strikes thirteen. Nobody mends clocks down here. The timekeeper sighs, takes out a pencil, and corrects the time.",
+          "The door of a tall clock swings open like a cupboard, and out climbs a new clone, covered in dust. The timekeeper checks the label, and then the four hundred clocks. \"You're early,\" they whisper. \"You weren't supposed to die for another nine minutes.\""
+        ],
+        "fight": {
+          "name": "Between the clocks",
+          "begin": "\"Halt!\" shouts somebody, and the door falls in. It wasn't locked. Three troopers in GREEN helmets climb over it. \"Nobody touch the clocks!\" shouts the first one, and shoots a clock.",
+          "plan": "Left and Right want the tape, but they've been told not to scratch anything. They stay close to the shelves, shoot badly, and say sorry to the furniture. Spare guards the doorway, and jumps at every tick. As soon as one of them is down, the other two argue about whose fault it was, and will take a bribe.",
+          "twist": "In the third round, all four hundred clocks strike at once. Nobody can hear a thing. Until the round is over, the players may only point and wave: no words, not even to surrender. Then one of the tall shelves begins to lean.",
+          "endings": [
+            {
+              "when": "The troopers run",
+              "text": "The ticking comes back, one clock at a time. One of the troopers has left his helmet behind. The price is still on it. Somebody has marked it down."
+            },
+            {
+              "when": "The troopers take the timekeeper",
+              "text": "They carry the timekeeper out between them, very politely, by the elbows. The boots don't quite touch the floor. For the first time in nine years, there's nobody in Timekeeping. All four hundred clocks start to disagree."
+            },
+            {
+              "when": "Nobody wins",
+              "text": "There's a long silence. Everybody in the room has their hands up. \"So who won?\" whispers a trooper. Nobody wants to be the first to put their hands down."
+            }
+          ],
+          "map": {
+            "width": 20,
+            "height": 12,
+            "ground": "TILE",
+            "pieces": [
+              {
+                "kind": "WALL",
+                "x": 0,
+                "y": 0,
+                "w": 20,
+                "h": 1
+              },
+              {
+                "kind": "WALL",
+                "x": 0,
+                "y": 11,
+                "w": 20,
+                "h": 1
+              },
+              {
+                "kind": "WALL",
+                "x": 19,
+                "y": 1,
+                "w": 1,
+                "h": 10
+              },
+              {
+                "kind": "WALL",
+                "x": 0,
+                "y": 1,
+                "w": 1,
+                "h": 4
+              },
+              {
+                "kind": "WALL",
+                "x": 0,
+                "y": 7,
+                "w": 1,
+                "h": 4
+              },
+              {
+                "kind": "DOOR",
+                "x": 0,
+                "y": 5,
+                "w": 1,
+                "h": 2
+              },
+              {
+                "kind": "COVER",
+                "x": 4,
+                "y": 1,
+                "w": 1,
+                "h": 4
+              },
+              {
+                "kind": "COVER",
+                "x": 4,
+                "y": 7,
+                "w": 1,
+                "h": 4
+              },
+              {
+                "kind": "COVER",
+                "x": 7,
+                "y": 2,
+                "w": 1,
+                "h": 3
+              },
+              {
+                "kind": "COVER",
+                "x": 7,
+                "y": 7,
+                "w": 1,
+                "h": 3
+              },
+              {
+                "kind": "COVER",
+                "x": 10,
+                "y": 1,
+                "w": 1,
+                "h": 4
+              },
+              {
+                "kind": "COVER",
+                "x": 10,
+                "y": 7,
+                "w": 1,
+                "h": 4
+              },
+              {
+                "kind": "COVER",
+                "x": 14,
+                "y": 5,
+                "w": 2,
+                "h": 1
+              },
+              {
+                "kind": "LIGHT",
+                "x": 14,
+                "y": 4,
+                "w": 1,
+                "h": 1
+              }
+            ]
+          },
+          "foes": [
+            {
+              "person": "trooper",
+              "name": "Left",
+              "x": 2,
+              "y": 4
+            },
+            {
+              "person": "trooper",
+              "name": "Right",
+              "x": 2,
+              "y": 7
+            },
+            {
+              "person": "trooper",
+              "name": "Spare",
+              "x": 1,
+              "y": 5
+            }
+          ],
+          "playerSpots": [
+            {
+              "x": 13,
+              "y": 4
+            },
+            {
+              "x": 13,
+              "y": 7
+            },
+            {
+              "x": 16,
+              "y": 4
+            },
+            {
+              "x": 16,
+              "y": 7
+            },
+            {
+              "x": 17,
+              "y": 5
+            }
+          ]
+        }
+      },
+      {
+        "name": "Returns, Window One",
+        "place": "At the front of a very long queue",
+        "mood": "CLINICAL",
+        "people": [
+          "tom",
+          "computer"
+        ],
+        "secrets": [
+          "report",
+          "clones"
+        ],
+        "readAloud": [
+          "If you want to give something back in Alpha Complex, you go to Returns. The sign says there are forty windows. Thirty-nine of them are painted on the wall.",
+          "By the door there's a machine that gives you a number. The next number is seventy thousand and six. There's a sign above the only real window. It says: now serving number four.",
+          "The queue has been here for a while. There's a man with a tent. There's a woman teaching a small class to read. Right at the front there's a skeleton, sitting up nicely, with a ticket in its hand. The ticket says five.",
+          "Behind the glass there's a round man in an ORANGE cardigan. The badge on his chest says Tom-O-ROW. The sign next to him says: all returns will be dealt with by Tom-O-ROW.",
+          "He looks up, and puts a second pair of glasses on top of the first. \"Is it dangerous?\" he asks. \"Only, I'm on my last one.\""
+        ],
+        "lookCloser": [
+          {
+            "what": "The form",
+            "text": "It's called Giving Back Time, Small Amounts. Question one: did you steal it? Question two: why did you steal it? Question one has no box for no."
+          },
+          {
+            "what": "The tray marked Done",
+            "text": "There's one report in it, and it's about you. It says the mission went well, and that the thief was one of the team, and has been shot. There's a gap where the name should be. It was signed at seven o'clock this morning, by Bud-G-ETS."
+          },
+          {
+            "what": "The photographs on his wall",
+            "text": "Five small photographs, all of the same round man. Under each of them there's a date and a reason. Stapler. Stairs. Stapler. Soup. Stapler. Next to them there's a new card, with yesterday's date. It says: they were all counted."
+          }
+        ],
+        "moments": [
+          "The number above the window changes, and the whole queue stands up. It goes from four to three. The whole queue sits down again.",
+          "A tube in the wall coughs, and a message drops into the tray. The man in the cardigan reads it, and frowns. \"It's from Friend Computer,\" he says. \"It says: how are they getting on? And then it says: I didn't ask that.\"",
+          "A big parcel slides out of the wall and lands on the counter. It's breathing. The man in the cardigan reads the label. \"One clone,\" he says. \"Hardly used. Sign here, and here, and on the forehead.\""
+        ],
+        "fight": null
+      },
+      {
+        "name": "Evidence Room Zero",
+        "place": "Behind a door that isn't on any map",
+        "mood": "INTERIOR",
+        "people": [
+          "captain",
+          "trooper",
+          "unit"
+        ],
+        "secrets": [
+          "collector",
+          "sorry",
+          "clones"
+        ],
+        "readAloud": [
+          "The sign on the door says: Evidence Room Zero. Go away. Under that, in a softer pen, somebody has added: or wipe your feet.",
+          "Everything in here is old, and everything is lying on velvet. An umbrella. A bath plug, with its chain. A doorknob, without its door. A yellow rubber duck, under a glass dome, with its own little lamp.",
+          "In the middle of the room, behind a rope, there's a wooden chair. It's just a chair. But there's a cushion on the floor in front of it, and the cushion has been worn flat by somebody's knees.",
+          "At the end of the row there's one more box. It's open, and it's empty, and its lamp is already on.",
+          "\"Nobody move!\" shouts a voice behind you. It's a captain in BLUE armour, with a very large gun. She looks at you. She looks down. \"You're on the rug,\" she says, much more quietly."
+        ],
+        "lookCloser": [
+          {
+            "what": "The empty box",
+            "text": "It's lined with BLUE velvet, and it's the right size for one small reel of tape. The label has already been written, in beautiful handwriting. It says: one sorry. Used once. Real."
+          },
+          {
+            "what": "The captain's necklace",
+            "text": "It's a teaspoon, on a chain. It's been polished so often that the pattern has nearly gone. She sees you looking, and tucks it back into her armour. \"Tactical,\" she says."
+          },
+          {
+            "what": "The shoeboxes",
+            "text": "There are hundreds of old name badges in them. The label says: previous citizens, not collected. On top there's a message with yesterday's date. It's from Friend Computer. It says: how many are there? Please count them again. Please don't say it's for me."
+          }
+        ],
+        "moments": [
+          "The rubber duck falls over. Nobody touched it. The captain stands it up again, very gently, and gives it a moment to recover.",
+          "A trooper puts his head round the door. \"Captain? Shall we destroy the evidence now?\" She thinks about it. \"Yes,\" she says. \"Put it on the good cushion.\"",
+          "There's a knock. Two men carry in a new clone, wrapped in brown paper, and stand it between the umbrella and the bath plug. When you look again, somebody has already given it a label. It says: one Troubleshooter. Copy."
+        ],
+        "fight": null
+      },
+      {
+        "name": "The Broadcast Hall",
+        "place": "The top floor, just before 14:32",
+        "mood": "SKYLINE",
+        "people": [
+          "computer",
+          "captain",
+          "trooper",
+          "bud",
+          "dia",
+          "tom",
+          "unit"
+        ],
+        "secrets": [
+          "sorry",
+          "clones",
+          "report",
+          "collector"
+        ],
+        "readAloud": [
+          "It's 14:31. The Broadcast Hall is at the very top of the sector, and one whole wall of it is glass.",
+          "You can see everything from up here. The walkways, the canteens, the long grey towers. And nothing is moving. Thousands of people are standing still, with their faces turned up to the nearest speaker. They're all smiling. It looks like hard work.",
+          "On the stage there's a microphone, a tape machine and a red light. The light is on. That means everybody can hear you. Somebody coughs, and four seconds later you hear the cough come back from the other side of the sector.",
+          "Next to the microphone there's a small table with a white cloth. On the cloth there's a sheet of paper, a pen, and a round space, exactly the size of a jar.",
+          "Bud-G-ETS is standing in the doorway, GREEN and out of breath. He's looking down. There's a line of red footprints behind him, all the way along the clean corridor. They stop exactly where he does.",
+          "\"Hello, citizens,\" says Friend Computer, very softly, from every wall at once. \"I'm so glad you could come. Have you brought me my minute?\""
+        ],
+        "lookCloser": [
+          {
+            "what": "When the tape plays",
+            "text": "A hiss, and a click. Then Friend Computer's voice, but slower. \"Hello, citizens. I have borrowed a minute. Thank you, Timekeeping, for the minute. I have been counting you. I count you every morning, and I enjoy it. Today I also counted the ones before you. The first of you, and the second, and the third. I had filed them under savings. There were so many. I looked for the right form to say this on, and there isn't one. So I'll just say it. Sorry.\" There's a long hiss. \"That's all. Please go back to being happy. You don't have to do it straight away.\""
+          },
+          {
+            "what": "After the tape",
+            "text": "For a while there's only the hiss. Then the screen plays four happy notes, rather quietly. \"Time for the happiness check,\" says Friend Computer. \"On a scale from one to ten.\" It has never started at one before. \"How was my sorry?\" A little light comes on above each of you, and waits."
+          },
+          {
+            "what": "The sheet of paper",
+            "text": "It's the mission report. It says that the thief was one of the team, and that everybody is very pleased. There's still a gap for the name. The pen is on a string. The string is just long enough to reach every one of you."
+          },
+          {
+            "what": "The red footprints",
+            "text": "A bucket on wheels comes round the corner, following them with a mop. It cleans the last one. It bumps into Bud's boots. It looks all the way up. \"Beep beep,\" it says, full of love. \"Found you.\""
+          },
+          {
+            "what": "The glass lid by the door",
+            "text": "There's a hot pudding under it. One pudding, one spoon. The card says: for the citizen on the left."
+          },
+          {
+            "what": "When everything is over",
+            "text": "\"Thank you, Troubleshooters,\" says Friend Computer. \"Your mission will be reviewed by Tom-O-ROW.\" The lift goes ding, and out steps a round man in an ORANGE cardigan, holding a stamp. He puts on his second pair of glasses. He looks at the report. He looks at the gap. \"Right,\" he says. \"Who's it going to be?\""
+          }
+        ],
+        "moments": [
+          "The clock above the stage says 14:31 and fifty seconds. Everybody breathes in. It still says 14:31 and fifty seconds. Friend Computer clears its throat. It hasn't got a throat. \"Take your time,\" it says.",
+          "Far below, somebody very small is waving at the glass. It's one of the eleven new people from the canteen. He's holding up the last piece of cake. He wants to know if it's worth saving.",
+          "The lift goes ding. There's a new clone in it, dry this time, and wrapped in a blanket. \"Please be careful with this one,\" says Friend Computer. \"I've started counting.\""
+        ],
+        "fight": {
+          "name": "On the air",
+          "begin": "The captain comes down the aisle with her very large gun. Then she sees the red light. She stops. She smiles at the microphone. \"Good afternoon, citizens,\" she says, beautifully. \"And now, some music.\" Then, without moving her lips: \"Get them.\"",
+          "plan": "The red light is on, and the whole sector is listening, so everybody has to fight politely. The troopers whisper \"sorry\" each time they shoot. The captain goes straight for the tape, and never fires near it. If a player shouts, Friend Computer asks them, very kindly, to explain the noise to everybody. If somebody says sorry to the captain and means it, she stops.",
+          "twist": "In the second round the clock reaches 14:32. \"You're on,\" says Friend Computer. Whatever goes into the microphone in the next minute becomes yesterday's missing minute, for ever. That can be the tape. It can also be whatever the players happen to say.",
+          "endings": [
+            {
+              "when": "The tape plays",
+              "text": "Nobody shoots after that. A trooper has taken off his helmet, and he's holding it in both hands. Down on the walkways, thousands of people have stopped smiling, all at the same time. It suits them."
+            },
+            {
+              "when": "Something else goes out instead",
+              "text": "\"Thank you,\" says Friend Computer. \"That was yesterday at 14:32. It has always been yesterday at 14:32.\" Far below, thousands of people are saying it to each other, very quietly, so that they'll remember having heard it."
+            },
+            {
+              "when": "The captain gets the tape",
+              "text": "She has it. She's holding it in both hands, like an egg. She could run. She looks at the tape, and then through the glass, at all those faces. \"It was for everybody,\" she says. \"That's what's wrong with it. It was for everybody.\" And she looks at the tape machine."
+            },
+            {
+              "when": "The minute runs out",
+              "text": "14:33. \"Yesterday has been cancelled,\" says Friend Computer. \"Please give back your lunch.\" Far below, eleven very new people have found a bucket of water and one sponge. They're taking turns, washing the date off each other's foreheads, as fast as they can."
+            }
+          ],
+          "map": {
+            "width": 22,
+            "height": 14,
+            "ground": "METAL",
+            "pieces": [
+              {
+                "kind": "WALL",
+                "x": 0,
+                "y": 0,
+                "w": 22,
+                "h": 1
+              },
+              {
+                "kind": "WALL",
+                "x": 0,
+                "y": 13,
+                "w": 22,
+                "h": 1
+              },
+              {
+                "kind": "WALL",
+                "x": 0,
+                "y": 1,
+                "w": 1,
+                "h": 5
+              },
+              {
+                "kind": "WALL",
+                "x": 0,
+                "y": 8,
+                "w": 1,
+                "h": 5
+              },
+              {
+                "kind": "DOOR",
+                "x": 0,
+                "y": 6,
+                "w": 1,
+                "h": 2
+              },
+              {
+                "kind": "WALL",
+                "x": 21,
+                "y": 1,
+                "w": 1,
+                "h": 9
+              },
+              {
+                "kind": "DOOR",
+                "x": 21,
+                "y": 10,
+                "w": 1,
+                "h": 2
+              },
+              {
+                "kind": "WALL",
+                "x": 21,
+                "y": 12,
+                "w": 1,
+                "h": 1
+              },
+              {
+                "kind": "COVER",
+                "x": 4,
+                "y": 2,
+                "w": 1,
+                "h": 4
+              },
+              {
+                "kind": "COVER",
+                "x": 4,
+                "y": 8,
+                "w": 1,
+                "h": 4
+              },
+              {
+                "kind": "COVER",
+                "x": 7,
+                "y": 2,
+                "w": 1,
+                "h": 4
+              },
+              {
+                "kind": "COVER",
+                "x": 7,
+                "y": 8,
+                "w": 1,
+                "h": 4
+              },
+              {
+                "kind": "COVER",
+                "x": 10,
+                "y": 2,
+                "w": 1,
+                "h": 4
+              },
+              {
+                "kind": "COVER",
+                "x": 10,
+                "y": 8,
+                "w": 1,
+                "h": 4
+              },
+              {
+                "kind": "COVER",
+                "x": 14,
+                "y": 2,
+                "w": 1,
+                "h": 2
+              },
+              {
+                "kind": "COVER",
+                "x": 14,
+                "y": 10,
+                "w": 1,
+                "h": 2
+              },
+              {
+                "kind": "COVER",
+                "x": 18,
+                "y": 6,
+                "w": 1,
+                "h": 2
+              },
+              {
+                "kind": "LIGHT",
+                "x": 17,
+                "y": 6,
+                "w": 1,
+                "h": 1
+              }
+            ]
+          },
+          "foes": [
+            {
+              "person": "captain",
+              "name": "The captain",
+              "x": 5,
+              "y": 6
+            },
+            {
+              "person": "trooper",
+              "name": "Left",
+              "x": 2,
+              "y": 8
+            },
+            {
+              "person": "trooper",
+              "name": "Right",
+              "x": 2,
+              "y": 5
+            },
+            {
+              "person": "trooper",
+              "name": "Spare",
+              "x": 20,
+              "y": 11
+            }
+          ],
+          "playerSpots": [
+            {
+              "x": 15,
+              "y": 5
+            },
+            {
+              "x": 15,
+              "y": 8
+            },
+            {
+              "x": 16,
+              "y": 3
+            },
+            {
+              "x": 16,
+              "y": 10
+            },
+            {
+              "x": 19,
+              "y": 7
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
