@@ -68,11 +68,13 @@ export function MapBoard({
     const to = cellAt(event)
     if (to.x !== drag.to.x || to.y !== drag.to.y) setDrag({ ...drag, to })
   }
-  const drop = () => {
+  const drop = (event: PointerEvent) => {
     if (!drag) return
+    const to = cellAt(event)
+    const dropped = applyDrag(stored, { ...drag, to })
     setDrag(null)
-    if (drag.mode === 'draw') return onDraw(fight)
-    if (drag.from.x !== drag.to.x || drag.from.y !== drag.to.y) onChange(fight)
+    if (drag.mode === 'draw') return onDraw(dropped)
+    if (drag.from.x !== to.x || drag.from.y !== to.y) onChange(dropped)
   }
 
   const onKey = (item: Item) => (event: KeyboardEvent) => {

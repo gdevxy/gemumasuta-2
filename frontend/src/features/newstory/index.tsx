@@ -90,7 +90,6 @@ function Frame({ game = 'shadowrun-6e', quiet = false, onStartOver, children }: 
   return (
     <GamePage game={game}>
       <div className="relative isolate flex min-h-dvh flex-col">
-        <Backdrop mood={game === 'paranoia-perfect' ? 'INTERIOR' : 'INDUSTRIAL'} tone={quiet ? 'quiet' : 'scene'} />
         <header className="story-bar gutter flex min-h-[66px] items-center justify-between gap-4">
           <Link to="/" className="flex min-h-11 items-center font-display text-[25px] text-mute hover:text-ink">
             Stories
@@ -101,7 +100,10 @@ function Frame({ game = 'shadowrun-6e', quiet = false, onStartOver, children }: 
             </Button>
           )}
         </header>
-        {children}
+        <div className="relative isolate flex flex-1 flex-col">
+          <Backdrop mood={game === 'paranoia-perfect' ? 'INTERIOR' : 'INDUSTRIAL'} tone={quiet ? 'quiet' : 'scene'} />
+          {children}
+        </div>
       </div>
     </GamePage>
   )
