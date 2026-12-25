@@ -42,7 +42,7 @@ function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene:
   return (
     <main className="gutter flex-1 pb-20">
       <Backdrop mood={scene.mood} pictureId={scene.pictureId} seed={scene.id} />
-      <header className="max-w-[900px] pt-[clamp(28px,13vh,130px)] pb-8">
+      <header className="hero">
         <h1 className="sr-only">{scene.name || 'Untitled scene'}</h1>
         <EditableText
           singleLine

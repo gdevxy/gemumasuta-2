@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { BattleMap, Fight, Ground, Id, PieceKind } from '@/api/contract'
 import { useStory } from '@/app/story'
 import { useRemoval } from '@/editing'
-import { Button, classes, EditableText, IconButton, MapPiece, Portrait, useToast } from '@/ui'
+import { Button, classes, EditableText, IconButton, MapPiece, Portrait, Select, useToast } from '@/ui'
 import { addPiece, freeCell, growBy, type Item, LARGEST, moveBy, PIECE_NAMES, removeItem, resizeMap, SMALLEST, turn } from './map'
 import { MapBoard, type Tool } from './MapBoard'
 
@@ -205,11 +205,11 @@ function Foes({
       {people.length === 0 ? (
         <p className="mt-2 text-mute">Add people to your story first, then place them here.</p>
       ) : (
-        <select
+        <Select
           aria-label="Place someone"
           value=""
           onChange={(event) => place(event.target.value)}
-          className="mt-3 min-h-12 w-full rounded-control bg-soft px-4 font-bold [&_option]:bg-sheet"
+          className="mt-3 rounded-control bg-soft pl-4 font-bold"
         >
           <option value="">Place someone</option>
           {[...first, ...second].map(({ id, name }) => (
@@ -217,7 +217,7 @@ function Foes({
               {name}
             </option>
           ))}
-        </select>
+        </Select>
       )}
     </section>
   )

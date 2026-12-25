@@ -85,7 +85,7 @@ function SceneCard({ sessionId, scene, people, handle }: { sessionId: Id; scene:
       to={`/sessions/${sessionId}/scenes/${scene.id}`}
       art={<SceneArt mood={scene.mood} pictureId={scene.pictureId} seed={scene.id} />}
       title={scene.name || 'Untitled scene'}
-      className="min-h-[272px]"
+      className="min-h-(--card-height)"
       actions={handle}
     >
       {scene.place && <p className="mt-1">{scene.place}</p>}

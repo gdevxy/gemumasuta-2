@@ -85,9 +85,9 @@ const POSTERS: Record<Mood, ReactNode> = {
   INTERIOR: (
     <>
       <Field fill="#ff8272" />
-      <Rays x={1130} y={330} fill="#ff9a8b" />
-      <circle cx="1130" cy="330" r="270" fill={YELLOW} />
-      <Computer x={1130} y={320} size={370} iris={BLUE} />
+      <Rays x={1130} y={270} fill="#ff9a8b" />
+      <circle cx="1130" cy="270" r="240" fill={YELLOW} />
+      <Computer x={1130} y={270} size={330} iris={BLUE} />
       <Rect x={0} y={770} w={1600} h={130} fill={INK} />
       {times(9, (index) => (
         <Citizen key={index} x={90 + index * 180} y={720} size={150} suit={[RED, ORANGE, RED, YELLOW, RED][index % 5] ?? RED} />
@@ -143,21 +143,21 @@ const POSTERS: Record<Mood, ReactNode> = {
         { r: 340, fill: '#2670d8' },
         { r: 210, fill: INK },
       ].map(({ r, fill }) => (
-        <path key={r} d={`M${1150 - r} 900V${560}a${r} ${r} 0 0 1 ${2 * r} 0V900Z`} fill={fill} />
+        <path key={r} d={`M${1150 - r} 900V360a${r} ${r} 0 0 1 ${2 * r} 0V900Z`} fill={fill} />
       ))}
-      <path d="M1110 560L700 900H900L1140 560ZM1190 560L1600 900H1400L1160 560Z" fill={WHITE} />
-      <rect x="1010" y="420" width="280" height="250" rx="70" fill={RED} />
-      <rect x="1046" y="458" width="208" height="98" rx="34" fill={WHITE} />
-      <circle cx="1150" cy="507" r="34" fill={YELLOW} />
-      <circle cx="1150" cy="507" r="15" fill={INK} />
-      <circle cx="1066" cy="618" r="19" fill={YELLOW} />
-      <circle cx="1234" cy="618" r="19" fill={YELLOW} />
+      <path d="M1110 360L640 900H880L1140 360ZM1190 360L1660 900H1420L1160 360Z" fill={WHITE} />
+      <rect x="1010" y="190" width="280" height="250" rx="70" fill={RED} />
+      <rect x="1046" y="228" width="208" height="98" rx="34" fill={WHITE} />
+      <circle cx="1150" cy="277" r="34" fill={YELLOW} />
+      <circle cx="1150" cy="277" r="15" fill={INK} />
+      <circle cx="1066" cy="388" r="19" fill={YELLOW} />
+      <circle cx="1234" cy="388" r="19" fill={YELLOW} />
     </>
   ),
   SKYLINE: (
     <>
       <Field fill="#b9a4ff" />
-      <Rays x={1180} y={620} fill="#c9b8ff" />
+      <Rays x={1188} y={230} fill="#c9b8ff" />
       <path d="M640 900a540 540 0 0 1 1080 0Z" fill={WHITE} />
       <path d="M680 900a500 500 0 0 1 1000 0Z" fill="#8fd0ff" />
       {[
@@ -175,8 +175,8 @@ const POSTERS: Record<Mood, ReactNode> = {
           ))}
         </g>
       ))}
-      <rect x="1090" y="520" width="196" height="380" rx="40" fill={INK} />
-      <Computer x={1188} y={570} size={290} />
+      <rect x="1118" y="330" width="140" height="570" fill={INK} />
+      <Computer x={1188} y={230} size={270} />
       <Rect x={0} y={866} w={1600} h={34} fill={INK} />
     </>
   ),
@@ -189,7 +189,7 @@ function Rect({ x, y, w, h, fill }: { x: number; y: number; w: number; h: number
 /** Cheerful public information from a computer that means well. */
 export function Poster({ mood, className }: { mood: Mood; className?: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 1600 900" preserveAspectRatio="xMaxYMid slice" className={className}>
+    <svg aria-hidden="true" viewBox="0 0 1600 900" preserveAspectRatio="xMaxYMin slice" className={className}>
       {POSTERS[mood]}
     </svg>
   )

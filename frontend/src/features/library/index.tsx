@@ -121,7 +121,7 @@ function Samples() {
                 onOpen={() => copySample.isPending || open(sample)}
                 art={<SceneArt mood={sample.game === 'paranoia-perfect' ? 'INTERIOR' : 'INDUSTRIAL'} seed={sample.key} />}
                 title={sample.title}
-                className="min-h-[300px]"
+                className="min-h-[340px]"
               >
                 <p className="mt-1.5">{opening ? 'Making your copy' : sample.line}</p>
               </PictureCard>

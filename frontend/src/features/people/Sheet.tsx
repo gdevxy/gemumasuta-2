@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react'
 import type { Game, GameKey, Person, SheetField } from '@/api/contract'
 import { useCombatProfile } from '@/api/ruleset'
-import { EditableText, EntryList, ErrorNote } from '@/ui'
+import { classes, EditableText, EntryList, ErrorNote, Select } from '@/ui'
 
 export function Sheet({ game, person, onChange }: { game: Game; person: Person; onChange: (patch: Partial<Person>) => void }) {
   const setField = (key: string, text: string) => {
@@ -17,7 +17,7 @@ export function Sheet({ game, person, onChange }: { game: Game; person: Person; 
           {game.sheet.map(({ label, fields }) => (
             <fieldset key={label}>
               <legend className="mb-2 font-display text-heading">{label}</legend>
-              <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+              <div className={classes('grid grid-cols-2 gap-1.5', fields.length % 5 === 0 ? 'sm:grid-cols-5' : 'sm:grid-cols-4')}>
                 {fields.map((field) => (
                   <SheetInput key={field.key} field={field} value={person.sheet[field.key] ?? ''} onChange={(text) => setField(field.key, text)} />
                 ))}
@@ -62,12 +62,12 @@ function SheetInput({ field, value, onChange }: { field: SheetField; value: stri
     return (
       <div className={`${CELL} col-span-2`}>
         {label}
-        <select id={id} value={value} onChange={(event) => onChange(event.target.value)} className="min-h-11 w-full bg-transparent text-lg font-bold outline-none [&_option]:bg-sheet">
+        <Select id={id} value={value} onChange={(event) => onChange(event.target.value)} className="bg-transparent text-lg font-bold outline-none">
           <option value="">Not decided</option>
           {field.options.map((option) => (
             <option key={option}>{option}</option>
           ))}
-        </select>
+        </Select>
       </div>
     )
   }
@@ -113,7 +113,7 @@ function InAFight({ game, sheet }: { game: GameKey; sheet: Record<string, string
   const { initiative, numbers, tracks } = profile
   return (
     <div>
-      <h3 className="mb-2 font-display text-heading">In a fight</h3>
+      <h3 className="mb-2 font-display text-heading">What that means in a fight</h3>
       <dl className="grid gap-x-8 rounded-panel bg-panel px-5 py-2 sm:grid-cols-2">
         {initiative && <Number label="Initiative" value={`${initiative.base} + ${initiative.dice}D6`} />}
         {numbers.map(({ label, value }) => (
