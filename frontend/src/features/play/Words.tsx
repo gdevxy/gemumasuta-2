@@ -18,11 +18,10 @@ interface Props {
   busy?: boolean
   onKeep: () => void
   onThrowAway: () => void
-  onAnother?: () => void
 }
 
 /** Words for something nobody prepared. */
-export const Words = ({ cue, kept = false, fresh = false, busy = false, onKeep, onThrowAway, onAnother }: Props) => {
+export const Words = ({ cue, kept = false, fresh = false, busy = false, onKeep, onThrowAway }: Props) => {
   const card = useRef<HTMLElement>(null)
   useEffect(() => {
     if (fresh) card.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
@@ -40,7 +39,6 @@ export const Words = ({ cue, kept = false, fresh = false, busy = false, onKeep, 
           ? <b className="text-known">It happened.</b>
           : <>
             <Button look="go" disabled={busy} onClick={onKeep}>It happened</Button>
-            {onAnother && <Button disabled={busy} onClick={onAnother}>Another one</Button>}
             <Button disabled={busy} onClick={onThrowAway}>Not this</Button>
           </>}
       </div>

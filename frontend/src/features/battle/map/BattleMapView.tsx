@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, type ReactNode } from 'react'
 import type { BattleMap, Id } from '@/api/contract'
 import { SQUARE, centreOf, drawnSpots, metresBetween, type Spot } from './geometry'
 import { labelSizeForTable, placeLabels } from './labels'
@@ -43,6 +43,18 @@ const Distance = ({ held, map }: { held: HeldToken; map: BattleMap }) => {
     y={held.drawnAt.y + (above ? -42 : 66)}>{metres} m</text>
 }
 
+const NEAR_EDGE = 60
+
+/** Scrolls only the map, and only when the spot is hidden or close to the edge. */
+const bringIntoFrame = (frame: HTMLElement | null, map: BattleMap, spot: Spot) => {
+  if (!frame) return
+  const scale = frame.scrollWidth / (map.width * SQUARE)
+  const [left, top] = [spot.x * scale, spot.y * scale]
+  const visible = left > frame.scrollLeft + NEAR_EDGE && left < frame.scrollLeft + frame.clientWidth - NEAR_EDGE
+    && top > frame.scrollTop + NEAR_EDGE / 2 && top < frame.scrollTop + frame.clientHeight - NEAR_EDGE / 2
+  if (!visible) frame.scrollTo?.({ left: left - frame.clientWidth / 2, top: top - frame.clientHeight / 2, behavior: 'smooth' })
+}
+
 const spoken = (held: HeldToken | null, tokens: MapToken[]) => {
   if (!held || held.dragging) return ''
   const name = tokens.find(({ id }) => id === held.id)?.name
@@ -57,12 +69,18 @@ export const BattleMapView = ({
   const { held, handlersFor } = useTokenMove({ map, svg, onSelect, onMove })
   const spots = useMemo(() => drawnSpots(tokens), [tokens])
   const labelSize = fit === 'table' ? labelSizeForTable(map) : DESK_LABEL
+  const frame = useRef<HTMLDivElement>(null)
+  const inFocus = spots.get(selectedId ?? turnOf ?? '')
+  const [focusX, focusY] = [inFocus?.x, inFocus?.y]
+  useEffect(() => {
+    if (focusX !== undefined && focusY !== undefined) bringIntoFrame(frame.current, map, { x: focusX, y: focusY })
+  }, [focusX, focusY, map])
   const labels = useMemo(() => {
     const named = tokens.map((token) => ({ id: token.id, x: token.x, y: token.y, text: labelOf(token) }))
     return placeLabels(named, labelSize, map)
   }, [tokens, labelSize, map])
 
-  return <div className="map-frame" data-fit={fit}
+  return <div ref={frame} className="map-frame" data-fit={fit}
     style={{ '--map-columns': map.width, '--map-rows': map.height } as React.CSSProperties}>
     <div className="map-sheet">
       <Terrain map={map} />

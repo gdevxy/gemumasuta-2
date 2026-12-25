@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import type { Evening, Hour, Id, Scene } from '@/api/contract'
 import { classes, SceneArt } from '@/ui'
 
-const ITEM = 'flex w-full items-center gap-3 text-left leading-tight max-[74rem]:w-45 max-[74rem]:shrink-0'
+const ITEM = 'flex w-full items-center gap-3 text-left leading-tight max-[74rem]:shrink-0'
 
 interface EntryProps { current: boolean; onOpen: () => void; art: ReactNode; children: ReactNode }
 
@@ -14,10 +14,10 @@ const Entry = ({ current, onOpen, art, children }: EntryProps) => {
   }, [current])
   return (
     <button ref={button} type="button" onClick={onOpen} aria-current={current ? 'true' : undefined}
-      className={classes(ITEM, 'min-h-14 rounded-[min(var(--round-panel),14px)] p-1.5 pr-3 font-semibold',
+      className={classes(ITEM, 'min-h-14 max-[74rem]:w-45 rounded-[min(var(--round-panel),14px)] p-1.5 pr-3 font-semibold',
         current ? 'bg-ink text-ground' : 'bg-panel text-ink hover:bg-sheet')}>
       <span className="relative block h-11 w-13 shrink-0 overflow-hidden rounded-[min(var(--round-panel),10px)] bg-soft">{art}</span>
-      <span className="line-clamp-2 min-w-0">{children}</span>
+      <span className="line-clamp-2 min-w-0 min-[74rem]:line-clamp-3">{children}</span>
     </button>
   )
 }
@@ -32,7 +32,7 @@ const SceneEntry = ({ scene, current, visited, onOpen }: { scene: Scene; current
 const HourEntry = ({ hour, index, now, onSet }: { hour: Hour; index: number; now: number; onSet: () => void }) => (
   <li className="max-[74rem]:shrink-0">
     <button type="button" onClick={onSet} aria-current={index === now ? 'time' : undefined}
-      className={classes(ITEM, 'min-h-11 items-baseline rounded-[min(var(--round-panel),10px)] px-2 py-1.5 text-[15px]',
+      className={classes(ITEM, 'min-h-11 max-[74rem]:h-full max-[74rem]:w-64 rounded-[min(var(--round-panel),10px)] px-2 py-1.5 text-[15px]',
         index === now ? 'bg-accent text-on-accent' : 'hover:bg-soft', index < now && 'text-known')}>
       <b className="min-w-12 shrink-0 font-display text-[21px]">{hour.at}</b>
       <span className="min-w-0">{hour.what}</span>
@@ -68,7 +68,7 @@ export const SceneRail = ({ evening, scenes, timeline, atOpening, hasOpening, on
           visited={evening.visited.includes(scene.id)} onOpen={() => onScene(scene.id)} />
       ))}
       <button type="button" onClick={onElsewhere}
-        className={classes(ITEM, 'min-h-12 rounded-[min(var(--round-panel),14px)] border-2 border-dashed border-line bg-panel px-3.5 font-bold hover:border-current')}>
+        className={classes(ITEM, 'min-h-12 max-[74rem]:w-45 rounded-[min(var(--round-panel),14px)] border-2 border-dashed border-line bg-panel px-3.5 font-bold hover:border-current')}>
         Somewhere else...
       </button>
     </nav>

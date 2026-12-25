@@ -17,7 +17,7 @@ const STORIES = [
 
 const shot = async (page: Page, name: string) => {
   if (!process.env.SHOTS) return
-  await page.waitForTimeout(700)
+  await page.waitForTimeout(1300)
   await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` })
 }
 
@@ -108,7 +108,7 @@ for (const story of STORIES) {
 
       await page.getByRole('navigation', { name: 'Scenes' }).getByRole('button', { name: story.fightScene }).click()
       await page.getByRole('button', { name: 'Start the fight' }).filter({ visible: true }).click()
-      const foe = page.locator('[data-token]').filter({ hasNotText: 'zzz' }).and(page.getByRole('button', { name: new RegExp(`^${story.foe},`) }))
+      const foe = page.locator('[data-token]').and(page.getByRole('button', { name: new RegExp(`^${story.foe},`) }))
       await expect(foe).toBeVisible()
       await shot(page, name('10-fight'))
       await fitsTheScreen(page)
@@ -141,7 +141,6 @@ for (const story of STORIES) {
       const table = await openTable(page, server, link ?? '')
       await expect(table.getByText('Round 1')).toBeVisible()
       await expect(table.locator(`[aria-label^="${story.foe},"]`)).toBeVisible()
-      await table.waitForTimeout(100)
       await shot(table, name('14-table'))
       const victim = story.called ? 'Kevin' : 'Joss'
       await page.getByRole('region', { name: 'Turns' }).getByRole('button', { name: new RegExp(`^${victim}`) }).click()
@@ -154,7 +153,6 @@ for (const story of STORIES) {
       await page.getByRole('button', { name: 'End the fight' }).click()
       await expect(page.getByRole('heading', { level: 1, name: story.fightScene })).toBeVisible()
       await expect(table.getByText('The fight is over.')).toBeVisible()
-      await table.waitForTimeout(1300)
       await shot(table, name('16-closed'))
       await table.close()
 

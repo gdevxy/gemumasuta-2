@@ -49,7 +49,7 @@ export const RunningEvening = ({ evening: known }: { evening: Evening }) => {
   }
   const places = usePlaces(session.id, (place, askedIn) => {
     if (askedIn === whereTheyAre.current) enter(place.id)
-    toast(`${place.name} is ready`)
+    else toast(`${place.name} is ready`)
   })
   const fight = async (at: Scene) => {
     if (evening.battleId) return navigate(`/sessions/${session.id}/fight/${evening.battleId}`)

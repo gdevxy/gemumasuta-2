@@ -41,7 +41,7 @@ export const SceneStage = ({ sessionId, scene: known, evening, onRead, onMoment,
   const [editing, setEditing] = useState(false)
   const scene = editor.value
   const read = readInScene(evening, scene)
-  const finished = read >= scene.readAloud.length
+  const canReadOn = !editing && read < scene.readAloud.length
 
   const toggleEditing = () => {
     if (editing) editor.change(({ readAloud }) => ({ readAloud: readAloud.filter((text) => text.trim() !== '') }))
@@ -55,15 +55,21 @@ export const SceneStage = ({ sessionId, scene: known, evening, onRead, onMoment,
         <p className="mt-2 text-lg">{[scene.place, `About ${minutesText(minutesToRead(scene.readAloud))} to read`].filter(Boolean).join('. ')}</p>
       </header>
       {people}
-      {editing
-        ? <EditReadAloud paragraphs={scene.readAloud} onChange={(readAloud) => editor.change({ readAloud })} />
-        : scene.readAloud.length > 0 && <ReadAloud paragraphs={scene.readAloud} read={read} onRead={onRead} />}
-      <div className="mt-4 mb-6 flex flex-wrap gap-2.5">
-        {!editing && !finished && <Button look="go" onClick={() => onRead(read + 1)}>Read, next</Button>}
-        {scene.moments.length > 0 && <Button onClick={onMoment} className="bg-panel!">I need a moment</Button>}
+      <div>
+        {editing
+          ? <EditReadAloud paragraphs={scene.readAloud} onChange={(readAloud) => editor.change({ readAloud })} />
+          : scene.readAloud.length > 0 && <ReadAloud paragraphs={scene.readAloud} read={read} onRead={onRead} />}
+        {(canReadOn || scene.moments.length > 0) && (
+          <div className="sticky bottom-0 z-10 flex flex-wrap gap-2.5 rounded-b-panel border-t border-line bg-sheet px-4 py-3">
+            {canReadOn && <Button look="go" onClick={() => onRead(read + 1)}>Read, next</Button>}
+            {scene.moments.length > 0 && <Button onClick={onMoment}>I need a moment</Button>}
+          </div>
+        )}
+      </div>
+      <div className="mt-3 mb-6 flex flex-wrap gap-2.5">
         {fight}
         <Button className="bg-panel!" onClick={toggleEditing} aria-pressed={editing}>{editing ? 'Done editing' : 'Edit the text'}</Button>
-        {!editing && finished && scene.readAloud.length > 0 && <Button className="bg-panel!" onClick={() => onRead(0)}>Read it again</Button>}
+        {!editing && read > 0 && <Button className="bg-panel!" onClick={() => onRead(0)}>Read it again</Button>}
       </div>
       {children}
       <Closer details={scene.lookCloser} editing={editing} onChange={(lookCloser) => editor.change({ lookCloser })} />
