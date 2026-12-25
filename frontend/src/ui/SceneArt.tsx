@@ -7,7 +7,7 @@ import { Poster } from './posters'
 
 const PHOTOS: Record<Mood, readonly [string, ...string[]]> = {
   STREET: ['street'],
-  INTERIOR: ['booth'],
+  INTERIOR: ['bar'],
   INDUSTRIAL: ['docks', 'store'],
   CLINICAL: ['pod'],
   OPEN_ROAD: ['road'],
