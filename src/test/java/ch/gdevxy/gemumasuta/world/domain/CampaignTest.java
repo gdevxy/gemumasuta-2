@@ -1,0 +1,57 @@
+package ch.gdevxy.gemumasuta.world.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+
+import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.InvalidInputException;
+import ch.gdevxy.gemumasuta.shared.StaleVersionException;
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+
+class CampaignTest {
+
+	private final Campaign campaign =
+			Campaign.begin(new GmId(UUID.randomUUID()), GameKey.SHADOWRUN, details("Wet Neon"));
+
+	@Test
+	void revising_moves_the_version_on() {
+		var revised = campaign.revise(GameKey.SHADOWRUN, details("Dry Neon"), 0);
+
+		assertThat(revised.version()).isEqualTo(1);
+		assertThat(revised.details().title()).isEqualTo("Dry Neon");
+	}
+
+	@Test
+	void revising_something_older_is_refused() {
+		var revised = campaign.revise(GameKey.SHADOWRUN, details("Dry Neon"), 0);
+
+		assertThatExceptionOfType(StaleVersionException.class)
+				.isThrownBy(() -> revised.revise(GameKey.SHADOWRUN, details("Neon"), 0));
+	}
+
+	@Test
+	void the_game_cannot_change_under_the_people_in_it() {
+		assertThatExceptionOfType(InvalidInputException.class)
+				.isThrownBy(() -> campaign.revise(GameKey.PARANOIA, details("Wet Neon"), 0));
+	}
+
+	@Test
+	void empty_player_names_are_left_out() {
+		assertThat(new CampaignDetails("Wet Neon", null, null, List.of("Ana", " ")).players()).containsExactly("Ana");
+	}
+
+	@Test
+	void a_campaign_has_room_for_a_lot_but_not_for_everything() {
+		campaign.checkRoomForPeople(300);
+
+		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(() -> campaign.checkRoomForPeople(301))
+				.withMessage("People in one campaign: 300 is the most");
+	}
+
+	private static CampaignDetails details(String title) {
+		return new CampaignDetails(title, "", "", List.of());
+	}
+}

@@ -1,0 +1,203 @@
+package ch.gdevxy.gemumasuta.world;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+
+import com.jayway.jsonpath.JsonPath;
+import java.io.UnsupportedEncodingException;
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+
+@WorldIntegrationTest
+class WorldApiTest {
+
+	private static final String CAMPAIGN = """
+			{"game": "paranoia-perfect", "title": "%s", "premise": "Fix the vending machine", "tone": "Cheerful",
+			 "players": ["Ana"], "version": %d}""";
+	private static final String PERSON = """
+			{"name": "%s", "role": "Hygiene officer", "group": false, "wants": "", "fears": "", "look": "", "voice": "",
+			 "hello": "Citizen!", "ask": [{"topic": "Soap", "say": "Soap is above your clearance.", "how": "Brightly"}],
+			 "push": [], "never": "", "sheet": {"clearance": "%s", "moxie": " "}, "attacks": [], "gear": ""%s}""";
+
+	@Autowired
+	private MockMvcTester mvc;
+	@Autowired
+	private RemovalWitness witness;
+
+	private String gm;
+	private String stranger;
+	private String campaign;
+	private String person;
+	private String secret;
+	private String fact;
+
+	@BeforeEach
+	void write_a_small_world() {
+		gm = UUID.randomUUID().toString();
+		stranger = UUID.randomUUID().toString();
+		secret = UUID.randomUUID().toString();
+		person = UUID.randomUUID().toString();
+		var world = """
+				{"game": "paranoia-perfect", "title": "Soap", "premise": "", "tone": "", "players": [],
+				 "people": [%s], "secrets": [{"id": "%s", "text": "The soap is alive."}]}"""
+				.formatted(person("Bob-R-SKY-2", "Red", ", \"id\": \"" + person + "\""), secret);
+		campaign = "/api/campaigns/" + read(send(gm, HttpMethod.POST, "/api/campaigns", world), "$.campaign.id");
+		fact = read(send(gm, HttpMethod.POST, campaign + "/facts", "{\"text\": \"It rained.\", \"origin\": \"FOLLOWS\"}"), "$.id");
+	}
+
+	@Test
+	void a_world_answers_everything_that_is_true_in_it() {
+		assertThat(get(gm, campaign)).hasStatusOk().bodyJson()
+				.hasPathSatisfying("$.campaign.game", game -> game.assertThat().isEqualTo("paranoia-perfect"))
+				.hasPathSatisfying("$.people[0].id", id -> id.assertThat().isEqualTo(person))
+				.hasPathSatisfying("$.people[0].portraitId", portrait -> portrait.assertThat().isNull())
+				.hasPathSatisfying("$.people[0].sheet", sheet -> sheet.assertThat().asMap().containsOnlyKeys("clearance"))
+				.hasPathSatisfying("$.secrets[0].id", id -> id.assertThat().isEqualTo(secret))
+				.hasPathSatisfying("$.facts[0].origin", origin -> origin.assertThat().isEqualTo("FOLLOWS"));
+	}
+
+	@Test
+	void campaigns_are_listed_newest_first_and_only_your_own() {
+		send(gm, HttpMethod.POST, "/api/campaigns", CAMPAIGN.formatted("Newer", 0));
+
+		var cards = get(gm, "/api/campaigns");
+
+		assertThat(this.<List<String>>read(cards, "$[*].title")).containsExactly("Newer", "Soap");
+		assertThat(this.<List<Integer>>read(cards, "$[*].people")).containsExactly(0, 1);
+		assertThat(this.<List<String>>read(get(stranger, "/api/campaigns"), "$[*].title")).isEmpty();
+	}
+
+	@Test
+	void saving_over_a_change_that_was_not_read_is_a_conflict() {
+		assertThat(send(gm, HttpMethod.PUT, campaign, CAMPAIGN.formatted("Better soap", 0))).hasStatusOk().bodyJson()
+				.hasPathSatisfying("$.version", version -> version.assertThat().isEqualTo(1))
+				.hasPathSatisfying("$.title", title -> title.assertThat().isEqualTo("Better soap"));
+
+		assertThat(send(gm, HttpMethod.PUT, campaign, CAMPAIGN.formatted("Worse soap", 0))).hasStatus(HttpStatus.CONFLICT);
+	}
+
+	@Test
+	void keeping_a_fact_does_not_disturb_the_campaign_being_edited() {
+		send(gm, HttpMethod.POST, campaign + "/facts", "{\"text\": \"It snowed.\", \"origin\": \"INVENTED\"}");
+
+		assertThat(send(gm, HttpMethod.PUT, campaign, CAMPAIGN.formatted("Better soap", 0))).hasStatusOk();
+	}
+
+	@Test
+	void people_can_be_met_changed_and_forgotten() {
+		var met = send(gm, HttpMethod.POST, campaign + "/people", person("Ann-O-SKY-1", "Orange", ""));
+		assertThat(met).hasStatusOk();
+		var ann = campaign + "/people/" + read(met, "$.id");
+
+		assertThat(send(gm, HttpMethod.PUT, ann, person("Ann-Y-SKY-1", "Yellow", ", \"version\": 0"))).hasStatusOk().bodyJson()
+				.hasPathSatisfying("$.sheet.clearance", clearance -> clearance.assertThat().isEqualTo("Yellow"))
+				.hasPathSatisfying("$.version", version -> version.assertThat().isEqualTo(1));
+		assertThat(send(gm, HttpMethod.PUT, ann, person("Ann", "Yellow", ", \"version\": 0"))).hasStatus(HttpStatus.CONFLICT);
+		assertThat(send(gm, HttpMethod.PUT, ann, person("Ann", "Yellow", ""))).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+		assertThat(send(gm, HttpMethod.DELETE, ann, "")).hasStatus(HttpStatus.NO_CONTENT);
+		assertThat(send(gm, HttpMethod.DELETE, ann, "")).hasStatus(HttpStatus.NOT_FOUND);
+	}
+
+	@Test
+	void a_broken_rule_is_explained_to_the_gm() {
+		assertThat(send(gm, HttpMethod.POST, campaign + "/people", person("Ann", "Pink", "")))
+				.hasStatus(HttpStatus.UNPROCESSABLE_CONTENT).bodyJson()
+				.hasPathSatisfying("$.detail", detail -> detail.assertThat().asString().startsWith("Security clearance must be one of"));
+		assertThat(send(gm, HttpMethod.POST, "/api/campaigns", CAMPAIGN.formatted(" ", 0)))
+				.hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+	}
+
+	@Test
+	void text_with_characters_the_database_cannot_hold_is_still_kept() {
+		assertThat(send(gm, HttpMethod.POST, campaign + "/secrets", "{\"text\": \"Bob\\u0000 lies.\"}")).hasStatusOk()
+				.bodyJson().hasPathSatisfying("$.text", text -> text.assertThat().isEqualTo("Bob lies."));
+	}
+
+	@Test
+	void secrets_can_be_added_rewritten_and_removed() {
+		var added = campaign + "/secrets/"
+				+ read(send(gm, HttpMethod.POST, campaign + "/secrets", "{\"text\": \"Bob is a clone.\"}"), "$.id");
+
+		assertThat(send(gm, HttpMethod.PUT, added, "{\"text\": \"Bob is two clones.\"}")).hasStatusOk();
+		assertThat(this.<List<String>>read(get(gm, campaign), "$.secrets[*].text"))
+				.containsExactly("The soap is alive.", "Bob is two clones.");
+		assertThat(send(gm, HttpMethod.DELETE, added, "")).hasStatus(HttpStatus.NO_CONTENT);
+		assertThat(this.<List<String>>read(get(gm, campaign), "$.secrets[*].id")).containsExactly(secret);
+	}
+
+	@Test
+	void a_fact_can_be_forgotten() {
+		assertThat(send(gm, HttpMethod.DELETE, campaign + "/facts/" + fact, "")).hasStatus(HttpStatus.NO_CONTENT);
+		assertThat(this.<List<String>>read(get(gm, campaign), "$.facts[*].id")).isEmpty();
+	}
+
+	@Test
+	void removing_a_campaign_removes_all_of_it_and_tells_the_others() {
+		assertThat(send(gm, HttpMethod.DELETE, campaign, "")).hasStatus(HttpStatus.NO_CONTENT);
+
+		assertThat(get(gm, campaign)).hasStatus(HttpStatus.NOT_FOUND);
+		assertThat(witness.heardOf(campaignId())).isTrue();
+	}
+
+	@Test
+	void another_gm_can_neither_see_nor_touch_anything() {
+		var before = body(get(gm, campaign));
+
+		assertThat(get(stranger, campaign)).hasStatus(HttpStatus.NOT_FOUND);
+		assertRefused(HttpMethod.PUT, "", CAMPAIGN.formatted("Mine", 0));
+		assertRefused(HttpMethod.DELETE, "", "");
+		assertRefused(HttpMethod.POST, "/people", person("Spy", "Red", ""));
+		assertRefused(HttpMethod.PUT, "/people/" + person, person("Spy", "Red", ", \"version\": 0"));
+		assertRefused(HttpMethod.DELETE, "/people/" + person, "");
+		assertRefused(HttpMethod.POST, "/secrets", "{\"text\": \"Mine\"}");
+		assertRefused(HttpMethod.PUT, "/secrets/" + secret, "{\"text\": \"Mine\"}");
+		assertRefused(HttpMethod.DELETE, "/secrets/" + secret, "");
+		assertRefused(HttpMethod.POST, "/facts", "{\"text\": \"Mine\", \"origin\": \"WRITTEN\"}");
+		assertRefused(HttpMethod.DELETE, "/facts/" + fact, "");
+
+		assertThat(body(get(gm, campaign))).isEqualTo(before);
+		assertThat(witness.heardOf(campaignId())).isFalse();
+	}
+
+	private void assertRefused(HttpMethod method, String path, String body) {
+		assertThat(send(stranger, method, campaign + path, body)).as(method + " " + path).hasStatus(HttpStatus.NOT_FOUND);
+	}
+
+	private CampaignId campaignId() {
+		return new CampaignId(UUID.fromString(campaign.substring(campaign.lastIndexOf('/') + 1)));
+	}
+
+	private static String person(String name, String clearance, String more) {
+		return PERSON.formatted(name, clearance, more);
+	}
+
+	private MvcTestResult get(String who, String path) {
+		return mvc.get().uri(path).with(user(who)).exchange();
+	}
+
+	private MvcTestResult send(String who, HttpMethod method, String path, String body) {
+		return mvc.method(method).uri(path).with(user(who)).with(csrf())
+				.contentType(MediaType.APPLICATION_JSON).content(body).exchange();
+	}
+
+	private <T> T read(MvcTestResult result, String path) {
+		return JsonPath.read(body(result), path);
+	}
+
+	private static String body(MvcTestResult result) {
+		try {
+			return result.getResponse().getContentAsString();
+		} catch (UnsupportedEncodingException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+}
