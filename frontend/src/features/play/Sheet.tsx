@@ -64,7 +64,12 @@ export const Sheet = ({ game, person }: { game: Game; person: Person }) => {
           <Facts facts={person.skills.map(({ name, level }) => ({ label: name, value: level }))} />
         </section>
       )}
-      {person.gear && <Facts facts={[{ label: 'Carries', value: person.gear }]} />}
+      {person.gear && (
+        <section className="mt-5">
+          <h4 className="font-bold text-mute">Carries</h4>
+          <p className="mt-2 whitespace-pre-line">{person.gear}</p>
+        </section>
+      )}
       {!game.checkedAgainstRulebook && <p className="mt-4 text-[15px] text-mute">These numbers were not checked against the rulebook. When in doubt, trust the book.</p>}
     </section>
   )
