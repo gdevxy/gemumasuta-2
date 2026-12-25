@@ -28,6 +28,7 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -56,13 +57,26 @@ public class ScriptService implements Scripts {
 	}
 
 	@Override
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void hold(GmId gm, SessionId id) {
+		if (!sessions.hold(gm, id)) {
+			throw noSession();
+		}
+	}
+
+	/**
+	 * Reserves the campaign before looking whether it still exists. If its removal was committed by then, nothing is
+	 * found. If not, {@link #removeAll} runs after this transaction and removes the new session too.
+	 */
+	@Override
 	public SessionView create(GmId gm, NewSession draft) {
+		sessions.reserve(draft.campaign());
 		var cast = cast(gm, draft.campaign());
-		var head = new SessionHead(draft.title(), draft.recap(), draft.opening(), draft.timeline());
+		var head = SessionHead.written(draft.title(), draft.recap(), draft.opening(), draft.timeline());
 		var session = Session.begin(gm, draft.campaign(), sessions.nextNumber(draft.campaign()), head);
 		var written = new ArrayList<Scene>();
 		for (var sceneDraft : draft.scenes() == null ? List.<NewScene>of() : draft.scenes()) {
-			var scene = Scene.begin(session, cast.check(textOf(sceneDraft)));
+			var scene = Scene.begin(session, cast.onlyKnown(textOf(sceneDraft)));
 			session = session.add(scene.id());
 			written.add(scene);
 		}
@@ -84,13 +98,14 @@ public class ScriptService implements Scripts {
 	}
 
 	public void removeAll(CampaignId campaign) {
+		sessions.reserve(campaign);
 		sessions.removeAll(campaign).forEach(id -> events.publishEvent(new SessionRemoved(id)));
 	}
 
 	public SceneView addScene(GmId gm, SessionId id, NewScene draft) {
 		var session = lock(gm, id);
 		var cast = cast(gm, session.campaign());
-		var scene = Scene.begin(session, cast.check(textOf(draft)));
+		var scene = Scene.begin(session, cast.onlyKnown(textOf(draft)));
 		sessions.update(session.add(scene.id()));
 		scenes.add(scene);
 		return ScriptViews.of(scene, cast);
@@ -99,7 +114,7 @@ public class ScriptService implements Scripts {
 	public SceneView rewriteScene(GmId gm, SessionId id, UUID sceneId, NewScene draft, long readVersion) {
 		var session = sessions.find(gm, id).orElseThrow(ScriptService::noSession);
 		var cast = cast(gm, session.campaign());
-		var scene = lockScene(session, sceneId).rewrite(cast.check(textOf(draft)), readVersion);
+		var scene = lockScene(session, sceneId).rewrite(cast.onlyKnown(textOf(draft)), readVersion);
 		scenes.update(scene);
 		return ScriptViews.of(scene, cast);
 	}
@@ -128,12 +143,12 @@ public class ScriptService implements Scripts {
 		if (draft == null) {
 			throw new InvalidInputException("One scene is empty.");
 		}
-		return new SceneText(draft.name(), draft.place(), draft.mood(), draft.readAloud(), draft.lookCloser(), draft.people(),
+		return SceneText.written(draft.name(), draft.place(), draft.mood(), draft.readAloud(), draft.lookCloser(), draft.people(),
 				draft.secrets(), draft.moments(), fightOf(draft.fight()));
 	}
 
 	private static Fight fightOf(FightView fight) {
-		return fight == null ? null : new Fight(fight.name(), fight.begin(), fight.plan(), fight.twist(), fight.endings(),
+		return fight == null ? null : Fight.written(fight.name(), fight.begin(), fight.plan(), fight.twist(), fight.endings(),
 				fight.map(), fight.foes(), fight.playerSpots());
 	}
 

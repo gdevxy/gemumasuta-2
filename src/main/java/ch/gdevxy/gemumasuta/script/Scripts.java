@@ -10,15 +10,21 @@ public interface Scripts {
 
 	SessionView view(GmId gm, SessionId session);
 
-	/** @return the session's scenes in the order given, whose ids and versions are assigned here */
+	/** Keeps the session from being removed until the transaction ends, for those who store something about it. */
+	void hold(GmId gm, SessionId session);
+
+	/**
+	 * @return the session's scenes in the order given, whose ids and versions are assigned here, without people and
+	 * secrets the campaign does not have
+	 */
 	SessionView create(GmId gm, NewSession session);
 
-	record NewSession(CampaignId campaign, String title, String recap, String opening, List<SessionView.Hour> timeline,
+	record NewSession(CampaignId campaign, String title, String recap, String opening, List<Hour> timeline,
 			List<NewScene> scenes) {
 	}
 
-	record NewScene(String name, String place, SessionView.Mood mood, List<String> readAloud,
-			List<SessionView.Detail> lookCloser, List<UUID> people, List<UUID> secrets, List<String> moments,
+	record NewScene(String name, String place, Mood mood, List<String> readAloud,
+			List<Detail> lookCloser, List<UUID> people, List<UUID> secrets, List<String> moments,
 			SessionView.FightView fight) {
 	}
 }

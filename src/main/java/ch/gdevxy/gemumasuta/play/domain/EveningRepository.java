@@ -5,12 +5,18 @@ import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /** "Lock" means that nobody else can change the evening until the transaction ends. */
 public interface EveningRepository {
 
 	Optional<Evening> find(GmId owner, SessionId session);
+
+	Optional<Evening> find(GmId owner, UUID id);
+
+	/** What players learned in any session of the campaign. */
+	Set<UUID> learned(GmId owner, CampaignId campaign);
 
 	Optional<Evening> lock(GmId owner, UUID id);
 

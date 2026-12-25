@@ -3,10 +3,10 @@ package ch.gdevxy.gemumasuta.assistant.domain.repair;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers;
-import ch.gdevxy.gemumasuta.script.SessionView.Ground;
-import ch.gdevxy.gemumasuta.script.SessionView.Piece;
-import ch.gdevxy.gemumasuta.script.SessionView.PieceKind;
-import ch.gdevxy.gemumasuta.script.SessionView.Spot;
+import ch.gdevxy.gemumasuta.script.Ground;
+import ch.gdevxy.gemumasuta.script.Piece;
+import ch.gdevxy.gemumasuta.script.PieceKind;
+import ch.gdevxy.gemumasuta.script.Spot;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 

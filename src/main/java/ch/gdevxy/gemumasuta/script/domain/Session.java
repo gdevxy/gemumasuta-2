@@ -5,8 +5,8 @@ import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.StaleVersionException;
 import ch.gdevxy.gemumasuta.world.CampaignId;
-import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -22,32 +22,31 @@ public record Session(SessionId id, GmId owner, CampaignId campaign, int number,
 
 	public Session {
 		sceneOrder = List.copyOf(sceneOrder);
-		if (sceneOrder.size() > MOST_SCENES) {
-			throw new InvalidInputException("A session has at most %d scenes.".formatted(MOST_SCENES));
-		}
 	}
 
 	public static Session begin(GmId owner, CampaignId campaign, int number, SessionHead head) {
 		return new Session(SessionId.random(), owner, campaign, number, head, List.of(), 1);
 	}
 
-	public Session rewrite(SessionHead newHead, List<UUID> newOrder, long readVersion) {
-		if (readVersion != version || !sameScenes(newOrder)) {
+	/** @param wishedOrder may name scenes that are gone and forget new ones, which then go last */
+	public Session rewrite(SessionHead newHead, List<UUID> wishedOrder, long readVersion) {
+		if (readVersion != version) {
 			throw new StaleVersionException("The session");
 		}
+		var wished = wishedOrder == null ? Stream.<UUID>empty() : wishedOrder.stream().filter(Objects::nonNull).filter(sceneOrder::contains);
+		var newOrder = Stream.concat(wished, sceneOrder.stream()).distinct().toList();
 		return new Session(id, owner, campaign, number, newHead, newOrder, version + 1);
 	}
 
 	public Session add(UUID scene) {
+		if (sceneOrder.size() >= MOST_SCENES) {
+			throw new InvalidInputException("A session has at most %d scenes.".formatted(MOST_SCENES));
+		}
 		return withOrder(Stream.concat(sceneOrder.stream(), Stream.of(scene)).toList());
 	}
 
 	public Session remove(UUID scene) {
 		return withOrder(sceneOrder.stream().filter(other -> !other.equals(scene)).toList());
-	}
-
-	private boolean sameScenes(List<UUID> newOrder) {
-		return newOrder != null && newOrder.size() == sceneOrder.size() && new HashSet<>(newOrder).equals(new HashSet<>(sceneOrder));
 	}
 
 	private Session withOrder(List<UUID> newOrder) {

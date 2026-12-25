@@ -109,7 +109,7 @@ class EveningController {
 			if (cue == null) {
 				throw new InvalidInputException("There is nothing to say yet.");
 			}
-			return new Improvisation(cue.prompt(), cue.read(), cue.lines(), cue.note());
+			return Improvisation.written(cue.prompt(), cue.read(), cue.lines(), cue.note());
 		}
 	}
 

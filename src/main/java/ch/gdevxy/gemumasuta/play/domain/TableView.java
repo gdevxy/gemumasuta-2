@@ -1,7 +1,7 @@
 package ch.gdevxy.gemumasuta.play.domain;
 
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
-import ch.gdevxy.gemumasuta.script.SessionView.BattleMap;
+import ch.gdevxy.gemumasuta.script.BattleMap;
 import java.util.List;
 import java.util.UUID;
 

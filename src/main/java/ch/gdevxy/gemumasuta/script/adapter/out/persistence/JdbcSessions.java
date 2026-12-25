@@ -1,9 +1,7 @@
 package ch.gdevxy.gemumasuta.script.adapter.out.persistence;
 
 import ch.gdevxy.gemumasuta.script.SessionId;
-import ch.gdevxy.gemumasuta.script.SessionView.Hour;
 import ch.gdevxy.gemumasuta.script.domain.Session;
-import ch.gdevxy.gemumasuta.script.domain.SessionHead;
 import ch.gdevxy.gemumasuta.script.domain.Sessions;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.persistence.JsonColumns;
@@ -44,9 +42,20 @@ class JdbcSessions implements Sessions {
 	}
 
 	@Override
-	public int nextNumber(CampaignId campaign) {
+	public boolean hold(GmId owner, SessionId id) {
+		return jdbc.sql("SELECT id FROM script.session WHERE id = :id AND owner_id = :owner FOR KEY SHARE")
+				.param("id", id.value()).param("owner", owner.value())
+				.query(UUID.class).optional().isPresent();
+	}
+
+	@Override
+	public void reserve(CampaignId campaign) {
 		jdbc.sql("SELECT pg_advisory_xact_lock(hashtextextended(:campaign, 0))").param("campaign", "script.session " + campaign.value())
 				.query((row, index) -> true).single();
+	}
+
+	@Override
+	public int nextNumber(CampaignId campaign) {
 		return jdbc.sql("SELECT coalesce(max(number), 0) + 1 FROM script.session WHERE campaign_id = :campaign")
 				.param("campaign", campaign.value())
 				.query(Integer.class).single();
@@ -92,14 +101,6 @@ class JdbcSessions implements Sessions {
 		var stored = json.read(row, "content", StoredSession.class);
 		return new Session(new SessionId(row.getObject("id", UUID.class)), new GmId(row.getObject("owner_id", UUID.class)),
 				new CampaignId(row.getObject("campaign_id", UUID.class)), row.getInt("number"),
-				new SessionHead(stored.title(), stored.recap(), stored.opening(), stored.timeline()), stored.sceneOrder(), row.getLong("version"));
-	}
-
-	private record StoredSession(String title, String recap, String opening, List<Hour> timeline, List<UUID> sceneOrder) {
-
-		static StoredSession of(Session session) {
-			var head = session.head();
-			return new StoredSession(head.title(), head.recap(), head.opening(), head.timeline(), session.sceneOrder());
-		}
+				stored.toHead(), stored.order(), row.getLong("version"));
 	}
 }

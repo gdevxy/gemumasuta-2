@@ -1,7 +1,7 @@
 package ch.gdevxy.gemumasuta.assistant.domain;
 
+import ch.gdevxy.gemumasuta.script.Hour;
 import ch.gdevxy.gemumasuta.script.Scripts.NewScene;
-import ch.gdevxy.gemumasuta.script.SessionView.Hour;
 import ch.gdevxy.gemumasuta.world.WorldView.Attack;
 import ch.gdevxy.gemumasuta.world.WorldView.Line;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;

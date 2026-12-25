@@ -1,7 +1,10 @@
 package ch.gdevxy.gemumasuta.script;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
@@ -16,6 +19,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import ch.gdevxy.gemumasuta.TestDatabase;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.script.application.ScriptService;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import ch.gdevxy.gemumasuta.world.CampaignId;
@@ -29,7 +33,10 @@ import com.jayway.jsonpath.JsonPath;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,6 +46,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.modulith.test.ApplicationModuleTest;
 import org.springframework.modulith.test.Scenario;
 import org.springframework.test.context.ActiveProfiles;
@@ -46,6 +54,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @ApplicationModuleTest(extraIncludes = "shared")
 @AutoConfigureMockMvc
@@ -64,6 +73,13 @@ class ScriptModuleTest {
 	MockMvc mvc;
 	@Autowired
 	Scripts scripts;
+
+	@Autowired
+	ScriptService service;
+	@Autowired
+	TransactionTemplate transaction;
+	@Autowired
+	JdbcClient jdbc;
 
 	private final GmId gm = new GmId(UUID.randomUUID());
 	private final GmId stranger = new GmId(UUID.randomUUID());
@@ -141,11 +157,15 @@ class ScriptModuleTest {
 	}
 
 	@Test
-	void an_order_that_forgets_a_scene_is_refused() throws Exception {
-		var session = session("Friday", "The booth", "The dock");
-		var forgetful = "\"%s\"".formatted(session.scenes().getFirst().id());
+	void an_order_only_needs_to_name_the_scenes_it_knows() throws Exception {
+		var session = session("Friday", "The booth", "The dock", "The bar");
+		var bar = session.scenes().getLast().id();
 
-		send(gm, put("/api/sessions/{id}", session.id().value()), HEAD.formatted("Friday", forgetful, 1)).andExpect(status().isConflict());
+		send(gm, put("/api/sessions/{id}", session.id().value()), HEAD.formatted("Friday", "\"%s\", \"%s\", \"%s\"".formatted(UUID.randomUUID(), bar, bar), 1))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.scenes[*].name", contains("The bar", "The booth", "The dock")));
+		send(gm, put("/api/sessions/{id}", session.id().value()), HEAD.formatted("Friday", "", 2).replace("\"sceneOrder\": []", "\"sceneOrder\": null"))
+				.andExpect(jsonPath("$.scenes[*].name", contains("The bar", "The booth", "The dock")));
 	}
 
 	@Test
@@ -178,9 +198,9 @@ class ScriptModuleTest {
 	void a_broken_rule_is_explained() throws Exception {
 		var session = session("Friday");
 
-		send(gm, post("/api/sessions/{id}/scenes", session.id().value()), scene("The booth").replace(ann.toString(), UUID.randomUUID().toString()))
+		send(gm, post("/api/sessions/{id}/scenes", session.id().value()), scene(" "))
 				.andExpect(status().isUnprocessableContent())
-				.andExpect(jsonPath("$.detail").value("Someone in this scene does not belong to the campaign."));
+				.andExpect(jsonPath("$.detail").value("The name of the scene is missing."));
 	}
 
 	@Test
@@ -193,6 +213,23 @@ class ScriptModuleTest {
 		assertThat(scene.people()).containsExactly(ann);
 		assertThat(scene.secrets()).isEmpty();
 		assertThat(scene.fight().foes()).isEmpty();
+	}
+
+	@Test
+	void a_scene_is_saved_without_people_and_secrets_that_are_gone() throws Exception {
+		var session = session("Friday", "The booth");
+		campaignHas(List.of(), List.of());
+
+		send(gm, put("/api/sessions/{id}/scenes/{scene}", session.id().value(), session.scenes().getFirst().id()), versioned(scene("The bar"), 1))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.name").value("The bar"))
+				.andExpect(jsonPath("$.people", hasSize(0)))
+				.andExpect(jsonPath("$.secrets", hasSize(0)))
+				.andExpect(jsonPath("$.fight.foes", hasSize(0)));
+		send(gm, post("/api/sessions/{id}/scenes", session.id().value()), scene("The dock")).andExpect(status().isOk());
+
+		campaignHas(List.of(ann, bob), List.of(secret));
+		assertThat(scripts.view(gm, session.id()).scenes()).allMatch(scene -> scene.people().isEmpty() && scene.secrets().isEmpty());
 	}
 
 	@Test
@@ -249,14 +286,77 @@ class ScriptModuleTest {
 		send(gm, get("/api/sessions/{id}", session.value())).andExpect(status().isNotFound());
 	}
 
+	@Test
+	void a_session_written_while_its_campaign_is_removed_goes_with_it() throws Exception {
+		try (var other = Executors.newVirtualThreadPerTaskExecutor()) {
+			var removal = new AtomicReference<Future<?>>();
+			var written = transaction.execute(_ -> {
+				var session = session("Friday");
+				removal.set(other.submit(() -> service.removeAll(campaign)));
+				untilSomeoneWaitsForALock();
+				return session;
+			});
+
+			removal.get().get();
+
+			assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> scripts.view(gm, written.id()));
+		}
+	}
+
+	@Test
+	void a_session_cannot_be_written_once_its_campaign_is_removed() throws Exception {
+		try (var other = Executors.newVirtualThreadPerTaskExecutor()) {
+			var writing = new AtomicReference<Future<SessionView>>();
+			transaction.executeWithoutResult(_ -> {
+				service.removeAll(campaign);
+				writing.set(other.submit(() -> session("Friday")));
+				untilSomeoneWaitsForALock();
+				doThrow(new NotFoundException("Campaign")).when(worlds).view(gm, campaign);
+			});
+
+			assertThatExceptionOfType(ExecutionException.class).isThrownBy(() -> writing.get().get())
+					.withCauseInstanceOf(NotFoundException.class);
+		}
+	}
+
+	@Test
+	void a_session_that_is_held_is_removed_only_afterwards() throws Exception {
+		var session = session("Friday").id();
+		try (var other = Executors.newVirtualThreadPerTaskExecutor()) {
+			var removal = new AtomicReference<Future<?>>();
+			transaction.executeWithoutResult(_ -> {
+				scripts.hold(gm, session);
+				removal.set(other.submit(() -> service.remove(gm, session)));
+				untilSomeoneWaitsForALock();
+				assertThat(scripts.view(gm, session)).isNotNull();
+			});
+			removal.get().get();
+		}
+
+		assertThatExceptionOfType(NotFoundException.class)
+				.isThrownBy(() -> transaction.executeWithoutResult(_ -> scripts.hold(gm, session)));
+	}
+
+	@Test
+	void another_game_master_cannot_hold_a_session() {
+		var session = session("Friday").id();
+
+		assertThatExceptionOfType(NotFoundException.class)
+				.isThrownBy(() -> transaction.executeWithoutResult(_ -> scripts.hold(stranger, session)));
+	}
+
+	private void untilSomeoneWaitsForALock() {
+		await().until(() -> jdbc.sql("SELECT count(*) FROM pg_locks WHERE NOT granted").query(Integer.class).single() > 0);
+	}
+
 	private SessionView session(String title, String... sceneNames) {
 		return scripts.create(gm, new Scripts.NewSession(campaign, title, "", "", List.of(), Stream.of(sceneNames).map(this::draft).toList()));
 	}
 
 	private Scripts.NewScene draft(String name) {
-		var map = new SessionView.BattleMap(10, 8, SessionView.Ground.TILE, List.of());
-		var fight = new SessionView.FightView("Ambush", "", "", "", List.of(), map, List.of(new SessionView.Foe(bob, "Bob", 1, 1)), List.of());
-		return new Scripts.NewScene(name, "", SessionView.Mood.STREET, List.of("Rain."), List.of(), List.of(ann, bob), List.of(secret), List.of(), fight);
+		var map = new BattleMap(10, 8, Ground.TILE, List.of());
+		var fight = new SessionView.FightView("Ambush", "", "", "", List.of(), map, List.of(new Foe(bob, "Bob", 1, 1)), List.of());
+		return new Scripts.NewScene(name, "", Mood.STREET, List.of("Rain."), List.of(), List.of(ann, bob), List.of(secret), List.of(), fight);
 	}
 
 	private String scene(String name) {

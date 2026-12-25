@@ -1,7 +1,7 @@
 package ch.gdevxy.gemumasuta.script.domain;
 
-import ch.gdevxy.gemumasuta.script.SessionView.Detail;
-import ch.gdevxy.gemumasuta.script.SessionView.Mood;
+import ch.gdevxy.gemumasuta.script.Detail;
+import ch.gdevxy.gemumasuta.script.Mood;
 import java.util.List;
 import java.util.UUID;
 
@@ -14,20 +14,22 @@ public record SceneText(String name, String place, Mood mood, List<String> readA
 	private static final int MOST_REFERENCES = 100;
 	private static final int MOST_MOMENTS = 60;
 
-	public SceneText {
-		name = Written.requiredLine("The name of the scene", name);
-		place = Written.line("The place", place);
-		mood = Written.chosen("The mood of the scene", mood);
-		readAloud = Written.list("Paragraphs to read aloud", readAloud, MOST_PARAGRAPHS).stream()
-				.map(paragraph -> Written.text("A paragraph to read aloud", paragraph))
-				.toList();
-		lookCloser = Written.list("Things to notice", lookCloser, MOST_DETAILS).stream()
-				.map(detail -> new Detail(Written.line("A thing to notice", detail.what()), Written.text("What they notice", detail.text())))
-				.toList();
-		people = Written.list("People in the scene", people, MOST_REFERENCES).stream().distinct().toList();
-		secrets = Written.list("Secrets of the scene", secrets, MOST_REFERENCES).stream().distinct().toList();
-		moments = Written.list("Moments", moments, MOST_MOMENTS).stream()
-				.map(moment -> Written.text("A moment", moment))
-				.toList();
+	/** Checks what the game master wrote. What was stored before is not checked again. */
+	public static SceneText written(String name, String place, Mood mood, List<String> readAloud, List<Detail> lookCloser,
+			List<UUID> people, List<UUID> secrets, List<String> moments, Fight fight) {
+		return new SceneText(Written.requiredLine("The name of the scene", name), Written.line("The place", place),
+				Written.chosen("The mood of the scene", mood),
+				Written.list("Paragraphs to read aloud", readAloud, MOST_PARAGRAPHS).stream()
+						.map(paragraph -> Written.text("A paragraph to read aloud", paragraph))
+						.toList(),
+				Written.list("Things to notice", lookCloser, MOST_DETAILS).stream()
+						.map(detail -> new Detail(Written.line("A thing to notice", detail.what()), Written.text("What they notice", detail.text())))
+						.toList(),
+				Written.list("People in the scene", people, MOST_REFERENCES).stream().distinct().toList(),
+				Written.list("Secrets of the scene", secrets, MOST_REFERENCES).stream().distinct().toList(),
+				Written.list("Moments", moments, MOST_MOMENTS).stream()
+						.map(moment -> Written.text("A moment", moment))
+						.toList(),
+				fight);
 	}
 }

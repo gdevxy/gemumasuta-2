@@ -10,31 +10,39 @@ import java.util.stream.Stream;
 /**
  * Words for something nobody prepared.
  *
- * @param prompt what the players did
+ * @param prompt what the players did, empty for a moment they had no part in
  * @param note what becomes true in the campaign if the game master keeps this
  */
 public record Improvisation(String prompt, String read, List<Spoken> lines, String note) {
 
 	private static final int MOST_LINES = 30;
 
-	public Improvisation {
-		prompt = Typed.text("What happened", prompt, 1_000);
-		read = Typed.text("The text to read", read, 10_000);
-		note = Typed.text("The note", note, 1_000);
-		lines = lines == null ? List.of() : lines;
+	/** Checks what the game master wrote. What was stored before is not checked again. */
+	public static Improvisation written(String prompt, String read, List<Spoken> lines, String note) {
+		var words = new Improvisation(Typed.text("What happened", prompt, 1_000), Typed.text("The text to read", read, 10_000),
+				written(lines), Typed.text("The note", note, 1_000));
+		if (words.read.isEmpty() && words.lines.isEmpty() && words.note.isEmpty()) {
+			throw new InvalidInputException("There is nothing to say yet.");
+		}
+		return words;
+	}
+
+	private static List<Spoken> written(List<Spoken> lines) {
+		if (lines == null) {
+			return List.of();
+		}
 		if (lines.size() > MOST_LINES || lines.stream().anyMatch(Objects::isNull)) {
 			throw new InvalidInputException("At most %d complete lines are possible.".formatted(MOST_LINES));
 		}
-		lines = lines.stream()
+		return lines.stream()
 				.map(line -> new Spoken(Typed.text("The speaker", line.who(), 300), Typed.text("A line", line.say(), 3_000), Typed.text("How to say it", line.how(), 1_000)))
 				.toList();
-		if (read.isEmpty() && lines.isEmpty() && note.isEmpty()) {
-			throw new InvalidInputException("There is nothing to say yet.");
-		}
 	}
 
+	/** Without a prompt nobody did anything: it was a moment, told in its own words. */
 	String asItHappened() {
-		return Stream.of(prompt, note.isEmpty() ? read : note)
+		var happened = note.isEmpty() || (prompt.isEmpty() && !read.isEmpty()) ? read : note;
+		return Stream.of(prompt, happened)
 				.filter(part -> !part.isEmpty())
 				.map(Typed::sentence)
 				.collect(Collectors.joining(" "));

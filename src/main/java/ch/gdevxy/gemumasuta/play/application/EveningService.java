@@ -7,16 +7,20 @@ import ch.gdevxy.gemumasuta.play.domain.Evening;
 import ch.gdevxy.gemumasuta.play.domain.EveningRepository;
 import ch.gdevxy.gemumasuta.play.domain.Improvisation;
 import ch.gdevxy.gemumasuta.play.domain.Story;
+import ch.gdevxy.gemumasuta.script.Scripts;
 import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.WorldView.Origin;
+import ch.gdevxy.gemumasuta.world.WorldView.SecretView;
 import ch.gdevxy.gemumasuta.world.Worlds;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,21 +32,32 @@ public class EveningService implements Evenings {
 
 	private final Stories stories;
 	private final Worlds worlds;
+	private final Scripts scripts;
 	private final EveningRepository evenings;
 	private final BattleRepository battles;
 	private final TableAnnouncer tables;
+	private final EveningViews views;
 
 	@Override
 	@Transactional(readOnly = true)
 	public Optional<EveningView> of(GmId gm, SessionId session) {
 		var story = stories.of(gm, session);
-		return evenings.find(gm, session).map(evening -> EveningViews.of(evening, story));
+		return evenings.find(gm, session).map(evening -> views.of(evening, story));
 	}
 
+	@Override
+	@Transactional(readOnly = true)
+	public Set<UUID> learned(GmId gm, CampaignId campaign) {
+		var secrets = worlds.view(gm, campaign).secrets().stream().map(SecretView::id).collect(Collectors.toSet());
+		return evenings.learned(gm, campaign).stream().filter(secrets::contains).collect(Collectors.toUnmodifiableSet());
+	}
+
+	/** A session that is held cannot be removed before the evening is there to be removed with it. */
 	public EveningView start(GmId gm, SessionId session) {
+		scripts.hold(gm, session);
 		var story = stories.of(gm, session);
 		evenings.addIfFirst(Evening.begin(gm, story.session().campaignId(), session));
-		return evenings.find(gm, session).map(evening -> EveningViews.of(evening, story)).orElseThrow(EveningService::noEvening);
+		return evenings.find(gm, session).map(evening -> views.of(evening, story)).orElseThrow(EveningService::noEvening);
 	}
 
 	public void discard(GmId gm, SessionId session) {
@@ -71,11 +86,16 @@ public class EveningService implements Evenings {
 	}
 
 	public EveningView learn(GmId gm, UUID id, UUID secret) {
-		return change(gm, id, (evening, story) -> evening.learn(secret, story));
+		return change(gm, id, (evening, story) -> evening.learn(secret, story, evenings.learned(gm, evening.campaign())));
 	}
 
+	/** Takes the secret back in every session of the campaign. */
 	public EveningView unlearn(GmId gm, UUID id, UUID secret) {
-		return change(gm, id, (evening, _) -> evening.unlearn(secret));
+		var campaign = evenings.find(gm, id).orElseThrow(EveningService::noEvening).campaign();
+		var all = evenings.lockAll(campaign);
+		all.stream().filter(evening -> evening.unlearn(secret)).forEach(evenings::update);
+		var evening = all.stream().filter(other -> other.id().equals(id)).findFirst().orElseThrow(EveningService::noEvening);
+		return views.of(evening, stories.of(gm, evening.session()));
 	}
 
 	public EveningView improvise(GmId gm, UUID id, UUID scene, Improvisation words) {
@@ -100,7 +120,7 @@ public class EveningService implements Evenings {
 		var story = stories.of(gm, evening.session());
 		command.accept(evening, story);
 		evenings.update(evening);
-		return EveningViews.of(evening, story);
+		return views.of(evening, story);
 	}
 
 	private void removeAll(List<Evening> removed) {
