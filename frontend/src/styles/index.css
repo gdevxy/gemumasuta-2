@@ -150,7 +150,7 @@
   ::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 1ms !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }
@@ -204,7 +204,7 @@
     }
   }
   .story-bar {
-    background: rgb(6 15 14 / 0.86);
+    background: var(--sheet);
   }
   .story-tab.active::after {
     content: '';

@@ -31,7 +31,7 @@ export function Dialog({ open, onClose, title, children, actions }: OverlayProps
   )
 }
 
-/** Something to look at or work on beside the page. `cover` fills the top edge to edge and then carries the title itself. */
+/** Something to look at or work on beside the page. `cover` fills the top edge to edge. The title stays in sight, beside the button that closes it. */
 export function Drawer({ open, onClose, title, children, cover }: OverlayProps & { cover?: ReactNode }) {
   return (
     <Radix.Root open={open} onOpenChange={(next) => !next && onClose()}>
@@ -45,10 +45,8 @@ export function Drawer({ open, onClose, title, children, cover }: OverlayProps &
             <IconButton icon="close" label="Close" className="fixed top-3.5 right-4 z-10 bg-sheet! text-ink!" />
           </Radix.Close>
           {cover}
-          <div className="px-5 pt-5 pb-12 sm:px-7">
-            <Radix.Title className={cover ? 'sr-only' : 'mb-4 pr-14 font-display text-title'}>{title}</Radix.Title>
-            {children}
-          </div>
+          <Radix.Title className="sticky top-0 z-1 flex min-h-18 items-center bg-sheet py-2 pr-18 pl-5 font-display text-title sm:pl-7">{title}</Radix.Title>
+          <div className="px-5 pt-1 pb-12 sm:px-7">{children}</div>
         </Radix.Content>
       </Radix.Portal>
     </Radix.Root>

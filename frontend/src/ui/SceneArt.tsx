@@ -26,6 +26,6 @@ export interface SceneArtProps {
 export function SceneArt({ mood, pictureId, seed = '', className }: SceneArtProps) {
   const game = useGameFace()
   const fill = classes('absolute inset-0 size-full object-cover', className)
-  if (!pictureId && game === 'paranoia-perfect') return <Poster mood={mood} className={fill} />
+  if (!pictureId && game === 'paranoia-perfect') return <Poster mood={mood} seed={seed} className={fill} />
   return <img src={pictureId ? pictureUrl(pictureId) : `/scenes/${pick(PHOTOS[mood], seed)}.webp`} alt="" className={fill} />
 }

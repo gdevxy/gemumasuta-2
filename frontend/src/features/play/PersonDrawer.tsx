@@ -57,10 +57,7 @@ const Ask = ({ person, replies, onKeep }: { person: Person; replies: Replies; on
 const Cover = ({ person }: { person: Person }) => (
   <div className="relative">
     <Portrait person={person} className="h-[clamp(220px,40dvh,380px)] w-full" />
-    <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-sheet via-sheet/85 to-transparent px-5 pt-20 sm:px-7">
-      <p aria-hidden="true" className="font-display text-[clamp(36px,8vw,56px)] in-data-[game=paranoia-perfect]:text-[clamp(28px,6vw,42px)]">{person.name}</p>
-      <p>{person.role}</p>
-    </div>
+    <div className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-sheet to-transparent" />
   </div>
 )
 
@@ -75,6 +72,7 @@ const Contents = ({ person: known, campaignId, game, replies }: Omit<Props, 'onC
   }
   return (
     <>
+      {person.role && <p className="mb-3 text-mute">{person.role}</p>}
       {person.look && <p className="text-read">{person.look}</p>}
       {person.voice && <p className="mt-2 text-known">{person.voice}</p>}
       {person.hello && <p className="mt-4 font-display text-quote">"{person.hello}"</p>}
