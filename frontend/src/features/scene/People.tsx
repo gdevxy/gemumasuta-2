@@ -3,8 +3,7 @@ import { Link } from 'react-router'
 import type { Id } from '@/api/contract'
 import { useStory } from '@/app/story'
 import { useRemoval } from '@/editing'
-import { Button, Drawer, IconButton, Portrait } from '@/ui'
-import { CheckRow } from './CheckRow'
+import { Button, CheckRow, Drawer, IconButton, Portrait } from '@/ui'
 
 export function People({ chosen, onChange }: { chosen: Id[]; onChange: (people: Id[]) => void }) {
   const { world } = useStory()

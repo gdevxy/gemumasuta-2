@@ -100,7 +100,7 @@ function Frame({ game = 'shadowrun-6e', quiet = false, onStartOver, children }: 
             </Button>
           )}
         </header>
-        <div className="relative isolate flex flex-1 flex-col">
+        <div className="relative isolate flex flex-1 flex-col md:[--billboard:300px] lg:[--billboard:min(62vh,560px)]">
           <Backdrop mood={game === 'paranoia-perfect' ? 'INTERIOR' : 'INDUSTRIAL'} tone={quiet ? 'quiet' : 'scene'} />
           {children}
         </div>

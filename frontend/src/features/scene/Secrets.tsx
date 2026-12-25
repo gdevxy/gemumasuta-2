@@ -1,8 +1,7 @@
 import type { Id } from '@/api/contract'
 import { useCurrentSession, useStory } from '@/app/story'
 import { useRemoval } from '@/editing'
-import { classes } from '@/ui'
-import { CheckRow } from './CheckRow'
+import { CheckRow, classes } from '@/ui'
 
 function chanceNote(here: boolean, elsewhere: number) {
   if (here && elsewhere === 0) return { text: 'This is the only chance', risky: true }

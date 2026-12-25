@@ -100,10 +100,9 @@ const POSTERS: Record<Mood, ReactNode> = {
       <Cog x={1290} y={300} r={250} fill={INK} hole="#ffc21f" />
       <Cog x={960} y={560} r={150} fill={RED} hole="#ffc21f" />
       <Cog x={1480} y={690} r={170} fill={WHITE} hole="#ffc21f" />
-      <path d="M0 780H620Q700 780 700 700V640" fill="none" stroke={INK} strokeWidth="96" />
-      <path d="M0 780H620Q700 780 700 700V640" fill="none" stroke={GREEN} strokeWidth="64" />
-      <rect x="640" y="600" width="120" height="44" rx="14" fill={INK} />
-      <rect x="250" y="724" width="44" height="112" rx="14" fill={INK} />
+      <path d="M900 900V790" fill="none" stroke={INK} strokeWidth="96" />
+      <path d="M900 900V790" fill="none" stroke={GREEN} strokeWidth="64" />
+      <rect x="840" y="750" width="120" height="44" rx="14" fill={INK} />
       <Computer x={1290} y={300} size={150} iris={ORANGE} />
       <Rect x={0} y={860} w={1600} h={40} fill={INK} />
     </>

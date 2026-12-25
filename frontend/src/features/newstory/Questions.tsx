@@ -27,7 +27,7 @@ export function Questions({
   }
 
   return (
-    <main className="below-art gutter grid flex-1 content-start items-center gap-x-[5vw] gap-y-9 py-10 md:content-center lg:grid-cols-[minmax(0,1.25fr)_minmax(0,.9fr)]">
+    <main className="below-art gutter grid flex-1 content-start items-center gap-x-[5vw] gap-y-9 pb-10 lg:content-center lg:grid-cols-[minmax(0,1.25fr)_minmax(0,.9fr)]">
       {startedAt !== null ? (
         <section>
           <h1 className="mb-7 font-display text-question">Your story is being written</h1>

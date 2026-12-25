@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Icon } from '@/ui'
+import { Icon } from './Icon'
 
 export function CheckRow({ checked, onChange, children }: { checked: boolean; onChange: (checked: boolean) => void; children: ReactNode }) {
   return (
