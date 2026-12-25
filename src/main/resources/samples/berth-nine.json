@@ -1,0 +1,1063 @@
+{
+  "key": "berth-nine",
+  "game": "shadowrun-6e",
+  "line": "One night, one freezer truck, and a client who won't say what is in it.",
+  "campaign": {
+    "title": "The Harmon Files",
+    "premise": "Ines Marrow hires the runners to steal a truck of tuna. There is no tuna. There is her father, Elias Koh, frozen in a cold store for years. He knew that Harmon Tower would fall, and four hundred and six people died. The driver has sold the route, so someone else is waiting on the coast road.",
+    "tone": "Rain, tired people and quiet voices. Nobody is entirely wrong, and the jokes land just after the truth.",
+    "players": [
+      "Vesper",
+      "Latch",
+      "Psalm",
+      "Old Nine"
+    ],
+    "people": [
+      {
+        "id": "ines",
+        "name": "Ines Marrow",
+        "role": "The client",
+        "group": false,
+        "wants": "Her father home before morning",
+        "fears": "That he won't know her",
+        "look": "Early thirties, a good coat worn three winters too long, a full glass in front of her.",
+        "voice": "Precise and quiet. When she is tired she stops choosing her words.",
+        "hello": "You came. Good. Please sit where I can see the door.",
+        "ask": [
+          {
+            "topic": "The cargo",
+            "say": "Bluefin tuna. Real, and older than anyone at this table. My buyer is particular about the temperature, so please don't open it. Not even to look.",
+            "how": "She says \"tuna\" the way you'd say the name of a street you don't live on."
+          },
+          {
+            "topic": "The money",
+            "say": "Half now. Half when it's warm and brea... when it's delivered. Delivered. I'm sorry. It has been a long day.",
+            "how": "She heard herself. Let the silence sit."
+          },
+          {
+            "topic": "Why tonight",
+            "say": "Because at four o'clock it goes somewhere I can't follow. I've been late for this once already.",
+            "how": "Look down at the glass, not at the players."
+          },
+          {
+            "topic": "Who else knows",
+            "say": "The driver. He's cheerful. I don't trust cheerful, but he was the only one who said yes.",
+            "how": ""
+          }
+        ],
+        "push": [
+          {
+            "topic": "They're kind to her",
+            "say": "His name is Elias. He's my father. They told me he was dead, and I believed them for eleven years. I would like to stop being polite about it now.",
+            "how": "This is the real Ines. Slow down."
+          },
+          {
+            "topic": "They threaten her",
+            "say": "Then shoot me, and go and explain to an empty booth who was going to pay you.",
+            "how": "No anger. She is too tired for it."
+          }
+        ],
+        "never": "That she is afraid he deserved it.",
+        "sheet": {
+          "metatype": "Human",
+          "body": "2",
+          "agility": "3",
+          "reaction": "3",
+          "strength": "2",
+          "willpower": "5",
+          "logic": "5",
+          "intuition": "4",
+          "charisma": "5",
+          "armor": "0"
+        },
+        "attacks": [],
+        "gear": "Commlink, credstick, a child's drawing of a tower"
+      },
+      {
+        "id": "tolliver",
+        "name": "Tolliver Okafor",
+        "role": "Night foreman",
+        "group": false,
+        "wants": "Eleven quiet shifts, then his pension",
+        "fears": "Being the one who knew and said nothing",
+        "look": "An ork the size of a door, reading glasses on a cord, a flask of soup under one arm.",
+        "voice": "Slow and courteous. Talks about boilers when he's nervous.",
+        "hello": "Evening. You're not on my sheet, so I'm going to need you to be a mistake.",
+        "ask": [
+          {
+            "topic": "Row Fourteen",
+            "say": "Nobody goes in Fourteen. Compressor trouble. You know compressors? Lovely machines. Very loud. You could hide anything behind a noise like that.",
+            "how": "He hears what he just said, and starts polishing his glasses."
+          },
+          {
+            "topic": "His job",
+            "say": "Eleven shifts. Then I've got a sister in Spokane with a garden. I've never grown anything. I'm told you mostly wait.",
+            "how": "Warm. This is who he is."
+          },
+          {
+            "topic": "The truck",
+            "say": "Four o'clock, bay two. It's been fuelled since midnight. Nobody fuels a fish truck since midnight.",
+            "how": ""
+          }
+        ],
+        "push": [
+          {
+            "topic": "They ask him to help",
+            "say": "I've been writing it down. Every Sunday, every delivery, the power readings. It's in my locker. I kept thinking someone would come and ask. And here you are, and I wish you hadn't.",
+            "how": "Give them the key with this line, if they've been decent to him."
+          },
+          {
+            "topic": "They hurt him",
+            "say": "All right. All right. I'm down. I'm staying down. Just... mind the third step. It's wet.",
+            "how": "He warns them even now. Let it sting."
+          }
+        ],
+        "never": "That he once put his hand on the door of Row Fourteen and heard something knock back.",
+        "sheet": {
+          "metatype": "Ork",
+          "body": "7",
+          "agility": "3",
+          "reaction": "3",
+          "strength": "6",
+          "willpower": "4",
+          "logic": "2",
+          "intuition": "3",
+          "charisma": "3",
+          "armor": "2"
+        },
+        "attacks": [
+          {
+            "name": "Stun baton",
+            "effect": "6 dice, 5S"
+          }
+        ],
+        "gear": "Stun baton, a radio he hates, a locker key"
+      },
+      {
+        "id": "venn",
+        "name": "Dr. Venn",
+        "role": "Company physician",
+        "group": false,
+        "wants": "Someone to ask her what she does here",
+        "fears": "Having to answer",
+        "look": "An elf in a spotless coat, pale hair to her waist, coffee gone cold in her hand.",
+        "voice": "Clinical. Corrects small mistakes to avoid large ones.",
+        "hello": "If you open that, he dies. If you ask me, he might not.",
+        "ask": [
+          {
+            "topic": "Who is in there",
+            "say": "The patient is male, sixty-one, and stable. He signed a consent form. I have read it a great many times. It is not a very good signature.",
+            "how": "She knows it was forged."
+          },
+          {
+            "topic": "How to wake him",
+            "say": "Forty minutes. Thirty, if you'd like him to forget his own name. The pod has a battery. The battery has an opinion about how long you've got.",
+            "how": "This is a real offer of help."
+          },
+          {
+            "topic": "Why she stayed",
+            "say": "The first year, I thought he was ill. The second year, I thought I'd be able to leave. After that I stopped having thoughts on Sundays.",
+            "how": ""
+          }
+        ],
+        "push": [
+          {
+            "topic": "They ask her to come along",
+            "say": "Nobody has asked me to go anywhere in nine years. Give me one minute. No. Don't give me a minute. I'll use it.",
+            "how": "She takes her bag and leaves the coffee."
+          },
+          {
+            "topic": "They blame her",
+            "say": "Yes. That's correct. Shall we do this now, or while he still has a pulse?",
+            "how": ""
+          }
+        ],
+        "never": "That he has been awake twice, and both times asked for his daughter.",
+        "sheet": {
+          "metatype": "Elf",
+          "body": "2",
+          "agility": "4",
+          "reaction": "3",
+          "strength": "2",
+          "willpower": "5",
+          "logic": "6",
+          "intuition": "4",
+          "charisma": "5",
+          "armor": "0"
+        },
+        "attacks": [],
+        "gear": "Medkit, a keycard to every door"
+      },
+      {
+        "id": "switchback",
+        "name": "Switchback",
+        "role": "The driver",
+        "group": false,
+        "wants": "A debt gone by Friday",
+        "fears": "Silence. It means someone is thinking about him",
+        "look": "A dwarf with a crest of red hair and a racing jacket with someone else's name on it.",
+        "voice": "Never stops talking. The joke lands just after the truth.",
+        "hello": "Four of you? Great. Love it. Somebody has to sit on somebody.",
+        "ask": [
+          {
+            "topic": "The route",
+            "say": "Coast road, no lights, twenty-five minutes. Beautiful drive. Cliffs one side, certain death the other. I do it with my eyes closed. That was a joke. Mostly.",
+            "how": ""
+          },
+          {
+            "topic": "Who keeps calling him",
+            "say": "My mum! She worries. She worries at very specific times of night.",
+            "how": "He turns the commlink face down."
+          },
+          {
+            "topic": "His debt",
+            "say": "Everybody owes. I just happen to owe somebody with a calendar.",
+            "how": "True, and he regrets saying it."
+          }
+        ],
+        "push": [
+          {
+            "topic": "They catch him out",
+            "say": "They said they only wanted the box! They said nobody would... look, they were crying, all right? Who hires a crew and cries? I should have thought about that. I'm thinking about it now.",
+            "how": "Fast, then suddenly quiet."
+          },
+          {
+            "topic": "They make him drive on",
+            "say": "Okay. Okay okay okay. There's a gravel turn before the second bend. If I take it with the lights off we're either behind them or in the sea.",
+            "how": "Hand the players a choice."
+          }
+        ],
+        "never": "How little he was paid for it.",
+        "sheet": {
+          "metatype": "Dwarf",
+          "body": "5",
+          "agility": "4",
+          "reaction": "5",
+          "strength": "4",
+          "willpower": "4",
+          "logic": "3",
+          "intuition": "4",
+          "charisma": "3",
+          "armor": "2"
+        },
+        "attacks": [
+          {
+            "name": "Light pistol",
+            "effect": "7 dice, 2P"
+          }
+        ],
+        "gear": "Control rig, light pistol, lucky gloves"
+      },
+      {
+        "id": "dace",
+        "name": "Maren Dace",
+        "role": "Leads the crew on the coast road",
+        "group": false,
+        "wants": "To see who was in that tower's lift when it fell",
+        "fears": "Going home without having done anything",
+        "look": "Sixty, short grey hair, a waterproof jacket, a hunting shotgun held like a tool.",
+        "voice": "Flat, polite, worn smooth. A teacher's voice.",
+        "hello": "Engine off, please. Nobody here wants you. We want what's in the back.",
+        "ask": [
+          {
+            "topic": "Who they are",
+            "say": "Four hundred and six people died in Harmon Tower. There are five of us left who still meet on Thursdays.",
+            "how": "Say the number carefully."
+          },
+          {
+            "topic": "What they want",
+            "say": "My boys were on the ninth floor. Somebody signed a paper saying that floor would hold. I'd like to read it to him.",
+            "how": ""
+          }
+        ],
+        "push": [
+          {
+            "topic": "They say who is in the pod",
+            "say": "He's alive? He's been alive? ... Then I don't want the box. I want him awake.",
+            "how": "The shotgun lowers. The fight can end here."
+          },
+          {
+            "topic": "They offer her the truth in public",
+            "say": "You'd do that? Not sell it. Say it. Out loud, with his name on it.",
+            "how": "She means it. She is now an ally."
+          }
+        ],
+        "never": "That she told her boys to take that job.",
+        "sheet": {
+          "metatype": "Human",
+          "body": "4",
+          "agility": "4",
+          "reaction": "4",
+          "strength": "3",
+          "willpower": "5",
+          "logic": "4",
+          "intuition": "4",
+          "charisma": "4",
+          "armor": "2"
+        },
+        "attacks": [
+          {
+            "name": "Shotgun",
+            "effect": "8 dice, 4P"
+          }
+        ],
+        "gear": "Shotgun, a photograph of two young men"
+      },
+      {
+        "id": "koh",
+        "name": "Elias Koh",
+        "role": "The cargo",
+        "group": false,
+        "wants": "To say it before he dies",
+        "fears": "His daughter hearing it from someone else",
+        "look": "Thin, bearded, blue at the lips. The dock tag is still wired to his wrist.",
+        "voice": "A whisper. Long gaps. Every word costs him something.",
+        "hello": "Is it... still raining?",
+        "ask": [
+          {
+            "topic": "Harmon Tower",
+            "say": "I told them the ninth floor would go. I wrote it down. Then they showed me a photograph of my daughter's school, and I wrote something else.",
+            "how": "As slowly as you dare."
+          },
+          {
+            "topic": "The proof",
+            "say": "There is a drawing. The real one. I put it where no company would ever look. I gave it to a child, and told her it was a castle.",
+            "how": "Ines has it in her pocket. Look at whoever plays closest to her."
+          }
+        ],
+        "push": [
+          {
+            "topic": "They tell him Ines is here",
+            "say": "No. No, she's nine. She's nine, and she's at school.",
+            "how": "Then stop. Say nothing until a player does."
+          }
+        ],
+        "never": "He never asks to be forgiven.",
+        "sheet": {
+          "metatype": "Human",
+          "body": "1",
+          "agility": "1",
+          "reaction": "1",
+          "strength": "1",
+          "willpower": "6",
+          "logic": "6",
+          "intuition": "3",
+          "charisma": "3",
+          "armor": "0"
+        },
+        "attacks": [],
+        "gear": "A dock tag, wired to his wrist"
+      },
+      {
+        "id": "guard",
+        "name": "Meridian guard",
+        "role": "Three on the loading floor",
+        "group": true,
+        "wants": "To get through the night",
+        "fears": "Paperwork",
+        "look": "Rain jackets over cheap armour. One is doing a crossword.",
+        "voice": "Bored, then very loud.",
+        "hello": "Oi. Berth's closed. Hands where I can see them.",
+        "ask": [
+          {
+            "topic": "Why they're here",
+            "say": "It's fish, mate. We guard fish. Don't make it weird.",
+            "how": ""
+          }
+        ],
+        "push": [
+          {
+            "topic": "They're surrounded",
+            "say": "I get paid eleven an hour. I'm putting it down. Look. It's down.",
+            "how": "If one surrenders, the others hesitate."
+          }
+        ],
+        "never": "That they've been told to shoot the doctor first.",
+        "sheet": {
+          "metatype": "Human",
+          "body": "4",
+          "agility": "3",
+          "reaction": "4",
+          "strength": "3",
+          "willpower": "3",
+          "logic": "2",
+          "intuition": "3",
+          "charisma": "2",
+          "armor": "3",
+          "rating": "3"
+        },
+        "attacks": [
+          {
+            "name": "Heavy pistol",
+            "effect": "7 dice, 3P"
+          },
+          {
+            "name": "Baton",
+            "effect": "6 dice, 3S"
+          }
+        ],
+        "gear": "Heavy pistol, baton, armour jacket"
+      },
+      {
+        "id": "crew",
+        "name": "Thursday crew",
+        "role": "Four people with borrowed guns",
+        "group": true,
+        "wants": "Somebody to be sorry",
+        "fears": "That it will be them",
+        "look": "Work boots, church shoes, one school blazer let out at the shoulders.",
+        "voice": "Too loud, because they're scared.",
+        "hello": "Don't move! Please. Don't move.",
+        "ask": [
+          {
+            "topic": "Who sent them",
+            "say": "Nobody sent us. That's the whole point. Nobody ever came.",
+            "how": ""
+          }
+        ],
+        "push": [
+          {
+            "topic": "One of them is hurt",
+            "say": "Joss? Joss! We said nobody gets... we said!",
+            "how": "The fight should feel wrong from here."
+          }
+        ],
+        "never": "That the guns are rented until morning.",
+        "sheet": {
+          "metatype": "Human",
+          "body": "3",
+          "agility": "3",
+          "reaction": "3",
+          "strength": "4",
+          "willpower": "4",
+          "logic": "2",
+          "intuition": "3",
+          "charisma": "3",
+          "armor": "2",
+          "rating": "1"
+        },
+        "attacks": [
+          {
+            "name": "Rented pistol",
+            "effect": "5 dice, 3P"
+          }
+        ],
+        "gear": "Rented pistol, a thermos, a list of names"
+      }
+    ],
+    "secrets": [
+      {
+        "id": "cargo",
+        "text": "The cargo is a living man, Elias Koh"
+      },
+      {
+        "id": "daughter",
+        "text": "Ines is his daughter"
+      },
+      {
+        "id": "tower",
+        "text": "He knew Harmon Tower would fall"
+      },
+      {
+        "id": "route",
+        "text": "Switchback sold the route"
+      },
+      {
+        "id": "waking",
+        "text": "Waking him safely takes forty minutes"
+      }
+    ]
+  },
+  "session": {
+    "title": "Berth Nine",
+    "recap": "",
+    "opening": "Tonight's story is one night in Tacoma. It starts at one in the morning, and it ends when the sun comes up. You're runners. People pay you to do the things they can't be seen doing. Before we begin, tell us your name, and one thing people notice when you walk into a room.",
+    "timeline": [
+      {
+        "at": "01:00",
+        "what": "Ines waits in the booth"
+      },
+      {
+        "at": "02:00",
+        "what": "The rain gets worse. The night shift changes"
+      },
+      {
+        "at": "03:30",
+        "what": "Row Fourteen is unplugged"
+      },
+      {
+        "at": "04:00",
+        "what": "The truck leaves Berth Nine"
+      },
+      {
+        "at": "04:25",
+        "what": "It reaches the coast road"
+      },
+      {
+        "at": "06:10",
+        "what": "Sunrise. Meridian starts counting"
+      }
+    ],
+    "scenes": [
+      {
+        "name": "The Wet Match",
+        "place": "A bar on the Tacoma docks",
+        "mood": "INTERIOR",
+        "readAloud": [
+          "It's one in the morning, and the rain has been falling on Tacoma since Tuesday.",
+          "The Wet Match is the kind of bar that never quite closes. Steam on the windows. An urban brawl match on the wall with the sound turned off. Somebody has bet on the losing side, and is pretending that he hasn't.",
+          "In the last booth, a woman in a good coat sits with her back to the wall. Her glass is full. It has been full for a while; there's a ring of water around it the size of a plate.",
+          "She looks at each of you in turn, as if she were counting. Then she slides a credstick to the middle of the table, and keeps one finger on it.",
+          "\"It's a truck,\" she says. \"It leaves at four. I would like it to leave with you.\""
+        ],
+        "lookCloser": [
+          {
+            "what": "Her hands",
+            "text": "There's a pale line on her wrist where a watch used to be. She keeps looking at it anyway."
+          },
+          {
+            "what": "Her coat pocket",
+            "text": "The corner of a sheet of paper, folded and refolded until it's soft as cloth. A child's drawing. A tall grey castle, with far too many windows."
+          },
+          {
+            "what": "The rest of the bar",
+            "text": "A dwarf with a crest of red hair is laughing too loudly at the bar. His commlink lights up. He looks at it, and stops laughing."
+          },
+          {
+            "what": "The dwarf's beer mat",
+            "text": "He's been drawing on it. A road, with two bends. There's a cross on the second bend, and next to it a time: 4:25. Underneath he's written a sum of money, crossed it out, and written a smaller one."
+          }
+        ],
+        "people": [
+          "ines",
+          "switchback"
+        ],
+        "secrets": [
+          "daughter",
+          "route"
+        ],
+        "moments": [
+          "The lights dip, all at once, and come back. The barman hits the wall with the flat of his hand, without looking up. \"Cold store,\" he says to nobody. \"Every night, half past one. Whole street goes yellow.\"",
+          "The door opens and lets the rain in. A soaked courier looks around, sees Ines, and changes his mind. By the time the door closes, he's running."
+        ],
+        "fight": null
+      },
+      {
+        "name": "Outside Berth Nine",
+        "place": "The container yard",
+        "mood": "STREET",
+        "readAloud": [
+          "The yard is a city of containers, stacked four high, red and grey and red again. The rain runs down their sides and makes them sound hollow.",
+          "Berth Nine is at the far end. It's a long, low building with no windows and four steel doors, and a light above the second one that buzzes like something trapped.",
+          "There's a truck in bay two. White, clean, engine ticking as it cools. No company name. Just a small sticker of a fish, a bit crooked, as if someone had been told to put it there.",
+          "And there's a man on the steps, under the only dry square metre in the whole yard. An ork, enormous, with reading glasses on a cord. He's eating soup. He sees you, and very carefully puts the lid back on."
+        ],
+        "lookCloser": [
+          {
+            "what": "The power cables",
+            "text": "They're as thick as your arm, and new. They run past thirteen doors without stopping, and go in at the end of the building. You can feel them hum through your boots."
+          },
+          {
+            "what": "The truck",
+            "text": "The back is empty and scrubbed clean. In the middle of the floor there are four bolts, and a ring worn into the metal. Whatever travels in here stands upright."
+          },
+          {
+            "what": "The roof",
+            "text": "A skylight, propped open with a paint tin. Warm air comes out of it. That's wrong, for a cold store."
+          }
+        ],
+        "people": [
+          "tolliver"
+        ],
+        "secrets": [
+          "cargo"
+        ],
+        "moments": [
+          "A foghorn, out on the water. Then a second one, much closer. The ork looks at his watch. \"Tide's early,\" he says, and he does not sound pleased.",
+          "One of the containers knocks. Three times, slow. Then the metal settles, and it's only the cold. Probably."
+        ],
+        "fight": null
+      },
+      {
+        "name": "The loading floor",
+        "place": "Inside Berth Nine",
+        "mood": "INDUSTRIAL",
+        "readAloud": [
+          "Inside, the cold has weight. It sits on your shoulders. Your breath goes up in front of you and doesn't come down.",
+          "Long rows of crates run back into the dark, each with a number painted on the floor in front of it. One. Two. Three. It smells of salt and diesel, and under that, very faintly, of hospital.",
+          "Three guards stand around a heater in the middle of the floor. They have the look of people who have been told to be alert, and were, for about ten minutes. One of them is doing a crossword.",
+          "\"Seven letters,\" he says. \"Something you can't take back.\""
+        ],
+        "lookCloser": [
+          {
+            "what": "The crates",
+            "text": "You lift a lid. Ice. You dig. More ice. There isn't a single fish in the whole of Row Three."
+          },
+          {
+            "what": "The heater",
+            "text": "An old gas heater on wheels, with a bottle strapped to its back. The hose has been mended with tape. It has been mended with tape several times."
+          },
+          {
+            "what": "The numbers on the floor",
+            "text": "They run from one to thirteen. Then there's a gap, where the paint has been scrubbed away, and a line of small green lights."
+          }
+        ],
+        "people": [
+          "guard",
+          "tolliver"
+        ],
+        "secrets": [
+          "cargo"
+        ],
+        "moments": [
+          "Every light in the building goes out. You hear three guards breathe in at once. Then, at the very back, one green light comes on by itself. Then another.",
+          "The radio on the crate crackles. A woman's voice, very calm. \"Floor, this is the doctor. Would one of you please stop leaning on the breaker.\" Nobody is leaning on the breaker."
+        ],
+        "fight": {
+          "name": "Loading floor",
+          "begin": "The crossword hits the floor. The heater goes over with a clang, and for a moment the only light in the building is a sheet of blue flame, sliding across the concrete.",
+          "plan": "One guard runs for the alarm by the office door, top left. The other two stay behind the crates and shout. They were hired to stand here, not to die here: when two are down, the last one gives up.",
+          "twist": "In the third round the alarm brings Tolliver. He stands in the doorway with his hands open and says: \"That's enough. That's enough now. It's only fish.\"",
+          "endings": [
+            {
+              "when": "The runners win",
+              "text": "And then it's quiet. The heater is still burning on its side, hissing. Somebody's pen is rolling across the floor, all the way to the line of small green lights, where it stops."
+            },
+            {
+              "when": "The guards give up",
+              "text": "\"I'm putting it down,\" says the one with the crossword. \"It was 'regrets', by the way. Seven letters. I had it the whole time.\""
+            },
+            {
+              "when": "The runners fall back",
+              "text": "You're out in the rain before you know you've decided to run. Behind you the steel doors come down, one after another, like someone counting: one, two, three."
+            }
+          ],
+          "map": {
+            "width": 20,
+            "height": 12,
+            "ground": "CONCRETE",
+            "pieces": [
+              {
+                "kind": "WALL",
+                "x": 0,
+                "y": 0,
+                "w": 20,
+                "h": 1
+              },
+              {
+                "kind": "WALL",
+                "x": 0,
+                "y": 11,
+                "w": 20,
+                "h": 1
+              },
+              {
+                "kind": "WALL",
+                "x": 0,
+                "y": 0,
+                "w": 1,
+                "h": 12
+              },
+              {
+                "kind": "WALL",
+                "x": 19,
+                "y": 0,
+                "w": 1,
+                "h": 4
+              },
+              {
+                "kind": "WALL",
+                "x": 19,
+                "y": 8,
+                "w": 1,
+                "h": 4
+              },
+              {
+                "kind": "WALL",
+                "x": 4,
+                "y": 1,
+                "w": 1,
+                "h": 2
+              },
+              {
+                "kind": "DOOR",
+                "x": 19,
+                "y": 4,
+                "w": 1,
+                "h": 4
+              },
+              {
+                "kind": "DOOR",
+                "x": 4,
+                "y": 3,
+                "w": 1,
+                "h": 1
+              },
+              {
+                "kind": "COVER",
+                "x": 3,
+                "y": 4,
+                "w": 4,
+                "h": 2
+              },
+              {
+                "kind": "COVER",
+                "x": 3,
+                "y": 8,
+                "w": 4,
+                "h": 2
+              },
+              {
+                "kind": "COVER",
+                "x": 9,
+                "y": 2,
+                "w": 3,
+                "h": 2
+              },
+              {
+                "kind": "COVER",
+                "x": 9,
+                "y": 8,
+                "w": 3,
+                "h": 2
+              },
+              {
+                "kind": "COVER",
+                "x": 14,
+                "y": 3,
+                "w": 2,
+                "h": 2
+              },
+              {
+                "kind": "COVER",
+                "x": 14,
+                "y": 7,
+                "w": 2,
+                "h": 2
+              },
+              {
+                "kind": "LIGHT",
+                "x": 8,
+                "y": 6,
+                "w": 1,
+                "h": 1
+              },
+              {
+                "kind": "LIGHT",
+                "x": 1,
+                "y": 2,
+                "w": 1,
+                "h": 1
+              }
+            ]
+          },
+          "foes": [
+            {
+              "person": "guard",
+              "name": "Crossword",
+              "x": 8,
+              "y": 7
+            },
+            {
+              "person": "guard",
+              "name": "Sarge",
+              "x": 8,
+              "y": 4
+            },
+            {
+              "person": "guard",
+              "name": "New boy",
+              "x": 13,
+              "y": 6
+            }
+          ],
+          "playerSpots": [
+            {
+              "x": 16,
+              "y": 4
+            },
+            {
+              "x": 16,
+              "y": 7
+            },
+            {
+              "x": 18,
+              "y": 4
+            },
+            {
+              "x": 18,
+              "y": 7
+            }
+          ]
+        }
+      },
+      {
+        "name": "Row Fourteen",
+        "place": "Behind the scrubbed-out number",
+        "mood": "CLINICAL",
+        "readAloud": [
+          "The last door opens without a sound. Somebody oils it.",
+          "Row Fourteen isn't a row. It's a corridor of machines, walls white with frost, and hundreds of small green lights all blinking slightly out of time. Cables as thick as a wrist hang from the ceiling, and they all go to the same place.",
+          "At the end there's a pillar of steel and glass, taller than any of you. The light inside it is the green of deep water.",
+          "There's a man in it.",
+          "He's standing. His eyes are closed. Frost has grown in his beard. And around his wrist, on a twist of wire, someone has hung an ordinary dock tag, the kind you'd put on a crate. It says: this way up."
+        ],
+        "lookCloser": [
+          {
+            "what": "The tag",
+            "text": "On the back, in biro, someone has written a date for every Sunday. The last ones are only small crosses."
+          },
+          {
+            "what": "The glass",
+            "text": "It's scratched. The scratches are at the height of his hands. They're on the inside."
+          },
+          {
+            "what": "The machine's screen",
+            "text": "One line of text. \"Patient stable.\" Under it, a counter. It has been running for four thousand, three hundred and eighty-two days."
+          }
+        ],
+        "people": [
+          "venn",
+          "koh"
+        ],
+        "secrets": [
+          "cargo",
+          "tower",
+          "waking"
+        ],
+        "moments": [
+          "His fingers move. Only two of them, only once. On every machine in the corridor, the green lights go out of step, and then, slowly, back in.",
+          "Somewhere behind the wall a pump stops. You hadn't noticed it until now. The silence is much worse. Then the counter on the screen turns red, and begins to count the other way."
+        ],
+        "fight": null
+      },
+      {
+        "name": "The coast road",
+        "place": "Twenty-five minutes from Berth Nine",
+        "mood": "OPEN_ROAD",
+        "readAloud": [
+          "The coast road is one lane each way, cut into the cliff. Rock on your left. On your right, a guard rail, and then nothing at all until the sea.",
+          "You come around the second bend, and there are two cars parked across the road, nose to nose. No lights. Rain bouncing off their roofs.",
+          "Five people are standing in front of them. They aren't dressed like a crew. You see work boots. A church coat. A school blazer, let out at the shoulders to fit a grown man.",
+          "The one in the middle is a woman of about sixty, with short grey hair. She's holding a hunting shotgun the way you'd hold an umbrella. She walks into your headlights and raises her free hand, politely, like someone stopping traffic for children.",
+          "\"Engine off, please,\" she says."
+        ],
+        "lookCloser": [
+          {
+            "what": "Their guns",
+            "text": "They all match. They all have the same yellow tag on the trigger guard. It says: return by nine, or lose your deposit."
+          },
+          {
+            "what": "The woman's jacket",
+            "text": "There's a photograph pinned inside it, wrapped in plastic against the rain. Two young men in hard hats, squinting at the sun. Behind them, a very tall, very new tower."
+          },
+          {
+            "what": "The guard rail",
+            "text": "It's bent outwards already, just here. There are old flowers tied to it."
+          }
+        ],
+        "people": [
+          "dace",
+          "crew",
+          "switchback"
+        ],
+        "secrets": [
+          "route",
+          "tower"
+        ],
+        "moments": [
+          "A few stones come down the cliff and bounce across the road between you. Everybody looks up. For one long second there are no sides, just nine people in the rain, hoping that was all of it.",
+          "From the back of the truck comes a sound. One knock. The woman with the shotgun goes completely still. \"Fish,\" she says, \"don't knock.\""
+        ],
+        "fight": {
+          "name": "The coast road",
+          "begin": "The first shot goes into the sky, and it isn't clear that anyone meant to fire it. The windscreen turns white. Somebody in church shoes says \"oh no\", quite softly, and then everyone is moving.",
+          "plan": "They stay behind their cars and fire high. They don't want to kill anyone. Maren walks forward, towards the back of the truck, and doesn't take cover. If one of them is badly hurt, or if someone says who is in the pod, they stop.",
+          "twist": "In the second round the truck begins to roll backwards. Nobody is at the wheel. The guard rail is six metres behind it.",
+          "endings": [
+            {
+              "when": "They tell her who it is",
+              "text": "The shotgun comes down slowly, until it's pointing at the road. \"Alive,\" she says. She says it again, as if it might be a different word the second time."
+            },
+            {
+              "when": "The runners win",
+              "text": "The rain goes on. One of them is sitting in the road with his back against a wheel, holding a thermos, and he can't get the lid off. Nobody's going to stop you now."
+            },
+            {
+              "when": "The truck is lost",
+              "text": "It goes through the rail almost gently. The headlights swing out over the water, and for a second you can see how far down it is. Then you can't see anything."
+            }
+          ],
+          "map": {
+            "width": 28,
+            "height": 12,
+            "ground": "ASPHALT",
+            "pieces": [
+              {
+                "kind": "WATER",
+                "x": 0,
+                "y": 0,
+                "w": 28,
+                "h": 1
+              },
+              {
+                "kind": "WATER",
+                "x": 27,
+                "y": 1,
+                "w": 1,
+                "h": 11
+              },
+              {
+                "kind": "COVER",
+                "x": 0,
+                "y": 1,
+                "w": 27,
+                "h": 1
+              },
+              {
+                "kind": "COVER",
+                "x": 26,
+                "y": 2,
+                "w": 1,
+                "h": 10
+              },
+              {
+                "kind": "WALL",
+                "x": 0,
+                "y": 10,
+                "w": 20,
+                "h": 2
+              },
+              {
+                "kind": "VEHICLE",
+                "x": 4,
+                "y": 2,
+                "w": 2,
+                "h": 4
+              },
+              {
+                "kind": "VEHICLE",
+                "x": 4,
+                "y": 6,
+                "w": 2,
+                "h": 4
+              },
+              {
+                "kind": "VEHICLE",
+                "x": 14,
+                "y": 5,
+                "w": 6,
+                "h": 3
+              },
+              {
+                "kind": "LIGHT",
+                "x": 13,
+                "y": 5,
+                "w": 1,
+                "h": 1
+              },
+              {
+                "kind": "LIGHT",
+                "x": 13,
+                "y": 7,
+                "w": 1,
+                "h": 1
+              }
+            ]
+          },
+          "foes": [
+            {
+              "person": "dace",
+              "name": "Maren",
+              "x": 9,
+              "y": 6
+            },
+            {
+              "person": "crew",
+              "name": "Joss",
+              "x": 6,
+              "y": 9
+            },
+            {
+              "person": "crew",
+              "name": "Blazer",
+              "x": 7,
+              "y": 8
+            },
+            {
+              "person": "crew",
+              "name": "Church shoes",
+              "x": 6,
+              "y": 3
+            },
+            {
+              "person": "crew",
+              "name": "Thermos",
+              "x": 7,
+              "y": 4
+            }
+          ],
+          "playerSpots": [
+            {
+              "x": 14,
+              "y": 8
+            },
+            {
+              "x": 15,
+              "y": 8
+            },
+            {
+              "x": 14,
+              "y": 3
+            },
+            {
+              "x": 15,
+              "y": 3
+            }
+          ]
+        }
+      },
+      {
+        "name": "Before the sun is up",
+        "place": "Wherever they feel safe",
+        "mood": "SKYLINE",
+        "readAloud": [
+          "It stops raining at ten to six. Nobody notices at first. It's just that you can suddenly hear each other.",
+          "The city comes up out of the dark one window at a time. Somewhere across the water the first shift is starting, and a great many people are putting on uniforms and thinking about breakfast.",
+          "The pod opens with a sigh, like someone sitting down after a very long day. The cold rolls out over the floor and around your ankles.",
+          "Ines doesn't run to him. She stands where she is, with her good coat buttoned up wrong, holding a folded piece of paper in both hands.",
+          "The man opens his eyes. He looks at the ceiling. He looks at you. Then he looks at her, for a long time, the way you'd look at a word you used to know."
+        ],
+        "lookCloser": [
+          {
+            "what": "The drawing",
+            "text": "It isn't a castle. It has measurements. In one corner, in tiny, perfect handwriting, it says: ninth floor, will not hold."
+          },
+          {
+            "what": "His wrist",
+            "text": "The wire has left a groove. When Ines reaches out to take the tag off, he pulls his hand away. Then he sees who she is, and gives it back to her."
+          },
+          {
+            "what": "The news",
+            "text": "A single line at the bottom of a silent screen. \"Meridian Cold Chain reports a minor equipment fault at its Tacoma site. No one was hurt.\""
+          }
+        ],
+        "people": [
+          "ines",
+          "koh",
+          "venn"
+        ],
+        "secrets": [
+          "daughter",
+          "tower",
+          "waking"
+        ],
+        "moments": [
+          "Every commlink in the room buzzes at once. The same message, no sender. \"You have something of ours. Keep it. We would like to hire you.\"",
+          "He begins to hum. It's hardly a sound. Ines puts her hand over her mouth. It's a song for getting children to sleep."
+        ],
+        "fight": null
+      }
+    ]
+  }
+}
