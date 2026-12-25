@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.tuple;
 import ch.gdevxy.gemumasuta.assistant.BerthNine;
 import ch.gdevxy.gemumasuta.assistant.domain.SecretChances.AtRisk;
 import ch.gdevxy.gemumasuta.assistant.domain.SessionPlan.ScenePlan;
-import ch.gdevxy.gemumasuta.script.SessionView.Mood;
+import ch.gdevxy.gemumasuta.script.Mood;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;

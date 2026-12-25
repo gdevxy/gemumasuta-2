@@ -1,11 +1,11 @@
 package ch.gdevxy.gemumasuta.assistant.domain.repair;
 
 import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers;
-import ch.gdevxy.gemumasuta.script.SessionView.BattleMap;
-import ch.gdevxy.gemumasuta.script.SessionView.Ground;
-import ch.gdevxy.gemumasuta.script.SessionView.Piece;
-import ch.gdevxy.gemumasuta.script.SessionView.PieceKind;
-import ch.gdevxy.gemumasuta.script.SessionView.Spot;
+import ch.gdevxy.gemumasuta.script.BattleMap;
+import ch.gdevxy.gemumasuta.script.Ground;
+import ch.gdevxy.gemumasuta.script.Piece;
+import ch.gdevxy.gemumasuta.script.PieceKind;
+import ch.gdevxy.gemumasuta.script.Spot;
 import java.util.ArrayDeque;
 import java.util.Comparator;
 import java.util.Deque;

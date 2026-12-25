@@ -7,11 +7,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.TurnOrder;
-import ch.gdevxy.gemumasuta.script.SessionView.BattleMap;
+import ch.gdevxy.gemumasuta.script.BattleMap;
+import ch.gdevxy.gemumasuta.script.Foe;
+import ch.gdevxy.gemumasuta.script.Ground;
 import ch.gdevxy.gemumasuta.script.SessionView.FightView;
-import ch.gdevxy.gemumasuta.script.SessionView.Foe;
-import ch.gdevxy.gemumasuta.script.SessionView.Ground;
-import ch.gdevxy.gemumasuta.script.SessionView.Spot;
+import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import java.util.ArrayDeque;

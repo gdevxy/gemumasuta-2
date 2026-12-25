@@ -3,7 +3,7 @@ package ch.gdevxy.gemumasuta.script.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-import ch.gdevxy.gemumasuta.script.SessionView.Mood;
+import ch.gdevxy.gemumasuta.script.Mood;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import java.util.Collections;
 import java.util.List;

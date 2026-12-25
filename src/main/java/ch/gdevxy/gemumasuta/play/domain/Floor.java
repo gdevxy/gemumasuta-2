@@ -1,8 +1,8 @@
 package ch.gdevxy.gemumasuta.play.domain;
 
-import ch.gdevxy.gemumasuta.script.SessionView.BattleMap;
-import ch.gdevxy.gemumasuta.script.SessionView.Piece;
-import ch.gdevxy.gemumasuta.script.SessionView.PieceKind;
+import ch.gdevxy.gemumasuta.script.BattleMap;
+import ch.gdevxy.gemumasuta.script.Piece;
+import ch.gdevxy.gemumasuta.script.PieceKind;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Optional;

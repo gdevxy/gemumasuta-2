@@ -3,7 +3,7 @@ package ch.gdevxy.gemumasuta.play.domain;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.TurnOrder;
-import ch.gdevxy.gemumasuta.script.SessionView.BattleMap;
+import ch.gdevxy.gemumasuta.script.BattleMap;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;

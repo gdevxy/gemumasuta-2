@@ -1,7 +1,7 @@
 package ch.gdevxy.gemumasuta.assistant.domain;
 
-import ch.gdevxy.gemumasuta.script.SessionView.Hour;
-import ch.gdevxy.gemumasuta.script.SessionView.Mood;
+import ch.gdevxy.gemumasuta.script.Hour;
+import ch.gdevxy.gemumasuta.script.Mood;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;

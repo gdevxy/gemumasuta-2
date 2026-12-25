@@ -254,9 +254,9 @@ class ScriptModuleTest {
 	}
 
 	private Scripts.NewScene draft(String name) {
-		var map = new SessionView.BattleMap(10, 8, SessionView.Ground.TILE, List.of());
-		var fight = new SessionView.FightView("Ambush", "", "", "", List.of(), map, List.of(new SessionView.Foe(bob, "Bob", 1, 1)), List.of());
-		return new Scripts.NewScene(name, "", SessionView.Mood.STREET, List.of("Rain."), List.of(), List.of(ann, bob), List.of(secret), List.of(), fight);
+		var map = new BattleMap(10, 8, Ground.TILE, List.of());
+		var fight = new SessionView.FightView("Ambush", "", "", "", List.of(), map, List.of(new Foe(bob, "Bob", 1, 1)), List.of());
+		return new Scripts.NewScene(name, "", Mood.STREET, List.of("Rain."), List.of(), List.of(ann, bob), List.of(secret), List.of(), fight);
 	}
 
 	private String scene(String name) {

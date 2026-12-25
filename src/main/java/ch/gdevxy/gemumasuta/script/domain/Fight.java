@@ -1,10 +1,10 @@
 package ch.gdevxy.gemumasuta.script.domain;
 
-import ch.gdevxy.gemumasuta.script.SessionView.BattleMap;
-import ch.gdevxy.gemumasuta.script.SessionView.Ending;
-import ch.gdevxy.gemumasuta.script.SessionView.Foe;
-import ch.gdevxy.gemumasuta.script.SessionView.Piece;
-import ch.gdevxy.gemumasuta.script.SessionView.Spot;
+import ch.gdevxy.gemumasuta.script.BattleMap;
+import ch.gdevxy.gemumasuta.script.Ending;
+import ch.gdevxy.gemumasuta.script.Foe;
+import ch.gdevxy.gemumasuta.script.Piece;
+import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import java.util.List;
 

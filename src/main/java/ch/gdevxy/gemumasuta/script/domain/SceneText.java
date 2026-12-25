@@ -1,7 +1,7 @@
 package ch.gdevxy.gemumasuta.script.domain;
 
-import ch.gdevxy.gemumasuta.script.SessionView.Detail;
-import ch.gdevxy.gemumasuta.script.SessionView.Mood;
+import ch.gdevxy.gemumasuta.script.Detail;
+import ch.gdevxy.gemumasuta.script.Mood;
 import java.util.List;
 import java.util.UUID;
 

@@ -1,6 +1,6 @@
 package ch.gdevxy.gemumasuta.script.domain;
 
-import ch.gdevxy.gemumasuta.script.SessionView.Foe;
+import ch.gdevxy.gemumasuta.script.Foe;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import java.util.Set;
 import java.util.UUID;

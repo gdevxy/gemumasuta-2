@@ -3,12 +3,12 @@ package ch.gdevxy.gemumasuta.script.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-import ch.gdevxy.gemumasuta.script.SessionView.BattleMap;
-import ch.gdevxy.gemumasuta.script.SessionView.Foe;
-import ch.gdevxy.gemumasuta.script.SessionView.Ground;
-import ch.gdevxy.gemumasuta.script.SessionView.Piece;
-import ch.gdevxy.gemumasuta.script.SessionView.PieceKind;
-import ch.gdevxy.gemumasuta.script.SessionView.Spot;
+import ch.gdevxy.gemumasuta.script.BattleMap;
+import ch.gdevxy.gemumasuta.script.Foe;
+import ch.gdevxy.gemumasuta.script.Ground;
+import ch.gdevxy.gemumasuta.script.Piece;
+import ch.gdevxy.gemumasuta.script.PieceKind;
+import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import java.util.Arrays;
 import java.util.List;

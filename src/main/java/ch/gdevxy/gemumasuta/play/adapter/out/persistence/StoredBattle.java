@@ -5,7 +5,7 @@ import ch.gdevxy.gemumasuta.play.domain.Combatant;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.TurnOrder;
-import ch.gdevxy.gemumasuta.script.SessionView.BattleMap;
+import ch.gdevxy.gemumasuta.script.BattleMap;
 import ch.gdevxy.gemumasuta.world.WorldView.Attack;
 import java.util.List;
 import java.util.Map;

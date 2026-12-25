@@ -1,11 +1,11 @@
 package ch.gdevxy.gemumasuta.script.adapter.out.persistence;
 
-import ch.gdevxy.gemumasuta.script.SessionView.BattleMap;
-import ch.gdevxy.gemumasuta.script.SessionView.Detail;
-import ch.gdevxy.gemumasuta.script.SessionView.Ending;
-import ch.gdevxy.gemumasuta.script.SessionView.Foe;
-import ch.gdevxy.gemumasuta.script.SessionView.Mood;
-import ch.gdevxy.gemumasuta.script.SessionView.Spot;
+import ch.gdevxy.gemumasuta.script.BattleMap;
+import ch.gdevxy.gemumasuta.script.Detail;
+import ch.gdevxy.gemumasuta.script.Ending;
+import ch.gdevxy.gemumasuta.script.Foe;
+import ch.gdevxy.gemumasuta.script.Mood;
+import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.script.domain.Fight;
 import ch.gdevxy.gemumasuta.script.domain.SceneText;
 import java.util.List;

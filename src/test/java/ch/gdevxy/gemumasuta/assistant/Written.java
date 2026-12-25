@@ -1,9 +1,9 @@
 package ch.gdevxy.gemumasuta.assistant;
 
 import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers;
-import ch.gdevxy.gemumasuta.script.SessionView.Ground;
-import ch.gdevxy.gemumasuta.script.SessionView.Mood;
-import ch.gdevxy.gemumasuta.script.SessionView.PieceKind;
+import ch.gdevxy.gemumasuta.script.Ground;
+import ch.gdevxy.gemumasuta.script.Mood;
+import ch.gdevxy.gemumasuta.script.PieceKind;
 import java.util.List;
 
 /** Believable answers of the writer, with the mistakes it makes. */

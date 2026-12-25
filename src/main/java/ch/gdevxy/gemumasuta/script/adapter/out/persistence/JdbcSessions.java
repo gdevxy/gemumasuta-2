@@ -1,7 +1,7 @@
 package ch.gdevxy.gemumasuta.script.adapter.out.persistence;
 
+import ch.gdevxy.gemumasuta.script.Hour;
 import ch.gdevxy.gemumasuta.script.SessionId;
-import ch.gdevxy.gemumasuta.script.SessionView.Hour;
 import ch.gdevxy.gemumasuta.script.domain.Session;
 import ch.gdevxy.gemumasuta.script.domain.SessionHead;
 import ch.gdevxy.gemumasuta.script.domain.Sessions;

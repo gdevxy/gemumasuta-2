@@ -1,6 +1,6 @@
 package ch.gdevxy.gemumasuta.script.domain;
 
-import ch.gdevxy.gemumasuta.script.SessionView.Hour;
+import ch.gdevxy.gemumasuta.script.Hour;
 import java.util.List;
 
 public record SessionHead(String title, String recap, String opening, List<Hour> timeline) {
