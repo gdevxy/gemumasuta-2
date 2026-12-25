@@ -1,0 +1,14 @@
+package ch.gdevxy.gemumasuta.illustration.domain;
+
+import ch.gdevxy.gemumasuta.shared.GmId;
+import java.time.LocalDate;
+
+/** Counts paintings per game master and day. */
+public interface PaintingAllowance {
+
+	/** @return false when the limit is already reached, and then nothing is counted */
+	boolean take(GmId gm, LocalDate day, int limit);
+
+	/** Gives back what was taken for a painting that never came. */
+	void giveBack(GmId gm, LocalDate day);
+}
