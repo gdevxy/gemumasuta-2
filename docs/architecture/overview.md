@@ -1,0 +1,42 @@
+# Architecture
+
+Gemumasuta is one deployable Spring Boot application, split into bounded contexts, with a React frontend.
+
+## Contexts
+
+| Context | Owns | May use |
+|---|---|---|
+| `shared` | The GM's identity type, common errors, JSON columns | nothing |
+| `identity` | Accounts and sign-in | `shared` |
+| `ruleset` | What a game is: sheet, damage, initiative, vocabulary, guidance | `shared` |
+| `world` | Campaigns, people, secrets, kept facts | `shared`, `ruleset` |
+| `script` | Sessions and scenes, as written | `shared`, `world` |
+| `play` | The evening as played, battles, the table view | `shared`, `ruleset`, `world`, `script` |
+| `assistant` | Drafts written by AI | `shared`, `ruleset`, `world`, `script`, `play` |
+| `illustration` | Portraits and their files | `shared`, `ruleset`, `world` |
+| `samples` | Ready-made stories | `shared`, `ruleset`, `world`, `script` |
+
+`ArchitectureTest` enforces the table, so a new dependency is a decision, not an accident.
+
+## Inside a context
+
+```
+world/                  published to other contexts: interfaces, view records, events
+world/domain/           aggregates, value objects, rules, repository interfaces. Plain Java
+world/application/      use cases and transactions
+world/adapter/in/web/   controllers and request records
+world/adapter/out/...   database, AI provider, file system
+```
+
+Dependencies point inwards.
+Everything outside the root package is invisible to other contexts, and package-private where possible.
+
+## Rules that hold everywhere
+
+- Every use case takes a `GmId`, and every query filters on it. Something that belongs to another GM is "not found".
+- The AI only drafts. Storing is always a separate decision by the GM.
+- The table view is built on the server from what players may see.
+- A game is described by data and one rules class. No other context branches on the game.
+- The HTTP contract is `frontend/src/api/contract.ts`.
+
+The reasons are in [the decision records](../adr/README.md).

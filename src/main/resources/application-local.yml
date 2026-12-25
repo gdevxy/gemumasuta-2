@@ -1,0 +1,13 @@
+spring:
+  ai.google.genai.api-key: ${GEMINI_API_KEY:not-configured}
+  datasource:
+    url: jdbc:postgresql://localhost:5433/gemumasuta
+    username: gemumasuta
+    password: gemumasuta
+  docker.compose.enabled: true
+
+server.servlet.session.cookie.secure: false
+
+gemumasuta:
+  identity.local-sign-in: true
+  illustration.directory: .local/pictures

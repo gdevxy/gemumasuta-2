@@ -1,0 +1,22 @@
+package ch.gdevxy.gemumasuta.ruleset;
+
+import java.util.List;
+import java.util.Map;
+
+public interface Rulesets {
+
+	List<GameSystem> all();
+
+	/** @throws ch.gdevxy.gemumasuta.shared.NotFoundException when the game is not supported */
+	GameSystem get(GameKey key);
+
+	/**
+	 * Drops blank values and rejects unknown fields and values of the wrong kind.
+	 *
+	 * @throws ch.gdevxy.gemumasuta.shared.InvalidInputException naming the field that is wrong
+	 */
+	Map<String, String> check(GameKey key, Map<String, String> sheet);
+
+	/** Never fails on an incomplete sheet: missing values fall back to an average person. */
+	CombatProfile combatProfile(GameKey key, Map<String, String> sheet);
+}

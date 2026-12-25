@@ -1,0 +1,192 @@
+/**
+ * The HTTP contract between the frontend and the backend, and the reference for both.
+ *
+ * All paths start with /api, need a session cookie unless marked PUBLIC, and answer JSON.
+ * Writes send the X-XSRF-TOKEN header with the value of the XSRF-TOKEN cookie.
+ * Errors are RFC 9457 problems: 401 signed out, 404 unknown or not yours, 409 stale version, 422 broken rule
+ * (`detail` can be shown to the GM), 429 daily AI limit reached, 503 the AI is not configured or did not answer.
+ * PUT replaces the whole resource, carries the `version` that was read, and answers the new state.
+ */
+
+export type Id = string
+
+/* Identity
+ * GET    /me                                        -> Me
+ * GET    /sign-in-options            PUBLIC         -> SignInOptions
+ * POST   /sign-in/local              PUBLIC         -> Me           only with the local profile
+ * POST   /sign-out                                  -> 204
+ * GET    /oauth2/authorization/{provider}  PUBLIC   (not under /api) starts Google or GitHub sign-in, ends on /
+ */
+export interface Me { name: string; email: string | null }
+export interface SignInOptions { providers: ('google' | 'github')[]; local: boolean }
+
+/* Ruleset
+ * GET    /games                                     -> Game[]
+ * POST   /games/{key}/combat-profile  { sheet }     -> CombatProfile
+ */
+export type GameKey = 'shadowrun-6e' | 'paranoia-perfect'
+export interface Game {
+  key: GameKey
+  name: string
+  setting: string
+  checkedAgainstRulebook: boolean
+  sheet: { label: string; fields: SheetField[] }[]
+  turnOrder: 'INITIATIVE' | 'CALLED'
+  words: { player: string; players: string; gameMaster: string; mission: string }
+}
+export interface SheetField { key: string; label: string; kind: 'NUMBER' | 'TEXT' | 'CHOICE'; options: string[] }
+export interface CombatProfile {
+  tracks: { key: string; label: string; levels: string[]; outAt: number }[]
+  initiative: { base: number; dice: number } | null
+  numbers: { label: string; value: string }[]
+}
+
+/* World
+ * GET    /campaigns                                 -> CampaignCard[]   newest first
+ * POST   /campaigns                  NewCampaign    -> World
+ * GET    /campaigns/{id}                            -> World
+ * PUT    /campaigns/{id}             Campaign       -> Campaign
+ * DELETE /campaigns/{id}                            -> 204
+ * POST   /campaigns/{id}/people      PersonDraft    -> Person
+ * PUT    /campaigns/{id}/people/{id} Person         -> Person
+ * DELETE /campaigns/{id}/people/{id}                -> 204
+ * POST   /campaigns/{id}/secrets     { text }       -> Secret
+ * PUT    /campaigns/{id}/secrets/{id} { text }      -> Secret
+ * DELETE /campaigns/{id}/secrets/{id}               -> 204
+ * POST   /campaigns/{id}/facts       { text, origin } -> Fact
+ * DELETE /campaigns/{id}/facts/{id}                 -> 204
+ */
+export interface CampaignCard { id: Id; game: GameKey; title: string; premise: string; people: number }
+export interface NewCampaign {
+  game: GameKey; title: string; premise: string; tone: string; players: string[]
+  people: (PersonDraft & { id: Id })[]
+  secrets: Secret[]
+}
+export interface Campaign { id: Id; game: GameKey; title: string; premise: string; tone: string; players: string[]; version: number }
+export interface World { campaign: Campaign; people: Person[]; secrets: Secret[]; facts: Fact[] }
+export interface Line { topic: string; say: string; how: string }
+export interface PersonDraft {
+  name: string; role: string; group: boolean
+  wants: string; fears: string; look: string; voice: string
+  hello: string; ask: Line[]; push: Line[]; never: string
+  sheet: Record<string, string>; attacks: { name: string; effect: string }[]; gear: string
+}
+export interface Person extends PersonDraft { id: Id; portraitId: Id | null; version: number }
+export interface Secret { id: Id; text: string }
+export type Origin = 'WRITTEN' | 'FOLLOWS' | 'INVENTED'
+export interface Fact { id: Id; text: string; origin: Origin }
+
+/* Script
+ * GET    /campaigns/{id}/sessions                   -> SessionCard[]    by number
+ * POST   /campaigns/{id}/sessions    NewSession     -> Session
+ * GET    /sessions/{id}                             -> Session
+ * PUT    /sessions/{id}              SessionHead    -> Session          title, recap, opening, timeline, scene order
+ * DELETE /sessions/{id}                             -> 204
+ * POST   /sessions/{id}/scenes       SceneDraft     -> Scene
+ * PUT    /sessions/{id}/scenes/{id}  Scene          -> Scene
+ * DELETE /sessions/{id}/scenes/{id}                 -> 204
+ */
+export interface SessionCard { id: Id; number: number; title: string; scenes: number }
+export interface Hour { at: string; what: string }
+export interface NewSession { title: string; recap: string; opening: string; timeline: Hour[]; scenes: SceneDraft[] }
+export interface SessionHead { title: string; recap: string; opening: string; timeline: Hour[]; sceneOrder: Id[]; version: number }
+export interface Session {
+  id: Id; campaignId: Id; number: number; title: string; recap: string; opening: string
+  timeline: Hour[]; scenes: Scene[]; version: number
+}
+export type Mood = 'STREET' | 'INTERIOR' | 'INDUSTRIAL' | 'CLINICAL' | 'OPEN_ROAD' | 'SKYLINE'
+export interface SceneDraft {
+  name: string; place: string; mood: Mood
+  readAloud: string[]; lookCloser: { what: string; text: string }[]
+  people: Id[]; secrets: Id[]; moments: string[]; fight: Fight | null
+}
+export interface Scene extends SceneDraft { id: Id; pictureId: Id | null; version: number }
+export interface Fight {
+  name: string; begin: string; plan: string; twist: string
+  endings: { when: string; text: string }[]
+  map: BattleMap; foes: { personId: Id; name: string; x: number; y: number }[]; playerSpots: { x: number; y: number }[]
+}
+/** Squares of one metre, at most 40 by 30. */
+export interface BattleMap { width: number; height: number; ground: Ground; pieces: Piece[] }
+export type Ground = 'CONCRETE' | 'ASPHALT' | 'TILE' | 'WOOD' | 'GRASS' | 'METAL'
+export type PieceKind = 'WALL' | 'COVER' | 'VEHICLE' | 'DOOR' | 'WATER' | 'LIGHT'
+export interface Piece { kind: PieceKind; x: number; y: number; w: number; h: number }
+
+/* Play. Commands answer the whole new state, so the screen never has to guess.
+ * GET    /sessions/{id}/evening                     -> Evening          404 when never started
+ * POST   /sessions/{id}/evening                     -> Evening          starts it, or returns the running one
+ * DELETE /sessions/{id}/evening                     -> 204              play again from the top
+ * POST   /evenings/{id}/scene        { sceneId }    -> Evening          enter a scene
+ * POST   /evenings/{id}/reading      { sceneId, upTo } -> Evening       paragraphs already read
+ * POST   /evenings/{id}/hour         { hour }       -> Evening          index in the timeline
+ * POST   /evenings/{id}/learned      { secretId, learned } -> Evening
+ * POST   /evenings/{id}/cues         { sceneId, cue: CueDraft } -> Evening
+ * POST   /evenings/{id}/cues/{id}/keep              -> Evening          it happened: logged, and note becomes a fact
+ * DELETE /evenings/{id}/cues/{id}                   -> Evening
+ * POST   /evenings/{id}/log          { text }       -> Evening
+ * POST   /evenings/{id}/battle       { sceneId }    -> Battle           starts the scene's fight, or returns it
+ * GET    /battles/{id}                              -> Battle
+ * POST   /battles/{id}/move          { combatantId, x, y } -> Battle
+ * POST   /battles/{id}/initiative    { combatantId, score } -> Battle
+ * POST   /battles/{id}/damage        { combatantId, track, level } -> Battle   0 heals fully
+ * POST   /battles/{id}/out           { combatantId, out } -> Battle
+ * POST   /battles/{id}/hide          { combatantId, hidden } -> Battle
+ * POST   /battles/{id}/turn          { combatantId? } -> Battle         next, or a chosen one for CALLED games
+ * POST   /battles/{id}/end           { ending }     -> Evening          logged; the battle stops being shown
+ * GET    /table/{code}               PUBLIC         -> TableView        404 once the battle ended
+ * GET    /table/{code}/stream        PUBLIC  SSE    event "table": TableView, sent at once and on every change;
+ *                                                   event "closed" when the battle ends
+ */
+export interface Evening {
+  id: Id; sessionId: Id; currentSceneId: Id | null; visited: Id[]; hour: number
+  readUpTo: Record<Id, number>; learned: Id[]; cues: Cue[]; log: string[]; battleId: Id | null
+}
+export interface CueDraft { prompt: string; read: string; lines: { who: string; say: string; how: string }[]; note: string }
+export interface Cue extends CueDraft { id: Id; sceneId: Id; kept: boolean }
+export interface Battle {
+  id: Id; eveningId: Id; sceneId: Id; tableCode: string; round: number; turnOf: Id | null
+  map: BattleMap; combatants: Combatant[]
+}
+/** In turn order. Players have a null personId and profile, and only the `out` flag. */
+export interface Combatant {
+  id: Id; name: string; personId: Id | null; x: number; y: number; hidden: boolean
+  initiative: number | null; profile: CombatProfile | null; attacks: { name: string; effect: string }[]
+  damage: Record<string, number>; out: boolean; condition: Condition
+}
+export type Condition = 'UNHURT' | 'HURT' | 'BADLY_HURT' | 'OUT'
+/** What players may see: no hidden combatant, no number, no clue that something is missing. */
+export interface TableView {
+  game: GameKey; round: number; turnOf: Id | null; map: BattleMap
+  tokens: { id: Id; name: string; x: number; y: number; player: boolean; portraitId: Id | null; condition: Condition }[]
+}
+
+/* Assistant. Everything it answers is a draft: nothing is stored until the GM keeps it through the endpoints above.
+ * GET    /assistant                                 -> { available: boolean; leftToday: number }
+ * POST   /assistant/questions        { game, idea } -> { questions: { question, suggestions: string[] }[] }  five of them
+ * POST   /assistant/outline          { game, idea, answers: { question, answer }[] } -> Outline   a whole story, sketched
+ * POST   /assistant/person           { campaignId, brief } -> PersonDraft
+ * POST   /assistant/scene            { sessionId, brief } -> SceneDraft
+ * POST   /assistant/cue              { sessionId, sceneId, prompt } -> CueDraft       during play, must be quick
+ * POST   /assistant/reply            { sessionId, sceneId, personId, said } -> Line   in character
+ * POST   /assistant/gaps             { sessionId }  -> { gaps: { question, why, suggestion }[] }
+ * POST   /assistant/aftermath        { sessionId, told } -> { moves: { personId: Id | null; text: string }[] }
+ * POST   /assistant/next-session     { sessionId, moves: string[] } -> NewSession     recap, opening and scenes
+ */
+export interface Outline {
+  title: string; premise: string; tone: string
+  secrets: Secret[]
+  people: (PersonDraft & { id: Id })[]
+  session: NewSession
+}
+
+/* Illustration
+ * GET    /pictures/{id}              PUBLIC         -> image/webp, image/png or image/jpeg, cacheable for ever
+ * POST   /campaigns/{id}/people/{id}/portrait       -> Person           paints one and gives it to the person
+ * DELETE /campaigns/{id}/people/{id}/portrait       -> Person
+ */
+
+/* Samples
+ * GET    /samples                                   -> Sample[]
+ * POST   /samples/{key}                             -> { campaignId, sessionId }      a copy the GM owns
+ */
+export interface Sample { key: string; game: GameKey; title: string; line: string }

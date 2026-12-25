@@ -1,0 +1,31 @@
+spring:
+  application.name: gemumasuta
+  threads.virtual.enabled: true
+  ai:
+    google.genai:
+      api-key: ${GEMINI_API_KEY}
+      chat.model: ${AI_TEXT_MODEL:gemini-3-flash-preview}
+      image:
+        model: ${AI_IMAGE_MODEL:gemini-3.1-flash-image}
+        aspect-ratio: "3:4"
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+  docker.compose.enabled: false
+  modulith:
+    detection-strategy: explicitly-annotated
+    events:
+      jdbc.schema-initialization.enabled: false
+      republish-outstanding-events-on-restart: true
+  mvc.problemdetails.enabled: true
+
+server:
+  error.include-stacktrace: never
+  servlet.session:
+    timeout: 30d
+    cookie:
+      secure: true
+      same-site: lax
+
+management.endpoints.web.exposure.include: health

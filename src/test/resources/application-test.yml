@@ -1,0 +1,8 @@
+spring:
+  ai.google.genai.api-key: not-configured
+
+server.servlet.session.cookie.secure: false
+
+gemumasuta:
+  identity.local-sign-in: true
+  illustration.directory: target/pictures

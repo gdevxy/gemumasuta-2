@@ -1,0 +1,18 @@
+@import '@fontsource-variable/sofia-sans';
+@import '@fontsource/sofia-sans-extra-condensed/800.css';
+
+/* Names describe a role, so each game can answer with its own look through data-game on a wrapper. */
+:root, [data-game='shadowrun-6e'] {
+  --ink: #f1f4ee;
+  --mute: #b3c3bc;
+  --ground: #081312;
+  --panel: rgb(8 19 18 / 0.84);
+  --line: rgb(200 228 216 / 0.18);
+  --accent: #ff5a3c;
+  --on-accent: #1c0602;
+  --known: #94efd0;
+  --player: #94efd0;
+  --foe: #ff5a3c;
+  --font-display: 'Sofia Sans Extra Condensed', sans-serif;
+  --font-text: 'Sofia Sans Variable', sans-serif;
+}

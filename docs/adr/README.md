@@ -1,0 +1,12 @@
+# Decision records
+
+One decision per file. A changed decision gets a new record that replaces the old one.
+
+- [001 - Start again as a modular monolith](001-modular-monolith.md)
+- [002 - Clean architecture inside each context](002-clean-architecture-per-context.md)
+- [003 - A game is data plus one rules class](003-games-are-data-plus-rules.md)
+- [004 - Aggregates are JSON documents in PostgreSQL](004-aggregates-as-json-documents.md)
+- [005 - The AI drafts and the GM decides](005-ai-drafts-gm-decides.md)
+- [006 - The table view is a separate projection](006-table-view-is-a-projection.md)
+- [007 - Contexts react to each other through events](007-events-between-contexts.md)
+- [008 - Portraits are painted on request](008-portraits-on-request.md)

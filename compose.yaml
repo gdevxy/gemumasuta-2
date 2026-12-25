@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: gemumasuta
+      POSTGRES_USER: gemumasuta
+      POSTGRES_PASSWORD: gemumasuta
+    ports:
+      - "5433:5432"
+    volumes:
+      - data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gemumasuta"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  data:
