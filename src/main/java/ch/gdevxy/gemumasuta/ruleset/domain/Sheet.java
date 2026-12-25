@@ -13,7 +13,7 @@ public record Sheet(Map<String, String> values) {
 	}
 
 	Optional<String> text(String key) {
-		return Optional.ofNullable(values.get(key)).map(String::strip).filter(value -> !value.isEmpty());
+		return Optional.ofNullable(values.get(key)).map(value -> value.replace("\0", "").strip()).filter(value -> !value.isEmpty());
 	}
 
 	int number(String key, int fallback) {
