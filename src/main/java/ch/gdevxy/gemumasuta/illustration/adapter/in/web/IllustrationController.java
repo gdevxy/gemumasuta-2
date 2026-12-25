@@ -1,12 +1,15 @@
 package ch.gdevxy.gemumasuta.illustration.adapter.in.web;
 
 import ch.gdevxy.gemumasuta.illustration.application.Gallery;
+import ch.gdevxy.gemumasuta.illustration.application.PlacePictures;
 import ch.gdevxy.gemumasuta.illustration.application.Portraits;
 import ch.gdevxy.gemumasuta.illustration.domain.PaintingFailedException;
 import ch.gdevxy.gemumasuta.illustration.domain.PaintingLimitReachedException;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.Duration;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +35,7 @@ class IllustrationController {
 
 	private final Gallery gallery;
 	private final Portraits portraits;
+	private final PlacePictures places;
 
 	@GetMapping("/pictures/{id}")
 	ResponseEntity<byte[]> picture(@PathVariable UUID id) {
@@ -51,6 +55,14 @@ class IllustrationController {
 	@DeleteMapping("/campaigns/{campaign}/people/{person}/portrait")
 	PersonView remove(GmId gm, @PathVariable UUID campaign, @PathVariable UUID person) {
 		return portraits.remove(gm, new CampaignId(campaign), person);
+	}
+
+	@PostMapping(path = "/campaigns/{campaign}/pictures", consumes = {MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE})
+	UploadedPicture upload(GmId gm, @PathVariable UUID campaign, InputStream content) throws IOException {
+		return new UploadedPicture(places.keep(gm, new CampaignId(campaign), content.readNBytes(PlacePictures.LARGEST + 1)));
+	}
+
+	record UploadedPicture(UUID id) {
 	}
 
 	@ExceptionHandler

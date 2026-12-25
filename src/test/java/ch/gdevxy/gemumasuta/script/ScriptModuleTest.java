@@ -18,6 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import ch.gdevxy.gemumasuta.TestDatabase;
+import ch.gdevxy.gemumasuta.illustration.PictureUsers;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.script.application.ScriptService;
 import ch.gdevxy.gemumasuta.shared.GmId;
@@ -73,6 +74,8 @@ class ScriptModuleTest {
 	MockMvc mvc;
 	@Autowired
 	Scripts scripts;
+	@Autowired
+	PictureUsers users;
 
 	@Autowired
 	ScriptService service;
@@ -346,6 +349,18 @@ class ScriptModuleTest {
 				.isThrownBy(() -> transaction.executeWithoutResult(_ -> scripts.hold(stranger, session)));
 	}
 
+	@Test
+	void a_picture_is_in_use_while_a_fight_has_it() {
+		var picture = UUID.randomUUID();
+		assertThat(users.inUse(List.of(picture))).isEmpty();
+
+		var map = new BattleMap(10, 8, Ground.TILE, List.of(), List.of(), picture);
+		scripts.create(gm, new Scripts.NewSession(campaign, "Friday", "", "", List.of(), List.of(draft("The vault", map))));
+
+		assertThat(users.inUse(List.of(picture, UUID.randomUUID()))).containsExactly(picture);
+		assertThat(users.inUse(List.of())).isEmpty();
+	}
+
 	private void untilSomeoneWaitsForALock() {
 		await().until(() -> jdbc.sql("SELECT count(*) FROM pg_locks WHERE NOT granted").query(Integer.class).single() > 0);
 	}
@@ -355,7 +370,10 @@ class ScriptModuleTest {
 	}
 
 	private Scripts.NewScene draft(String name) {
-		var map = new BattleMap(10, 8, Ground.TILE, List.of());
+		return draft(name, new BattleMap(10, 8, Ground.TILE, List.of()));
+	}
+
+	private Scripts.NewScene draft(String name, BattleMap map) {
 		var fight = new SessionView.FightView("Ambush", "", "", "", List.of(), map, List.of(new Foe(bob, "Bob", 1, 1)), List.of());
 		return new Scripts.NewScene(name, "", Mood.STREET, List.of("Rain."), List.of(), List.of(), List.of(ann, bob), List.of(secret), List.of(), fight);
 	}

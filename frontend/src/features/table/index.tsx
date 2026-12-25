@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useParams } from 'react-router'
 import type { TableView } from '@/api/contract'
 import { useTableStream } from '@/api/play'
-import { BattleMapView, tokensOfTable } from '@/features/battle/map'
+import { BattleMapView, tokensOfTable } from '@/battleground'
 import { GamePage } from '@/ui'
 import { useAwakeScreen } from './useAwakeScreen'
 import './table.css'
@@ -17,13 +17,14 @@ const Message = ({ title, children }: { title: string; children?: string }) => (
   </div>
 )
 
-const Battleground = ({ view, live }: { view: TableView; live: boolean }) => {
+const Battleground = ({ code, view, live }: { code: string; view: TableView; live: boolean }) => {
   const tokens = useMemo(() => tokensOfTable(view), [view])
   const now = view.tokens.find(({ id }) => id === view.turnOf)
   return (
     <>
       <div className="min-h-0 min-w-0">
-        <BattleMapView map={view.map} label="The battleground" tokens={tokens} turnOf={view.turnOf} fit="table" />
+        <BattleMapView map={view.map} label="The battleground" tokens={tokens} turnOf={view.turnOf} fit="table"
+          picture={view.picture && `/api/table/${encodeURIComponent(code)}/picture?v=${view.picture}`} />
       </div>
       <footer className="table-foot">
         <p role="status" data-side={now && (now.player ? 'player' : 'foe')} className="table-turn font-display">
@@ -49,7 +50,7 @@ export const TablePage = () => {
         <h1 className="sr-only">The table</h1>
         {status === 'closed' && <Message title="The fight is over.">Eyes back on the story.</Message>}
         {status === 'connecting' && <Message title="Setting the table" />}
-        {(status === 'live' || status === 'reconnecting') && <Battleground view={view} live={status === 'live'} />}
+        {(status === 'live' || status === 'reconnecting') && <Battleground code={code} view={view} live={status === 'live'} />}
       </main>
     </GamePage>
   )

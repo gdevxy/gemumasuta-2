@@ -4,6 +4,7 @@ import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.TurnOrder;
 import ch.gdevxy.gemumasuta.script.BattleMap;
+import ch.gdevxy.gemumasuta.script.PieceState;
 import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
@@ -12,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -35,7 +37,7 @@ public final class Battle {
 	private final UUID scene;
 	private final GameKey game;
 	private final TurnOrder turnOrder;
-	private final BattleMap map;
+	private BattleMap map;
 	private final List<Combatant> combatants;
 	private final Set<UUID> hadTheirTurn;
 	private UUID turnOf;
@@ -65,8 +67,10 @@ public final class Battle {
 	}
 
 	static Battle begin(Evening evening, UUID scene, GameSystem game, BattleMap map, List<Combatant> combatants) {
-		return new Battle(UUID.randomUUID(), evening.owner(), evening.id(), TableCode.unguessable(), false,
+		var battle = new Battle(UUID.randomUUID(), evening.owner(), evening.id(), TableCode.unguessable(), false,
 				new State(scene, game.key(), game.turnOrder(), map, combatants, Set.of(), null, 1, null, 1), 1);
+		battle.lookAround();
+		return battle;
 	}
 
 	public State state() {
@@ -84,6 +88,39 @@ public final class Battle {
 			throw new InvalidInputException("That is outside the map.");
 		}
 		change(who, combatant -> combatant.at(spot));
+		lookAround();
+	}
+
+	public void changeThing(int index, PieceState state) {
+		if (index < 0 || index >= map.pieces().size()) {
+			throw new NotFoundException("Thing on the map");
+		}
+		if (!map.pieces().get(index).in(state).possible()) {
+			throw new InvalidInputException("That cannot happen to it.");
+		}
+		map = map.withPiece(index, piece -> piece.in(state));
+	}
+
+	/** A room cannot go dark around a player who stands in it. */
+	public void setUnexplored(int index, boolean unexplored) {
+		if (index < 0 || index >= map.rooms().size()) {
+			throw new NotFoundException("Room");
+		}
+		map = map.withRoom(index, room -> room.withUnexplored(unexplored));
+		lookAround();
+	}
+
+	private void lookAround() {
+		combatants.stream().filter(Combatant::player).forEach(player -> map = map.exploredAt(spotOf(player)));
+		noticeTurn();
+	}
+
+	private boolean isVisible(Combatant combatant) {
+		return !combatant.hidden() && !map.isUnexplored(spotOf(combatant));
+	}
+
+	private static Spot spotOf(Combatant combatant) {
+		return new Spot(combatant.x(), combatant.y());
 	}
 
 	public void setInitiative(UUID who, Integer score) {
@@ -139,9 +176,13 @@ public final class Battle {
 	}
 
 	public TableView asPlayersSeeIt() {
-		var visible = combatants.stream().filter(combatant -> !combatant.hidden()).toList();
+		var visible = combatants.stream().filter(this::isVisible).toList();
 		var visibleTurn = visible.stream().map(Combatant::id).filter(id -> id.equals(lastSeenTurn)).findFirst().orElse(null);
-		return new TableView(game, lastSeenRound, visibleTurn, map, visible.stream().map(Battle::token).toList());
+		return new TableView(game, lastSeenRound, visibleTurn, map.asPlayersSeeIt(), pictureVersion(), visible.stream().map(Battle::token).toList());
+	}
+
+	private String pictureVersion() {
+		return map.pictureId() == null ? null : Integer.toHexString(Objects.hash(map.pictureId(), map.unexploredRooms()));
 	}
 
 	private static TableView.Token token(Combatant combatant) {
@@ -171,7 +212,7 @@ public final class Battle {
 
 	/** Players go on seeing the last turn they could follow, so that nothing moves while someone hidden acts. */
 	private void noticeTurn() {
-		combatants.stream().filter(combatant -> combatant.id().equals(turnOf) && !combatant.hidden()).findFirst().ifPresent(_ -> {
+		combatants.stream().filter(combatant -> combatant.id().equals(turnOf) && isVisible(combatant)).findFirst().ifPresent(_ -> {
 			lastSeenTurn = turnOf;
 			lastSeenRound = round;
 		});

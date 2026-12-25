@@ -760,114 +760,246 @@
                 "x": 0,
                 "y": 0,
                 "w": 20,
-                "h": 1
+                "h": 1,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 0
               },
               {
                 "kind": "WALL",
                 "x": 0,
                 "y": 11,
                 "w": 20,
-                "h": 1
+                "h": 1,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 1
               },
               {
                 "kind": "WALL",
                 "x": 0,
                 "y": 0,
                 "w": 1,
-                "h": 12
+                "h": 12,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 2
               },
               {
                 "kind": "WALL",
                 "x": 19,
                 "y": 0,
                 "w": 1,
-                "h": 4
+                "h": 4,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 3
               },
               {
                 "kind": "WALL",
                 "x": 19,
                 "y": 8,
                 "w": 1,
-                "h": 4
-              },
-              {
-                "kind": "WALL",
-                "x": 4,
-                "y": 1,
-                "w": 1,
-                "h": 2
+                "h": 4,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 4
               },
               {
                 "kind": "DOOR",
                 "x": 19,
                 "y": 4,
                 "w": 1,
-                "h": 4
-              },
-              {
-                "kind": "DOOR",
-                "x": 4,
-                "y": 3,
-                "w": 1,
-                "h": 1
+                "h": 4,
+                "thing": "GATE",
+                "state": "OPEN",
+                "note": "",
+                "variant": 5
               },
               {
                 "kind": "COVER",
                 "x": 3,
                 "y": 4,
                 "w": 4,
-                "h": 2
+                "h": 2,
+                "thing": "CRATE",
+                "state": null,
+                "note": "",
+                "variant": 6
               },
               {
                 "kind": "COVER",
                 "x": 3,
                 "y": 8,
                 "w": 4,
-                "h": 2
+                "h": 2,
+                "thing": "CONTAINER",
+                "state": null,
+                "note": "",
+                "variant": 7
               },
               {
                 "kind": "COVER",
                 "x": 9,
                 "y": 2,
                 "w": 3,
-                "h": 2
+                "h": 2,
+                "thing": "CONTAINER",
+                "state": null,
+                "note": "",
+                "variant": 8
               },
               {
                 "kind": "COVER",
                 "x": 9,
                 "y": 8,
                 "w": 3,
-                "h": 2
+                "h": 2,
+                "thing": "CRATE",
+                "state": null,
+                "note": "",
+                "variant": 9
               },
               {
                 "kind": "COVER",
                 "x": 14,
                 "y": 3,
                 "w": 2,
-                "h": 2
+                "h": 2,
+                "thing": "CRATE",
+                "state": null,
+                "note": "",
+                "variant": 10
               },
               {
                 "kind": "COVER",
                 "x": 14,
                 "y": 7,
                 "w": 2,
-                "h": 2
+                "h": 2,
+                "thing": "CRATE",
+                "state": null,
+                "note": "",
+                "variant": 11
               },
               {
                 "kind": "LIGHT",
                 "x": 8,
                 "y": 6,
                 "w": 1,
-                "h": 1
+                "h": 1,
+                "thing": "FIRE",
+                "state": null,
+                "note": "The heater. When it goes over, the flame runs across the floor.",
+                "variant": 12
               },
               {
                 "kind": "LIGHT",
                 "x": 1,
                 "y": 2,
                 "w": 1,
-                "h": 1
+                "h": 1,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 13
+              },
+              {
+                "kind": "WALL",
+                "thing": null,
+                "x": 4,
+                "y": 1,
+                "w": 1,
+                "h": 3,
+                "state": null,
+                "note": "",
+                "variant": 14
+              },
+              {
+                "kind": "WALL",
+                "thing": null,
+                "x": 1,
+                "y": 3,
+                "w": 3,
+                "h": 1,
+                "state": null,
+                "note": "",
+                "variant": 15
+              },
+              {
+                "kind": "DOOR",
+                "thing": null,
+                "x": 2,
+                "y": 3,
+                "w": 1,
+                "h": 1,
+                "state": null,
+                "note": "The office. The alarm is right behind this door.",
+                "variant": 16
+              },
+              {
+                "kind": "COVER",
+                "thing": "DESK",
+                "x": 1,
+                "y": 1,
+                "w": 2,
+                "h": 1,
+                "state": null,
+                "note": "",
+                "variant": 17
+              },
+              {
+                "kind": "COVER",
+                "thing": "BARREL",
+                "x": 12,
+                "y": 9,
+                "w": 1,
+                "h": 1,
+                "state": null,
+                "note": "",
+                "variant": 18
+              },
+              {
+                "kind": "COVER",
+                "thing": "BARREL",
+                "x": 12,
+                "y": 4,
+                "w": 1,
+                "h": 1,
+                "state": null,
+                "note": "",
+                "variant": 19
+              },
+              {
+                "kind": "LIGHT",
+                "thing": null,
+                "x": 17,
+                "y": 2,
+                "w": 1,
+                "h": 1,
+                "state": null,
+                "note": "",
+                "variant": 20
               }
-            ]
+            ],
+            "rooms": [
+              {
+                "name": "The office",
+                "x": 1,
+                "y": 1,
+                "w": 3,
+                "h": 2,
+                "ground": "WOOD",
+                "unexplored": true,
+                "raised": false
+              }
+            ],
+            "pictureId": null
           },
           "foes": [
             {
@@ -1036,72 +1168,114 @@
                 "x": 0,
                 "y": 0,
                 "w": 28,
-                "h": 1
+                "h": 1,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 0
               },
               {
                 "kind": "WATER",
                 "x": 27,
                 "y": 1,
                 "w": 1,
-                "h": 11
+                "h": 11,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 1
               },
               {
                 "kind": "COVER",
                 "x": 0,
                 "y": 1,
                 "w": 27,
-                "h": 1
+                "h": 1,
+                "thing": "BARRIER",
+                "state": null,
+                "note": "",
+                "variant": 2
               },
               {
                 "kind": "COVER",
                 "x": 26,
                 "y": 2,
                 "w": 1,
-                "h": 10
+                "h": 10,
+                "thing": "BARRIER",
+                "state": null,
+                "note": "",
+                "variant": 3
               },
               {
                 "kind": "WALL",
                 "x": 0,
                 "y": 10,
                 "w": 20,
-                "h": 2
+                "h": 2,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 4
               },
               {
                 "kind": "VEHICLE",
                 "x": 4,
                 "y": 2,
                 "w": 2,
-                "h": 4
+                "h": 4,
+                "thing": "CAR",
+                "state": null,
+                "note": "",
+                "variant": 5
               },
               {
                 "kind": "VEHICLE",
                 "x": 4,
                 "y": 6,
                 "w": 2,
-                "h": 4
+                "h": 4,
+                "thing": "CAR",
+                "state": null,
+                "note": "",
+                "variant": 6
               },
               {
                 "kind": "VEHICLE",
                 "x": 14,
                 "y": 5,
                 "w": 6,
-                "h": 3
+                "h": 3,
+                "thing": "TRUCK",
+                "state": null,
+                "note": "In the second round it begins to roll backwards.",
+                "variant": 7
               },
               {
                 "kind": "LIGHT",
                 "x": 13,
                 "y": 5,
                 "w": 1,
-                "h": 1
+                "h": 1,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 8
               },
               {
                 "kind": "LIGHT",
                 "x": 13,
                 "y": 7,
                 "w": 1,
-                "h": 1
+                "h": 1,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 9
               }
-            ]
+            ],
+            "rooms": [],
+            "pictureId": null
           },
           "foes": [
             {

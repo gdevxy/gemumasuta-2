@@ -1,11 +1,9 @@
-import { type KeyboardEvent, type PointerEvent, type ReactNode, useRef, useState } from 'react'
-import type { Fight, PieceKind } from '@/api/contract'
-import { initials, MapArt, MapPiece } from '@/ui'
-import { addPiece, between, type Cell, growBy, insideMap, type Item, moveBy, PIECE_NAMES } from './map'
+import { type KeyboardEvent, type PointerEvent, type ReactNode, useMemo, useRef, useState } from 'react'
+import type { Fight, Id } from '@/api/contract'
+import { conditionOf, Effects, labelSizeForDesk, type MapToken, modelOf, placeLabels, SQUARE, Terrain, Token } from '@/battleground'
+import { between, type Cell, draw, growBy, insideMap, type Item, moveBy, type Tool } from './map'
 
-export type Tool = 'MOVE' | PieceKind
-
-type Drag = { from: Cell; to: Cell } & ({ mode: 'draw'; kind: PieceKind } | { mode: 'move' | 'grow'; item: Item })
+type Drag = { from: Cell; to: Cell } & ({ mode: 'draw'; tool: Exclude<Tool, 'MOVE'> } | { mode: 'move' | 'grow'; item: Item })
 
 const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 
@@ -13,14 +11,16 @@ const isSame = (one: Item | null, other: Item) => one?.type === other.type && on
 
 function applyDrag(fight: Fight, drag: Drag): Fight {
   const { from, to } = drag
-  if (drag.mode === 'draw') return addPiece(fight, { kind: drag.kind, ...between(from, to) })
-  if (drag.mode === 'grow') return growBy(fight, drag.item.index, to.x - from.x, to.y - from.y)
+  if (drag.mode === 'draw') return draw(fight, drag.tool, between(from, to))
+  if (drag.mode === 'grow') return growBy(fight, drag.item, to.x - from.x, to.y - from.y)
   return moveBy(fight, drag.item, to.x - from.x, to.y - from.y)
 }
 
 export function MapBoard({
   fight: stored,
   players,
+  portraitOf,
+  picture,
   tool,
   selected,
   onSelect,
@@ -30,6 +30,8 @@ export function MapBoard({
 }: {
   fight: Fight
   players: string[]
+  portraitOf: (personId: Id) => Id | null
+  picture: string | null
   tool: Tool
   selected: Item | null
   onSelect: (item: Item | null) => void
@@ -57,10 +59,11 @@ export function MapBoard({
     const held = target.closest<SVGElement>('[data-item]')?.dataset.item?.split(':')
     event.currentTarget.setPointerCapture(event.pointerId)
     if (grown) return setDrag({ mode: 'grow', item: grown, from: cell, to: cell })
-    if (tool !== 'MOVE') return setDrag({ mode: 'draw', kind: tool, from: cell, to: cell })
+    if (tool !== 'MOVE') return setDrag({ mode: 'draw', tool, from: cell, to: cell })
     if (!held) return onSelect(null)
     const item = { type: held[0], index: Number(held[1]) } as Item
     onSelect(item)
+    if (item.type === 'room' && !isSame(selected, item)) return
     setDrag({ mode: 'move', item, from: cell, to: cell })
   }
   const go = (event: PointerEvent) => {
@@ -82,7 +85,7 @@ export function MapBoard({
     if (arrow) {
       event.preventDefault()
       const [x, y] = arrow
-      onChange(event.shiftKey && item.type === 'piece' ? growBy(stored, item.index, x, y) : moveBy(stored, item, x, y))
+      onChange(event.shiftKey && (item.type === 'piece' || item.type === 'room') ? growBy(stored, item, x, y) : moveBy(stored, item, x, y))
     }
     if (event.key === 'Delete' || event.key === 'Backspace') {
       event.preventDefault()
@@ -101,52 +104,71 @@ export function MapBoard({
     className: 'cursor-grab outline-none active:cursor-grabbing',
   })
 
-  const selectedPiece = selected?.type === 'piece' ? map.pieces[selected.index] : undefined
-  const selectedCell = selected?.type === 'foe' ? foes[selected.index] : selected?.type === 'spot' ? playerSpots[selected.index] : undefined
+  const selectedBlock = selected?.type === 'piece' ? map.pieces[selected.index] : selected?.type === 'room' ? map.rooms[selected.index] : undefined
+  const tokens = [
+    ...playerSpots.map((spot, index) => ({ item: { type: 'spot', index } as Item, token: standing(`spot:${index}`, players[index] ?? `Player ${index + 1}`, spot, true, null) })),
+    ...foes.map((foe, index) => ({ item: { type: 'foe', index } as Item, token: standing(`foe:${index}`, foe.name, foe, false, portraitOf(foe.personId)) })),
+  ]
 
   return (
-    <svg
-      ref={board}
-      role="group"
-      aria-label={`Map, ${map.width} by ${map.height} metres`}
-      viewBox={`0 0 ${map.width} ${map.height}`}
-      onPointerDown={start}
-      onPointerMove={go}
-      onPointerUp={drop}
-      onPointerCancel={() => setDrag(null)}
-      className={`mx-auto block max-h-[76vh] w-full touch-none select-none ${tool === 'MOVE' ? '' : 'cursor-crosshair [&_*]:cursor-crosshair!'}`}
-    >
-      <MapArt map={map} withPieces={false} />
-      {map.pieces.map((piece, index) => (
-        <g key={index}>
-          <g pointerEvents="none">
-            <MapPiece piece={piece} />
-          </g>
-          <g {...itemProps({ type: 'piece', index }, `${PIECE_NAMES[piece.kind]}, ${piece.w} by ${piece.h}`, piece)}>
-            <rect x={piece.x} y={piece.y} width={piece.w} height={piece.h} fill="transparent" />
-          </g>
-        </g>
-      ))}
-      {playerSpots.map((spot, index) => (
-        <g key={index} {...itemProps({ type: 'spot', index }, players[index] ?? `Player ${index + 1}`, spot)}>
-          <Token cell={spot} name={players[index] ?? `Player ${index + 1}`} fill="var(--player)" text="var(--on-player)" />
-        </g>
-      ))}
-      {foes.map((foe, index) => (
-        <g key={index} {...itemProps({ type: 'foe', index }, foe.name, foe)}>
-          <Token cell={foe} name={foe.name} fill="var(--foe)" text="var(--on-foe)" />
-        </g>
-      ))}
-      {selectedPiece && (
-        <Outline {...selectedPiece}>
-          <g data-grow className="cursor-nwse-resize">
-            <circle cx={selectedPiece.x + selectedPiece.w} cy={selectedPiece.y + selectedPiece.h} r={0.75} fill="transparent" />
-            <circle cx={selectedPiece.x + selectedPiece.w} cy={selectedPiece.y + selectedPiece.h} r={0.26} fill="var(--focus)" stroke="var(--sheet)" strokeWidth={0.07} />
-          </g>
-        </Outline>
-      )}
-      {selectedCell && <circle cx={selectedCell.x + 0.5} cy={selectedCell.y + 0.5} r={0.62} fill="none" stroke="var(--focus)" strokeWidth={0.1} pointerEvents="none" />}
-    </svg>
+    <div className="map-frame" data-fit="build" style={{ '--map-columns': map.width, '--map-rows': map.height } as React.CSSProperties}>
+      <div className="map-sheet">
+        <Terrain map={map} picture={picture} />
+        <Effects map={map} />
+        <svg
+          ref={board}
+          role="group"
+          aria-label={`Map, ${map.width} by ${map.height} metres`}
+          viewBox={`0 0 ${map.width} ${map.height}`}
+          onPointerDown={start}
+          onPointerMove={go}
+          onPointerUp={drop}
+          onPointerCancel={() => setDrag(null)}
+          className={`map-layer touch-none select-none ${tool === 'MOVE' ? '' : 'cursor-crosshair [&_*]:cursor-crosshair!'}`}
+        >
+          {map.rooms.map((room, index) => (
+            <g key={index} {...itemProps({ type: 'room', index }, `${room.name || 'Room'}, ${room.w} by ${room.h}`, room)}>
+              <rect x={room.x} y={room.y} width={room.w} height={room.h} fill="transparent" />
+            </g>
+          ))}
+          {map.pieces.map((piece, index) => (
+            <g key={index} {...itemProps({ type: 'piece', index }, [`${modelOf(piece).name}, ${piece.w} by ${piece.h}`, conditionOf(piece)].filter(Boolean).join(', '), piece)}>
+              <rect x={piece.x} y={piece.y} width={piece.w} height={piece.h} fill="transparent" />
+            </g>
+          ))}
+          {tokens.map(({ item, token }) => (
+            <g key={token.id} {...itemProps(item, token.name, token)}>
+              <g transform={`scale(${1 / SQUARE})`} aria-hidden="true">
+                <Token token={token} at={{ x: (token.x + 0.5) * SQUARE, y: (token.y + 0.5) * SQUARE }} clipId={`build-${token.id}`} hasTurn={false} selected={isSame(selected, item)} dragging={false} interactive={false} />
+              </g>
+              <rect x={token.x} y={token.y} width="1" height="1" fill="transparent" />
+            </g>
+          ))}
+          <Names tokens={tokens.map(({ token }) => token)} map={map} />
+          {selectedBlock && (
+            <Outline {...selectedBlock}>
+              <g data-grow className="cursor-nwse-resize">
+                <circle cx={selectedBlock.x + selectedBlock.w} cy={selectedBlock.y + selectedBlock.h} r={0.75} fill="transparent" />
+                <circle cx={selectedBlock.x + selectedBlock.w} cy={selectedBlock.y + selectedBlock.h} r={0.26} fill="var(--focus)" stroke="var(--sheet)" strokeWidth={0.07} />
+              </g>
+            </Outline>
+          )}
+        </svg>
+      </div>
+    </div>
+  )
+}
+
+const standing = (id: string, name: string, { x, y }: Cell, player: boolean, portraitId: Id | null): MapToken =>
+  ({ id, name, x, y, player, portraitId, condition: 'UNHURT', hidden: false })
+
+function Names({ tokens, map }: { tokens: MapToken[]; map: Fight['map'] }) {
+  const size = labelSizeForDesk(map)
+  const labels = useMemo(() => [...placeLabels(tokens.map(({ id, name, x, y }) => ({ id, text: name, x, y })), size, map)], [tokens, size, map])
+  return (
+    <g className="map-labels" fontSize={size} transform={`scale(${1 / SQUARE})`} aria-hidden="true">
+      {labels.map(([id, { text, at }]) => <text key={id} x={at.x} y={at.y}>{text}</text>)}
+    </g>
   )
 }
 
@@ -155,31 +177,6 @@ function Outline({ x, y, w, h, children }: { x: number; y: number; w: number; h:
     <g>
       <rect x={x} y={y} width={w} height={h} fill="none" stroke="var(--focus)" strokeWidth={0.1} pointerEvents="none" />
       {children}
-    </g>
-  )
-}
-
-function Token({ cell, name, fill, text }: { cell: Cell; name: string; fill: string; text: string }) {
-  return (
-    <g>
-      <circle cx={cell.x + 0.55} cy={cell.y + 0.6} r={0.46} fill="#000" opacity={0.35} />
-      <circle cx={cell.x + 0.5} cy={cell.y + 0.5} r={0.46} fill={fill} />
-      <text x={cell.x + 0.5} y={cell.y + 0.66} textAnchor="middle" fontSize={0.46} fill={text} className="font-display">
-        {initials(name)}
-      </text>
-      <text
-        x={cell.x + 0.5}
-        y={cell.y + 1.28}
-        textAnchor="middle"
-        fontSize={0.34}
-        fill="var(--ink)"
-        stroke="var(--sheet)"
-        strokeWidth={0.1}
-        paintOrder="stroke"
-        className="font-display"
-      >
-        {name}
-      </text>
     </g>
   )
 }

@@ -56,6 +56,9 @@ export const placeLabels = (
   return placed
 }
 
+/** At a desk, where a wide map is drawn smaller. */
+export const labelSizeForDesk = ({ width }: { width: number }) => Math.round(Math.max(21, Math.min(30, width * 0.84)))
+
 /** Names stay readable from the sofa, however large the map is. Sizes are for a 1920 by 1080 screen. */
 export const labelSizeForTable = ({ width, height }: { width: number; height: number }) => {
   const unitsPerPixel = Math.max((width * SQUARE) / 1880, (height * SQUARE) / 930)

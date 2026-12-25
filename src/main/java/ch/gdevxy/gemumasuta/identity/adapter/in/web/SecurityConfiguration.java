@@ -19,7 +19,7 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
 class SecurityConfiguration {
 
 	private static final String[] PUBLIC_READS = {
-			"/api/sign-in-options", "/api/pictures/{id}", "/api/table/{code}", "/api/table/{code}/stream", "/actuator/health"
+			"/api/sign-in-options", "/api/pictures/{id}", "/api/table/{code}", "/api/table/{code}/stream", "/api/table/{code}/picture", "/actuator/health"
 	};
 
 	@Bean

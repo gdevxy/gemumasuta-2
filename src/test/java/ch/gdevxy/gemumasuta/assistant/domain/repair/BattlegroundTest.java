@@ -6,6 +6,8 @@ import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers;
 import ch.gdevxy.gemumasuta.script.Ground;
 import ch.gdevxy.gemumasuta.script.Piece;
 import ch.gdevxy.gemumasuta.script.PieceKind;
+import ch.gdevxy.gemumasuta.script.Room;
+import ch.gdevxy.gemumasuta.script.Thing;
 import ch.gdevxy.gemumasuta.script.Spot;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -49,11 +51,22 @@ class BattlegroundTest {
 		assertThat(map(10, 10, piece(PieceKind.WALL, 0, 0, 10, 10)).place(1, 1)).isEmpty();
 	}
 
+	@Test
+	void unknown_things_become_plain_and_rooms_are_cut_to_the_map() {
+		var raw = new Answers.BattleMap(10, 10, Ground.TILE, List.of(new Answers.Room("Vault", 8, 8, 9, 9, Ground.METAL, true), new Answers.Room("Nowhere", 20, 1, 2, 2, Ground.WOOD, false)),
+				List.of(new Answers.Piece(PieceKind.COVER, "DESK", 1, 1, 2, 1), new Answers.Piece(PieceKind.COVER, "CAR", 4, 4, 1, 1), new Answers.Piece(PieceKind.WALL, null, 0, 0, 1, 1)));
+
+		var map = Battleground.of(raw).map();
+
+		assertThat(map.pieces()).extracting(Piece::thing).containsExactly(Thing.DESK, null, null);
+		assertThat(map.rooms()).containsExactly(new Room("Vault", 8, 8, 2, 2, Ground.METAL, true, false));
+	}
+
 	private static Battleground map(int width, int height, Answers.Piece... pieces) {
-		return Battleground.of(new Answers.BattleMap(width, height, Ground.METAL, List.of(pieces)));
+		return Battleground.of(new Answers.BattleMap(width, height, Ground.METAL, List.of(), List.of(pieces)));
 	}
 
 	private static Answers.Piece piece(PieceKind kind, int x, int y, int w, int h) {
-		return new Answers.Piece(kind, x, y, w, h);
+		return new Answers.Piece(kind, "", x, y, w, h);
 	}
 }

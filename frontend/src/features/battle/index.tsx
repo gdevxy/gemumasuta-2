@@ -7,7 +7,10 @@ import { useCurrentSession, useStory } from '@/app/story'
 import { PersonDrawer } from '@/features/play/PersonDrawer'
 import { useReplies } from '@/features/play/useReplies'
 import { Backdrop, ButtonLink, useToast } from '@/ui'
-import { BattleMapView, tokensOfBattle } from './map'
+import { pictureUrl } from '@/api/illustration'
+import { BattleMapView, type MapPlace, tokensOfBattle } from '@/battleground'
+import { PlaceBar } from './PlaceBar'
+import { SightLines } from './SightLines'
 import { Selected } from './Selected'
 import { ShowTable } from './ShowTable'
 import { Texts } from './Texts'
@@ -24,6 +27,7 @@ const RunningFight = ({ battle: known }: { battle: Battle }) => {
   const { battle } = actions
   const replies = useReplies(session.id, battle.sceneId)
   const [chosenId, setChosenId] = useState<Id | null>(null)
+  const [place, setPlace] = useState<MapPlace | null>(null)
   const [personId, setPersonId] = useState<Id | null>(null)
 
   const scene = session.scenes.find(({ id }) => id === battle.sceneId)
@@ -49,9 +53,13 @@ const RunningFight = ({ battle: known }: { battle: Battle }) => {
           </div>
         </header>
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4.5 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]">
-          <div className="overflow-hidden rounded-panel bg-panel">
+          <div className="overflow-clip rounded-panel bg-panel">
             <BattleMapView map={battle.map} label={`Map: ${title}`} tokens={tokensOfBattle(battle, (id) => person(id)?.portraitId ?? null)}
-              turnOf={battle.turnOf} selectedId={selected?.id ?? null} onSelect={setChosenId} onMove={(id, to) => void actions.move(id, to)} />
+              turnOf={battle.turnOf} selectedId={selected?.id ?? null} onSelect={setChosenId} onMove={(id, to) => void actions.move(id, to)}
+              picture={battle.map.pictureId && pictureUrl(battle.map.pictureId)} selectedPlace={place} onSelectPlace={setPlace}>
+              {selected && <SightLines from={selected} battle={battle} />}
+            </BattleMapView>
+            {place && <PlaceBar place={place} actions={actions} onClose={() => setPlace(null)} />}
           </div>
           <aside aria-label="Who is fighting" className="grid min-w-0 gap-3.5 lg:sticky lg:row-span-2 lg:top-21 lg:max-h-[calc(100dvh-6.25rem)] lg:overflow-y-auto">
             <TurnOrder game={game} actions={actions} selectedId={selected?.id ?? null} onSelect={setChosenId} onTurn={() => setChosenId(null)} />

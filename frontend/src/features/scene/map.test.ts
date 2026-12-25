@@ -1,9 +1,10 @@
 import type { Fight } from '@/api/contract'
-import { addPiece, between, blankFight, freeCell, growBy, moveBy, removeItem, resizeMap, turn } from './map'
+import { piece } from '@/test/data/piece'
+import { addPiece, addRoom, between, draw, blankFight, freeCell, growBy, moveBy, removeItem, resizeMap, turn } from './map'
 
 const fight = (): Fight => ({
   ...blankFight(2),
-  map: { width: 10, height: 8, ground: 'WOOD', pieces: [{ kind: 'WALL', x: 0, y: 0, w: 10, h: 1 }, { kind: 'COVER', x: 6, y: 5, w: 3, h: 2 }] },
+  map: { width: 10, height: 8, ground: 'WOOD', pieces: [piece('WALL', 0, 0, 10, 1), piece('COVER', 6, 5, 3, 2)], rooms: [], pictureId: null },
   foes: [{ personId: 'guard', name: 'Guard', x: 9, y: 7 }],
 })
 
@@ -19,20 +20,20 @@ test('nothing can be moved off the map', () => {
 })
 
 test('a piece grows up to the edge and never disappears', () => {
-  expect(growBy(fight(), 1, 9, 9).map.pieces[1]).toMatchObject({ x: 6, y: 5, w: 4, h: 3 })
-  expect(growBy(fight(), 1, -9, -9).map.pieces[1]).toMatchObject({ w: 1, h: 1 })
+  expect(growBy(fight(), { type: 'piece', index: 1 }, 9, 9).map.pieces[1]).toMatchObject({ x: 6, y: 5, w: 4, h: 3 })
+  expect(growBy(fight(), { type: 'piece', index: 1 }, -9, -9).map.pieces[1]).toMatchObject({ w: 1, h: 1 })
 })
 
 test('turning a piece keeps it on the map', () => {
-  const tall = addPiece(fight(), { kind: 'WALL', x: 1, y: 7, w: 5, h: 1 })
-  expect(turn(tall, 2).map.pieces[2]).toMatchObject({ x: 1, y: 3, w: 1, h: 5 })
+  const tall = addPiece(fight(), piece('WALL', 1, 7, 5, 1))
+  expect(turn(tall, { type: 'piece', index: 2 }).map.pieces[2]).toMatchObject({ x: 1, y: 3, w: 1, h: 5 })
 })
 
 test('a smaller map cuts pieces and brings people back onto it', () => {
   const small = resizeMap(fight(), { width: 7, height: 6 })
   expect(small.map.pieces).toEqual([
-    { kind: 'WALL', x: 0, y: 0, w: 7, h: 1 },
-    { kind: 'COVER', x: 6, y: 5, w: 1, h: 1 },
+    piece('WALL', 0, 0, 7, 1),
+    piece('COVER', 6, 5, 1, 1),
   ])
   expect(small.foes[0]).toMatchObject({ x: 6, y: 5 })
 })
@@ -42,7 +43,7 @@ test('a map stays within its limits', () => {
 })
 
 test('somebody new gets a free square', () => {
-  const crowded = addPiece(fight(), { kind: 'WATER', x: 4, y: 3, w: 3, h: 2 })
+  const crowded = addPiece(fight(), piece('WATER', 4, 3, 3, 2))
   const { x, y } = freeCell(crowded)
   expect(x >= 4 && x < 7 && y >= 3 && y < 5).toBe(false)
 })
@@ -50,4 +51,22 @@ test('somebody new gets a free square', () => {
 test('taking something off the map leaves the rest', () => {
   expect(removeItem(fight(), { type: 'piece', index: 0 }).map.pieces).toHaveLength(1)
   expect(removeItem(fight(), { type: 'foe', index: 0 }).foes).toEqual([])
+})
+
+test('a drawn room gets four walls around its floor', () => {
+  const { pieces, rooms } = addRoom(fight(), { x: 2, y: 2, w: 5, h: 4 }, true).map
+  expect(pieces.slice(2)).toMatchObject([{ x: 2, y: 2, w: 5, h: 1 }, { x: 2, y: 5, w: 5, h: 1 }, { x: 2, y: 3, w: 1, h: 2 }, { x: 6, y: 3, w: 1, h: 2 }])
+  expect(rooms).toMatchObject([{ x: 3, y: 3, w: 3, h: 2, unexplored: false }])
+})
+
+test('a floor without walls stays as drawn', () => {
+  const { pieces, rooms } = draw(fight(), 'FLOOR', { x: 2, y: 2, w: 2, h: 6 }).map
+  expect(pieces).toHaveLength(2)
+  expect(rooms).toMatchObject([{ x: 2, y: 2, w: 2, h: 6 }])
+})
+
+test('a tap puts a thing down in its usual size, a drag decides', () => {
+  const car = { kind: 'VEHICLE', thing: 'CAR', name: 'Car', w: 4, h: 2 } as const
+  expect(draw(fight(), car, { x: 8, y: 3, w: 1, h: 1 }).map.pieces.at(-1)).toMatchObject({ thing: 'CAR', x: 6, y: 3, w: 4, h: 2 })
+  expect(draw(fight(), car, { x: 1, y: 3, w: 2, h: 5 }).map.pieces.at(-1)).toMatchObject({ x: 1, y: 3, w: 2, h: 5 })
 })

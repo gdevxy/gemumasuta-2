@@ -27,3 +27,10 @@ export function useRemovePortrait(campaignId: Id) {
     onSuccess: keep,
   })
 }
+
+/** Keeps a picture of a place and answers its id. */
+export function useUploadPicture(campaignId: Id) {
+  return useMutation({
+    mutationFn: async (picture: Blob) => (await api.post<{ id: Id }>(`/campaigns/${campaignId}/pictures`, picture)).id,
+  })
+}

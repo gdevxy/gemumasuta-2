@@ -14,6 +14,7 @@ import ch.gdevxy.gemumasuta.script.Hour;
 import ch.gdevxy.gemumasuta.script.Mood;
 import ch.gdevxy.gemumasuta.script.Piece;
 import ch.gdevxy.gemumasuta.script.PieceKind;
+import ch.gdevxy.gemumasuta.script.Room;
 import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.script.SessionView;
 import ch.gdevxy.gemumasuta.script.SessionView.FightView;
@@ -63,6 +64,12 @@ public final class Stage {
 		return session(id, campaign, fight(map, List.of(), List.of()));
 	}
 
+	/** Nobody has seen the vault yet, the upper right quarter of the picture. */
+	public static SessionView sessionOnAPicture(SessionId id, CampaignId campaign, UUID picture) {
+		var vault = new Room("Vault", 5, 0, 5, 4, Ground.METAL, true, false);
+		return session(id, campaign, fight(new BattleMap(10, 8, Ground.CONCRETE, List.of(), List.of(vault), picture), List.of(), List.of()));
+	}
+
 	private static SessionView session(SessionId id, CampaignId campaign, FightView fight) {
 		return new SessionView(id, campaign, 1, "Friday", "", "", List.of(new Hour("22:00", "Rain"), new Hour("23:00", "The van leaves")),
 				List.of(scene(BOOTH, "The booth", null), scene(DOCK, "The dock", fight)), 1);
@@ -71,6 +78,11 @@ public final class Stage {
 	public static Story story(String... players) {
 		var campaign = CampaignId.random();
 		return new Story(world(campaign, players), session(SessionId.random(), campaign));
+	}
+
+	static Story storyOn(BattleMap map, String... players) {
+		var campaign = CampaignId.random();
+		return new Story(world(campaign, players), session(SessionId.random(), campaign, fight(map, ambush().foes(), ambush().playerSpots())));
 	}
 
 	public static GameSystem game(TurnOrder order) {

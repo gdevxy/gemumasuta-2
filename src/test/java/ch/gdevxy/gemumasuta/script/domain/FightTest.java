@@ -8,6 +8,9 @@ import ch.gdevxy.gemumasuta.script.Foe;
 import ch.gdevxy.gemumasuta.script.Ground;
 import ch.gdevxy.gemumasuta.script.Piece;
 import ch.gdevxy.gemumasuta.script.PieceKind;
+import ch.gdevxy.gemumasuta.script.PieceState;
+import ch.gdevxy.gemumasuta.script.Room;
+import ch.gdevxy.gemumasuta.script.Thing;
 import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import java.util.Arrays;
@@ -59,6 +62,27 @@ class FightTest {
 
 	private static void refused(Runnable writing) {
 		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(writing::run);
+	}
+
+	@Test
+	void things_and_rooms_are_kept_as_written() {
+		var car = new Piece(PieceKind.VEHICLE, Thing.CAR, 1, 1, 4, 2, PieceState.BURNING, " The keys are inside ", null);
+		var room = new Room("Office", 0, 0, 4, 4, Ground.WOOD, true, false);
+
+		var map = fight(new BattleMap(10, 8, Ground.CONCRETE, List.of(car), List.of(room), null), List.of(), List.of()).map();
+
+		assertThat(map.pieces().getFirst().thing()).isEqualTo(Thing.CAR);
+		assertThat(map.pieces().getFirst().state()).isEqualTo(PieceState.BURNING);
+		assertThat(map.pieces().getFirst().note()).contains("The keys are inside");
+		assertThat(map.rooms()).containsExactly(room);
+	}
+
+	@Test
+	void impossible_things_and_rooms_are_refused() {
+		refused(() -> fight(map(10, 8, new Piece(PieceKind.WALL, Thing.CAR, 1, 1, 1, 1, null, "", null)), List.of(), List.of()));
+		refused(() -> fight(map(10, 8, new Piece(PieceKind.LIGHT, 1, 1, 1, 1).in(PieceState.BURNING)), List.of(), List.of()));
+		refused(() -> fight(new BattleMap(10, 8, Ground.TILE, List.of(), List.of(new Room("", 8, 0, 3, 1, Ground.TILE, false, false)), null), List.of(), List.of()));
+		refused(() -> fight(new BattleMap(10, 8, Ground.TILE, List.of(), List.of(new Room("", 0, 0, 3, 1, null, false, false)), null), List.of(), List.of()));
 	}
 
 	private static BattleMap map(int width, int height, Piece... pieces) {

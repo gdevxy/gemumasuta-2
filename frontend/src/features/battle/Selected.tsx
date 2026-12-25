@@ -2,6 +2,7 @@ import type { CombatProfile, Combatant, Id } from '@/api/contract'
 import { Facts, factsOfAttacks, initiativeText } from '@/features/play/Sheet'
 import { Button, classes } from '@/ui'
 import { isPlayer, levelAfterPress } from './battle'
+import { Standing } from './Standing'
 import type { BattleActions } from './useBattleActions'
 
 const stepLabel = (track: CombatProfile['tracks'][number], step: number) => {
@@ -55,6 +56,7 @@ export const Selected = ({ combatant, actions, onTalk }: Props) => {
         <Button onClick={() => void actions.setOut(id, !out)}>{out ? 'Back in' : 'Out of the fight'}</Button>
       </div>
       {hidden && <p className="mt-2 text-[15px] text-mute">Only you can see them. The table screen shows nothing.</p>}
+      <Standing combatant={combatant} battle={actions.battle} />
       <Facts facts={facts} />
     </section>
   )

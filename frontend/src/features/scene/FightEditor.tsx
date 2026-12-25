@@ -10,7 +10,12 @@ const TEXTS = [
   { name: 'twist', title: 'The twist', placeholder: 'What changes everything after a round or two' },
 ] as const
 
-export function FightEditor({ fight, people, onChange }: { fight: Fight | null; people: Id[]; onChange: (fight: Fight | null) => void }) {
+export function FightEditor({ fight, people, onChange, onPicture }: {
+  fight: Fight | null
+  people: Id[]
+  onChange: (fight: Fight | null) => void
+  onPicture: (picture: Id | null) => void
+}) {
   const { world } = useStory()
   const toast = useToast()
 
@@ -42,7 +47,7 @@ export function FightEditor({ fight, people, onChange }: { fight: Fight | null; 
           Remove the fight
         </Button>
       </div>
-      <MapEditor fight={fight} suggested={people} onChange={onChange} />
+      <MapEditor fight={fight} suggested={people} onChange={onChange} onPicture={onPicture} />
       <div className="mt-8 grid items-start gap-2.5 lg:grid-cols-3">
         {TEXTS.map(({ name, title, placeholder }) => (
           <div key={name} className="rounded-panel bg-panel p-5">

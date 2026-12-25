@@ -7,6 +7,9 @@ import ch.gdevxy.gemumasuta.script.BattleMap;
 import ch.gdevxy.gemumasuta.script.Ground;
 import ch.gdevxy.gemumasuta.script.Piece;
 import ch.gdevxy.gemumasuta.script.PieceKind;
+import ch.gdevxy.gemumasuta.script.PieceState;
+import ch.gdevxy.gemumasuta.script.Room;
+import ch.gdevxy.gemumasuta.script.Thing;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -28,19 +31,38 @@ record StoredBattle(UUID scene, String game, TurnOrder turnOrder, StoredMap map,
 				new HashSet<>(Missing.toList(hadTheirTurn)), turnOf, round, hasSeenTurn ? lastSeenTurn : turnOf, hasSeenTurn ? lastSeenRound : round);
 	}
 
-	record StoredMap(int width, int height, Ground ground, List<StoredPiece> pieces) {
+	record StoredMap(int width, int height, Ground ground, List<StoredPiece> pieces, List<StoredRoom> rooms, UUID pictureId) {
 
 		static StoredMap of(BattleMap map) {
-			return new StoredMap(map.width(), map.height(), map.ground(), map.pieces().stream()
-					.map(piece -> new StoredPiece(piece.kind(), piece.x(), piece.y(), piece.w(), piece.h())).toList());
+			return new StoredMap(map.width(), map.height(), map.ground(), map.pieces().stream().map(StoredPiece::of).toList(),
+					map.rooms().stream().map(StoredRoom::of).toList(), map.pictureId());
 		}
 
 		BattleMap toMap() {
-			return new BattleMap(width, height, ground, Missing.toList(pieces,
-					piece -> new Piece(piece.kind, piece.x, piece.y, piece.w, piece.h)));
+			return new BattleMap(width, height, ground, Missing.toList(pieces, StoredPiece::toPiece), Missing.toList(rooms, StoredRoom::toRoom), pictureId);
 		}
 	}
 
-	record StoredPiece(PieceKind kind, int x, int y, int w, int h) {
+	/** @param thing null, like state, note and variant, in maps stored before things had a look of their own */
+	record StoredPiece(PieceKind kind, Thing thing, int x, int y, int w, int h, PieceState state, String note, Integer variant) {
+
+		static StoredPiece of(Piece piece) {
+			return new StoredPiece(piece.kind(), piece.thing(), piece.x(), piece.y(), piece.w(), piece.h(), piece.state(), piece.note(), piece.variant());
+		}
+
+		Piece toPiece() {
+			return new Piece(kind, thing, x, y, w, h, state, note, variant);
+		}
+	}
+
+	record StoredRoom(String name, int x, int y, int w, int h, Ground ground, boolean unexplored, boolean raised) {
+
+		static StoredRoom of(Room room) {
+			return new StoredRoom(room.name(), room.x(), room.y(), room.w(), room.h(), room.ground(), room.unexplored(), room.raised());
+		}
+
+		Room toRoom() {
+			return new Room(name, x, y, w, h, ground, unexplored, raised);
+		}
 	}
 }

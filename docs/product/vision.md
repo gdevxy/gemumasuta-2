@@ -31,7 +31,7 @@ A scene is a place or situation, not a step in a sequence, and can be opened in 
 | Who's here | People, with exact lines by topic, lines for when it gets serious, what they never say, their skills and their sheet |
 | What can come out | The secrets this scene can reveal, with a warning when a secret has only one chance |
 | The fight | Opponents, map, how they fight, and text for the start, a twist and each ending |
-| A moment to think | Small events to read while the GM decides |
+| To buy yourself time | Small events to read while the GM decides, one at a time behind "Buy me time" |
 
 ## The journey
 

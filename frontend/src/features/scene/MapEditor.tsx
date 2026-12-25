@@ -1,22 +1,17 @@
 import { useState } from 'react'
-import type { BattleMap, Fight, Ground, Id, PieceKind } from '@/api/contract'
+import type { BattleMap, Fight, Ground, Id } from '@/api/contract'
+import { pictureUrl } from '@/api/illustration'
 import { useStory } from '@/app/story'
 import { useRemoval } from '@/editing'
-import { Button, classes, EditableText, IconButton, MapPiece, Portrait, Select, useToast } from '@/ui'
-import { addPiece, freeCell, growBy, type Item, LARGEST, moveBy, PIECE_NAMES, removeItem, resizeMap, SMALLEST, turn } from './map'
-import { MapBoard, type Tool } from './MapBoard'
+import { Button, classes, EditableText, IconButton, Portrait, Select, useToast } from '@/ui'
+import { draw, freeCell, GROUNDS, type Item, LARGEST, lastDrawn, removeItem, resizeMap, SMALLEST, type Tool } from './map'
+import { MapBoard } from './MapBoard'
+import { Palette } from './Palette'
+import { PlacePicture } from './PlacePicture'
+import { SelectionControls } from './SelectionControls'
+import { Stepper } from './Stepper'
 
-const KINDS = Object.keys(PIECE_NAMES) as PieceKind[]
-const GROUNDS: Record<Ground, string> = {
-  CONCRETE: 'Concrete',
-  ASPHALT: 'Asphalt',
-  TILE: 'Tiles',
-  WOOD: 'Wood',
-  GRASS: 'Grass',
-  METAL: 'Metal',
-}
-
-export function MapEditor({ fight, suggested, onChange }: { fight: Fight; suggested: Id[]; onChange: (fight: Fight) => void }) {
+export function MapEditor({ fight, suggested, onChange, onPicture }: { fight: Fight; suggested: Id[]; onChange: (fight: Fight) => void; onPicture: (picture: Id | null) => void }) {
   const { world } = useStory()
   const toast = useToast()
   const [tool, setTool] = useState<Tool>('MOVE')
@@ -25,11 +20,11 @@ export function MapEditor({ fight, suggested, onChange }: { fight: Fight; sugges
   const remove = (item: Item) => {
     onChange(removeItem(fight, item))
     setSelected(null)
-    toast('Taken off the map', { undo: () => onChange(fight) })
+    toast('Taken off the map', { undo: () => { onChange(fight); setSelected(null) } })
   }
-  const draw = (next: Fight) => {
+  const keepDrawn = (next: Fight) => {
     onChange(next)
-    setSelected({ type: 'piece', index: next.map.pieces.length - 1 })
+    setSelected(lastDrawn(next, tool))
   }
   const choose = (next: Tool) => {
     setTool(next)
@@ -39,26 +34,28 @@ export function MapEditor({ fight, suggested, onChange }: { fight: Fight; sugges
   return (
     <div className="grid items-start gap-2.5 xl:grid-cols-[minmax(0,1fr)_340px]">
       <div className="min-w-0 rounded-panel bg-panel p-3">
-        <Toolbox tool={tool} onChoose={choose} />
+        <Palette tool={tool} onChoose={choose} />
         <MapBoard
           fight={fight}
           players={world.campaign.players}
+          portraitOf={(personId) => world.people.find(({ id }) => id === personId)?.portraitId ?? null}
+          picture={fight.map.pictureId && pictureUrl(fight.map.pictureId)}
           tool={tool}
           selected={selected}
           onSelect={setSelected}
-          onDraw={draw}
+          onDraw={keepDrawn}
           onChange={onChange}
           onRemove={remove}
         />
-        <div className="mt-3 flex min-h-11 flex-wrap items-center gap-1.5">
+        <div className="sticky bottom-0 z-10 -mx-3 -mb-3 flex min-h-17 flex-wrap items-center gap-1.5 rounded-b-panel bg-sheet p-3">
           {selected ? (
             <SelectionControls fight={fight} item={selected} onChange={onChange} onRemove={() => remove(selected)} />
           ) : tool === 'MOVE' ? (
-            <p className="text-mute">Drag anything to move it, or choose something to draw.</p>
+            <p className="text-mute">Drag anything to move it, or choose something to put on the map.</p>
           ) : (
             <>
-              <p className="mr-2 text-mute">Draw on the map with a drag.</p>
-              <Button icon="add" onClick={() => draw(addPiece(fight, { kind: tool, ...freeCell(fight), w: 1, h: 1 }))}>
+              <p className="mr-2 text-mute">Tap the map to put it down, or drag to choose its size.</p>
+              <Button icon="add" onClick={() => keepDrawn(draw(fight, tool, { ...freeCell(fight), w: 1, h: 1 }))}>
                 Put one in the middle
               </Button>
             </>
@@ -67,86 +64,8 @@ export function MapEditor({ fight, suggested, onChange }: { fight: Fight; sugges
       </div>
       <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-1">
         <Foes fight={fight} suggested={suggested} onChange={onChange} onSelect={setSelected} onRemove={(index) => remove({ type: 'foe', index })} />
-        <MapSettings fight={fight} onChange={onChange} onSelect={setSelected} />
+        <MapSettings fight={fight} onChange={onChange} onPicture={onPicture} onSelect={setSelected} />
       </div>
-    </div>
-  )
-}
-
-function Toolbox({ tool, onChoose }: { tool: Tool; onChoose: (tool: Tool) => void }) {
-  return (
-    <div role="group" aria-label="What to draw" className="mb-3 flex flex-wrap gap-1.5">
-      {(['MOVE', ...KINDS] as const).map((option) => (
-        <button
-          key={option}
-          type="button"
-          aria-pressed={tool === option}
-          onClick={() => onChoose(option)}
-          className={classes(
-            'inline-flex min-h-11 items-center gap-2 rounded-control px-3.5 font-semibold',
-            tool === option ? 'bg-ink text-ground' : 'bg-soft hover:bg-soft-strong',
-          )}
-        >
-          {option !== 'MOVE' && (
-            <svg aria-hidden="true" viewBox="0 0 1 1" className="size-5 overflow-hidden">
-              <MapPiece piece={{ kind: option, x: 0, y: 0, w: 1, h: 1 }} />
-            </svg>
-          )}
-          {option === 'MOVE' ? 'Move' : PIECE_NAMES[option]}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-function SelectionControls({ fight, item, onChange, onRemove }: { fight: Fight; item: Item; onChange: (fight: Fight) => void; onRemove: () => void }) {
-  const piece = item.type === 'piece' ? fight.map.pieces[item.index] : undefined
-  const shift = (dx: number, dy: number) => () => onChange(moveBy(fight, item, dx, dy))
-  const grow = (dw: number, dh: number) => () => onChange(growBy(fight, item.index, dw, dh))
-  return (
-    <>
-      <div role="group" aria-label="Move it" className="flex gap-1.5">
-        <IconButton filled icon="back" label="Move left" onClick={shift(-1, 0)} />
-        <IconButton filled icon="up" label="Move up" onClick={shift(0, -1)} />
-        <IconButton filled icon="down" label="Move down" onClick={shift(0, 1)} />
-        <IconButton filled icon="forward" label="Move right" onClick={shift(1, 0)} />
-      </div>
-      {piece && (
-        <>
-          <Stepper label="Wide" value={piece.w} onLess={grow(-1, 0)} onMore={grow(1, 0)} />
-          <Stepper label="Deep" value={piece.h} onLess={grow(0, -1)} onMore={grow(0, 1)} />
-          <Button className="px-4!" onClick={() => onChange(turn(fight, item.index))}>
-            Turn
-          </Button>
-        </>
-      )}
-      <IconButton filled icon="remove" label="Take it off the map" onClick={onRemove} />
-    </>
-  )
-}
-
-function Stepper({
-  label,
-  value,
-  onLess,
-  onMore,
-  lowest = 1,
-  highest = Infinity,
-}: {
-  label: string
-  value: number
-  onLess: () => void
-  onMore: () => void
-  lowest?: number
-  highest?: number
-}) {
-  return (
-    <div role="group" aria-label={label} className="flex items-center rounded-control bg-soft">
-      <IconButton icon="minus" label={`${label}: less`} onClick={onLess} disabled={value <= lowest} />
-      <output className="min-w-16 text-center font-semibold tabular-nums">
-        {label} {value}
-      </output>
-      <IconButton icon="add" label={`${label}: more`} onClick={onMore} disabled={value >= highest} />
     </div>
   )
 }
@@ -223,8 +142,9 @@ function Foes({
   )
 }
 
-function MapSettings({ fight, onChange, onSelect }: { fight: Fight; onChange: (fight: Fight) => void; onSelect: (item: Item | null) => void }) {
+function MapSettings({ fight, onChange, onPicture, onSelect }: { fight: Fight; onChange: (fight: Fight) => void; onPicture: (picture: Id | null) => void; onSelect: (item: Item | null) => void }) {
   const { map } = fight
+  const [smallest, largest] = map.pictureId ? [map, map] : [SMALLEST, LARGEST]
   const resize = (size: Partial<Pick<BattleMap, 'width' | 'height'>>) => {
     onSelect(null)
     onChange(resizeMap(fight, { ...map, ...size }))
@@ -237,8 +157,8 @@ function MapSettings({ fight, onChange, onSelect }: { fight: Fight; onChange: (f
     <section className="grid content-start gap-3 rounded-panel bg-panel p-4">
       <h3 className="font-display text-heading">The ground</h3>
       <div className="flex flex-wrap gap-1.5">
-        <Stepper label="Width" value={map.width} lowest={SMALLEST.width} highest={LARGEST.width} onLess={() => resize({ width: map.width - 1 })} onMore={() => resize({ width: map.width + 1 })} />
-        <Stepper label="Height" value={map.height} lowest={SMALLEST.height} highest={LARGEST.height} onLess={() => resize({ height: map.height - 1 })} onMore={() => resize({ height: map.height + 1 })} />
+        <Stepper label="Width" value={map.width} lowest={smallest.width} highest={largest.width} onLess={() => resize({ width: map.width - 1 })} onMore={() => resize({ width: map.width + 1 })} />
+        <Stepper label="Height" value={map.height} lowest={smallest.height} highest={largest.height} onLess={() => resize({ height: map.height - 1 })} onMore={() => resize({ height: map.height + 1 })} />
       </div>
       <fieldset className="grid grid-cols-3 gap-1.5">
         <legend className="sr-only">Surface</legend>
@@ -256,6 +176,7 @@ function MapSettings({ fight, onChange, onSelect }: { fight: Fight; onChange: (f
           </label>
         ))}
       </fieldset>
+      <PlacePicture map={map} onChange={onPicture} />
       <Button icon="add" onClick={addSpot} className="justify-self-start">
         Place for a player
       </Button>

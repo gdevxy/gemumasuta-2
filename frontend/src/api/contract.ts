@@ -111,10 +111,28 @@ export interface Fight {
   map: BattleMap; foes: { personId: Id; name: string; x: number; y: number }[]; playerSpots: { x: number; y: number }[]
 }
 /** Squares of one metre, at most 40 by 30. */
-export interface BattleMap { width: number; height: number; ground: Ground; pieces: Piece[] }
+export interface BattleMap {
+  width: number; height: number; ground: Ground; pieces: Piece[]; rooms: Room[]
+  pictureId: Id | null /* lies under everything, in place of a drawn floor */
+}
 export type Ground = 'CONCRETE' | 'ASPHALT' | 'TILE' | 'WOOD' | 'GRASS' | 'METAL'
 export type PieceKind = 'WALL' | 'COVER' | 'VEHICLE' | 'DOOR' | 'WATER' | 'LIGHT'
-export interface Piece { kind: PieceKind; x: number; y: number; w: number; h: number }
+/** What a piece looks like. Each belongs to one kind, which says how it behaves. */
+export type Thing =
+  | 'WINDOW' | 'FENCE' | 'GATE'
+  | 'CRATE' | 'CONTAINER' | 'BARREL' | 'BARRIER' | 'RUBBLE' | 'DESK' | 'TABLE' | 'COUNTER' | 'SHELF' | 'SOFA' | 'BED'
+  | 'SERVER' | 'MACHINE' | 'TANK' | 'TREE' | 'BUSH' | 'PILLAR'
+  | 'CAR' | 'VAN' | 'TRUCK' | 'AIRCRAFT'
+  | 'NEON' | 'FIRE'
+/** null is how it was built: a door is closed, a light is on. ABSENT things arrive later, and only the GM sees them. */
+export type PieceState = 'OPEN' | 'LOCKED' | 'OFF' | 'BROKEN' | 'BURNING' | 'ABSENT'
+export interface Piece {
+  kind: PieceKind; thing: Thing | null; x: number; y: number; w: number; h: number
+  state: PieceState | null; note: string /* for the GM alone */
+  variant: number | null /* one of the ways it can be drawn, null leaves it to where it stands */
+}
+/** A floor without the walls around it. Players see nothing of an unexplored room. */
+export interface Room { name: string; x: number; y: number; w: number; h: number; ground: Ground; unexplored: boolean; raised: boolean }
 
 /* Play. Commands answer the whole new state, so the screen never has to guess.
  * GET    /sessions/{id}/evening                     -> Evening          404 when never started
@@ -135,10 +153,13 @@ export interface Piece { kind: PieceKind; x: number; y: number; w: number; h: nu
  * POST   /battles/{id}/damage        { combatantId, track, level } -> Battle   0 heals fully
  * POST   /battles/{id}/out           { combatantId, out } -> Battle
  * POST   /battles/{id}/hide          { combatantId, hidden } -> Battle
+ * POST   /battles/{id}/thing         { index, state } -> Battle       what happened to a piece of the map
+ * POST   /battles/{id}/room          { index, unexplored } -> Battle  players see it, or don't. A player walking in explores it too
  * POST   /battles/{id}/turn          { combatantId? } -> Battle         next, or a chosen one for CALLED games.
  *                                                                       Choosing starts a new round when everyone has acted
  * POST   /battles/{id}/end           { ending }     -> Evening          logged; the battle stops being shown
  * GET    /table/{code}               PUBLIC         -> TableView        404 once the battle ended
+ * GET    /table/{code}/picture       PUBLIC         -> image/jpeg       the map's picture, with unexplored rooms painted over
  * GET    /table/{code}/stream        PUBLIC  SSE    event "table": TableView, sent at once and on every change;
  *                                                   event "closed" when the battle ends
  */
@@ -163,6 +184,7 @@ export type Condition = 'UNHURT' | 'HURT' | 'BADLY_HURT' | 'OUT'
 /** What players may see: no hidden combatant, no number, no clue that something is missing. */
 export interface TableView {
   game: GameKey; round: number; turnOf: Id | null; map: BattleMap
+  picture: string | null /* differs whenever the picture does */
   tokens: { id: Id; name: string; x: number; y: number; player: boolean; portraitId: Id | null; condition: Condition }[]
 }
 
@@ -189,6 +211,7 @@ export interface Outline {
  * GET    /pictures/{id}              PUBLIC         -> image/webp, image/png or image/jpeg, cacheable for ever
  * POST   /campaigns/{id}/people/{id}/portrait       -> Person           paints one and gives it to the person
  * DELETE /campaigns/{id}/people/{id}/portrait       -> Person
+ * POST   /campaigns/{id}/pictures    JPEG or PNG    -> { id }           a picture of a place, at most 8 MB
  */
 
 /* Samples

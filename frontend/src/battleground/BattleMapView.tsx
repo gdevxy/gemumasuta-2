@@ -1,12 +1,15 @@
-import { useEffect, useId, useMemo, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { BattleMap, Id } from '@/api/contract'
-import { SQUARE, centreOf, drawnSpots, metresBetween, type Spot } from './geometry'
-import { labelSizeForTable, placeLabels } from './labels'
+import { SQUARE, centreOf, drawnBox, drawnSpots, metresBetween, type Spot } from './geometry'
+import { labelSizeForDesk, labelSizeForTable, placeLabels } from './labels'
 import { Terrain } from './Terrain'
 import { Token } from './Token'
 import { labelOf, type MapToken } from './tokens'
 import { useTokenMove, type HeldToken } from './useTokenMove'
-import './map.css'
+import { Effects } from './Effects'
+import { conditionOf, changesOf } from './changes'
+import { modelOf } from './models'
+import './battleground.css'
 
 interface Props {
   map: BattleMap
@@ -22,9 +25,14 @@ interface Props {
   onMove?: (id: Id, to: Spot) => void
   /** Drawn above the terrain and below the tokens, in units of `SQUARE` per square. */
   children?: ReactNode
+  /** The address of the picture that lies under everything. */
+  picture?: string | null
+  /** A piece or a room of the map, by its place in the list. */
+  selectedPlace?: MapPlace | null
+  onSelectPlace?: (place: MapPlace) => void
 }
 
-const DESK_LABEL = 21
+export interface MapPlace { type: 'piece' | 'room'; index: number }
 
 const Ruler = ({ held }: { held: HeldToken }) => {
   const [from, to] = [centreOf(held.from), held.drawnAt]
@@ -46,9 +54,9 @@ const Distance = ({ held, map }: { held: HeldToken; map: BattleMap }) => {
 const NEAR_EDGE = 60
 
 /** Scrolls only the map, and only when the spot is hidden or close to the edge. */
-const bringIntoFrame = (frame: HTMLElement | null, map: BattleMap, spot: Spot) => {
+const bringIntoFrame = (frame: HTMLElement | null, columns: number, spot: Spot) => {
   if (!frame) return
-  const scale = frame.scrollWidth / (map.width * SQUARE)
+  const scale = frame.scrollWidth / (columns * SQUARE)
   const [left, top] = [spot.x * scale, spot.y * scale]
   const visible = left > frame.scrollLeft + NEAR_EDGE && left < frame.scrollLeft + frame.clientWidth - NEAR_EDGE
     && top > frame.scrollTop + NEAR_EDGE / 2 && top < frame.scrollTop + frame.clientHeight - NEAR_EDGE / 2
@@ -61,20 +69,51 @@ const spoken = (held: HeldToken | null, tokens: MapToken[]) => {
   return `${name}: ${metresBetween(held.from, held.to)} metres. Enter to stay here, Escape to go back.`
 }
 
+const STEPS: Record<string, number | undefined> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }
+
+const isActivation = ({ key }: React.KeyboardEvent) => key === 'Enter' || key === ' '
+
+/** What can be touched on the map besides people: things something can happen to, and rooms. One stop for the Tab key, arrows go on from there. */
+const Places = ({ map, selected, onSelect }: { map: BattleMap; selected: MapPlace | null; onSelect: (place: MapPlace) => void }) => {
+  const rooms = map.rooms.map((room, index) => ({ type: 'room' as const, index, box: room, shown: true, name: `${room.name || 'Room'}, ${room.unexplored ? 'not seen' : 'seen'} by the players` }))
+  const pieces = map.pieces.map((piece, index) => ({
+    type: 'piece' as const, index, box: piece, shown: changesOf(piece).length > 0 || piece.note !== '',
+    name: [modelOf(piece).name, conditionOf(piece), `column ${piece.x + 1}, row ${piece.y + 1}`].filter(Boolean).join(', '),
+  }))
+  const places = [...rooms, ...pieces].filter(({ shown }) => shown)
+  const [reached, setReached] = useState(0)
+  const stop = Math.min(reached, places.length - 1)
+  const group = useRef<SVGGElement>(null)
+  const press = (event: React.KeyboardEvent, at: number) => {
+    const step = STEPS[event.key]
+    if (step) (group.current?.children[(at + step + places.length) % places.length] as SVGGElement).focus()
+    else if (isActivation(event) && places[at]) onSelect({ type: places[at].type, index: places[at].index })
+    else return
+    event.preventDefault()
+  }
+  return <g ref={group} role="group" aria-label="The place">
+    {places.map(({ type, index, box, name }, at) => (
+      <g key={`${type} ${index}`} role="button" tabIndex={at === stop ? 0 : -1} aria-label={name} aria-pressed={selected?.type === type && selected.index === index} className="map-target-item"
+        onFocus={() => setReached(at)} onClick={() => onSelect({ type, index })} onKeyDown={(event) => press(event, at)}>
+        <rect {...drawnBox(box)} rx="4" className="map-target" />
+      </g>))}
+  </g>
+}
+
 export const BattleMapView = ({
-  map, label, tokens = [], turnOf = null, selectedId = null, fit = 'desk', onSelect, onMove, children,
+  map, label, tokens = [], turnOf = null, selectedId = null, fit = 'desk', onSelect, onMove, children, picture = null, selectedPlace = null, onSelectPlace,
 }: Props) => {
   const id = useId()
   const svg = useRef<SVGSVGElement>(null)
   const { held, handlersFor } = useTokenMove({ map, svg, onSelect, onMove })
   const spots = useMemo(() => drawnSpots(tokens), [tokens])
-  const labelSize = fit === 'table' ? labelSizeForTable(map) : DESK_LABEL
+  const labelSize = fit === 'table' ? labelSizeForTable(map) : labelSizeForDesk(map)
   const frame = useRef<HTMLDivElement>(null)
   const inFocus = spots.get(selectedId ?? turnOf ?? '')
   const [focusX, focusY] = [inFocus?.x, inFocus?.y]
   useEffect(() => {
-    if (focusX !== undefined && focusY !== undefined) bringIntoFrame(frame.current, map, { x: focusX, y: focusY })
-  }, [focusX, focusY, map])
+    if (focusX !== undefined && focusY !== undefined) bringIntoFrame(frame.current, map.width, { x: focusX, y: focusY })
+  }, [focusX, focusY, map.width])
   const labels = useMemo(() => {
     const named = tokens.map((token) => ({ id: token.id, x: token.x, y: token.y, text: labelOf(token) }))
     return placeLabels(named, labelSize, map)
@@ -83,9 +122,11 @@ export const BattleMapView = ({
   return <div ref={frame} className="map-frame" data-fit={fit}
     style={{ '--map-columns': map.width, '--map-rows': map.height } as React.CSSProperties}>
     <div className="map-sheet">
-      <Terrain map={map} />
+      <Terrain map={map} picture={picture} players={fit === 'table'} />
+      <Effects map={map} />
       <svg ref={svg} viewBox={`0 0 ${map.width * SQUARE} ${map.height * SQUARE}`} className="map-layer"
         role="group" aria-label={label}>
+        {onSelectPlace && <Places map={map} selected={selectedPlace} onSelect={onSelectPlace} />}
         {children}
         {held && <Ruler held={held} />}
         {tokens.map((token) => {

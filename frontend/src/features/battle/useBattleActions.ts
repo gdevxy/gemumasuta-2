@@ -1,7 +1,7 @@
-import type { Battle, Id } from '@/api/contract'
+import type { Battle, Id, PieceState } from '@/api/contract'
 import { useBattleCommands } from '@/api/play'
 import { useAtOnce } from '@/features/play/useAtOnce'
-import { damaging, givingTurn, hiding, moving, nextInOrder, puttingOut, scoring } from './battle'
+import { changingThing, damaging, givingTurn, hiding, moving, nextInOrder, puttingOut, scoring, unexploring } from './battle'
 
 /** The fight as the GM sees it, and what they can do to it. */
 export const useBattleActions = (known: Battle) => {
@@ -19,6 +19,9 @@ export const useBattleActions = (known: Battle) => {
     setOut: (combatantId: Id, out: boolean) => send(() => commands.setOut.mutateAsync({ combatantId, out }), puttingOut(combatantId, out)),
     setHidden: (combatantId: Id, hidden: boolean) =>
       send(() => commands.setHidden.mutateAsync({ combatantId, hidden }), hiding(combatantId, hidden)),
+    changeThing: (index: number, state: PieceState | null) => send(() => commands.changeThing.mutateAsync({ index, state }), changingThing(index, state)),
+    setUnexplored: (index: number, unexplored: boolean) =>
+      send(() => commands.setUnexplored.mutateAsync({ index, unexplored }), unexploring(index, unexplored)),
     giveTurn: (combatantId: Id) => send(() => commands.turn.mutateAsync({ combatantId }), givingTurn(combatantId)),
     nextTurn: () => send(() => commands.turn.mutateAsync({}), givingTurn(nextInOrder(battle))),
     end: (ending: string) => send(() => commands.end.mutateAsync(ending)),

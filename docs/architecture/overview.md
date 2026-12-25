@@ -10,10 +10,10 @@ Gemumasuta is one deployable Spring Boot application, split into bounded context
 | `identity` | Accounts and sign-in | `shared` |
 | `ruleset` | What a game is: sheet, damage, initiative, vocabulary, guidance | `shared` |
 | `world` | Campaigns, people, secrets, kept facts | `shared`, `ruleset` |
-| `script` | Sessions and scenes, as written | `shared`, `world` |
-| `play` | The evening as played, battles, the table view | `shared`, `ruleset`, `world`, `script` |
+| `script` | Sessions and scenes, as written | `shared`, `world`, `illustration` |
+| `play` | The evening as played, battles, the table view | `shared`, `ruleset`, `world`, `script`, `illustration` |
 | `assistant` | Drafts written by AI | `shared`, `ruleset`, `world`, `script`, `play` |
-| `illustration` | Portraits and their files | `shared`, `ruleset`, `world` |
+| `illustration` | Portraits, pictures of places, and their files | `shared`, `ruleset`, `world` |
 | `samples` | Ready-made stories | `shared`, `ruleset`, `world`, `script` |
 
 `ArchitectureTest` enforces the table, so a new dependency is a decision, not an accident.

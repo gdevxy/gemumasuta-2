@@ -3,6 +3,8 @@ import { SQUARE, chance } from './geometry'
 
 const range = (count: number) => Array.from({ length: count }, (_, index) => index)
 
+type Surfaced = Pick<BattleMap, 'width' | 'height' | 'ground'>
+
 interface Tint { x: number; y: number; w: number; h: number; strength: number }
 
 const TintedRects = ({ tints }: { tints: Tint[] }) => tints.map(({ x, y, w, h, strength }) => (
@@ -10,12 +12,12 @@ const TintedRects = ({ tints }: { tints: Tint[] }) => tints.map(({ x, y, w, h, s
     className={strength > 0.5 ? 'map-tint-light' : 'map-tint-dark'} opacity={Math.abs(strength - 0.5) * 2} />
 ))
 
-const tilesOf = (size: number, { width, height }: BattleMap): Tint[] =>
+const tilesOf = (size: number, { width, height }: Surfaced): Tint[] =>
   range(Math.ceil((width * SQUARE) / size)).flatMap((column) =>
     range(Math.ceil((height * SQUARE) / size)).map((row) => (
       { x: column * size, y: row * size, w: size, h: size, strength: chance(column, row) })))
 
-const Joints = ({ size, map }: { size: number; map: BattleMap }) => {
+const Joints = ({ size, map }: { size: number; map: Surfaced }) => {
   const [w, h] = [map.width * SQUARE, map.height * SQUARE]
   const down = range(Math.ceil(w / size) - 1).map((index) => `M${(index + 1) * size} 0V${h}`)
   const across = range(Math.ceil(h / size) - 1).map((index) => `M0 ${(index + 1) * size}H${w}`)
@@ -26,19 +28,19 @@ const Joints = ({ size, map }: { size: number; map: BattleMap }) => {
   </>
 }
 
-const Slabs = ({ map }: { map: BattleMap }) => <>
+const Slabs = ({ map }: { map: Surfaced }) => <>
   <TintedRects tints={tilesOf(SQUARE * 4, map)} />
   <Joints size={SQUARE * 4} map={map} />
 </>
 
-const Tiles = ({ map }: { map: BattleMap }) => <>
+const Tiles = ({ map }: { map: Surfaced }) => <>
   <TintedRects tints={tilesOf(SQUARE, map)} />
   <Joints size={SQUARE} map={map} />
 </>
 
 const LANE_INSET = 0.6
 
-const Road = ({ map }: { map: BattleMap }) => {
+const Road = ({ map }: { map: Surfaced }) => {
   const [w, h] = [map.width * SQUARE, map.height * SQUARE]
   const inset = SQUARE * LANE_INSET
   const wide = map.width >= map.height
@@ -50,7 +52,7 @@ const Road = ({ map }: { map: BattleMap }) => {
 
 const PLANK = SQUARE / 2
 
-const Planks = ({ map }: { map: BattleMap }) => {
+const Planks = ({ map }: { map: Surfaced }) => {
   const w = map.width * SQUARE
   const planks = range(map.height * 2).flatMap((row) => {
     const offset = Math.round(chance(row, 3) * 4) * SQUARE
@@ -66,7 +68,7 @@ const Planks = ({ map }: { map: BattleMap }) => {
   </>
 }
 
-const Meadow = ({ map }: { map: BattleMap }) => {
+const Meadow = ({ map }: { map: Surfaced }) => {
   const squares = tilesOf(SQUARE, map)
   const tufts = squares.filter(({ strength }) => strength > 0.45).map(({ x, y, strength }) => {
     const left = x + strength * 30
@@ -81,7 +83,7 @@ const Meadow = ({ map }: { map: BattleMap }) => {
   </>
 }
 
-const Plates = ({ map }: { map: BattleMap }) => {
+const Plates = ({ map }: { map: Surfaced }) => {
   const size = SQUARE * 2
   const plates = tilesOf(size, map)
   const rivets = plates.flatMap(({ x, y }) =>
@@ -98,12 +100,13 @@ const Plates = ({ map }: { map: BattleMap }) => {
   </>
 }
 
-const SURFACES: Record<GroundKind, (props: { map: BattleMap }) => React.ReactNode> = {
+const SURFACES: Record<GroundKind, (props: { map: Surfaced }) => React.ReactNode> = {
   CONCRETE: Slabs, ASPHALT: Road, TILE: Tiles, WOOD: Planks, GRASS: Meadow, METAL: Plates,
 }
 
-export const Ground = ({ map, id }: { map: BattleMap; id: string }) => {
-  const Surface = SURFACES[map.ground]
+/** A street is only a street outdoors. */
+export const Ground = ({ map, id, indoors = false }: { map: Surfaced; id: string; indoors?: boolean }) => {
+  const Surface = SURFACES[indoors && map.ground === 'ASPHALT' ? 'CONCRETE' : map.ground]
   const size = { width: map.width * SQUARE, height: map.height * SQUARE }
   return <g>
     <defs>

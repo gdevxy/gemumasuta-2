@@ -798,100 +798,158 @@
                 "x": 0,
                 "y": 0,
                 "w": 20,
-                "h": 1
+                "h": 1,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 0
               },
               {
                 "kind": "WALL",
                 "x": 0,
                 "y": 11,
                 "w": 20,
-                "h": 1
+                "h": 1,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 1
               },
               {
                 "kind": "WALL",
                 "x": 19,
                 "y": 1,
                 "w": 1,
-                "h": 10
+                "h": 10,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 2
               },
               {
                 "kind": "WALL",
                 "x": 0,
                 "y": 1,
                 "w": 1,
-                "h": 4
+                "h": 4,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 3
               },
               {
                 "kind": "WALL",
                 "x": 0,
                 "y": 7,
                 "w": 1,
-                "h": 4
+                "h": 4,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 4
               },
               {
                 "kind": "DOOR",
                 "x": 0,
                 "y": 5,
                 "w": 1,
-                "h": 2
+                "h": 2,
+                "thing": null,
+                "state": "BROKEN",
+                "note": "It was never locked.",
+                "variant": 5
               },
               {
                 "kind": "COVER",
                 "x": 4,
                 "y": 1,
                 "w": 1,
-                "h": 4
+                "h": 4,
+                "thing": "SHELF",
+                "state": null,
+                "note": "",
+                "variant": 6
               },
               {
                 "kind": "COVER",
                 "x": 4,
                 "y": 7,
                 "w": 1,
-                "h": 4
+                "h": 4,
+                "thing": "SHELF",
+                "state": null,
+                "note": "",
+                "variant": 7
               },
               {
                 "kind": "COVER",
                 "x": 7,
                 "y": 2,
                 "w": 1,
-                "h": 3
+                "h": 3,
+                "thing": "SHELF",
+                "state": null,
+                "note": "",
+                "variant": 8
               },
               {
                 "kind": "COVER",
                 "x": 7,
                 "y": 7,
                 "w": 1,
-                "h": 3
+                "h": 3,
+                "thing": "SHELF",
+                "state": null,
+                "note": "",
+                "variant": 9
               },
               {
                 "kind": "COVER",
                 "x": 10,
                 "y": 1,
                 "w": 1,
-                "h": 4
+                "h": 4,
+                "thing": "SHELF",
+                "state": null,
+                "note": "",
+                "variant": 10
               },
               {
                 "kind": "COVER",
                 "x": 10,
                 "y": 7,
                 "w": 1,
-                "h": 4
+                "h": 4,
+                "thing": "SHELF",
+                "state": null,
+                "note": "",
+                "variant": 11
               },
               {
                 "kind": "COVER",
                 "x": 14,
                 "y": 5,
                 "w": 2,
-                "h": 1
+                "h": 1,
+                "thing": "COUNTER",
+                "state": null,
+                "note": "",
+                "variant": 12
               },
               {
                 "kind": "LIGHT",
                 "x": 14,
                 "y": 4,
                 "w": 1,
-                "h": 1
+                "h": 1,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 13
               }
-            ]
+            ],
+            "rooms": [],
+            "pictureId": null
           },
           "foes": [
             {
@@ -1132,128 +1190,202 @@
                 "x": 0,
                 "y": 0,
                 "w": 22,
-                "h": 1
+                "h": 1,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 0
               },
               {
                 "kind": "WALL",
                 "x": 0,
                 "y": 13,
                 "w": 22,
-                "h": 1
+                "h": 1,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 1
               },
               {
                 "kind": "WALL",
                 "x": 0,
                 "y": 1,
                 "w": 1,
-                "h": 5
+                "h": 5,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 2
               },
               {
                 "kind": "WALL",
                 "x": 0,
                 "y": 8,
                 "w": 1,
-                "h": 5
+                "h": 5,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 3
               },
               {
                 "kind": "DOOR",
                 "x": 0,
                 "y": 6,
                 "w": 1,
-                "h": 2
+                "h": 2,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 4
               },
               {
                 "kind": "WALL",
                 "x": 21,
                 "y": 1,
                 "w": 1,
-                "h": 9
+                "h": 9,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 5
               },
               {
                 "kind": "DOOR",
                 "x": 21,
                 "y": 10,
                 "w": 1,
-                "h": 2
+                "h": 2,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 6
               },
               {
                 "kind": "WALL",
                 "x": 21,
                 "y": 12,
                 "w": 1,
-                "h": 1
+                "h": 1,
+                "thing": null,
+                "state": null,
+                "note": "",
+                "variant": 7
               },
               {
                 "kind": "COVER",
                 "x": 4,
                 "y": 2,
                 "w": 1,
-                "h": 4
+                "h": 4,
+                "thing": "SOFA",
+                "state": null,
+                "note": "",
+                "variant": 8
               },
               {
                 "kind": "COVER",
                 "x": 4,
                 "y": 8,
                 "w": 1,
-                "h": 4
+                "h": 4,
+                "thing": "SOFA",
+                "state": null,
+                "note": "",
+                "variant": 9
               },
               {
                 "kind": "COVER",
                 "x": 7,
                 "y": 2,
                 "w": 1,
-                "h": 4
+                "h": 4,
+                "thing": "SOFA",
+                "state": null,
+                "note": "",
+                "variant": 10
               },
               {
                 "kind": "COVER",
                 "x": 7,
                 "y": 8,
                 "w": 1,
-                "h": 4
+                "h": 4,
+                "thing": "SOFA",
+                "state": null,
+                "note": "",
+                "variant": 11
               },
               {
                 "kind": "COVER",
                 "x": 10,
                 "y": 2,
                 "w": 1,
-                "h": 4
+                "h": 4,
+                "thing": "SOFA",
+                "state": null,
+                "note": "",
+                "variant": 12
               },
               {
                 "kind": "COVER",
                 "x": 10,
                 "y": 8,
                 "w": 1,
-                "h": 4
+                "h": 4,
+                "thing": "SOFA",
+                "state": null,
+                "note": "",
+                "variant": 13
               },
               {
                 "kind": "COVER",
                 "x": 14,
                 "y": 2,
                 "w": 1,
-                "h": 2
+                "h": 2,
+                "thing": "MACHINE",
+                "state": null,
+                "note": "",
+                "variant": 14
               },
               {
                 "kind": "COVER",
                 "x": 14,
                 "y": 10,
                 "w": 1,
-                "h": 2
+                "h": 2,
+                "thing": "MACHINE",
+                "state": null,
+                "note": "",
+                "variant": 15
               },
               {
                 "kind": "COVER",
                 "x": 18,
                 "y": 6,
                 "w": 1,
-                "h": 2
+                "h": 2,
+                "thing": "DESK",
+                "state": null,
+                "note": "The microphone. Whatever is said here becomes the missing minute.",
+                "variant": 16
               },
               {
                 "kind": "LIGHT",
                 "x": 17,
                 "y": 6,
                 "w": 1,
-                "h": 1
+                "h": 1,
+                "thing": "NEON",
+                "state": null,
+                "note": "The red light: the whole sector is listening.",
+                "variant": 17
               }
-            ]
+            ],
+            "rooms": [],
+            "pictureId": null
           },
           "foes": [
             {

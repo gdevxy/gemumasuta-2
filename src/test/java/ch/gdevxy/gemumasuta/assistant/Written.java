@@ -35,7 +35,7 @@ public final class Written {
 
 	public static Answers.Fight fight(String... foes) {
 		return new Answers.Fight("The yard", "It breaks out.", "They run.", "The light goes.", List.of(new Answers.Ending("They win", "Quiet.")),
-				new Answers.BattleMap(20, 12, Ground.CONCRETE, List.of(new Answers.Piece(PieceKind.WALL, 0, 0, 20, 1))),
+				new Answers.BattleMap(20, 12, Ground.CONCRETE, List.of(), List.of(new Answers.Piece(PieceKind.WALL, "", 0, 0, 20, 1))),
 				List.of(foes).stream().map(person -> new Answers.Foe(person, "Hat", 5, 0)).toList(), List.of(new Answers.Spot(15, 8)));
 	}
 

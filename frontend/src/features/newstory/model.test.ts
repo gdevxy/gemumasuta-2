@@ -9,7 +9,7 @@ const fight = {
   plan: '',
   twist: '',
   endings: [],
-  map: { width: 6, height: 6, ground: 'WOOD' as const, pieces: [] },
+  map: { width: 6, height: 6, ground: 'WOOD' as const, pieces: [], rooms: [], pictureId: null },
   foes: [{ personId: 'mara', name: 'Mara', x: 0, y: 0 }],
   playerSpots: [],
 }

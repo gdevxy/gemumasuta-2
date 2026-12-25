@@ -3,6 +3,7 @@ package ch.gdevxy.gemumasuta.play.adapter.in.web;
 import ch.gdevxy.gemumasuta.play.EveningView;
 import ch.gdevxy.gemumasuta.play.application.BattleService;
 import ch.gdevxy.gemumasuta.play.application.BattleView;
+import ch.gdevxy.gemumasuta.script.PieceState;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -50,6 +51,16 @@ class BattleController {
 		return battles.hide(gm, id, hide.combatantId(), hide.hidden());
 	}
 
+	@PostMapping("/thing")
+	BattleView changeThing(GmId gm, @PathVariable UUID id, @RequestBody ThingChange thing) {
+		return battles.changeThing(gm, id, thing.index(), thing.state());
+	}
+
+	@PostMapping("/room")
+	BattleView setUnexplored(GmId gm, @PathVariable UUID id, @RequestBody RoomChange room) {
+		return battles.setUnexplored(gm, id, room.index(), room.unexplored());
+	}
+
 	@PostMapping("/turn")
 	BattleView turn(GmId gm, @PathVariable UUID id, @RequestBody(required = false) Turn turn) {
 		return turn == null || turn.combatantId() == null ? battles.nextTurn(gm, id) : battles.giveTurnTo(gm, id, turn.combatantId());
@@ -73,6 +84,12 @@ class BattleController {
 	}
 
 	record Hide(UUID combatantId, boolean hidden) {
+	}
+
+	record ThingChange(int index, PieceState state) {
+	}
+
+	record RoomChange(int index, boolean unexplored) {
 	}
 
 	record Turn(UUID combatantId) {

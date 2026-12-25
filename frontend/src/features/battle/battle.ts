@@ -1,6 +1,9 @@
-import type { Battle, Combatant, Id } from '@/api/contract'
+import type { Battle, Combatant, Id, PieceState } from '@/api/contract'
 
 export const isPlayer = ({ personId }: Combatant) => personId === null
+
+export const opponentsOf = (combatant: Combatant, { combatants }: Battle) =>
+  combatant.out ? [] : combatants.filter((other) => isPlayer(other) !== isPlayer(combatant) && !other.out)
 
 const changing = (combatantId: Id, change: (combatant: Combatant) => Partial<Combatant>) => (battle: Battle): Battle => ({
   ...battle,
@@ -13,6 +16,14 @@ export const puttingOut = (combatantId: Id, out: boolean) => changing(combatantI
 export const hiding = (combatantId: Id, hidden: boolean) => changing(combatantId, () => ({ hidden }))
 export const damaging = (combatantId: Id, track: string, level: number) =>
   changing(combatantId, ({ damage }) => ({ damage: { ...damage, [track]: level } }))
+const at = <T>(items: T[], index: number, change: Partial<T>) => items.map((item, position) => (position === index ? { ...item, ...change } : item))
+
+export const changingThing = (index: number, state: PieceState | null) => (battle: Battle): Battle =>
+  ({ ...battle, map: { ...battle.map, pieces: at(battle.map.pieces, index, { state }) } })
+
+export const unexploring = (index: number, unexplored: boolean) => (battle: Battle): Battle =>
+  ({ ...battle, map: { ...battle.map, rooms: at(battle.map.rooms, index, { unexplored }) } })
+
 export const givingTurn = (combatantId: Id | null) => (battle: Battle): Battle => ({ ...battle, turnOf: combatantId })
 
 /** The most likely next one. Only the server knows who already acted in this round. */

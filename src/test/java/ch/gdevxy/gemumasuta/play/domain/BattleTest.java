@@ -5,6 +5,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.TurnOrder;
+import ch.gdevxy.gemumasuta.script.BattleMap;
+import ch.gdevxy.gemumasuta.script.Ground;
+import ch.gdevxy.gemumasuta.script.PieceState;
+import ch.gdevxy.gemumasuta.script.Room;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
@@ -302,8 +306,62 @@ class BattleTest {
 		assertThat(battle.asPlayersSeeIt()).isEqualTo(before);
 	}
 
+	@Test
+	void a_room_stays_dark_for_players_until_one_of_them_walks_in() {
+		var battle = beginOn(new Room("Vault", 6, 2, 4, 4, Ground.METAL, true, false));
+		assertThat(battle.asPlayersSeeIt().tokens()).extracting(TableView.Token::name).containsExactly("Ana", "Bo");
+
+		battle.move(id(battle, "Left guard"), 7, 4);
+		assertThat(battle.map().rooms().getFirst().unexplored()).isTrue();
+		battle.move(id(battle, "Ana"), 6, 5);
+
+		assertThat(battle.map().rooms().getFirst().unexplored()).isFalse();
+		assertThat(battle.asPlayersSeeIt().tokens()).hasSize(4);
+		battle.setUnexplored(0, true);
+		assertThat(battle.map().rooms().getFirst().unexplored()).isFalse();
+	}
+
+	@Test
+	void players_never_notice_the_turn_of_someone_in_the_dark() {
+		var battle = beginOn(new Room("Vault", 6, 2, 4, 4, Ground.METAL, true, false));
+		scores(battle, 5, 3, 20, 19);
+		var before = battle.asPlayersSeeIt();
+
+		battle.nextTurn();
+		assertThat(battle.asPlayersSeeIt()).isEqualTo(before);
+
+		battle.setUnexplored(0, false);
+		assertThat(battle.asPlayersSeeIt().turnOf()).isEqualTo(id(battle, "Left guard"));
+	}
+
+	@Test
+	void players_start_in_a_room_they_can_see() {
+		assertThat(beginOn(new Room("Hall", 0, 1, 5, 6, Ground.WOOD, true, false)).map().unexploredRooms()).isEmpty();
+	}
+
+	@Test
+	void things_change_during_the_fight() {
+		battle.changeThing(0, PieceState.BROKEN);
+		assertThat(battle.asPlayersSeeIt().map().pieces().getFirst().state()).isEqualTo(PieceState.BROKEN);
+
+		battle.changeThing(0, null);
+		assertThat(battle.map()).isEqualTo(Stage.MAP);
+		refused(() -> battle.changeThing(0, PieceState.OPEN));
+		assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> battle.changeThing(1, PieceState.BROKEN));
+		assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> battle.setUnexplored(-1, true));
+	}
+
+	private static Battle beginOn(Room room) {
+		var map = new BattleMap(10, 8, Ground.CONCRETE, List.of(), List.of(room), null);
+		var story = Stage.storyOn(map, "Ana", "Bo");
+		return begin(TurnOrder.INITIATIVE, story);
+	}
+
 	private static Battle begin(TurnOrder order) {
-		var story = Stage.story("Ana", "Bo");
+		return begin(order, Stage.story("Ana", "Bo"));
+	}
+
+	private static Battle begin(TurnOrder order, Story story) {
 		var evening = Evening.begin(new GmId(UUID.randomUUID()), story.session().campaignId(), story.session().id());
 		return new Muster(Stage.game(order), _ -> Stage.PROFILE, () -> 1).begin(evening, story.scene(DOCK), story);
 	}

@@ -5,7 +5,7 @@ const fighter = (id: string, out = false): Combatant => ({
   id, name: id, personId: null, x: 0, y: 0, hidden: false, initiative: null, profile: null, attacks: [], damage: {}, out, condition: 'UNHURT',
 })
 const battle = (turnOf: string | null, ...combatants: Combatant[]): Battle => ({
-  id: 'b', eveningId: 'e', sceneId: 's', tableCode: 'c', round: 1, turnOf, map: { width: 1, height: 1, ground: 'TILE', pieces: [] }, combatants,
+  id: 'b', eveningId: 'e', sceneId: 's', tableCode: 'c', round: 1, turnOf, map: { width: 1, height: 1, ground: 'TILE', pieces: [], rooms: [], pictureId: null }, combatants,
 })
 
 it('gives the turn to the next one still standing, and starts over at the end', () => {

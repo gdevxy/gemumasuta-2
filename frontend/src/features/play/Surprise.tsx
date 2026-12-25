@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { useAssistant } from '@/api/assistant'
 import { Busy, Button, ErrorNote, TextField } from '@/ui'
 
@@ -15,6 +15,7 @@ interface Props {
 
 export const Surprise = ({ typed, onType, startedAt, error, onAsk, onStop, onNote }: Props) => {
   const assistant = useAssistant()
+  const title = useId()
   const [noting, setNoting] = useState(false)
   const helpless = assistant.data?.available === false
   const text = typed.trim()
@@ -32,16 +33,20 @@ export const Surprise = ({ typed, onType, startedAt, error, onAsk, onStop, onNot
   }
 
   return (
-    <section aria-label="Something you didn't prepare" className="grid gap-2">
-      <form onSubmit={submit} className="flex flex-wrap items-start gap-2 rounded-panel bg-panel p-3">
-        <TextField label="Something you didn't prepare" hideLabel className="flex-1 basis-72" autoComplete="off" value={typed} onChange={onType}
-          placeholder={helpless ? 'Something happened you want to remember?' : "They did something you didn't prepare?"} />
-        {!helpless && <Button type="submit" look="go">Give me words</Button>}
+    <section aria-labelledby={title} className="grid gap-2">
+      <form onSubmit={submit} className="flex flex-wrap items-start gap-2 rounded-panel bg-panel p-4">
+        <div className="mb-1.5 grid basis-full gap-1">
+          <h2 id={title} className="font-display text-heading">{helpless ? 'Something to remember' : 'Assistant, help me with that'}</h2>
+          {!helpless && <p className="text-mute">Tell the AI what just happened, or ask it a question. It knows your story and answers with words you can read aloud.</p>}
+        </div>
+        <TextField label={helpless ? 'What happened' : 'What happened, or your question'} hideLabel className="flex-1 basis-72" autoComplete="off" value={typed} onChange={onType}
+          placeholder={helpless ? 'What happened?' : 'They call the police. Or: what is behind the bar?'} />
+        {!helpless && <Button type="submit" look="go">Help me</Button>}
         {(helpless || text) && <Button type={helpless ? 'submit' : 'button'} disabled={!text || noting} onClick={helpless ? undefined : () => void note()}>Just note it</Button>}
       </form>
-      {startedAt !== null && <Busy what="Writing what you'll say" hint="Go on reading, it will appear right here." startedAt={startedAt} onStop={onStop} />}
+      {startedAt !== null && <Busy what="The assistant is writing" hint="Go on reading, it will appear right here." startedAt={startedAt} onStop={onStop} />}
       {startedAt === null && error !== null && (
-        <ErrorNote error={error} title="No words this time" onRetry={text ? () => onAsk(text) : undefined} />
+        <ErrorNote error={error} title="The assistant has no answer this time" onRetry={text ? () => onAsk(text) : undefined} />
       )}
     </section>
   )

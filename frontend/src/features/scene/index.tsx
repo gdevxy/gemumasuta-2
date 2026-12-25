@@ -39,6 +39,10 @@ function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene:
   const voices = voicesOf(passages)
   const navigate = useNavigate()
 
+  /** A picture takes a while to arrive, so it goes under the map as it is by then. */
+  const lay = (pictureId: Id | null) =>
+    change((now) => ({ fight: now.fight && { ...now.fight, map: { ...now.fight.map, pictureId } } }))
+
   const removeThis = async () => {
     await flush()
     remove({ id: scene.id, message: `${scene.name || 'Scene'} removed`, commit: () => removeScene.mutateAsync(scene.id) })
@@ -100,8 +104,8 @@ function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene:
             </EntryList>
           </section>
           <section>
-            <h2 className="font-display text-title">A moment to think</h2>
-            <p className="mt-1 mb-3 text-mute">Something small that happens while you decide what comes next.</p>
+            <h2 className="font-display text-title">To buy yourself time</h2>
+            <p className="mt-1 mb-3 text-mute">Small events to read aloud when you need a minute to think. In play, “Buy me time” gives you the next one.</p>
             <EntryList items={scene.moments} onChange={(moments) => change({ moments })} blank="" entryName="Moment" addLabel="Another moment">
               {(moment, edit) => <EditableText label="What happens" value={moment} onChange={edit} className="text-lg" />}
             </EntryList>
@@ -114,7 +118,7 @@ function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene:
         </aside>
       </div>
 
-      <FightEditor fight={scene.fight} people={scene.people} onChange={(fight) => change({ fight })} />
+      <FightEditor fight={scene.fight} people={scene.people} onChange={(fight) => change({ fight })} onPicture={lay} />
 
       <footer className="mt-14 flex flex-wrap items-center gap-2.5">
         <ButtonLink to={`/sessions/${sessionId}`} look="go">

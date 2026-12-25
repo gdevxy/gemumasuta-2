@@ -37,6 +37,11 @@ final class Shapes {
 			  WALL blocks the way and the view, COVER can be hidden behind, DOOR is an opening, LIGHT is only decoration.
 			  Indoors, draw the outer walls one square thick, as separate pieces that leave a gap where each DOOR piece goes.
 			  Outdoors, no outer walls. Place 5 to 10 pieces of COVER or VEHICLE where such things would really stand, with ways around them.
+			  "thing" says what a piece really is, and is empty for a plain one. WALL: WINDOW, FENCE. DOOR: GATE. LIGHT: NEON, FIRE.
+			  VEHICLE: CAR, VAN, TRUCK, AIRCRAFT. COVER: CRATE, CONTAINER, BARREL, BARRIER, RUBBLE, DESK, TABLE, COUNTER, SHELF, SOFA, BED,
+			  SERVER, MACHINE, TANK, TREE, BUSH, PILLAR. A car is about 4 by 2, a truck 8 by 3, a barrel 1 by 1, a desk 2 by 1.
+			  rooms: the floors inside walls, without the walls themselves. A room players cannot see into yet is unexplored,
+			  but never the one where they start. Outdoors there may be none.
 			  What begin, plan and twist mention stands on the map.
 			- foes: 2 to 6. "person" is a handle, and a kind of person can stand there several times. "name" is a short nickname a player could shout,
 			  different for each, taken from something visible.

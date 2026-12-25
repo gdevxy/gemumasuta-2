@@ -8,6 +8,8 @@ import ch.gdevxy.gemumasuta.illustration.application.IllustrationSettings;
 import ch.gdevxy.gemumasuta.illustration.domain.ImageFormat;
 import ch.gdevxy.gemumasuta.illustration.domain.PaintingFailedException;
 import com.google.genai.Client;
+import com.google.genai.types.HttpOptions;
+import com.google.genai.types.HttpRetryOptions;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -19,7 +21,6 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
@@ -123,14 +124,12 @@ class GeminiPortraitPainterTest {
 		}
 	}
 
+	/** Asks only once, because the client pauses for a random time before it tries again. */
 	private static ImageModel modelAt(int port) {
-		Client.setDefaultBaseUrls(Optional.of("http://127.0.0.1:" + port), Optional.empty());
-		try {
-			return new GoogleGenAiImageModel(GoogleGenAiImageConnectionDetails.builder().apiKey("key").build(),
-					GoogleGenAiImageOptions.builder().model("some-model").build());
-		} finally {
-			Client.setDefaultBaseUrls(Optional.empty(), Optional.empty());
-		}
+		var once = HttpOptions.builder().baseUrl("http://127.0.0.1:" + port).retryOptions(HttpRetryOptions.builder().attempts(1).build()).build();
+		var client = Client.builder().apiKey("key").httpOptions(once).build();
+		return new GoogleGenAiImageModel(GoogleGenAiImageConnectionDetails.builder().genAiClient(client).build(),
+				GoogleGenAiImageOptions.builder().model("some-model").build());
 	}
 
 	private static void paintWith(ImageModel model, Duration timeout) {

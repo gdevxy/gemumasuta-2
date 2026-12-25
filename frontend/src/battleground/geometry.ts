@@ -1,9 +1,15 @@
-import type { BattleMap, Piece, PieceKind } from '@/api/contract'
+import type { BattleMap, Piece } from '@/api/contract'
 
 /** Length of one square, in drawing units. */
 export const SQUARE = 50
 
 export interface Spot { x: number; y: number }
+
+export type Block = Pick<Piece, 'x' | 'y' | 'w' | 'h'>
+
+export const drawnBox = ({ x, y, w, h }: Block) => ({ x: x * SQUARE, y: y * SQUARE, width: w * SQUARE, height: h * SQUARE })
+
+export const covers = ({ x, y, w, h }: Block, spot: Spot) => spot.x >= x && spot.x < x + w && spot.y >= y && spot.y < y + h
 
 export const centreOf = ({ x, y }: Spot): Spot => ({ x: (x + 0.5) * SQUARE, y: (y + 0.5) * SQUARE })
 
@@ -25,13 +31,13 @@ const key = (x: number, y: number) => `${x},${y}`
 export class Region {
   private readonly squares = new Map<string, Spot>()
 
-  static of(pieces: Piece[], kind: PieceKind) {
+  static of(pieces: Block[]) {
     const region = new Region()
-    for (const piece of pieces) if (piece.kind === kind) region.add(piece)
+    for (const piece of pieces) region.add(piece)
     return region
   }
 
-  private add({ x, y, w, h }: Piece) {
+  private add({ x, y, w, h }: Block) {
     for (let column = x; column < x + w; column++) {
       for (let row = y; row < y + h; row++) this.squares.set(key(column, row), { x: column, y: row })
     }
@@ -41,6 +47,12 @@ export class Region {
     const rest = new Region()
     for (const [at, square] of this.squares) if (!other.squares.has(at)) rest.squares.set(at, square)
     return rest
+  }
+
+  with(other: Region) {
+    const both = new Region()
+    for (const [at, square] of [...this.squares, ...other.squares]) both.squares.set(at, square)
+    return both
   }
 
   has = (x: number, y: number) => this.squares.has(key(x, y))

@@ -109,8 +109,10 @@ public final class StoryCheck {
 		if (map.ground() == null || !map.possibleSize()) {
 			flaws.add(fight.name() + " has an impossible map");
 		}
-		map.pieces().stream().filter(piece -> piece.kind() == null || !map.contains(piece))
+		map.pieces().stream().filter(piece -> !piece.possible() || !map.contains(piece))
 				.forEach(piece -> flaws.add(fight.name() + " has a piece off the map: " + piece));
+		map.rooms().stream().filter(room -> room.ground() == null || !map.contains(room))
+				.forEach(room -> flaws.add(fight.name() + " has a room off the map: " + room));
 		var taken = new HashSet<Spot>();
 		Stream.concat(fight.foes().stream().map(foe -> new Spot(foe.x(), foe.y())), fight.playerSpots().stream())
 				.forEach(spot -> {

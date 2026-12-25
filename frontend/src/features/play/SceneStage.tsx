@@ -67,7 +67,7 @@ export const SceneStage = ({ sessionId, scene: known, evening, onRead, onMoment,
         {(canReadOn || scene.moments.length > 0) && (
           <div className="sticky bottom-0 z-10 flex flex-wrap gap-2.5 rounded-b-panel border-t border-line bg-sheet px-4 py-3">
             {canReadOn && <Button look="go" onClick={() => onRead(read + 1)}>Read, next</Button>}
-            {scene.moments.length > 0 && <Button onClick={onMoment}>I need a moment</Button>}
+            {scene.moments.length > 0 && <Button onClick={onMoment}>Buy me time</Button>}
           </div>
         )}
       </div>

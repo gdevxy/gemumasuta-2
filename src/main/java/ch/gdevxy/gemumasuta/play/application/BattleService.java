@@ -8,6 +8,7 @@ import ch.gdevxy.gemumasuta.play.domain.Evening;
 import ch.gdevxy.gemumasuta.play.domain.EveningRepository;
 import ch.gdevxy.gemumasuta.play.domain.Muster;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
+import ch.gdevxy.gemumasuta.script.PieceState;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
@@ -75,6 +76,14 @@ public class BattleService {
 
 	public BattleView hide(GmId gm, UUID id, UUID who, boolean hidden) {
 		return change(gm, id, battle -> battle.hide(who, hidden));
+	}
+
+	public BattleView changeThing(GmId gm, UUID id, int index, PieceState state) {
+		return change(gm, id, battle -> battle.changeThing(index, state));
+	}
+
+	public BattleView setUnexplored(GmId gm, UUID id, int room, boolean unexplored) {
+		return change(gm, id, battle -> battle.setUnexplored(room, unexplored));
 	}
 
 	public BattleView nextTurn(GmId gm, UUID id) {

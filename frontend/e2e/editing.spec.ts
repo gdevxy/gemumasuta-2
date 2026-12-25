@@ -180,9 +180,10 @@ for (const { name, width, height } of [{ name: 'mouse', width: 1440, height: 900
     }
     const before = map()?.pieces.length ?? 0
 
-    await page.getByRole('button', { name: 'Water' }).click()
+    await page.getByRole('button', { name: 'Outside' }).click()
+    await page.getByRole('button', { name: 'Water', exact: true }).click()
     await drag([12, 9], [15, 10])
-    await expect.poll(() => map()?.pieces.at(-1)).toEqual({ kind: 'WATER', x: 12, y: 9, w: 4, h: 2 })
+    await expect.poll(() => map()?.pieces.at(-1)).toMatchObject({ kind: 'WATER', x: 12, y: 9, w: 4, h: 2 })
 
     await page.getByRole('button', { name: 'Move', exact: true }).click()
     await drag([8, 4], [10, 5])
@@ -191,7 +192,7 @@ for (const { name, width, height } of [{ name: 'mouse', width: 1440, height: 900
     await page.getByRole('button', { name: /^Water, 4 by 2/ }).focus()
     await page.keyboard.press('ArrowLeft')
     await page.keyboard.press('Shift+ArrowUp')
-    await expect.poll(() => map()?.pieces.at(-1)).toEqual({ kind: 'WATER', x: 11, y: 9, w: 4, h: 1 })
+    await expect.poll(() => map()?.pieces.at(-1)).toMatchObject({ kind: 'WATER', x: 11, y: 9, w: 4, h: 1 })
     await page.keyboard.press('Delete')
     await expect.poll(() => map()?.pieces.length).toBe(before)
   })

@@ -28,6 +28,8 @@ const UNEXPECTED = 'Something went wrong on our side. Try again in a moment.'
 
 const KEEPALIVE_LIMIT = 60_000
 
+const sizeOf = (payload: string | Blob | undefined) => (payload instanceof Blob ? payload.size : payload?.length ?? 0)
+
 function csrfToken(): string | undefined {
   const cookie = document.cookie.split('; ').find((entry) => entry.startsWith('XSRF-TOKEN='))
   return cookie && decodeURIComponent(cookie.slice('XSRF-TOKEN='.length))
@@ -41,8 +43,8 @@ async function toError(response: Response): Promise<ApiError> {
 
 async function request<T>(method: string, path: string, body: unknown, options: RequestOptions = {}): Promise<T> {
   const headers = new Headers({ Accept: 'application/json' })
-  const payload = body === undefined ? undefined : JSON.stringify(body)
-  if (payload !== undefined) headers.set('Content-Type', 'application/json')
+  const payload = body === undefined || body instanceof Blob ? body : JSON.stringify(body)
+  if (payload !== undefined) headers.set('Content-Type', payload instanceof Blob ? payload.type : 'application/json')
   const token = method === 'GET' ? undefined : csrfToken()
   if (token) headers.set('X-XSRF-TOKEN', token)
 
@@ -53,7 +55,7 @@ async function request<T>(method: string, path: string, body: unknown, options: 
       headers,
       body: payload,
       signal: options.signal,
-      keepalive: options.keepalive === true && (payload?.length ?? 0) < KEEPALIVE_LIMIT,
+      keepalive: options.keepalive === true && sizeOf(payload) < KEEPALIVE_LIMIT,
     })
   } catch (error) {
     if (options.signal?.aborted) throw error

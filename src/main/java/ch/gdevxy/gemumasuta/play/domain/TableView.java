@@ -5,8 +5,12 @@ import ch.gdevxy.gemumasuta.script.BattleMap;
 import java.util.List;
 import java.util.UUID;
 
-/** What players may see (ADR 006). Mirrors {@code TableView} in frontend/src/api/contract.ts. */
-public record TableView(GameKey game, int round, UUID turnOf, BattleMap map, List<Token> tokens) {
+/**
+ * What players may see (ADR 006). Mirrors {@code TableView} in frontend/src/api/contract.ts.
+ *
+ * @param picture differs whenever the picture of the place does, or null without one
+ */
+public record TableView(GameKey game, int round, UUID turnOf, BattleMap map, String picture, List<Token> tokens) {
 
 	public record Token(UUID id, String name, int x, int y, boolean player, UUID portraitId, Condition condition) {
 	}

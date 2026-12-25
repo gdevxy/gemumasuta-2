@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -48,6 +49,51 @@ class BattleMapTest {
 
 		assertThat(map.nearestFree(new Spot(0, 1), Set.of(new Spot(0, 1)))).contains(new Spot(0, 0));
 		assertThat(map.nearestFree(new Spot(0, 1), Set.of(new Spot(0, 0), new Spot(0, 1)))).isEmpty();
+	}
+
+	@ParameterizedTest
+	@CsvSource({"BROKEN, true", "ABSENT, true", "BURNING, false", ", false"})
+	void what_is_destroyed_or_not_there_yet_is_in_nobodys_way(PieceState state, boolean room) {
+		assertThat(map(new Piece(PieceKind.COVER, 1, 1, 1, 1).in(state)).canStandOn(new Spot(1, 1))).isEqualTo(room);
+	}
+
+	@Test
+	void a_thing_only_goes_through_what_its_kind_can() {
+		var door = new Piece(PieceKind.DOOR, 0, 0, 1, 1);
+
+		assertThat(door.in(PieceState.LOCKED).possible()).isTrue();
+		assertThat(door.in(PieceState.BURNING).possible()).isFalse();
+		assertThat(new Piece(PieceKind.WATER, 0, 0, 1, 1).in(PieceState.BROKEN).possible()).isFalse();
+		assertThat(new Piece(PieceKind.WALL, Thing.CAR, 0, 0, 1, 1, null, "", null).possible()).isFalse();
+	}
+
+	@Test
+	void players_get_nothing_from_a_room_they_have_not_seen() {
+		var map = new BattleMap(6, 4, Ground.TILE,
+				List.of(new Piece(PieceKind.COVER, Thing.BED, 1, 1, 1, 1, null, "Grey lies here", null), new Piece(PieceKind.DOOR, null, 3, 1, 1, 1, PieceState.LOCKED, "Code 4411", null),
+						new Piece(PieceKind.VEHICLE, Thing.AIRCRAFT, 4, 0, 2, 2, PieceState.ABSENT, "", null)),
+				List.of(new Room("Panic room", 0, 0, 3, 4, Ground.METAL, true, true)), UUID.randomUUID());
+
+		var seen = map.asPlayersSeeIt();
+
+		assertThat(seen.pieces()).containsExactly(new Piece(PieceKind.DOOR, 3, 1, 1, 1));
+		assertThat(seen.rooms()).containsExactly(new Room("", 0, 0, 3, 4, Ground.CONCRETE, true, false));
+		assertThat(seen.pictureId()).isNull();
+		assertThat(map.exploredAt(new Spot(2, 3)).asPlayersSeeIt().pieces()).extracting(Piece::thing).contains(Thing.BED);
+		assertThat(map.exploredAt(new Spot(3, 3))).isEqualTo(map);
+	}
+
+	@Test
+	void a_dark_room_stays_dark_inside_a_hall_everyone_has_seen() {
+		var hall = new Room("Hall", 0, 0, 6, 4, Ground.WOOD, false, false);
+		var vault = new Room("Vault", 3, 0, 3, 4, Ground.METAL, true, false);
+		var map = new BattleMap(6, 4, Ground.TILE,
+				List.of(new Piece(PieceKind.COVER, 4, 1, 1, 1), new Piece(PieceKind.COVER, 2, 2, 2, 1), new Piece(PieceKind.WALL, 2, 0, 2, 1)), List.of(hall, vault), null);
+
+		assertThat(map.isUnexplored(new Spot(4, 1))).isTrue();
+		assertThat(map.isUnexplored(new Spot(1, 1))).isFalse();
+		assertThat(map.asPlayersSeeIt().pieces()).extracting(Piece::kind).containsExactly(PieceKind.WALL);
+		assertThat(map.exploredAt(new Spot(4, 3)).asPlayersSeeIt().pieces()).hasSize(3);
 	}
 
 	private static BattleMap map(Piece... pieces) {

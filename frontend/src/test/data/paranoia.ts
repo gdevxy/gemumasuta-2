@@ -1,4 +1,5 @@
 import type { CueDraft, Id, NewSession, PersonDraft, SceneDraft, Session, World } from '../../api/contract'
+import { piece } from './piece'
 
 const people: (PersonDraft & { id: Id })[] = [
   {
@@ -281,22 +282,24 @@ export const perfectDay: Session = {
           width: 18,
           height: 11,
           ground: 'METAL',
+          rooms: [],
+          pictureId: null,
           pieces: [
-            { kind: 'WALL', x: 0, y: 0, w: 18, h: 1 },
-            { kind: 'WALL', x: 0, y: 10, w: 18, h: 1 },
-            { kind: 'WALL', x: 0, y: 1, w: 1, h: 9 },
-            { kind: 'WALL', x: 17, y: 1, w: 1, h: 3 },
-            { kind: 'WALL', x: 17, y: 7, w: 1, h: 3 },
-            { kind: 'DOOR', x: 17, y: 4, w: 1, h: 3 },
-            { kind: 'COVER', x: 3, y: 2, w: 2, h: 2 },
-            { kind: 'COVER', x: 7, y: 2, w: 2, h: 2 },
-            { kind: 'COVER', x: 11, y: 2, w: 2, h: 2 },
-            { kind: 'COVER', x: 3, y: 7, w: 2, h: 2 },
-            { kind: 'COVER', x: 7, y: 7, w: 2, h: 2 },
-            { kind: 'VEHICLE', x: 11, y: 7, w: 3, h: 2 },
-            { kind: 'WATER', x: 6, y: 5, w: 3, h: 1 },
-            { kind: 'LIGHT', x: 2, y: 5, w: 1, h: 1 },
-            { kind: 'LIGHT', x: 14, y: 5, w: 1, h: 1 },
+            piece('WALL', 0, 0, 18, 1),
+            piece('WALL', 0, 10, 18, 1),
+            piece('WALL', 0, 1, 1, 9),
+            piece('WALL', 17, 1, 1, 3),
+            piece('WALL', 17, 7, 1, 3),
+            piece('DOOR', 17, 4, 1, 3),
+            piece('COVER', 3, 2, 2, 2),
+            piece('COVER', 7, 2, 2, 2),
+            piece('COVER', 11, 2, 2, 2),
+            piece('COVER', 3, 7, 2, 2),
+            piece('COVER', 7, 7, 2, 2),
+            piece('VEHICLE', 11, 7, 3, 2),
+            piece('WATER', 6, 5, 3, 1),
+            piece('LIGHT', 2, 5, 1, 1),
+            piece('LIGHT', 14, 5, 1, 1),
           ],
         },
         foes: [

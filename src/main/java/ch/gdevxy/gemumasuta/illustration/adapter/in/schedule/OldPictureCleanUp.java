@@ -11,12 +11,17 @@ import org.springframework.scheduling.annotation.Scheduled;
 @Configuration(proxyBeanMethods = false)
 @EnableScheduling
 @RequiredArgsConstructor
-class ReplacedPictureCleanUp {
+class OldPictureCleanUp {
 
 	private final Gallery gallery;
 
 	@Scheduled(fixedDelay = 1, timeUnit = TimeUnit.HOURS)
-	void clear() {
+	void clearReplaced() {
 		gallery.clearReplaced(Instant.now());
+	}
+
+	@Scheduled(fixedDelay = 1, timeUnit = TimeUnit.HOURS)
+	void clearUnusedPlaces() {
+		gallery.clearUnusedPlaces(Instant.now());
 	}
 }

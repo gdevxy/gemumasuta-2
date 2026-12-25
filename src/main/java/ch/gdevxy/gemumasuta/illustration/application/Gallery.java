@@ -1,5 +1,6 @@
 package ch.gdevxy.gemumasuta.illustration.application;
 
+import ch.gdevxy.gemumasuta.illustration.PictureUsers;
 import ch.gdevxy.gemumasuta.illustration.domain.Picture;
 import ch.gdevxy.gemumasuta.illustration.domain.PictureFiles;
 import ch.gdevxy.gemumasuta.illustration.domain.Pictures;
@@ -9,7 +10,10 @@ import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -19,16 +23,26 @@ import org.springframework.stereotype.Service;
 public class Gallery {
 
 	private static final Duration REPLACED_STAYS_FOR = Duration.ofDays(1);
+	private static final Duration UNUSED_STAYS_FOR = Duration.ofDays(1);
 
 	private final Pictures pictures;
 	private final PictureFiles files;
+	private final List<PictureUsers> users;
 
 	public record Exhibit(String mediaType, byte[] content) {
 	}
 
 	public Exhibit show(UUID id) {
-		var picture = pictures.find(id).orElseThrow(() -> new NotFoundException("Picture"));
-		var content = files.read(id).orElseThrow(() -> new NotFoundException("Picture"));
+		return show(pictures.find(id));
+	}
+
+	Exhibit show(GmId owner, UUID id) {
+		return show(pictures.find(id).filter(picture -> picture.owner().equals(owner)));
+	}
+
+	private Exhibit show(Optional<Picture> found) {
+		var picture = found.orElseThrow(() -> new NotFoundException("Picture"));
+		var content = files.read(picture.id()).orElseThrow(() -> new NotFoundException("Picture"));
 		return new Exhibit(picture.format().mediaType(), content);
 	}
 
@@ -44,6 +58,10 @@ public class Gallery {
 		return picture;
 	}
 
+	long placesOf(CampaignId campaign) {
+		return pictures.ofCampaign(campaign).stream().filter(picture -> picture.person() == null).count();
+	}
+
 	/** Keeps showing it for a while, because a running battle may still point at it. */
 	void replace(UUID id) {
 		pictures.markReplaced(id);
@@ -51,6 +69,17 @@ public class Gallery {
 
 	public void clearReplaced(Instant now) {
 		pictures.replacedBefore(now.minus(REPLACED_STAYS_FOR)).forEach(this::remove);
+	}
+
+	/** What was brought in lately stays, because its scene may not be stored yet. */
+	public void clearUnusedPlaces(Instant now) {
+		if (users.isEmpty()) {
+			return;
+		}
+		var places = pictures.placesAddedBefore(now.minus(UNUSED_STAYS_FOR));
+		var ids = places.stream().map(Picture::id).toList();
+		var used = users.stream().flatMap(user -> user.inUse(ids).stream()).collect(Collectors.toSet());
+		places.stream().filter(picture -> !used.contains(picture.id())).forEach(this::remove);
 	}
 
 	void clearReplaced(CampaignId campaign, UUID person) {

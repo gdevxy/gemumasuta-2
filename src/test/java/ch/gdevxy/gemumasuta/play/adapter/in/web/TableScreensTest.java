@@ -43,6 +43,6 @@ class TableScreensTest {
 	}
 
 	private static TableState state() {
-		return new TableState(1, new TableView(GameKey.SHADOWRUN, 1, null, null, List.of()));
+		return new TableState(1, new TableView(GameKey.SHADOWRUN, 1, null, null, null, List.of()));
 	}
 }

@@ -4,7 +4,9 @@ import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers;
 import ch.gdevxy.gemumasuta.script.BattleMap;
 import ch.gdevxy.gemumasuta.script.Ground;
 import ch.gdevxy.gemumasuta.script.Piece;
+import ch.gdevxy.gemumasuta.script.Room;
 import ch.gdevxy.gemumasuta.script.Spot;
+import ch.gdevxy.gemumasuta.script.Thing;
 import java.util.ArrayDeque;
 import java.util.Comparator;
 import java.util.Deque;
@@ -14,12 +16,14 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /** A map on which everybody stands on a square of their own, and can walk to everybody else. */
 final class Battleground {
 
 	private static final int SMALLEST = 8;
-	private static final int MOST_PIECES = 60;
+	private static final int MOST_PIECES = 80;
+	private static final int MOST_ROOMS = 10;
 
 	private final BattleMap map;
 	private final Set<Spot> free;
@@ -33,7 +37,8 @@ final class Battleground {
 		int width = Math.clamp(raw.width(), SMALLEST, BattleMap.WIDEST);
 		int height = Math.clamp(raw.height(), SMALLEST, BattleMap.HIGHEST);
 		List<Piece> pieces = Clean.list(raw.pieces(), MOST_PIECES, piece -> inside(piece, width, height));
-		return new Battleground(new BattleMap(width, height, raw.ground() == null ? Ground.CONCRETE : raw.ground(), pieces));
+		return new Battleground(new BattleMap(width, height, raw.ground() == null ? Ground.CONCRETE : raw.ground(), pieces,
+				Clean.list(raw.rooms(), MOST_ROOMS, room -> inside(room, width, height)), null));
 	}
 
 	BattleMap map() {
@@ -67,7 +72,20 @@ final class Battleground {
 		int right = Math.clamp((long) piece.x() + piece.w(), 0, width);
 		int bottom = Math.clamp((long) piece.y() + piece.h(), 0, height);
 		return piece.kind() == null || right <= left || bottom <= top ? null
-				: new Piece(piece.kind(), left, top, right - left, bottom - top);
+				: new Piece(piece.kind(), thing(piece), left, top, right - left, bottom - top, null, "", null);
+	}
+
+	private static Thing thing(Answers.Piece piece) {
+		return Stream.of(Thing.values()).filter(thing -> thing.name().equals(piece.thing()) && thing.kind() == piece.kind()).findFirst().orElse(null);
+	}
+
+	private static Room inside(Answers.Room room, int width, int height) {
+		int left = Math.clamp(room.x(), 0, width);
+		int top = Math.clamp(room.y(), 0, height);
+		int right = Math.clamp((long) room.x() + room.w(), 0, width);
+		int bottom = Math.clamp((long) room.y() + room.h(), 0, height);
+		return room.ground() == null || right <= left || bottom <= top ? null
+				: new Room(Clean.text(room.name(), Clean.NAME), left, top, right - left, bottom - top, room.ground(), room.unexplored(), false);
 	}
 
 	private static Set<Spot> largestArea(BattleMap map) {

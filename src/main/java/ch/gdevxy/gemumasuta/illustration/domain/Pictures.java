@@ -19,6 +19,9 @@ public interface Pictures {
 
 	List<Picture> replacedBefore(Instant moment);
 
+	/** Pictures of places, whether or not something still uses them. */
+	List<Picture> placesAddedBefore(Instant moment);
+
 	void markReplaced(UUID id);
 
 	void add(Picture picture);

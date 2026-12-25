@@ -20,10 +20,14 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import ch.gdevxy.gemumasuta.TestDatabase;
+import ch.gdevxy.gemumasuta.illustration.MapPictures;
+import ch.gdevxy.gemumasuta.illustration.MapPictures.Area;
+import ch.gdevxy.gemumasuta.illustration.PictureUsers;
 import ch.gdevxy.gemumasuta.play.application.BattleService;
 import ch.gdevxy.gemumasuta.play.application.EveningService;
 import ch.gdevxy.gemumasuta.play.domain.Stage;
@@ -88,6 +92,10 @@ class PlayModuleTest {
 	Scripts scripts;
 	@MockitoBean
 	Rulesets rulesets;
+	@MockitoBean
+	MapPictures pictures;
+	@Autowired
+	PictureUsers users;
 	@Autowired
 	MockMvc mvc;
 	@Autowired
@@ -253,6 +261,9 @@ class PlayModuleTest {
 		send(gm, post("/api/battles/{id}/turn", battle)).andExpect(jsonPath("$.turnOf").value(ana.toString()));
 		command(battle, "move", "\"combatantId\": \"%s\", \"x\": 10, \"y\": 6".formatted(ana)).andExpect(status().isUnprocessableContent());
 		command(battle, "move", "\"combatantId\": \"%s\", \"x\": 1".formatted(ana)).andExpect(status().isBadRequest());
+		command(battle, "thing", "\"index\": 0, \"state\": \"BROKEN\"").andExpect(jsonPath("$.map.pieces[0].state").value("BROKEN"));
+		command(battle, "thing", "\"index\": 0, \"state\": \"OPEN\"").andExpect(status().isUnprocessableContent());
+		command(battle, "room", "\"index\": 0, \"unexplored\": false").andExpect(status().isNotFound());
 
 		send(gm, get("/api/battles/{id}", battle))
 				.andExpect(jsonPath("$.eveningId").value(evening.toString()))
@@ -300,7 +311,7 @@ class PlayModuleTest {
 				send(stranger, get("/api/battles/{id}", battle)),
 				send(stranger, post("/api/battles/{id}/turn", battle))));
 		for (var command : List.of("move|, \"x\": 1, \"y\": 1", "initiative|, \"score\": 1", "damage|, \"track\": \"stun\", \"level\": 1",
-				"out|, \"out\": true", "hide|, \"hidden\": true", "end|, \"ending\": \"x\"")) {
+				"out|, \"out\": true", "hide|, \"hidden\": true", "thing|, \"index\": 0, \"state\": \"BROKEN\"", "room|, \"index\": 0, \"unexplored\": false", "end|, \"ending\": \"x\"")) {
 			var parts = command.split("\\|");
 			attempts.add(send(stranger, post("/api/battles/{id}/" + parts[0], battle), "{" + who + parts[1] + "}"));
 		}
@@ -383,6 +394,33 @@ class PlayModuleTest {
 			battles.hide(gm, battle, mage, false);
 			assertThat(table.nextTable()).contains("Mage");
 		}
+	}
+
+	@Test
+	void the_picture_of_the_place_keeps_unseen_rooms_dark() throws Exception {
+		var picture = UUID.randomUUID();
+		doReturn(Stage.sessionOnAPicture(session, campaign, picture)).when(scripts).view(gm, session);
+		doReturn(new byte[] {1}).when(pictures).darkened(gm, picture, List.of(new Area(0.5, 0, 0.5, 0.5)));
+		doReturn(new byte[] {2}).when(pictures).darkened(gm, picture, List.of());
+		var battle = fight(start());
+		var code = code(battle);
+		var before = battles.table(code).view().picture();
+
+		mvc.perform(get("/api/table/{code}", code)).andExpect(result -> assertThat(result.getResponse().getContentAsString()).doesNotContain(picture.toString(), "Vault"));
+		mvc.perform(get("/api/table/{code}/picture", code)).andExpect(status().isOk()).andExpect(content().contentType(MediaType.IMAGE_JPEG)).andExpect(content().bytes(new byte[] {1}));
+		command(battle, "room", "\"index\": 0, \"unexplored\": false").andExpect(status().isOk());
+
+		mvc.perform(get("/api/table/{code}/picture", code)).andExpect(content().bytes(new byte[] {2}));
+		assertThat(battles.table(code).view().picture()).isNotEqualTo(before);
+		assertThat(users.inUse(List.of(picture, UUID.randomUUID()))).containsExactly(picture);
+		battles.end(gm, battle, "They run");
+		assertThat(users.inUse(List.of(picture))).isEmpty();
+	}
+
+	@Test
+	void a_place_without_a_picture_has_none_to_show() throws Exception {
+		mvc.perform(get("/api/table/{code}/picture", code(fight(start())))).andExpect(status().isNotFound());
+		mvc.perform(get("/api/table/{code}/picture", "nothing")).andExpect(status().isNotFound());
 	}
 
 	@Test

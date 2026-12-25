@@ -54,7 +54,7 @@ for (const story of STORIES) {
     await expectAccessible(page, 'opening')
 
     await scenes.getByRole('button').nth(1).click()
-    await page.getByRole('button', { name: 'I need a moment' }).click()
+    await page.getByRole('button', { name: 'Buy me time' }).click()
     await page.getByRole('button', { name: 'Read, next' }).click()
     await page.getByRole('checkbox').or(page.getByRole('button', { name: /comes? out here/ })).first().click()
     await expectAccessible(page, 'scene')

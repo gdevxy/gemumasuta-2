@@ -1,7 +1,7 @@
 import { type QueryKey, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { api, hasStatus } from './client'
-import type { Battle, CueDraft, Evening, Id, TableView } from './contract'
+import type { Battle, CueDraft, Evening, Id, PieceState, TableView } from './contract'
 import { keys } from './keys'
 
 /** null when the evening was never started. */
@@ -99,6 +99,8 @@ export function useBattleCommands(battleId: Id) {
     setDamage: useBattleCommand<{ combatantId: Id; track: string; level: number }>(battleId, 'damage'),
     setOut: useBattleCommand<{ combatantId: Id; out: boolean }>(battleId, 'out'),
     setHidden: useBattleCommand<{ combatantId: Id; hidden: boolean }>(battleId, 'hide'),
+    changeThing: useBattleCommand<{ index: number; state: PieceState | null }>(battleId, 'thing'),
+    setUnexplored: useBattleCommand<{ index: number; unexplored: boolean }>(battleId, 'room'),
     turn: useBattleCommand<{ combatantId?: Id }>(battleId, 'turn'),
     end: useCommand(
       `battle-${battleId}`,

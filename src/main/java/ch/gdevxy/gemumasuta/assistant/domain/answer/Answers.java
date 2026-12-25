@@ -68,10 +68,14 @@ public final class Answers {
 	public record Ending(String when, String text) {
 	}
 
-	public record BattleMap(int width, int height, Ground ground, List<Piece> pieces) {
+	public record BattleMap(int width, int height, Ground ground, List<Room> rooms, List<Piece> pieces) {
 	}
 
-	public record Piece(PieceKind kind, int x, int y, int w, int h) {
+	public record Room(String name, int x, int y, int w, int h, Ground ground, boolean unexplored) {
+	}
+
+	/** @param thing the name of a {@code Thing}, or empty for a plain one */
+	public record Piece(PieceKind kind, String thing, int x, int y, int w, int h) {
 	}
 
 	public record Foe(String person, String name, int x, int y) {

@@ -74,7 +74,7 @@ for (const story of STORIES) {
       await reading.nth(2).click()
       await expect(reading.nth(2)).toContainText('already read')
 
-      await page.getByRole('button', { name: 'I need a moment' }).click()
+      await page.getByRole('button', { name: 'Buy me time' }).click()
       const moment = page.getByRole('article', { name: 'While you think' })
       await expect(moment).toBeInViewport()
       await shot(page, name('3-moment'))
@@ -84,8 +84,8 @@ for (const story of STORIES) {
       expect(evening?.cues[0]?.prompt).toBe('')
       expect(evening?.log).toEqual([evening?.cues[0]?.read])
 
-      await page.getByLabel("Something you didn't prepare", { exact: true }).last().fill('They call the police')
-      await page.getByRole('button', { name: 'Give me words' }).click()
+      await page.getByLabel('What happened, or your question').last().fill('They call the police')
+      await page.getByRole('button', { name: 'Help me' }).click()
       const words = page.getByRole('article', { name: 'They call the police' })
       await expect(words.getByRole('button', { name: 'It happened' })).toBeEnabled()
       await shot(page, name('4-words'))

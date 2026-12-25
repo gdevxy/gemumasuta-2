@@ -1,5 +1,7 @@
 import type {
+  PieceState,
   Battle,
+  BattleMap,
   Campaign,
   CampaignCard,
   Combatant,
@@ -225,9 +227,32 @@ export function createFakeServer({
     return battle
   }
 
+  const holds = (box: { x: number; y: number; w: number; h: number }, x: number, y: number) => x >= box.x && x < box.x + box.w && y >= box.y && y < box.y + box.h
+  const isDark = ({ rooms }: BattleMap, x: number, y: number) => rooms.some((room) => room.unexplored && holds(room, x, y))
+
+  const asPlayersSeeIt = (map: BattleMap): BattleMap => ({
+    ...map,
+    pictureId: null,
+    pieces: map.pieces
+      .filter((piece) => {
+        const dark = Array.from({ length: piece.w * piece.h }, (_, at) => isDark(map, piece.x + (at % piece.w), piece.y + Math.floor(at / piece.w)))
+        const isSeen = piece.kind === 'WALL' || piece.kind === 'DOOR' ? dark.includes(false) : !dark.includes(true)
+        return piece.state !== 'ABSENT' && isSeen
+      })
+      .map((piece) => ({ ...piece, note: '', state: piece.state === 'LOCKED' ? null : piece.state })),
+    rooms: map.rooms.map((room) => ({ ...room, name: '' })),
+  })
+
+  function lookAround({ map, combatants }: Battle) {
+    for (const { personId, x, y } of combatants) {
+      if (personId === null) for (const room of map.rooms) if (holds(room, x, y)) room.unexplored = false
+    }
+  }
+
   function command(battleId: Id | undefined, run: (battle: Battle) => void): Battle {
     const battle = known(battles, battleId)
     run(battle)
+    lookAround(battle)
     for (const combatant of battle.combatants) combatant.condition = condition(combatant)
     const now = battle.combatants.find(({ id }) => id === battle.turnOf)
     if (now && !now.hidden) turnsShown.set(battle.id, now.id)
@@ -257,12 +282,13 @@ export function createFakeServer({
     if (!battle) throw new Refusal(404, 'Unknown')
     const evening = eveningById(battle.eveningId)
     const { campaign, people } = known(worlds, known(sessions, evening.sessionId).campaignId)
-    const visible = battle.combatants.filter(({ hidden }) => !hidden)
+    const visible = battle.combatants.filter(({ hidden, x, y }) => !hidden && !isDark(battle.map, x, y))
     return {
       game: campaign.game,
       round: battle.round,
       turnOf: visible.find(({ id }) => id === turnsShown.get(battle.id))?.id ?? null,
-      map: battle.map,
+      map: asPlayersSeeIt(battle.map),
+      picture: battle.map.pictureId,
       tokens: visible.map(({ id, name, x, y, personId, condition: shown }) => ({
         id,
         name,
@@ -431,6 +457,16 @@ export function createFakeServer({
       })],
     ['POST', '/battles/:id/out', ({ id }, { combatantId, out }: { combatantId: Id; out: boolean }) => command(id, ({ combatants }) => change(among(combatants, combatantId), { out }))],
     ['POST', '/battles/:id/hide', ({ id }, { combatantId, hidden }: { combatantId: Id; hidden: boolean }) => command(id, ({ combatants }) => change(among(combatants, combatantId), { hidden }))],
+    ['POST', '/battles/:id/thing', ({ id }, { index, state }: { index: number; state: PieceState | null }) => command(id, ({ map }) => {
+      const piece = map.pieces[index]
+      if (!piece) throw new Refusal(404, 'Unknown')
+      piece.state = state
+    })],
+    ['POST', '/battles/:id/room', ({ id }, { index, unexplored }: { index: number; unexplored: boolean }) => command(id, ({ map }) => {
+      const room = map.rooms[index]
+      if (!room) throw new Refusal(404, 'Unknown')
+      room.unexplored = unexplored
+    })],
     ['POST', '/battles/:id/turn', ({ id }, body: { combatantId?: Id } | undefined) => command(id, (battle) => nextTurn(battle, body?.combatantId))],
     ['POST', '/battles/:id/end', ({ id }, { ending }: { ending: string }) => {
       const battle = known(battles, id)
@@ -471,6 +507,8 @@ export function createFakeServer({
     ['POST', '/assistant/aftermath', (_, { sessionId }: { sessionId: Id }) => ({ moves: draft(gameOf(sessionId)).moves })],
     ['POST', '/assistant/next-session', (_, { sessionId }: { sessionId: Id }) => draft(gameOf(sessionId)).next],
 
+    ['POST', '/campaigns/:id/pictures', () => ({ id: newId('picture') })],
+    ['GET', '/table/:code/picture', () => new Raw('image/svg+xml', PAINTED)],
     ['GET', '/pictures/:id', () => new Raw('image/svg+xml', PAINTED)],
 
     ['GET', '/samples', () => samples],

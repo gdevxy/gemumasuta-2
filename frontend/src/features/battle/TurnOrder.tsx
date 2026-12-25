@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Combatant, Game } from '@/api/contract'
 import { Button, classes, Icon, useToast } from '@/ui'
 import { isPlayer } from './battle'
-import { conditionWord } from './map'
+import { conditionWord } from '@/battleground'
 import type { BattleActions } from './useBattleActions'
 
 const Score = ({ combatant, onSet }: { combatant: Combatant; onSet: (score: number) => void }) => {
