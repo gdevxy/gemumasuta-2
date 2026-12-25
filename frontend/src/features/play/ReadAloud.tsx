@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, type KeyboardEvent } from 'react'
 import { classes, EditableText } from '@/ui'
+import { scrollMotion } from './motion'
 
 const TAKES_SPACE = 'input, textarea, select, summary, a, button, [role="button"], [role="dialog"], [contenteditable="true"]'
 
@@ -38,7 +39,7 @@ export const ReadAloud = ({ paragraphs, read, onRead }: Props) => {
     lastSeen.current = read
     const current = currentParagraph(list.current)
     if (list.current?.contains(document.activeElement)) current?.focus({ preventScroll: true })
-    current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    current?.scrollIntoView({ block: 'center', behavior: scrollMotion() })
   }, [read])
 
   const goOn = () => { if (read < paragraphs.length) onRead(read + 1) }

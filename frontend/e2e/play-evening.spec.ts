@@ -2,6 +2,8 @@ import { expect, test, type Page } from '@playwright/test'
 import type { FakeServer } from '../src/test/server'
 import { useFakeApi } from './fake'
 
+test.describe.configure({ timeout: 60_000 })
+
 const SIZES = [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]
 
 const STORIES = [
@@ -17,12 +19,19 @@ const STORIES = [
 
 const shot = async (page: Page, name: string) => {
   if (!process.env.SHOTS) return
-  await page.waitForTimeout(1300)
+  await page.waitForTimeout(500)
   await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` })
 }
 
-const fitsTheScreen = async (page: Page) =>
+const fitsTheScreen = async (page: Page) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+  const small = await page.locator('main').locator('button, a, input, summary').evaluateAll((targets) => targets
+    .filter((target) => target.checkVisibility())
+    .map((target) => ({ name: target.getAttribute('aria-label') ?? target.textContent, box: (target.closest('label') ?? target).getBoundingClientRect() }))
+    .filter(({ box }) => box.width > 0 && (box.height < 43.5 || box.width < 43.5))
+    .map(({ name, box }) => `${name}: ${Math.round(box.width)} x ${Math.round(box.height)}`))
+  expect(small).toEqual([])
+}
 
 /** The players' screen, talking to the same server as the GM's. */
 const openTable = async (page: Page, server: FakeServer, link: string) => {

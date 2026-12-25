@@ -174,3 +174,7 @@
   .map-token { transition: none; }
   .map-turn-ring { animation: none; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .map-frame { scroll-behavior: smooth; }
+}

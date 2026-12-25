@@ -52,7 +52,7 @@ const bringIntoFrame = (frame: HTMLElement | null, map: BattleMap, spot: Spot) =
   const [left, top] = [spot.x * scale, spot.y * scale]
   const visible = left > frame.scrollLeft + NEAR_EDGE && left < frame.scrollLeft + frame.clientWidth - NEAR_EDGE
     && top > frame.scrollTop + NEAR_EDGE / 2 && top < frame.scrollTop + frame.clientHeight - NEAR_EDGE / 2
-  if (!visible) frame.scrollTo?.({ left: left - frame.clientWidth / 2, top: top - frame.clientHeight / 2, behavior: 'smooth' })
+  if (!visible) frame.scrollTo?.({ left: left - frame.clientWidth / 2, top: top - frame.clientHeight / 2 })
 }
 
 const spoken = (held: HeldToken | null, tokens: MapToken[]) => {

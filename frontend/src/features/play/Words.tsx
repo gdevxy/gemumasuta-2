@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { CueDraft } from '@/api/contract'
 import { Button, classes } from '@/ui'
+import { scrollMotion } from './motion'
 
 export const Spoken = ({ say, how, who }: { say: string; how: string; who?: string }) => (
   <div className="mt-3.5">
@@ -24,7 +25,7 @@ interface Props {
 export const Words = ({ cue, kept = false, fresh = false, busy = false, onKeep, onThrowAway }: Props) => {
   const card = useRef<HTMLElement>(null)
   useEffect(() => {
-    if (fresh) card.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    if (fresh) card.current?.scrollIntoView({ block: 'nearest', behavior: scrollMotion() })
   }, [fresh])
 
   return (
