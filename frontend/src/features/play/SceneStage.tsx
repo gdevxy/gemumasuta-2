@@ -1,11 +1,10 @@
 import { useState, type ReactNode } from 'react'
 import type { Detail, Evening, Id, Person, Scene } from '@/api/contract'
 import { useSceneEditor } from '@/editing'
+import { passagesOf, Told, voicesOf } from '@/speech'
 import { Button, Disclosure, EditableText } from '@/ui'
 import { minutesToRead, readInScene } from './evening'
 import { EditReadAloud, ReadAloud } from './ReadAloud'
-import { passagesOf, voicesOf } from './speech'
-import { Told } from './Told'
 
 const minutesText = (minutes: number) => (minutes === 0.5 ? 'half a minute' : `${minutes} min`)
 
@@ -46,6 +45,7 @@ export const SceneStage = ({ sessionId, scene: known, evening, onRead, onMoment,
   const scene = editor.value
   const read = readInScene(evening, scene)
   const passages = passagesOf(scene.readAloud, here, everyone)
+  const voices = voicesOf(passages)
   const canReadOn = !editing && read < scene.readAloud.length
 
   const toggleEditing = () => {
@@ -62,8 +62,8 @@ export const SceneStage = ({ sessionId, scene: known, evening, onRead, onMoment,
       {people}
       <div>
         {editing
-          ? <EditReadAloud paragraphs={scene.readAloud} onChange={(readAloud) => editor.change({ readAloud })} />
-          : scene.readAloud.length > 0 && <ReadAloud passages={passages} voices={voicesOf(passages)} read={read} onRead={onRead} />}
+          ? <EditReadAloud paragraphs={scene.readAloud} passages={passages} voices={voices} here={here} onChange={(readAloud) => editor.change({ readAloud })} />
+          : scene.readAloud.length > 0 && <ReadAloud passages={passages} voices={voices} read={read} onRead={onRead} />}
         {(canReadOn || scene.moments.length > 0) && (
           <div className="sticky bottom-0 z-10 flex flex-wrap gap-2.5 rounded-b-panel border-t border-line bg-sheet px-4 py-3">
             {canReadOn && <Button look="go" onClick={() => onRead(read + 1)}>Read, next</Button>}

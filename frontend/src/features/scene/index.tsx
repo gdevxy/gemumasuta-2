@@ -1,8 +1,9 @@
 import { useNavigate, useParams } from 'react-router'
 import type { Id, Mood, Scene } from '@/api/contract'
 import { useRemoveScene } from '@/api/script'
-import { useCurrentSession } from '@/app/story'
+import { useCurrentSession, useStory } from '@/app/story'
 import { useRemoval, useSceneEditor } from '@/editing'
+import { passagesOf, voicesOf } from '@/speech'
 import { Backdrop, Button, ButtonLink, classes, EditableText, EmptyState, EntryList, SceneArt } from '@/ui'
 import { FightEditor } from './FightEditor'
 import { People } from './People'
@@ -30,7 +31,12 @@ export function ScenePage() {
 function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene: Scene; next: Scene | undefined }) {
   const { value: scene, change, flush } = useSceneEditor(sessionId, stored)
   const removeScene = useRemoveScene(sessionId)
-  const { remove } = useRemoval()
+  const { remove, isRemoved } = useRemoval()
+  const everyone = useStory().world.people.filter(({ id }) => !isRemoved(id))
+  const here = everyone.filter(({ id }) => scene.people.includes(id))
+  const paragraphs = scene.readAloud.length > 0 ? scene.readAloud : ['']
+  const passages = passagesOf(paragraphs, here, everyone)
+  const voices = voicesOf(passages)
   const navigate = useNavigate()
 
   const removeThis = async () => {
@@ -63,7 +69,7 @@ function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene:
 
       <div className="grid items-start gap-x-[3.2vw] gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(300px,370px)]">
         <div className="grid min-w-0 gap-10">
-          <ReadAloud paragraphs={scene.readAloud.length > 0 ? scene.readAloud : ['']} onChange={(readAloud) => change({ readAloud })} />
+          <ReadAloud paragraphs={paragraphs} passages={passages} voices={voices} here={here} onChange={(readAloud) => change({ readAloud })} />
           <section>
             <h2 className="mb-3 font-display text-title">If they look closer</h2>
             <EntryList
@@ -102,7 +108,7 @@ function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene:
           </section>
         </div>
         <aside className="grid gap-10">
-          <People chosen={scene.people} onChange={(people) => change({ people })} />
+          <People chosen={scene.people} voices={voices} onChange={(people) => change({ people })} />
           <Secrets sceneId={scene.id} chosen={scene.secrets} onChange={(secrets) => change({ secrets })} />
           <MoodChoice mood={scene.mood} seed={scene.id} onChange={(mood) => change({ mood })} />
         </aside>

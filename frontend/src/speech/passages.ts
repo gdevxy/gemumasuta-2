@@ -96,4 +96,29 @@ export const voicesOf = (passages: readonly Passage[]): ReadonlyMap<string, stri
   return new Map([...names].map((name, index) => [name, `var(--voice-${(index % VOICES) + 1})`]))
 }
 
-export const voiceOf = (voices: ReadonlyMap<string, string>, speaker: Speaker) => voices.get(speaker.person?.id ?? speaker.name)
+export const voiceOf = (voices: ReadonlyMap<string, string>, passage: Passage | undefined) =>
+  passage?.speaker ? voices.get(passage.speaker.person?.id ?? passage.speaker.name) : undefined
+
+export interface Ink {
+  text: string
+  kind: Part['kind'] | 'name'
+}
+
+/** The paragraph exactly as it was typed, cut where its colour changes. */
+export const inkOf = (paragraph: string, { speaker, parts }: Passage): Ink[] => {
+  const body = parts.map(({ text }) => text).join('')
+  const end = paragraph.trimEnd().length
+  const label = paragraph.slice(0, end - body.length)
+  const labelInk = cut(label).map((text): Ink => ({ text, kind: IN_BRACKETS.test(text) ? 'direction' : speaker ? 'name' : 'told' }))
+  return [...labelInk, ...parts, { text: paragraph.slice(end), kind: 'told' }]
+}
+
+/** A quote that carries no name of its own, so the reader has to work out whose it is. */
+export const isUnnamed = (paragraph: string, { kind }: Passage) => kind === 'speech' && OPENS_WITH_QUOTE.test(paragraph.trimStart())
+
+const withoutNickname = (name: string) => name.replace(/\s*(?:«[^»]*»|“[^”]*”|"[^"]*"|\([^)]*\))\s*/g, ' ').trim() || name
+
+export const saidBy = (name: string, paragraph: string) => {
+  const words = paragraph.trimStart()
+  return `${withoutNickname(name)}${words.startsWith('«') ? ' : ' : ': '}${words}`
+}

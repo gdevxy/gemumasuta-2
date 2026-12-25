@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { Fight } from '@/api/contract'
-import { Told } from '@/features/play/Told'
+import { Told } from '@/speech'
 import { Button, Dialog, Disclosure, TextField } from '@/ui'
 
 const Passage = ({ title, text, open = false }: { title: string; text: string; open?: boolean }) => text.trim() === '' ? null : (

@@ -1,4 +1,4 @@
-import { partsOfTelling, passagesOf, voicesOf } from './speech'
+import { inkOf, isUnnamed, partsOfTelling, passagesOf, saidBy, voicesOf } from './passages'
 
 const person = (name: string) => ({ id: name, name })
 const alicia = person('Alicia Serrano')
@@ -8,6 +8,11 @@ const bud = person('Bud-G-ETS')
 const elias = person('Elías « Sombra » Vaca')
 const everyone = [alicia, kade, tobias, bud, elias]
 const read = (...paragraphs: string[]) => passagesOf(paragraphs, [alicia], everyone)
+const readOne = (paragraph: string) => {
+  const [passage] = read(paragraph)
+  if (!passage) throw new Error('No passage')
+  return passage
+}
 
 it.each([
   ['Alicia : « Il y a un convoi. »', alicia, ''],
@@ -66,4 +71,23 @@ it('never loses a character of what was written', () => {
 it('gives everyone who speaks a colour of their own', () => {
   const voices = voicesOf(read('Alicia : « Un. »', 'Tobias : « Deux. »', 'Alicia : « Trois. »'))
   expect([...voices]).toEqual([[alicia.id, 'var(--voice-1)'], [tobias.id, 'var(--voice-2)']])
+})
+
+it('colours what is typed without changing a character of it', () => {
+  const texts = ['  Alicia (tout bas) : « Oui. » (Elle sort.) ', '(Pause.)', '', 'Alicia :', '« Non. »\n', 'La pluie : elle tombe. ']
+  read(...texts).forEach((passage, index) => {
+    expect(inkOf(texts[index] ?? '', passage).map(({ text }) => text).join('')).toBe(texts[index])
+  })
+  expect(inkOf('Alicia (bas) : « Oui. »', readOne('Alicia (bas) : « Oui. »')).filter(({ text }) => text.trim())).toEqual([
+    { text: 'Alicia ', kind: 'name' }, { text: '(bas)', kind: 'direction' }, { text: ' : ', kind: 'name' }, { text: '« Oui. »', kind: 'spoken' },
+  ])
+})
+
+it('names whoever says an unnamed line, the way the line is quoted', () => {
+  const [unnamed, named] = [readOne('« Oui. »'), readOne('Alicia : « Oui. »')]
+  expect([isUnnamed('« Oui. »', unnamed), isUnnamed('Alicia : « Oui. »', named)]).toEqual([true, false])
+  expect(saidBy(alicia.name, '« Oui. »')).toBe('Alicia Serrano : « Oui. »')
+  expect(saidBy(alicia.name, '"Yes."')).toBe('Alicia Serrano: "Yes."')
+  expect(saidBy(elias.name, '« Oui. »')).toBe('Elías Vaca : « Oui. »')
+  expect(read(saidBy(elias.name, '« Oui. »'))[0]?.speaker?.person).toBe(elias)
 })

@@ -1,9 +1,19 @@
 import { type ClipboardEvent, type KeyboardEvent, useEffect, useRef } from 'react'
-import { Button, EditableText } from '@/ui'
+import type { Person } from '@/api/contract'
+import { EditableSpeech, type Passage, voiceOf } from '@/speech'
+import { Button } from '@/ui'
 import { type Caret, joinWithPrevious, readingTime, paste, split } from './paragraphs'
 
+interface Props {
+  paragraphs: string[]
+  passages: Passage[]
+  voices: ReadonlyMap<string, string>
+  here: Person[]
+  onChange: (paragraphs: string[]) => void
+}
+
 /** Text to read aloud, written like in any editor: Enter starts a new paragraph. */
-export function ReadAloud({ paragraphs, onChange }: { paragraphs: string[]; onChange: (paragraphs: string[]) => void }) {
+export function ReadAloud({ paragraphs, passages, voices, here, onChange }: Props) {
   const list = useRef<HTMLDivElement>(null)
   const nextCaret = useRef<Caret | null>(null)
 
@@ -49,12 +59,15 @@ export function ReadAloud({ paragraphs, onChange }: { paragraphs: string[]; onCh
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4">
         <h2 className="font-display text-title">Read aloud</h2>
         <p className="text-mute">{readingTime(paragraphs)}</p>
-        <p className="mt-1 w-full text-mute">To see who is talking when you play, write it like this: Name (how): "Their words." Put what they do in brackets.</p>
+        <p className="mt-1 w-full text-mute">Start a line with a name, like this: Name (how): "Their words." It takes that person's colour, here and when you play. Put what they do in brackets.</p>
       </div>
       <div ref={list} className="grid gap-[.72em] text-read">
         {paragraphs.map((paragraph, index) => (
-          <EditableText
+          <EditableSpeech
             key={index}
+            passage={passages[index]}
+            voice={voiceOf(voices, passages[index])}
+            here={here}
             label={`Paragraph ${index + 1}`}
             placeholder={index === 0 ? 'What they see first when they walk in' : 'Go on'}
             value={paragraph}

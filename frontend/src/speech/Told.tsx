@@ -1,5 +1,5 @@
 import { classes } from '@/ui'
-import { partsOfTelling } from './speech'
+import { partsOfTelling } from './passages'
 
 /** Text to read, with what is said out loud standing out. */
 export const Told = ({ text, className }: { text: string; className?: string }) => (

@@ -8,6 +8,8 @@ type EditableTextProps = {
   onChange: (value: string) => void
   /** Enter leaves the field instead of starting a new line. */
   singleLine?: boolean
+  /** The same text in pieces, each in a colour of its own. */
+  ink?: { text: string; colour: string | undefined }[]
   ref?: Ref<HTMLTextAreaElement>
 } & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'value' | 'onChange' | 'aria-label'>
 
@@ -17,6 +19,7 @@ export function EditableText({
   value,
   onChange,
   singleLine = false,
+  ink,
   className,
   onKeyDown,
   placeholder = label,
@@ -39,9 +42,11 @@ export function EditableText({
         value={value}
         onChange={(event) => onChange(singleLine ? event.target.value.replace(/\s*\n\s*/g, ' ') : event.target.value)}
         onKeyDown={leaveOnEnter}
-        className="-mx-1.5 rounded-[min(var(--round-panel),8px)] bg-transparent px-1.5 text-inherit transition-colors hover:bg-soft focus:bg-soft focus:outline-2 focus:outline-offset-0"
+        className={classes('-mx-1.5 rounded-[min(var(--round-panel),8px)] bg-transparent px-1.5 transition-colors hover:bg-soft focus:bg-soft focus:outline-2 focus:outline-offset-0',
+          ink ? 'text-transparent caret-ink' : 'text-inherit')}
         {...rest}
       />
+      {ink && <span aria-hidden="true" className="ink">{ink.map(({ text, colour }, index) => <span key={index} style={{ color: colour }}>{text}</span>)}</span>}
     </div>
   )
 }

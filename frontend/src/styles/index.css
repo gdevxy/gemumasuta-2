@@ -112,7 +112,13 @@
   resize: none;
   overflow: hidden;
 }
+.growing > .ink {
+  position: relative;
+  pointer-events: none;
+  white-space: pre-wrap;
+}
 .growing::after,
+.growing > .ink,
 .growing > textarea {
   grid-area: 1 / 1;
   min-width: 0;

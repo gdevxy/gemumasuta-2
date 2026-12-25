@@ -242,6 +242,25 @@ test('playing shows who says what, and what is only for the game master to do', 
   expect(await colourOf('"Come in."')).not.toBe(await colourOf('The yard is dark.'))
 })
 
+test('who is talking shows while writing, and an unnamed line gets its name in one tap', async ({ page }) => {
+  const server = await useFakeApi(page)
+  const scene = server.sessions.get('berth-nine')?.scenes.find(({ id }) => id === 'scene-docks')
+  if (!scene) throw new Error('No scene')
+  scene.readAloud = ['Tolliver: "You are late."', '(He folds his arms.)', '"Come in."', 'It rains.', '« Qui est là ? »']
+  await page.goto('/sessions/berth-nine/scenes/scene-docks')
+  await expect(page.getByText('Tolliver Okafor goes on')).toBeVisible()
+  await page.getByRole('group', { name: 'Who says this?' }).getByRole('button', { name: 'Tolliver Okafor' }).click()
+  await expect(page.getByLabel('Paragraph 5', { exact: true })).toHaveValue('Tolliver Okafor : « Qui est là ? »')
+  await expect(page.getByRole('group', { name: 'Who says this?' })).toHaveCount(0)
+  await saved(page)
+
+  await page.getByLabel('Paragraph 4', { exact: true }).fill('Tolliver: "Mind the step."')
+  const colourOf = (text: string) => page.locator('.ink span', { hasText: text }).evaluate((ink) => getComputedStyle(ink).color)
+  expect(await colourOf('"Mind the step."')).toBe(await colourOf('"You are late."'))
+  const [typed, shown] = await Promise.all([page.getByLabel('Paragraph 1', { exact: true }), page.locator('.ink').first()].map((part) => part.boundingBox()))
+  expect(shown?.height).toBe(typed?.height)
+})
+
 test('notes are one tap away while playing and are never part of the reading', async ({ page }) => {
   await useFakeApi(page)
   await page.goto('/sessions/berth-nine/play')

@@ -5,7 +5,7 @@ import { useStory } from '@/app/story'
 import { useRemoval } from '@/editing'
 import { Button, CheckRow, Drawer, IconButton, Portrait } from '@/ui'
 
-export function People({ chosen, onChange }: { chosen: Id[]; onChange: (people: Id[]) => void }) {
+export function People({ chosen, voices, onChange }: { chosen: Id[]; voices: ReadonlyMap<string, string>; onChange: (people: Id[]) => void }) {
   const { world } = useStory()
   const { isRemoved } = useRemoval()
   const [choosing, setChoosing] = useState(false)
@@ -18,7 +18,7 @@ export function People({ chosen, onChange }: { chosen: Id[]; onChange: (people: 
       <h2 className="mb-3 font-display text-title">Who's here</h2>
       <ul className="grid gap-1.5">
         {here.map((person) => (
-          <li key={person.id} className="flex items-center overflow-hidden rounded-panel bg-panel pr-1">
+          <li key={person.id} style={{ borderColor: voices.get(person.id) }} className="flex items-center overflow-hidden rounded-panel border-r-6 border-transparent bg-panel">
             <Link to={`/campaigns/${world.campaign.id}/people/${person.id}`} className="group flex min-w-0 flex-1 items-center gap-3.5">
               <Portrait person={person} className="h-[84px] w-[74px] shrink-0 rounded-none!" />
               <span className="min-w-0 py-2 leading-snug">

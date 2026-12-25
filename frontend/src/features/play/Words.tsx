@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 import type { CueDraft } from '@/api/contract'
+import { Told } from '@/speech'
 import { Button, classes } from '@/ui'
 import { titleOf } from './evening'
 import { scrollMotion } from './motion'
-import { Told } from './Told'
 
 export const Spoken = ({ say, how, who }: { say: string; how: string; who?: string }) => (
   <div className="mt-3.5">

@@ -1,8 +1,8 @@
 import { useEffect, useEffectEvent, useRef, type KeyboardEvent } from 'react'
 import type { Person } from '@/api/contract'
-import { classes, EditableText, Portrait } from '@/ui'
+import { EditableSpeech, type Part, type Passage, voiceOf } from '@/speech'
+import { classes, Portrait } from '@/ui'
 import { scrollMotion } from './motion'
-import { voiceOf, type Part, type Passage } from './speech'
 
 const TAKES_SPACE = 'input, textarea, select, summary, a, button, [role="button"], [role="dialog"], [contenteditable="true"]'
 
@@ -86,7 +86,7 @@ export const ReadAloud = ({ passages, voices, read, onRead }: Props) => {
           onKeyDown={goOnFromParagraph} onClick={() => onRead(index === read ? index + 1 : index)}
           className={classes('w-full border-l-4 py-2.5 pr-1 pl-4 text-left whitespace-pre-line transition-colors min-[74rem]:pl-5',
             index === read ? 'border-accent' : 'border-transparent', index < read && 'text-mute')}>
-          <PassageText passage={passage} read={index < read} voice={passage.speaker ? voiceOf(voices, passage.speaker) : undefined}
+          <PassageText passage={passage} read={index < read} voice={voiceOf(voices, passage)}
             sameSpeaker={passage.speaker !== null && passage.speaker.name === passages.slice(0, index).findLast(({ speaker }) => speaker)?.speaker?.name} />
           {index < read && <span className="sr-only"> (already read)</span>}
         </button>
@@ -95,10 +95,18 @@ export const ReadAloud = ({ passages, voices, read, onRead }: Props) => {
   )
 }
 
-export const EditReadAloud = ({ paragraphs, onChange }: { paragraphs: string[]; onChange: (paragraphs: string[]) => void }) => (
+interface EditProps {
+  paragraphs: string[]
+  passages: Passage<Person>[]
+  voices: ReadonlyMap<string, string>
+  here: Person[]
+  onChange: (paragraphs: string[]) => void
+}
+
+export const EditReadAloud = ({ paragraphs, passages, voices, here, onChange }: EditProps) => (
   <div className="grid gap-3 rounded-t-panel bg-panel px-5 py-5 text-read">
     {paragraphs.map((text, index) => (
-      <EditableText key={index} label={`Paragraph ${index + 1}`} value={text}
+      <EditableSpeech key={index} label={`Paragraph ${index + 1}`} value={text} passage={passages[index]} voice={voiceOf(voices, passages[index])} here={here}
         onChange={(next) => onChange(paragraphs.map((other, at) => (at === index ? next : other)))} />
     ))}
     <button type="button" onClick={() => onChange([...paragraphs, ''])} className="min-h-11 justify-self-start text-[17px] font-bold underline underline-offset-4">
