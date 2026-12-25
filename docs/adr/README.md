@@ -11,3 +11,4 @@ One decision per file. A changed decision gets a new record that replaces the ol
 - [007 - Contexts react to each other through events](007-events-between-contexts.md)
 - [008 - Portraits are painted on request](008-portraits-on-request.md)
 - [009 - A battleground is made of things in rooms](009-living-battleground.md)
+- [010 - One server, one front door, invited people only](010-production.md)

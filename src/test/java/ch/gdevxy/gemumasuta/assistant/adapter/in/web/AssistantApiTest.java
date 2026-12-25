@@ -20,6 +20,7 @@ import ch.gdevxy.gemumasuta.TestDatabase;
 import ch.gdevxy.gemumasuta.assistant.BerthNine;
 import ch.gdevxy.gemumasuta.assistant.Games;
 import ch.gdevxy.gemumasuta.assistant.Written;
+import ch.gdevxy.gemumasuta.assistant.domain.DailyLimit;
 import ch.gdevxy.gemumasuta.assistant.domain.Assignment;
 import ch.gdevxy.gemumasuta.assistant.domain.UsageLedger;
 import ch.gdevxy.gemumasuta.assistant.domain.Writer;
@@ -64,6 +65,8 @@ import org.springframework.test.web.servlet.ResultActions;
 @ActiveProfiles("test")
 @TestPropertySource(properties = "gemumasuta.assistant.daily-calls=40")
 class AssistantApiTest {
+
+	private static final int PLENTY = 1_000_000;
 
 	private static final String SESSION = "\"sessionId\":\"" + BerthNine.SESSION.value() + "\"";
 	private static final Map<Class<?>, Object> ANSWERS = Map.of(
@@ -186,7 +189,7 @@ class AssistantApiTest {
 
 	@Test
 	void the_daily_limit_ends_the_help_until_tomorrow() throws Exception {
-		ledger.take(gm, 38, 40);
+		ledger.take(gm, 38, new DailyLimit(40, PLENTY));
 		reply(BerthNine.INES).andExpect(status().isOk());
 
 		reply(BerthNine.INES).andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.detail").value(containsString("tomorrow")));
@@ -248,12 +251,21 @@ class AssistantApiTest {
 
 	@Test
 	void many_requests_at_once_cannot_pass_the_limit() {
-		long granted = IntStream.range(0, 40).parallel().filter(i -> ledger.take(gm, 3, 25).isPresent()).count();
+		long granted = IntStream.range(0, 40).parallel().filter(i -> ledger.take(gm, 3, new DailyLimit(25, PLENTY)).isPresent()).count();
 
 		assertThat(granted).isEqualTo(8);
 		assertThat(ledger.usedToday(gm)).isEqualTo(24);
 		assertThat(ledger.usedToday(new GmId(UUID.randomUUID()))).isZero();
-		assertThat(ledger.take(new GmId(UUID.randomUUID()), 3, 2)).isEmpty();
+		assertThat(ledger.take(new GmId(UUID.randomUUID()), 3, new DailyLimit(2, PLENTY))).isEmpty();
+	}
+
+	@Test
+	void everybody_together_cannot_pass_the_shared_limit() {
+		var shared = new DailyLimit(PLENTY, ledger.usedTodayByEverybody() + 10);
+
+		long granted = IntStream.range(0, 40).parallel().filter(_ -> ledger.take(new GmId(UUID.randomUUID()), 3, shared).isPresent()).count();
+
+		assertThat(granted).isEqualTo(3);
 	}
 
 	private ResultActions reply(UUID person) throws Exception {

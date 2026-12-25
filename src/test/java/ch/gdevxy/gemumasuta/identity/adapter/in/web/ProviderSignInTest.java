@@ -80,7 +80,7 @@ class ProviderSignInTest {
 	@Test
 	void a_callback_nobody_asked_for_ends_on_the_front_page() throws Exception {
 		http.perform(get("/gemumasuta/login/oauth2/code/github").param("code", "x").param("state", "y"))
-				.andExpect(redirectedUrl("/?sign-in-failed"));
+				.andExpect(redirectedUrl("/sign-in?failed"));
 	}
 
 	@Test

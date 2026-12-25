@@ -3,7 +3,7 @@ spring:
   threads.virtual.enabled: true
   ai:
     google.genai:
-      api-key: ${GEMINI_API_KEY}
+      api-key: ${GEMINI_API_KEY:not-configured}
       chat.model: ${AI_TEXT_MODEL:gemini-3-flash-preview}
       image:
         model: ${AI_IMAGE_MODEL:gemini-3.1-flash-image}
@@ -19,12 +19,16 @@ spring:
       jdbc.schema-initialization.enabled: false
       republish-outstanding-events-on-restart: true
   mvc.problemdetails.enabled: true
+  session.jdbc:
+    initialize-schema: never
+    table-name: identity.web_session
 
 server:
   error.include-stacktrace: never
   servlet.session:
-    timeout: 30d
+    timeout: 30m
     cookie:
+      max-age: 30d
       secure: true
       same-site: lax
 
@@ -42,9 +46,11 @@ gemumasuta:
   illustration:
     directory: ${PICTURES_DIRECTORY}
     paintings-per-day: ${PAINTINGS_PER_DAY:40}
+    paintings-per-day-together: ${PAINTINGS_PER_DAY_TOGETHER:100}
     painting-timeout: ${PAINTING_TIMEOUT:90s}
   assistant:
     daily-calls: ${AI_DAILY_CALLS:240}
+    daily-calls-together: ${AI_DAILY_CALLS_TOGETHER:1000}
     quick-timeout: 20s
     careful-timeout: 120s
     parallel-calls: 6

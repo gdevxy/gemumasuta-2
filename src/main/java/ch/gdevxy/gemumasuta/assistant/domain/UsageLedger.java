@@ -9,8 +9,10 @@ public interface UsageLedger {
 
 	int usedToday(GmId gm);
 
-	/** Reserves all of these calls or none. @return the day they were counted on, empty when they would pass the limit */
-	Optional<LocalDate> take(GmId gm, int calls, int limit);
+	int usedTodayByEverybody();
+
+	/** Reserves all of these calls or none. @return the day they were counted on, empty when they would pass either limit */
+	Optional<LocalDate> take(GmId gm, int calls, DailyLimit limit);
 
 	void giveBack(GmId gm, LocalDate day, int calls);
 }

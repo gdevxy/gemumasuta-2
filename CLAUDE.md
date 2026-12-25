@@ -7,6 +7,7 @@ Read `docs/architecture/overview.md` before changing code, and `docs/product/vis
 
 - `./mvnw clean verify` builds and tests the backend, from the repository root. Needs JDK 25 or later and Docker.
 - `./mvnw spring-boot:run -Dspring-boot.run.profiles=local` starts it on 8080, with its own PostgreSQL on 5433.
+- In `edge/`: `pnpm verify` checks the Cloudflare Worker that stands in front of production. See `docs/going-live.md`.
 - In `frontend/`: `pnpm dev` (3000), `pnpm check` (types, lint, unit tests), `pnpm e2e`.
 
 ## Rules

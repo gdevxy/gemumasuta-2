@@ -1,0 +1,78 @@
+version: 2
+
+updates:
+  # GitHub Actions used by every workflow in .github/workflows
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+      - github-actions
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  # Backend: Java 25 / Spring Boot / Maven, rooted at the repository root
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    labels:
+      - dependencies
+      - backend
+    groups:
+      # Only versions you actually declare in pom.xml get bumped. Transitive
+      # deps pinned by the Spring Boot BOM (JUnit, Mockito, AssertJ,
+      # Testcontainers, ...) are not managed here and move only when the BOM does.
+      backend:
+        patterns:
+          - "*"
+
+  # Frontend: Vite + React 19 + TypeScript (pnpm, lockfileVersion 9)
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    labels:
+      - dependencies
+      - frontend
+    # pnpm 11 rejects any lockfile entry younger than minimumReleaseAge (1 day),
+    # so a PR proposing a just-published version fails `pnpm install` in CI.
+    # Waiting 3 days keeps every proposal comfortably outside that window.
+    cooldown:
+      default-days: 3
+    ignore:
+      # v9 is what the frontend is written for. Moving on is a deliberate step.
+      - dependency-name: "eslint"
+        versions: [">=10.0.0"]
+      - dependency-name: "@eslint/js"
+        versions: [">=10.0.0"]
+      # typescript-eslint 8.x peers on typescript <6.1.0 and hard-fails at load
+      # with "typescript-eslint does not support TS 7.0". Tracked upstream in
+      # typescript-eslint#10940; lift once a release supports TS >=7.
+      - dependency-name: "typescript"
+        versions: [">=7.0.0"]
+    groups:
+      frontend:
+        patterns:
+          - "*"
+
+  # Edge: Cloudflare Worker (pnpm, lockfileVersion 9)
+  - package-ecosystem: npm
+    directory: /edge
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    labels:
+      - dependencies
+      - edge
+    cooldown:
+      default-days: 3
+    groups:
+      edge:
+        patterns:
+          - "*"

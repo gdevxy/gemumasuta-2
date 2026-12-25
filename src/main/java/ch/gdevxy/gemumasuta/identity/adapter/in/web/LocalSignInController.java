@@ -54,6 +54,7 @@ class LocalSignInController {
 		context.setAuthentication(authentication);
 		SecurityContextHolder.setContext(context);
 		sessions.saveContext(context, request, response);
+		WebSessions.keepSignedIn(request);
 		return MeResponse.of(account);
 	}
 

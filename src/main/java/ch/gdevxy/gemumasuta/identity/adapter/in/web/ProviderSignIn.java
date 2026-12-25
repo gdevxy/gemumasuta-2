@@ -25,6 +25,7 @@ class ProviderSignIn {
 	private static final String ACCOUNT = "gemumasuta_account";
 
 	private final SignIn signIn;
+	private final GuestList guests;
 	private final DefaultOAuth2UserService oauth2Users = new DefaultOAuth2UserService();
 	private final OidcUserService oidcUsers = new OidcUserService();
 
@@ -40,6 +41,7 @@ class ProviderSignIn {
 	}
 
 	private Map<String, Object> accountOf(OAuth2User user, ClientRegistration provider) {
+		guests.check(user);
 		var identity = new ExternalIdentity(provider.getRegistrationId(), user.getName());
 		return Map.of(ACCOUNT, signIn.with(identity, profileOf(user)).id().value().toString());
 	}

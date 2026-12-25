@@ -1,0 +1,19 @@
+{
+  "name": "gemumasuta-edge",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.18.0",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "verify": "pnpm run typecheck && pnpm run test",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20260827.1",
+    "typescript": "~7.0.2",
+    "vitest": "^4.1.11",
+    "wrangler": "^4.127.0"
+  }
+}

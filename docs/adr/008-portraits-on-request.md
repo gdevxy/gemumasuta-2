@@ -12,4 +12,4 @@ Files sit behind a storage port, on disk for now.
 
 ## Consequences
 - Portraits of one game share a look without copying anyone's art.
-- Where files live in production is decided together with deployment.
+- Where files live in production is decided in [010](010-production.md).

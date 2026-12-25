@@ -1,0 +1,94 @@
+name: Dependabot auto-merge
+
+# Merges Dependabot pull requests once every check on them is green. GitHub's own auto-merge would
+# merge immediately, because required checks are not available on a free private repository.
+# Backend CI and Frontend CI run on different paths, so one green run does not prove the pull
+# request is green: the job reads all of its checks and does nothing while any is pending or failed.
+
+on:
+  workflow_run:
+    workflows: ["Backend CI", "Frontend CI"]
+    types: [completed]
+
+# `gh pr view --json statusCheckRollup` reads the PR's check runs and commit
+# statuses, which the token can only see with checks/statuses read. Without them
+# GraphQL fails with "Resource not accessible by integration" and nothing merges.
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+  statuses: read
+
+jobs:
+  auto-merge:
+    if: >
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      # Resolve the open PR for the branch CI just ran on, but only if it is a
+      # Dependabot PR whose head still matches the commit CI actually tested.
+      #
+      # `gh --json author` renders a bot as `app/<login>`, so Dependabot reads
+      # `app/dependabot` here, never the REST spelling `dependabot[bot]`. Selecting
+      # on the branch alone keeps gh on the immediately consistent pullRequests
+      # query; `--author`/`--app` would switch it to the lagging search index.
+      # The raw listing is echoed so a skip is diagnosable instead of silent.
+      - name: Find matching Dependabot PR
+        id: pr
+        run: |
+          prs=$(gh pr list --repo "$REPO" --head "$BRANCH" --state open \
+            --json number,author,headRefOid)
+          echo "Open PRs on $BRANCH: $prs"
+          number=$(jq -r --arg sha "$HEAD_SHA" \
+            '.[] | select((.author.login | ltrimstr("app/")) == "dependabot" and .headRefOid == $sha) | .number' \
+            <<< "$prs")
+          if [ -z "$number" ]; then
+            echo "No matching Dependabot PR at CI-tested commit; skipping."
+          else
+            echo "number=$number" >> "$GITHUB_OUTPUT"
+          fi
+
+      # A PR that triggers both CI workflows reaches this job twice, once per
+      # workflow. Merging on the first completion would ship a commit whose other
+      # workflow is still running, so require the whole rollup to be settled and
+      # green. Skipped and neutral count as green; they are how a path-filtered
+      # job reports "nothing here to check".
+      - name: Require all checks green
+        id: checks
+        if: steps.pr.outputs.number != ''
+        run: |
+          rollup=$(gh pr view "${{ steps.pr.outputs.number }}" --repo "$REPO" \
+            --json statusCheckRollup --jq '.statusCheckRollup // []')
+          echo "Rollup: $rollup"
+          pending=$(jq '[.[] | select(
+            (.__typename == "CheckRun" and .status != "COMPLETED") or
+            (.__typename == "StatusContext" and .state == "PENDING")
+          )] | length' <<< "$rollup")
+          failed=$(jq '[.[] | select(
+            (.__typename == "CheckRun" and .status == "COMPLETED" and
+              (.conclusion != "SUCCESS" and .conclusion != "SKIPPED" and .conclusion != "NEUTRAL")) or
+            (.__typename == "StatusContext" and .state != "SUCCESS" and .state != "PENDING")
+          )] | length' <<< "$rollup")
+          if [ "$failed" -gt 0 ]; then
+            echo "$failed check(s) failed; not merging."
+          elif [ "$pending" -gt 0 ]; then
+            echo "$pending check(s) still running; a later completion will merge."
+          else
+            echo "green=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Merge via the REST API with an explicit head SHA guard: if the branch
+      # advanced after CI ran, the merge is rejected rather than shipping an
+      # untested commit.
+      - name: Merge
+        if: steps.checks.outputs.green == 'true'
+        run: |
+          gh api -X PUT "repos/$REPO/pulls/${{ steps.pr.outputs.number }}/merge" \
+            -f merge_method=squash \
+            -f sha="$HEAD_SHA"

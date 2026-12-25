@@ -22,7 +22,8 @@ class Allowance {
 
 	/** How many more answers can start, given that each needs room for a repeat. */
 	int leftToday(GmId gm) {
-		return Math.max(0, settings.dailyCalls() - ledger.usedToday(gm) - (Pen.MOST_ATTEMPTS - 1));
+		int left = Math.min(settings.dailyCalls() - ledger.usedToday(gm), settings.dailyCallsTogether() - ledger.usedTodayByEverybody());
+		return Math.max(0, left - (Pen.MOST_ATTEMPTS - 1));
 	}
 
 	/** @param calls the most the work takes when nothing is repeated */
@@ -32,7 +33,7 @@ class Allowance {
 		}
 		try (Desk.Place _ = desk.take(gm)) {
 			int reserved = calls * Pen.MOST_ATTEMPTS;
-			LocalDate day = ledger.take(gm, reserved, settings.dailyCalls()).orElseThrow(DailyLimitReachedException::new);
+			LocalDate day = ledger.take(gm, reserved, settings.dailyLimit()).orElseThrow(DailyLimitReachedException::new);
 			Pen pen = new Pen(writer);
 			try {
 				return work.apply(pen);

@@ -28,7 +28,15 @@ export function SignInPage() {
   )
 }
 
+const refusal = (search: string) => {
+  if (search === '?not-invited') return 'This account is not invited yet. Ask the owner of Gemumasuta to add your email address. With GitHub, your address has to be public on your profile.'
+  if (search === '?failed') return "Signing in didn't work. Please try again."
+  return null
+}
+
 function SignInChoices() {
+  const { search } = useLocation()
+  const trouble = refusal(search)
   const options = useSignInOptions()
   const local = useLocalSignIn()
 
@@ -43,6 +51,7 @@ function SignInChoices() {
   }
   return (
     <div className="mt-8 grid max-w-[560px] gap-3">
+      {trouble && <p role="alert" className="bg-panel p-4.5">{trouble}</p>}
       <div className="flex flex-wrap gap-2.5">
         {providers.map((provider, index) => (
           <a

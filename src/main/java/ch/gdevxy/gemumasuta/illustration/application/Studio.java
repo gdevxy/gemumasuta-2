@@ -49,7 +49,7 @@ class Studio {
 
 	private Painting paintWithinAllowance(GmId gm, String description) {
 		var today = LocalDate.now(ZoneOffset.UTC);
-		if (!allowance.take(gm, today, settings.paintingsPerDay())) {
+		if (!allowance.take(gm, today, settings.paintingsPerDay(), settings.paintingsPerDayTogether())) {
 			throw PaintingLimitReachedException.today(settings.paintingsPerDay());
 		}
 		try {

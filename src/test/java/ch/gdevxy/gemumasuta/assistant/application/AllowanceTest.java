@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ch.gdevxy.gemumasuta.assistant.domain.Assignment;
+import ch.gdevxy.gemumasuta.assistant.domain.DailyLimit;
 import ch.gdevxy.gemumasuta.assistant.domain.DailyLimitReachedException;
 import ch.gdevxy.gemumasuta.assistant.domain.Effort;
 import ch.gdevxy.gemumasuta.assistant.domain.TooMuchAtOnceException;
@@ -28,10 +29,11 @@ class AllowanceTest {
 
 	private static final GmId GM = new GmId(UUID.randomUUID());
 	private static final int DAILY = 10;
+	private static final int TOGETHER = 100;
 
 	private final Purse ledger = new Purse();
 	private final Script writer = new Script();
-	private final Allowance allowance = new Allowance(writer, ledger, new AssistantSettings(DAILY, Duration.ZERO, Duration.ZERO, 2));
+	private final Allowance allowance = new Allowance(writer, ledger, new AssistantSettings(DAILY, TOGETHER, Duration.ZERO, Duration.ZERO, 2));
 
 	@Test
 	void an_answer_costs_one_call_and_the_rest_of_the_reservation_comes_back() {
@@ -119,6 +121,16 @@ class AllowanceTest {
 	}
 
 	@Test
+	void nobody_is_helped_once_everybody_together_used_the_budget() {
+		ledger.usedByOthers = TOGETHER - 3;
+		assertThat(allowance.leftToday(GM)).isEqualTo(2);
+
+		ledger.usedByOthers = TOGETHER - 1;
+		assertThat(allowance.leftToday(GM)).isZero();
+		assertThatThrownBy(() -> ask(1)).isInstanceOf(DailyLimitReachedException.class);
+	}
+
+	@Test
 	void a_third_request_at_the_same_time_has_to_wait() {
 		allowance.spend(GM, 1, first -> allowance.spend(GM, 1, second -> {
 			assertThatThrownBy(() -> ask(1)).isInstanceOf(TooMuchAtOnceException.class);
@@ -196,6 +208,7 @@ class AllowanceTest {
 	private static class Purse implements UsageLedger {
 
 		private int used;
+		private int usedByOthers;
 		private boolean broken;
 
 		@Override
@@ -204,11 +217,16 @@ class AllowanceTest {
 		}
 
 		@Override
-		public Optional<LocalDate> take(GmId gm, int calls, int limit) {
+		public int usedTodayByEverybody() {
+			return used + usedByOthers;
+		}
+
+		@Override
+		public Optional<LocalDate> take(GmId gm, int calls, DailyLimit limit) {
 			if (broken) {
 				throw new IllegalStateException("no database");
 			}
-			if (used + calls > limit) {
+			if (used + calls > limit.each() || usedTodayByEverybody() + calls > limit.together()) {
 				return Optional.empty();
 			}
 			used += calls;

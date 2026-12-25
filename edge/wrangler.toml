@@ -1,0 +1,22 @@
+name = "gemumasuta-edge"
+main = "src/index.ts"
+compatibility_date = "2026-07-27"
+
+# The asset router answers before the Worker does, and its single-page-application fallback fires on
+# every browser navigation that matches no asset. Signing in is such a navigation, so the backend
+# paths are carved out explicitly. Keep in step with BACKEND_PATHS in src/index.ts.
+[assets]
+directory = "../frontend/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api", "/api/*", "/oauth2", "/oauth2/*", "/gemumasuta", "/gemumasuta/*"]
+
+[vars]
+BACKEND_ORIGIN = "https://gemumasuta-backend.up.railway.app"
+
+[[routes]]
+pattern = "www.gemumasuta.com/*"
+zone_name = "gemumasuta.com"
+
+[observability]
+enabled = true

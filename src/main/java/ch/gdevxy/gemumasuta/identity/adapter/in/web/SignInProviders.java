@@ -14,9 +14,11 @@ class SignInProviders implements ClientRegistrationRepository {
 
 	static final String CALLBACK_PATH = "/gemumasuta/login/oauth2/code/";
 
+	private final String publicAddress;
 	private final Map<String, ClientRegistration> registrations = new LinkedHashMap<>();
 
 	SignInProviders(IdentitySettings settings) {
+		publicAddress = settings.publicAddress();
 		register("google", CommonOAuth2Provider.GOOGLE, settings.google());
 		register("github", CommonOAuth2Provider.GITHUB, settings.github());
 	}
@@ -26,7 +28,7 @@ class SignInProviders implements ClientRegistrationRepository {
 			registrations.put(id, provider.getBuilder(id)
 					.clientId(client.clientId())
 					.clientSecret(client.clientSecret())
-					.redirectUri("{baseUrl}" + CALLBACK_PATH + "{registrationId}")
+					.redirectUri(publicAddress + CALLBACK_PATH + "{registrationId}")
 					.build());
 		}
 	}

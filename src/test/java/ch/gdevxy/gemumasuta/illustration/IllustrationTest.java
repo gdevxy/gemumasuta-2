@@ -15,6 +15,6 @@ import org.springframework.test.context.TestPropertySource;
 @AutoConfigureMockMvc
 @Import(TestDatabase.class)
 @ActiveProfiles("test")
-@TestPropertySource(properties = "gemumasuta.illustration.paintings-per-day=3")
+@TestPropertySource(properties = {"gemumasuta.illustration.paintings-per-day=3", "gemumasuta.illustration.paintings-per-day-together=1000000"})
 public @interface IllustrationTest {
 }

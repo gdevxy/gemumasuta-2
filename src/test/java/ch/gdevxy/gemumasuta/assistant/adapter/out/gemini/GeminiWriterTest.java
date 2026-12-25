@@ -142,6 +142,6 @@ class GeminiWriterTest {
 				.baseUrl("http://localhost:" + google.getAddress().getPort()).build()).build();
 		GoogleGenAiChatModel model = GoogleGenAiChatModel.builder().genAiClient(client)
 				.options(GoogleGenAiChatOptions.builder().model("gemini-3-flash-preview").build()).build();
-		return new GeminiWriter(model, new AssistantSettings(1, timeout, timeout, 1), key);
+		return new GeminiWriter(model, new AssistantSettings(1, 1, timeout, timeout, 1), key);
 	}
 }

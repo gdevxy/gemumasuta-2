@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 
 class SideBySideTest {
 
-	private final SideBySide sideBySide = new SideBySide(new AssistantSettings(1, Duration.ZERO, Duration.ZERO, 2));
+	private final SideBySide sideBySide = new SideBySide(new AssistantSettings(1, 1, Duration.ZERO, Duration.ZERO, 2));
 
 	@Test
 	void parts_run_at_the_same_time_and_keep_their_order() {

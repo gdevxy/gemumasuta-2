@@ -63,6 +63,14 @@ class SignInSettingsTest {
 				.run(context -> assertThat(context.getBean(SignInProviders.class).names()).containsExactly("github"));
 	}
 
+	@Test
+	void behind_a_proxy_the_callback_is_at_the_public_address() {
+		application.withPropertyValues("gemumasuta.identity.github.client-id=id", "gemumasuta.identity.github.client-secret=secret",
+						"gemumasuta.identity.public-address=https://www.example.org")
+				.run(context -> assertThat(context.getBean(SignInProviders.class).findByRegistrationId("github").getRedirectUri())
+						.isEqualTo("https://www.example.org/gemumasuta/login/oauth2/code/{registrationId}"));
+	}
+
 	@Configuration(proxyBeanMethods = false)
 	@EnableConfigurationProperties(IdentitySettings.class)
 	@Import({SignInProviders.class, LocalSignInController.class})

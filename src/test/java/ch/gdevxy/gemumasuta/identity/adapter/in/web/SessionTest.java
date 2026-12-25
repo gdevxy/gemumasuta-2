@@ -12,22 +12,34 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import ch.gdevxy.gemumasuta.identity.IdentityTest;
+import jakarta.servlet.http.Cookie;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.Base64;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
-import org.springframework.mock.web.MockHttpSession;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.core.context.SecurityContext;
+import org.springframework.session.SessionRepository;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 @IdentityTest
 class SessionTest {
 
+	private static final String SESSION = "SESSION";
+
 	@Autowired
 	MockMvc http;
+	@Autowired
+	SessionRepository<?> sessions;
+	@Autowired
+	JdbcClient jdbc;
 
 	@Test
 	void the_sign_in_options_are_public_and_hand_out_the_csrf_cookie() throws Exception {
@@ -74,27 +86,37 @@ class SessionTest {
 
 	@Test
 	void signing_in_locally_always_opens_the_same_account_until_signing_out() throws Exception {
-		var session = signInLocally(new MockHttpSession());
-		var again = signInLocally(new MockHttpSession());
+		var session = signInLocally();
+		var again = signInLocally();
 
 		assertThat(nameOfPrincipal(session)).isEqualTo(nameOfPrincipal(again));
-		http.perform(get("/api/me").session(session))
+		http.perform(get("/api/me").cookie(session))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.name").value("Local game master"))
 				.andExpect(jsonPath("$.email").isEmpty());
 
-		http.perform(post("/api/sign-out").session(session).with(csrfCookie())).andExpect(status().isNoContent());
-		assertThat(session.isInvalid()).isTrue();
+		http.perform(post("/api/sign-out").with(csrfCookie(session))).andExpect(status().isNoContent());
+		http.perform(get("/api/me").cookie(session)).andExpect(status().isUnauthorized());
 	}
 
 	@Test
-	void signing_in_changes_the_session_id() throws Exception {
-		var session = new MockHttpSession();
-		var before = session.getId();
+	void signing_in_changes_the_session_id_and_lets_it_last() throws Exception {
+		var visitor = http.perform(get("/oauth2/authorization/github")).andReturn().getResponse().getCookie(SESSION);
+		assertThat(sessions.findById(idOf(visitor)).getMaxInactiveInterval()).isEqualTo(Duration.ofMinutes(30));
 
-		signInLocally(session);
+		var signedIn = http.perform(post("/api/sign-in/local").with(csrfCookie(visitor))).andExpect(status().isOk()).andReturn().getResponse().getCookie(SESSION);
 
-		assertThat(session.getId()).isNotEqualTo(before);
+		assertThat(idOf(signedIn)).isNotEqualTo(idOf(visitor));
+		assertThat(sessions.findById(idOf(visitor))).isNull();
+		assertThat(sessions.findById(idOf(signedIn)).getMaxInactiveInterval()).isEqualTo(Duration.ofDays(30));
+	}
+
+	@Test
+	void a_session_this_version_cannot_read_counts_as_signed_out() throws Exception {
+		var session = signInLocally();
+		jdbc.sql("UPDATE identity.web_session_attributes SET attribute_bytes = 'old'::bytea").update();
+
+		http.perform(get("/api/me").cookie(session)).andExpect(status().isUnauthorized());
 	}
 
 	@Test
@@ -110,22 +132,25 @@ class SessionTest {
 				.andExpect(header().exists("Content-Security-Policy"));
 	}
 
-	private MockHttpSession signInLocally(MockHttpSession session) throws Exception {
-		http.perform(post("/api/sign-in/local").session(session).with(csrfCookie())).andExpect(status().isOk());
-		return session;
+	private Cookie signInLocally() throws Exception {
+		return http.perform(post("/api/sign-in/local").with(csrfCookie())).andExpect(status().isOk()).andReturn().getResponse().getCookie(SESSION);
 	}
 
-	private RequestPostProcessor csrfCookie() throws Exception {
+	private RequestPostProcessor csrfCookie(Cookie... others) throws Exception {
 		var token = http.perform(get("/api/sign-in-options")).andReturn().getResponse().getCookie("XSRF-TOKEN");
 		return request -> {
-			request.setCookies(token);
+			request.setCookies(Stream.concat(Stream.of(token), Stream.of(others)).toArray(Cookie[]::new));
 			request.addHeader("X-XSRF-TOKEN", token.getValue());
 			return request;
 		};
 	}
 
-	private static String nameOfPrincipal(MockHttpSession session) {
-		var context = (SecurityContext) session.getAttribute("SPRING_SECURITY_CONTEXT");
+	private String nameOfPrincipal(Cookie session) {
+		SecurityContext context = sessions.findById(idOf(session)).getAttribute("SPRING_SECURITY_CONTEXT");
 		return context.getAuthentication().getName();
+	}
+
+	private static String idOf(Cookie session) {
+		return new String(Base64.getDecoder().decode(session.getValue()), StandardCharsets.UTF_8);
 	}
 }
