@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useCueDraft } from '@/api/assistant'
 import type { Cue, CueDraft, Id, Scene } from '@/api/contract'
-import { MOMENT_TITLE, momentCue, nextMoment } from './evening'
+import { momentCue, nextMoment } from './evening'
 import type { EveningActions } from './useEveningActions'
 
 export interface LooseWords { key: number; sceneId: Id; cue: CueDraft; storing: boolean }
@@ -39,7 +39,7 @@ export const useWords = (sessionId: Id, actions: EveningActions) => {
     const read = nextMoment(scene.moments, usedMoments)
     if (!read) return
     setUsedMoments((used) => [...used, read])
-    setLoose((all) => all.filter(({ cue }) => cue.prompt !== MOMENT_TITLE))
+    setLoose((all) => all.filter(({ cue }) => cue.prompt !== ''))
     show(scene.id, momentCue(read))
   }
 

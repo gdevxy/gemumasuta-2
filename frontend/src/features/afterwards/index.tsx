@@ -9,6 +9,8 @@ import { useAddFact, useRemoveFact } from '@/api/world'
 import { Loading, Trouble } from '@/app/states'
 import { useCurrentSession, useStory } from '@/app/story'
 import { Backdrop, Busy, Button, ButtonLink, EmptyState, ErrorNote, TextArea, useToast } from '@/ui'
+import { useEveningActions } from '@/features/play/useEveningActions'
+import { Words } from '@/features/play/Words'
 import { changed, textsOfTrue, toWorldMoves, type WorldMove } from './worldMoves'
 import { Moves } from './Moves'
 import { NextSession } from './NextSession'
@@ -60,13 +62,13 @@ const useWorldMoves = (sessionId: string, campaignId: string) => {
   }
 }
 
-const PlayedEvening = ({ evening }: { evening: Evening }) => {
+const PlayedEvening = ({ evening: known }: { evening: Evening }) => {
   const { world, sessions } = useStory()
   const session = useCurrentSession()
   const navigate = useNavigate()
   const toast = useToast()
   const helpless = useAssistant().data?.available === false
-  const { note } = useEveningCommands(evening.id)
+  const { note } = useEveningCommands(known.id)
   const createSession = useCreateSession()
   const aftermath = useAftermath()
   const nextSession = useNextSession()
@@ -74,6 +76,8 @@ const PlayedEvening = ({ evening }: { evening: Evening }) => {
   const [told, setTold] = useKeptInTab(`told-${session.id}`, '')
   const [draft, setDraft] = useKeptInTab<NewSession | null>(`next-${session.id}`, null)
   const [noted, setNoted] = useState(false)
+  const { evening, keep: keepCue, throwAway } = useEveningActions(known)
+  const homeless = evening.cues.filter(({ sceneId }) => sceneId === null)
   const accepted = textsOfTrue(worldMoves.moves)
   const nextNumber = Math.max(session.number, ...sessions.map(({ number }) => number)) + 1
 
@@ -139,6 +143,16 @@ const PlayedEvening = ({ evening }: { evening: Evening }) => {
           </form>
         </section>
       </div>
+      {homeless.length > 0 && (
+        <section className="mt-11">
+          <h2 className="near-title">From scenes you removed</h2>
+          <div className="grid items-start gap-2.5 md:grid-cols-2">
+            {homeless.map((cue) => (
+              <Words key={cue.id} cue={cue} kept={cue.kept} onKeep={() => void keepCue(cue.id)} onThrowAway={() => void throwAway(cue.id)} />
+            ))}
+          </div>
+        </section>
+      )}
       <section className="mt-11">
         <h2 className="near-title">Meanwhile, the world moves</h2>
         <div className="grid gap-1.5">

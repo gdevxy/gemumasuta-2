@@ -27,7 +27,7 @@ const Battleground = ({ view, live }: { view: TableView; live: boolean }) => {
       </div>
       <footer className="table-foot">
         <p role="status" data-side={now && (now.player ? 'player' : 'foe')} className="table-turn font-display">
-          {now ? now.name : 'Get ready'}
+          {view.turnOf === null ? 'Get ready' : now?.name}
         </p>
         {!live && <p className="table-quiet animate-[fade_.3s_3s_both]">Reconnecting</p>}
         <p className="table-round font-display">Round {view.round}</p>
