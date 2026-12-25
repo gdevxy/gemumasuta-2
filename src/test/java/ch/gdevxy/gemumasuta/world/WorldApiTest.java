@@ -149,6 +149,17 @@ class WorldApiTest {
 	}
 
 	@Test
+	void removing_a_person_tells_the_others() {
+		var removed = new PersonRemoved(campaignId(), UUID.fromString(person));
+
+		assertThat(send(stranger, HttpMethod.DELETE, campaign + "/people/" + person, "")).hasStatus(HttpStatus.NOT_FOUND);
+		assertThat(witness.heardOf(removed)).isFalse();
+
+		assertThat(send(gm, HttpMethod.DELETE, campaign + "/people/" + person, "")).hasStatus(HttpStatus.NO_CONTENT);
+		assertThat(witness.heardOf(removed)).isTrue();
+	}
+
+	@Test
 	void another_gm_can_neither_see_nor_touch_anything() {
 		var before = body(get(gm, campaign));
 

@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -90,17 +91,34 @@ class WorldsTest {
 		var campaign = worlds.create(gm, world(List.of(person), List.of()));
 		var picture = UUID.randomUUID();
 
-		worlds.givePortrait(gm, campaign, person.id(), picture);
+		assertThat(worlds.givePortrait(gm, campaign, person.id(), picture)).isEmpty();
 		assertThat(worlds.view(gm, campaign).people().getFirst()).satisfies(painted -> {
 			assertThat(painted.portraitId()).isEqualTo(picture);
 			assertThat(painted.version()).isEqualTo(1);
 		});
 
-		worlds.givePortrait(gm, campaign, person.id(), null);
+		assertThat(worlds.givePortrait(gm, campaign, person.id(), null)).contains(picture);
 		assertThat(worlds.view(gm, campaign).people().getFirst()).satisfies(bare -> {
 			assertThat(bare.portraitId()).isNull();
 			assertThat(bare.version()).isEqualTo(2);
 		});
+	}
+
+	@Test
+	void portraits_given_at_the_same_time_replace_each_other_one_by_one() {
+		var person = person(UUID.randomUUID(), Map.of());
+		var campaign = worlds.create(gm, world(List.of(person), List.of()));
+		var pictures = Stream.generate(UUID::randomUUID).limit(8).toList();
+
+		var replaced = pictures.stream()
+				.map(picture -> CompletableFuture.supplyAsync(() -> worlds.givePortrait(gm, campaign, person.id(), picture)))
+				.toList().stream()
+				.flatMap(given -> given.join().stream())
+				.toList();
+
+		var kept = worlds.view(gm, campaign).people().getFirst().portraitId();
+		assertThat(replaced).doesNotContain(kept).hasSize(7).doesNotHaveDuplicates();
+		assertThat(pictures).containsAll(replaced).contains(kept);
 	}
 
 	@Test
