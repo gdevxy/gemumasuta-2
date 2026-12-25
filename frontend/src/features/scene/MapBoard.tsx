@@ -1,6 +1,6 @@
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useRef, useState } from 'react'
 import type { Fight, PieceKind } from '@/api/contract'
-import { MapArt, MapPiece } from '@/ui'
+import { initials, MapArt, MapPiece } from '@/ui'
 import { addPiece, between, type Cell, growBy, insideMap, type Item, moveBy, PIECE_NAMES } from './map'
 
 export type Tool = 'MOVE' | PieceKind
@@ -118,9 +118,13 @@ export function MapBoard({
     >
       <MapArt map={map} withPieces={false} />
       {map.pieces.map((piece, index) => (
-        <g key={index} {...itemProps({ type: 'piece', index }, `${PIECE_NAMES[piece.kind]}, ${piece.w} by ${piece.h}`, piece)}>
-          <rect x={piece.x} y={piece.y} width={piece.w} height={piece.h} fill="transparent" />
-          <MapPiece piece={piece} />
+        <g key={index}>
+          <g pointerEvents="none">
+            <MapPiece piece={piece} />
+          </g>
+          <g {...itemProps({ type: 'piece', index }, `${PIECE_NAMES[piece.kind]}, ${piece.w} by ${piece.h}`, piece)}>
+            <rect x={piece.x} y={piece.y} width={piece.w} height={piece.h} fill="transparent" />
+          </g>
         </g>
       ))}
       {playerSpots.map((spot, index) => (
@@ -156,13 +160,12 @@ function Outline({ x, y, w, h, children }: { x: number; y: number; w: number; h:
 }
 
 function Token({ cell, name, fill, text }: { cell: Cell; name: string; fill: string; text: string }) {
-  const letters = name.split(/[\s-]+/).map((word) => word[0]).join('').slice(0, 2).toUpperCase()
   return (
     <g>
       <circle cx={cell.x + 0.55} cy={cell.y + 0.6} r={0.46} fill="#000" opacity={0.35} />
       <circle cx={cell.x + 0.5} cy={cell.y + 0.5} r={0.46} fill={fill} />
       <text x={cell.x + 0.5} y={cell.y + 0.66} textAnchor="middle" fontSize={0.46} fill={text} className="font-display">
-        {letters}
+        {initials(name)}
       </text>
       <text
         x={cell.x + 0.5}

@@ -3,6 +3,7 @@ import { pictureUrl } from '@/api/illustration'
 import { classes } from './classes'
 import { useGameFace } from './GameFace'
 import { pick } from './hash'
+import { initials } from './initials'
 
 type Sitter = Pick<Person, 'name'> & Partial<Pick<Person, 'portraitId' | 'group'>>
 
@@ -32,12 +33,6 @@ const CLEARANCES: Record<string, { band: string; onBand: string }> = {
 const NO_CLEARANCE = { band: '#362a69', onBand: '#fffefa' }
 
 const clearanceOf = (name: string) => CLEARANCES[/-([ROYGBIVU])(?:-|$)/.exec(name)?.[1] ?? ''] ?? NO_CLEARANCE
-
-function initials(name: string) {
-  const words = name.split(/[\s-]+/).filter((word) => /^\p{L}/u.test(word) && !/^(the|dr\.?)$/iu.test(word))
-  const [first = '?', second] = words
-  return (second ? first.slice(0, 1) + second.slice(0, 1) : first.slice(0, 2)).toUpperCase()
-}
 
 /** Fills its box with the painted portrait, or with a card set in type when nobody has painted one. */
 export function Portrait({ person, className }: { person: Sitter; className?: string }) {

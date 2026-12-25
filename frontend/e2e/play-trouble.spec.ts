@@ -154,6 +154,61 @@ test('the table keeps its picture while the connection is gone, and catches up b
   await expect(page.getByText('Round 4')).toBeVisible({ timeout: 10_000 })
 })
 
+test('once everybody has acted, whoever went last can open the next round', async ({ page }) => {
+  const server = await useFakeApi(page)
+  await page.goto('/sessions/perfect-day/play')
+  await page.getByRole('button', { name: 'Start the evening' }).click()
+  await page.getByRole('navigation', { name: 'Scenes' }).getByRole('button', { name: 'Mood Pumping Station 3' }).click()
+  await page.getByRole('button', { name: 'Start the fight' }).filter({ visible: true }).click()
+  const turns = page.getByRole('region', { name: 'Turns' })
+  await expect(turns).toContainText('Round 1')
+  const names = [...server.battles.values()][0]?.combatants.map(({ name }) => name) ?? []
+
+  await turns.getByRole('button', { name: `Go now, ${names[0]}` }).click()
+  await turns.getByRole('button', { name: `Again for ${names[0]}` }).click()
+  await expect(page.getByText('Somebody still has to go this round')).toBeVisible()
+  for (const name of names.slice(1)) await turns.getByRole('button', { name: `Go now, ${name}` }).click()
+  await expect(turns).toContainText('Round 1')
+  await turns.getByRole('button', { name: `Again for ${names.at(-1)}` }).click()
+  await expect(turns).toContainText('Round 2')
+  await expect(turns.locator('[aria-current]')).toContainText(names.at(-1) ?? '')
+})
+
+test('the table waits for the first turn, and never tells that somebody hidden acts', async ({ page }) => {
+  const server = await useFakeApi(page)
+  await startFight(page)
+  await expect(token(page, 'Maren')).toBeVisible()
+  const [battle] = [...server.battles.values()]
+  const act = (path: string, body: unknown = {}) => server.handle('POST', `/battles/${battle?.id}/${path}`, body)
+  await page.goto(`/table/${battle?.tableCode}`)
+  await expect(page.getByText('Get ready')).toBeVisible()
+  const [first, second] = battle?.combatants ?? []
+  await act('hide', { combatantId: second?.id, hidden: true })
+  await act('turn')
+  await expect(page.locator('.table-turn')).toHaveText(first?.name ?? '')
+  await act('turn')
+  expect(battle?.turnOf).toBe(second?.id)
+  await expect(page.locator(`[aria-label^="${second?.name},"]`)).toHaveCount(0)
+  await expect(page.locator('.table-turn')).toHaveText(first?.name ?? '')
+})
+
+test('what was improvised in a scene that is gone is still there afterwards', async ({ page }) => {
+  const server = await useFakeApi(page)
+  await enterFirstScene(page)
+  await page.getByRole('button', { name: 'I need a moment' }).click()
+  const moment = page.getByRole('article', { name: 'While you think' })
+  await moment.getByRole('button', { name: 'It happened' }).click()
+  await expect(moment).toContainText('It happened.')
+  const scene = server.sessions.get('berth-nine')?.scenes[0]
+  const read = scene?.moments[0] ?? ''
+  await server.handle('DELETE', `/sessions/berth-nine/scenes/${scene?.id}`)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Berth Nine' })).toBeVisible()
+  await page.getByRole('link', { name: 'Afterwards' }).click()
+  await expect(page.getByRole('heading', { name: 'From scenes you removed' })).toBeVisible()
+  await expect(page.getByRole('article', { name: 'While you think' })).toContainText(read)
+})
+
 test.describe('on a touch screen', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 }, contextOptions: { reducedMotion: 'reduce' } })
 

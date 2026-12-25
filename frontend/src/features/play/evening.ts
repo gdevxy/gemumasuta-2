@@ -25,9 +25,12 @@ export const learnables = (secrets: Secret[], scenes: Scene[], evening: Evening,
   return [...all.filter(({ here }) => here), ...all.filter(({ here }) => !here)]
 }
 
-export const MOMENT_TITLE = 'While you think'
+const MOMENT_TITLE = 'While you think'
 
-export const momentCue = (text: string): CueDraft => ({ prompt: MOMENT_TITLE, read: text, lines: [], note: '' })
+export const titleOf = ({ prompt }: CueDraft) => prompt || MOMENT_TITLE
+
+/** Nobody asked for a moment, so it has no prompt. */
+export const momentCue = (text: string): CueDraft => ({ prompt: '', read: text, lines: [], note: '' })
 
 /** Moments that were already read in this scene come back only when there is no other. */
 export const nextMoment = (moments: string[], used: string[]): string | undefined => {

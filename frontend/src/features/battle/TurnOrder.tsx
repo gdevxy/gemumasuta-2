@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Combatant, Game } from '@/api/contract'
-import { Button, classes, Icon } from '@/ui'
+import { Button, classes, Icon, useToast } from '@/ui'
 import { isPlayer } from './battle'
 import { conditionWord } from './map'
 import type { BattleActions } from './useBattleActions'
@@ -37,16 +37,18 @@ interface Props {
 
 export const TurnOrder = ({ game, actions, selectedId, onSelect, onTurn }: Props) => {
   const { battle } = actions
+  const toast = useToast()
   const called = game.turnOrder === 'CALLED'
-  const giveTurn = (combatantId?: string) => {
+  const giveTurn = async (combatantId?: string) => {
     onTurn()
-    void (combatantId ? actions.giveTurn(combatantId) : actions.nextTurn())
+    const answer = await (combatantId ? actions.giveTurn(combatantId) : actions.nextTurn())
+    if (combatantId && combatantId === battle.turnOf && answer?.round === battle.round) toast('Somebody still has to go this round')
   }
   return (
     <section aria-label="Turns">
       <div className="mb-2.5 flex items-center justify-between gap-3">
         <h2 className="near-title mb-0!">Round {battle.round}</h2>
-        {!called && <Button look="go" onClick={() => giveTurn()}>{battle.turnOf ? 'Next turn' : 'First turn'}</Button>}
+        {!called && <Button look="go" onClick={() => void giveTurn()}>{battle.turnOf ? 'Next turn' : 'First turn'}</Button>}
       </div>
       {called && <p className="mb-2 rounded-panel bg-panel px-4 py-2.5 font-bold">Who goes now?</p>}
       <ol className="grid gap-1 sm:max-lg:grid-cols-2">
@@ -62,10 +64,10 @@ export const TurnOrder = ({ game, actions, selectedId, onSelect, onTurn }: Props
                 <b className={classes('block truncate', combatant.out && 'line-through')}>{combatant.name}</b>
                 <span className="block text-[15px]">{stateOf(combatant, !called && combatant.initiative === null)}</span>
               </button>
-              {called && !combatant.out && !now && (
-                <button type="button" onClick={() => giveTurn(combatant.id)}
-                  className="mr-1.5 inline-flex min-h-11 shrink-0 items-center gap-1 rounded-control bg-soft px-3.5 font-bold hover:bg-soft-strong">
-                  Go<span className="sr-only"> now, {combatant.name}</span><Icon name="forward" size={17} />
+              {called && !combatant.out && (
+                <button type="button" onClick={() => void giveTurn(combatant.id)}
+                  className={classes('mr-1.5 inline-flex min-h-11 shrink-0 items-center gap-1 rounded-control px-3.5 font-bold text-ink', now ? 'bg-sheet' : 'bg-soft hover:bg-soft-strong')}>
+                  {now ? 'Again' : 'Go'}<span className="sr-only">{now ? ` for ${combatant.name}, in a new round` : ` now, ${combatant.name}`}</span><Icon name="forward" size={17} />
                 </button>
               )}
             </li>

@@ -14,16 +14,16 @@ const Entry = ({ current, onOpen, art, children }: EntryProps) => {
   }, [current])
   return (
     <button ref={button} type="button" onClick={onOpen} aria-current={current ? 'true' : undefined}
-      className={classes(ITEM, 'min-h-14 max-[74rem]:w-45 rounded-[min(var(--round-panel),14px)] p-1.5 pr-3 font-semibold',
+      className={classes(ITEM, 'min-h-14 max-[74rem]:w-58 rounded-[min(var(--round-panel),14px)] p-1.5 pr-3 font-semibold',
         current ? 'bg-ink text-ground' : 'bg-panel text-ink hover:bg-sheet')}>
       <span className="relative block h-11 w-13 shrink-0 overflow-hidden rounded-[min(var(--round-panel),10px)] bg-soft">{art}</span>
-      <span className="line-clamp-2 min-w-0 min-[74rem]:line-clamp-3">{children}</span>
+      <span className="min-w-0 break-words">{children}</span>
     </button>
   )
 }
 
 const SceneEntry = ({ scene, current, visited, onOpen }: { scene: Scene; current: boolean; visited: boolean; onOpen: () => void }) => (
-  <Entry current={current} onOpen={onOpen} art={<SceneArt mood={scene.mood} pictureId={scene.pictureId} seed={scene.name} />}>
+  <Entry current={current} onOpen={onOpen} art={<SceneArt mood={scene.mood} pictureId={scene.pictureId} seed={scene.id} />}>
     <span className={visited && !current ? 'line-through decoration-known decoration-2' : undefined}>{scene.name || 'A place without a name'}</span>
     {visited && !current && <span className="sr-only">, visited</span>}
   </Entry>

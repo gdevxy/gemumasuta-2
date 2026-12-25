@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
-const backend = { target: 'http://localhost:8080', changeOrigin: false }
+const backend = { target: process.env.REAL_API ?? 'http://localhost:8080', changeOrigin: false }
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],

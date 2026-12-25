@@ -3,7 +3,7 @@ import { classes, Icon } from '@/ui'
 import type { Learnable } from './evening'
 
 export const Learned = ({ items, onSet }: { items: Learnable[]; onSet: (secretId: Id, learned: boolean) => void }) => items.length === 0 ? null : (
-  <section>
+  <section aria-label="What they've learned">
     <h2 className="near-title">What they've learned</h2>
     <ul className="rounded-panel bg-panel px-3 py-1">
       {items.map(({ secret, here, learned, lastChance }) => (

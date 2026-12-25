@@ -111,6 +111,8 @@ const DRAFTS = {
   },
 }
 
+const asSentence = (text: string) => (/[.!?"]$/.test(text) ? text : `${text}.`)
+
 const copy = <T>(value: T): T => structuredClone(value)
 
 /** A small in-memory stand-in for the backend that follows contract.ts. */
@@ -127,6 +129,8 @@ export function createFakeServer({
   const sessions = new Map<Id, Session>(stories ? [berthNine, perfectDay].map((session) => [session.id, copy(session)]) : [])
   const evenings = new Map<Id, Evening>()
   const battles = new Map<Id, Battle>()
+  const acted = new Map<Id, Set<Id>>()
+  const turnsShown = new Map<Id, Id>()
   const failures: { method: Method; path: RegExp; status: number; detail: string; times: number }[] = []
   const delays: { path: RegExp; milliseconds: number }[] = []
   const requests: { method: Method; path: string; body: unknown }[] = []
@@ -212,7 +216,7 @@ export function createFakeServer({
       sceneId,
       tableCode: newId('table'),
       round: 1,
-      turnOf: combatants[0]?.id ?? null,
+      turnOf: null,
       map: copy(fight.map),
       combatants,
     }
@@ -225,18 +229,27 @@ export function createFakeServer({
     const battle = known(battles, battleId)
     run(battle)
     for (const combatant of battle.combatants) combatant.condition = condition(combatant)
+    const now = battle.combatants.find(({ id }) => id === battle.turnOf)
+    if (now && !now.hidden) turnsShown.set(battle.id, now.id)
     return battle
   }
 
   function nextTurn(battle: Battle, chosen: Id | undefined) {
-    if (chosen) {
-      battle.turnOf = among(battle.combatants, chosen).id
-      return
-    }
+    const done = acted.get(battle.id) ?? new Set<Id>()
+    acted.set(battle.id, done)
     const standing = battle.combatants.filter(({ out }) => !out)
-    const index = standing.findIndex(({ id }) => id === battle.turnOf) + 1
-    if (index >= standing.length) battle.round += 1
-    battle.turnOf = standing[index % standing.length]?.id ?? null
+    const roundIsOver = standing.every(({ id }) => done.has(id))
+    if (chosen !== undefined) {
+      if (battle.combatants.some(({ initiative }) => initiative !== null)) throw new Refusal(422, 'In this game the initiative score decides who goes next.')
+      if (among(battle.combatants, chosen).out) throw new Refusal(422, 'They are out of the fight.')
+      if (chosen === battle.turnOf && !roundIsOver) return
+    }
+    if (roundIsOver) {
+      battle.round += 1
+      done.clear()
+    }
+    battle.turnOf = chosen ?? standing.find(({ id }) => !done.has(id))?.id ?? null
+    if (battle.turnOf) done.add(battle.turnOf)
   }
 
   function table(code: string | undefined): TableView {
@@ -248,7 +261,7 @@ export function createFakeServer({
     return {
       game: campaign.game,
       round: battle.round,
-      turnOf: visible.some(({ id }) => id === battle.turnOf) ? battle.turnOf : null,
+      turnOf: visible.find(({ id }) => id === turnsShown.get(battle.id))?.id ?? null,
       map: battle.map,
       tokens: visible.map(({ id, name, x, y, personId, condition: shown }) => ({
         id,
@@ -329,8 +342,9 @@ export function createFakeServer({
     ['PUT', '/sessions/:id', ({ id }, { sceneOrder, ...head }: SessionHead) => {
       const session = known(sessions, id)
       current(session, head)
-      if (sceneOrder.length !== session.scenes.length) throw new Refusal(422, 'The order has to name every scene once.')
-      return change(session, { ...head, scenes: sceneOrder.map((scene) => among(session.scenes, scene)), version: head.version + 1 })
+      const ordered = sceneOrder.flatMap((scene) => session.scenes.find((candidate) => candidate.id === scene) ?? [])
+      const missing = session.scenes.filter((scene) => !ordered.includes(scene))
+      return change(session, { ...head, scenes: [...ordered, ...missing], version: head.version + 1 })
     }],
     ['DELETE', '/sessions/:id', ({ id }) => void sessions.delete(known(sessions, id).id)],
     ['POST', '/sessions/:id/scenes', ({ id }, sent: SceneDraft) => {
@@ -343,7 +357,16 @@ export function createFakeServer({
       current(stored, sent)
       return change(stored, { ...sent, version: sent.version + 1 })
     }],
-    ['DELETE', '/sessions/:id/scenes/:scene', ({ id, scene }) => void dropFrom(known(sessions, id).scenes, scene)],
+    ['DELETE', '/sessions/:id/scenes/:scene', ({ id, scene }) => {
+      dropFrom(known(sessions, id).scenes, scene)
+      const evening = evenings.get(id ?? '')
+      if (!evening) return
+      change(evening, {
+        currentSceneId: evening.currentSceneId === scene ? null : evening.currentSceneId,
+        visited: evening.visited.filter((visited) => visited !== scene),
+        cues: evening.cues.map((cue) => (cue.sceneId === scene ? { ...cue, sceneId: null } : cue)),
+      })
+    }],
 
     ['GET', '/sessions/:id/evening', ({ id }) => known(evenings, id)],
     ['POST', '/sessions/:id/evening', ({ id }) => {
@@ -376,7 +399,7 @@ export function createFakeServer({
       const evening = eveningById(id)
       const kept = among(evening.cues, cue)
       kept.kept = true
-      evening.log.push(kept.prompt)
+      evening.log.push([kept.prompt, kept.note || kept.read].filter(Boolean).map(asSentence).join(' '))
       if (kept.note) {
         known(worlds, known(sessions, evening.sessionId).campaignId).facts.push({ id: newId('fact'), text: kept.note, origin: 'INVENTED' })
       }

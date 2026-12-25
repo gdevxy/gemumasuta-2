@@ -1,6 +1,7 @@
 import type { SVGProps } from 'react'
 import { SQUARE, type Spot } from './geometry'
-import { conditionWord, initialsOf, type MapToken } from './tokens'
+import { initials } from '@/ui'
+import { conditionWord, type MapToken } from './tokens'
 
 const RADIUS = 23
 const CORNER = RADIUS * 0.42
@@ -29,6 +30,7 @@ const describe = ({ name, player, condition, hidden, x, y }: MapToken, hasTurn: 
 
 export const Token = ({ token, at, clipId, hasTurn, selected, dragging, interactive, ...handlers }: Props) => {
   const { player, portraitId, condition, hidden } = token
+  const letters = initials(token.name)
   return <g data-token={token.id} data-side={player ? 'player' : 'foe'} data-hidden={hidden} data-out={condition === 'OUT'}
     data-turn={hasTurn} data-dragging={dragging} className="map-token" style={{ transform: `translate(${at.x}px, ${at.y}px)` }}
     {...(interactive
@@ -48,7 +50,7 @@ export const Token = ({ token, at, clipId, hasTurn, selected, dragging, interact
           <image href={`/api/pictures/${portraitId}`} x={-RADIUS} y={-RADIUS} width={RADIUS * 2} height={RADIUS * 2.6}
             preserveAspectRatio="xMidYMin slice" clipPath={`url(#${clipId})`} />
         </>
-        : <text y="8.5" className="map-initials">{initialsOf(token.name)}</text>}
+        : <text y={letters.length > 2 ? 6 : 8.5} data-long={letters.length > 2} className="map-initials">{letters}</text>}
       <Shape player={player} className="map-token-rim" />
       {condition === 'OUT' && <path d="M-15 -15L15 15M15 -15L-15 15" className="map-out-cross" />}
     </g>

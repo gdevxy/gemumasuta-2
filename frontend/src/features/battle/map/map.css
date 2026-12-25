@@ -152,6 +152,7 @@
 .map-token[data-side='player'] .map-token-rim { stroke: var(--player); }
 .map-token[data-hidden='true'] .map-token-rim { stroke-dasharray: 7 6; }
 .map-initials { font: var(--map-label-weight) 25px var(--map-label-font); text-anchor: middle; fill: var(--map-foe-ink); }
+.map-initials[data-long='true'] { font-size: 18px; }
 .map-token[data-side='player'] .map-initials { fill: var(--on-player); }
 .map-turn-ring { fill: none; stroke: var(--map-ring); stroke-width: 5; animation: map-turn 2.4s ease-in-out infinite; }
 .map-selected-ring { fill: none; stroke: var(--map-ring); stroke-width: 2.5; stroke-dasharray: 5 5; }

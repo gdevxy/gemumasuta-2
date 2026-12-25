@@ -32,7 +32,7 @@ function Billboard(art: Omit<BackdropProps, 'tone'>) {
   return (
     <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden bg-ground">
       <div className="absolute inset-x-0 top-0 h-(--billboard) overflow-hidden rounded-b-[clamp(22px,4vw,56px)]">
-        <SceneArt key={art.mood} {...art} className="animate-[fade_.4s]" />
+        <SceneArt key={`${art.mood}${art.seed}`} {...art} className="animate-[fade_.4s]" />
       </div>
     </div>
   )
