@@ -29,19 +29,20 @@ public final class PersonPrompt {
 	}
 
 	public static Assignment<Person> asked(Story story, String brief) {
-		return assignment(story.game(), NEW, Material.everything(story, Effort.CAREFUL.room()) + Quoted.block("request", brief));
+		return assignment(story, NEW, Quoted.block("request", brief));
 	}
 
 	public static Assignment<Person> sketched(GameSystem game, Blueprint blueprint, PersonView person) {
 		Story story = Story.of(game, blueprint.world());
 		Handles handles = Handles.of(blueprint.world());
 		String knows = blueprint.knows().getOrDefault(person.id(), List.of()).stream().map(handles::of).collect(Collectors.joining(", "));
-		return assignment(game, SKETCHED, Material.everything(story, Effort.CAREFUL.room()) + Material.plan(story, blueprint.plan())
+		return assignment(story, SKETCHED, Material.plan(story, blueprint.plan())
 				+ Quoted.block("request", "Write out " + handles.of(person.id()) + ", " + person.name() + ". Secrets they know: "
 				+ (knows.isEmpty() ? "none" : knows) + "."));
 	}
 
-	private static Assignment<Person> assignment(GameSystem game, String task, String material) {
-		return new Assignment<>(Person.class, Effort.CAREFUL, Style.of(game, task + Shapes.person(game)), material);
+	private static Assignment<Person> assignment(Story story, String task, String request) {
+		return Assignment.fitting(Person.class, Effort.CAREFUL, 12_000, Style.of(story.game(), task + Shapes.person(story.game())),
+				room -> Material.everything(story, room), request);
 	}
 }

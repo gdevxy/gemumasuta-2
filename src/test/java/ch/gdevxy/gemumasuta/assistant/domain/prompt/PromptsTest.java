@@ -8,13 +8,19 @@ import ch.gdevxy.gemumasuta.assistant.Written;
 import ch.gdevxy.gemumasuta.assistant.domain.Assignment;
 import ch.gdevxy.gemumasuta.assistant.domain.Effort;
 import ch.gdevxy.gemumasuta.assistant.domain.SecretChances;
+import ch.gdevxy.gemumasuta.assistant.domain.SessionPlan;
 import ch.gdevxy.gemumasuta.assistant.domain.Story;
 import ch.gdevxy.gemumasuta.assistant.domain.repair.Blueprint;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.script.SessionView.SceneView;
 import ch.gdevxy.gemumasuta.world.WorldView;
-import ch.gdevxy.gemumasuta.world.WorldView.CampaignView;
-import java.util.Collections;
+import ch.gdevxy.gemumasuta.world.WorldView.FactView;
+import ch.gdevxy.gemumasuta.world.WorldView.Origin;
+import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
 import java.util.List;
+import java.util.UUID;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class PromptsTest {
@@ -28,7 +34,7 @@ class PromptsTest {
 		assertThat(material).contains("The Wet Match, A bar on the Tacoma docks (visited)", "Outside Berth Nine, The container yard (THEY ARE HERE NOW)",
 				"The players have heard: The yard is a city of containers", "Not read to them yet: On the steps", "It is now 01:00",
 				"Psalm got her to say", "I forgot that was a thing people did", "Ines trusts them a little", "Tolliver's locker holds six years of notes",
-				"[s1] The cargo is a living man, Elias Koh (The players do not know this.)", "[s2] Ines is his daughter (The players know this.)",
+				"[s1] (The players do not know this.) The cargo is a living man, Elias Koh", "[s2] (The players know this.) Ines is his daughter",
 				"<request>\nThey buy the company\n</request>");
 		assertThat(material).doesNotContain("They set fire to the bar", BerthNine.INES.toString());
 	}
@@ -70,15 +76,49 @@ class PromptsTest {
 
 	@Test
 	void a_very_large_campaign_keeps_the_truth_and_the_present_scene() {
-		CampaignView campaign = BerthNine.WORLD.campaign();
-		var crowd = Collections.nCopies(400, STORY.person(BerthNine.VENN));
-		WorldView large = new WorldView(campaign, java.util.stream.Stream.concat(BerthNine.WORLD.people().stream(), crowd.stream()).toList(),
-				BerthNine.WORLD.secrets(), BerthNine.WORLD.facts());
-		Story story = new Story(STORY.game(), large, STORY.session(), STORY.evening());
+		String material = CuePrompt.of(crowded(400, "Ada", 1), BerthNine.SCRIPT.scenes().get(1), "x").material();
 
-		String material = CuePrompt.of(story, story.scene(BerthNine.YARD), "x").material();
+		assertThat(material).contains("(Some long texts", "The cargo is a living man", "The yard is a city of containers", "Compressor trouble", "Ines hired them",
+				"Tolliver's locker holds").doesNotContain("Medkit");
+	}
 
-		assertThat(material).contains("(Some long texts", "The cargo is a living man", "The yard is a city of containers", "Compressor trouble", "Ines hired them")
-				.doesNotContain("Medkit");
+	@Test
+	void no_assignment_is_ever_larger_than_its_effort_allows() {
+		Story story = crowded(300, "Ada ".repeat(1_000), 2_000);
+		SceneView here = story.scenes().get(1);
+		SessionPlan plan = Blueprint.of(GameKey.SHADOWRUN, Written.SKETCH).plan();
+		String longest = "x".repeat(10_000);
+
+		assertThat(List.of(PersonPrompt.asked(story, longest), ScenePrompt.asked(story, longest), ScenePrompt.planned(story, plan, plan.scenes().getFirst()),
+				CuePrompt.of(story, here, longest), ReplyPrompt.of(story, here, story.person(BerthNine.TOLLIVER), longest),
+				GapsPrompt.of(story, SecretChances.atRisk(story)), AftermathPrompt.of(story, longest), NextSessionPrompt.of(story, List.of(longest))))
+				.allSatisfy(assignment -> {
+					assertThat(assignment.instructions().length() + assignment.material().length()).isLessThanOrEqualTo(assignment.effort().room());
+					assertThat(assignment.material()).contains("<story>", "</story>").endsWith(">\n");
+				});
+		assertThat(CuePrompt.of(story, here, "x").material()).contains("[p2] Tolliver Okafor", "Compressor trouble", "fact 1999").doesNotContain("fact 0 ");
+	}
+
+	@Test
+	void people_nobody_meets_tonight_are_shortened_before_those_who_appear() {
+		String material = CuePrompt.of(crowded(60, "Ada ".repeat(200), 0), BerthNine.SCRIPT.scenes().get(1), "x").material();
+
+		assertThat(material).contains("Wants: Her father home before morning", "[p20] Dr. Venn, Company physician\n\n[p21]");
+	}
+
+	@Test
+	void every_task_limits_how_much_is_written() {
+		assertThat(CuePrompt.of(STORY, STORY.scene(BerthNine.BAR), "x").longestAnswer())
+				.isLessThan(ScenePrompt.asked(STORY, "x").longestAnswer());
+	}
+
+	private static Story crowded(int strangers, String text, int facts) {
+		PersonView venn = STORY.person(BerthNine.VENN);
+		var crowd = IntStream.range(0, strangers).mapToObj(i -> new PersonView(new UUID(9, i), venn.name(), venn.role(), false, text, text, text, text,
+				venn.hello(), venn.ask(), venn.push(), text, venn.sheet(), venn.attacks(), venn.gear(), null, 0));
+		var past = IntStream.range(0, facts).mapToObj(i -> new FactView(new UUID(8, i), "fact " + i + " " + text, Origin.WRITTEN));
+		WorldView world = new WorldView(BerthNine.WORLD.campaign(), Stream.concat(BerthNine.WORLD.people().stream(), crowd).toList(),
+				BerthNine.WORLD.secrets(), Stream.concat(BerthNine.WORLD.facts().stream(), past).toList());
+		return new Story(STORY.game(), world, STORY.session(), STORY.evening());
 	}
 }

@@ -11,7 +11,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import org.springframework.stereotype.Component;
 
-/** Runs the parts of one piece of work at the same time, a few at once. When one fails, the others are cancelled. */
+/** Runs the parts of one piece of work at the same time, a few at once. When one fails, the others are cancelled, and have ended before this returns. */
 @Component
 class SideBySide {
 
@@ -31,12 +31,13 @@ class SideBySide {
 			}
 			return results.stream().map(Future::resultNow).toList();
 		} catch (ExecutionException e) {
-			throw e.getCause() instanceof RuntimeException cause ? cause : WriterUnavailableException.failed(e.getCause());
+			throw e.getCause() instanceof RuntimeException cause ? cause : new IllegalStateException(e.getCause());
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
-			throw WriterUnavailableException.failed(e);
+			throw WriterUnavailableException.interrupted(e);
 		} finally {
 			threads.shutdownNow();
+			threads.close();
 		}
 	}
 }

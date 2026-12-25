@@ -12,6 +12,8 @@ import java.util.stream.Collectors;
 /** The holes in a session, found before the players find them. */
 public final class GapsPrompt {
 
+	private static final int MOST_CHANCES = 12;
+
 	private static final String TASK = """
 			Read this session as five clever, suspicious players would, and find what they will ask that the material cannot answer yet.
 			- gaps: 3 to 6, the ones that would stop the game first. Look for: why nobody simply does the easy thing, how someone knows what they know,
@@ -28,8 +30,8 @@ public final class GapsPrompt {
 
 	public static Assignment<Gaps> of(Story story, List<AtRisk> atRisk) {
 		Handles handles = Handles.of(story.world());
-		String missable = atRisk.stream().map(risk -> handles.of(risk.secret().id()) + " " + risk.secret().text()).collect(Collectors.joining("\n"));
-		return new Assignment<>(Gaps.class, Effort.CAREFUL, Style.of(story.game(), TASK),
-				Material.everything(story, Effort.CAREFUL.room()) + Quoted.block("easily_missed", missable));
+		String missable = atRisk.stream().limit(MOST_CHANCES).map(risk -> handles.of(risk.secret().id())).collect(Collectors.joining(", "));
+		return Assignment.fitting(Gaps.class, Effort.CAREFUL, 12_000, Style.of(story.game(), TASK),
+				room -> Material.everything(story, room), Quoted.block("easily_missed", missable));
 	}
 }
