@@ -20,6 +20,7 @@ PostgreSQL starts by itself on port 5433, and pictures are kept in `.local/`.
 |---|---|
 | `GEMINI_API_KEY` | Writing help and portraits. Everything else works without it. Get one from Google AI Studio |
 | `AI_TEXT_MODEL`, `AI_IMAGE_MODEL` | Other Gemini models |
+| `AI_DAILY_CALLS`, `PAINTINGS_PER_DAY` | How much writing and painting one game master may ask for in a day |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Google and GitHub sign-in |
 
 ## Read more
