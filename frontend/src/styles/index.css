@@ -152,6 +152,17 @@
 }
 
 @layer components {
+  .caption {
+    padding: 64px 20px 18px;
+    background: linear-gradient(0deg, rgb(4 11 10 / 0.96) 12%, rgb(4 11 10 / 0.72) 62%, transparent);
+    line-height: 1.35;
+  }
+  [data-game='paranoia-perfect'] .caption {
+    margin: 10px;
+    padding: 14px 18px 15px;
+    border-radius: 14px;
+    background: var(--panel);
+  }
   .story-bar {
     background: rgb(6 15 14 / 0.86);
   }

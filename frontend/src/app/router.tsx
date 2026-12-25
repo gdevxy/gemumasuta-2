@@ -1,7 +1,7 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { LibraryPage } from '@/features/library'
 import { SignInPage } from '@/features/signin'
-import { SignedIn, StoryShell } from './Shell'
+import { OpenStory, SignedIn, StoryShell } from './Shell'
 import { BrokenPage, Loading } from './states'
 
 const script = () => import('@/features/script')
@@ -9,6 +9,7 @@ const scene = () => import('@/features/scene')
 const people = () => import('@/features/people')
 
 const storyRoutes: RouteObject[] = [
+  { path: '/campaigns/:campaignId', Component: OpenStory },
   { path: '/sessions/:sessionId', lazy: async () => ({ Component: (await script()).ScriptPage }) },
   { path: '/sessions/:sessionId/scenes/:sceneId', lazy: async () => ({ Component: (await scene()).ScenePage }) },
   { path: '/sessions/:sessionId/play', lazy: async () => ({ Component: (await import('@/features/play')).PlayPage }) },

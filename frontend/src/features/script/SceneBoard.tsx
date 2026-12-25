@@ -1,0 +1,171 @@
+import { type KeyboardEvent, type PointerEvent, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
+import type { Id, Person, Scene, SceneDraft, Session } from '@/api/contract'
+import { useAddScene } from '@/api/script'
+import { useStory } from '@/app/story'
+import { useRemoval } from '@/editing'
+import { Button, classes, Drawer, ErrorNote, Icon, PictureCard, Portrait, SceneArt } from '@/ui'
+import { moveItem } from '@/ui/lists'
+import { WriteScene } from './WriteScene'
+
+const BLANK: SceneDraft = {
+  name: '',
+  place: '',
+  mood: 'STREET',
+  readAloud: [''],
+  lookCloser: [],
+  people: [],
+  secrets: [],
+  moments: [],
+  fight: null,
+}
+
+const BACKWARD = ['ArrowLeft', 'ArrowUp']
+const FORWARD = ['ArrowRight', 'ArrowDown']
+
+export function SceneBoard({ session, scenes, onReorder }: { session: Session; scenes: Scene[]; onReorder: (order: Id[]) => void }) {
+  const { world } = useStory()
+  const { isRemoved } = useRemoval()
+  const [dragged, setDragged] = useState<Id | null>(null)
+  const [announcement, setAnnouncement] = useState('')
+  const board = useRef<HTMLUListElement>(null)
+  const ids = scenes.map(({ id }) => id)
+  const people = world.people.filter(({ id }) => !isRemoved(id))
+
+  const move = (id: Id, to: number) => {
+    const from = ids.indexOf(id)
+    if (from === to || to < 0 || to >= ids.length) return
+    onReorder(moveItem(ids, from, to))
+    setAnnouncement(`${scenes[from]?.name || 'Scene'} is now number ${to + 1} of ${ids.length}`)
+  }
+
+  const dragOver = (event: PointerEvent) => {
+    if (!dragged) return
+    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-scene]')
+    if (target?.dataset.scene && board.current?.contains(target)) move(dragged, ids.indexOf(target.dataset.scene))
+  }
+
+  return (
+    <section>
+      <h2 className="sr-only">Scenes</h2>
+      <p role="status" className="sr-only">
+        {announcement}
+      </p>
+      <ul ref={board} className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+        {scenes.map((scene, index) => (
+          <li key={scene.id} data-scene={scene.id} className={classes('grid transition-opacity', dragged === scene.id && 'opacity-45')}>
+            <SceneCard
+              sessionId={session.id}
+              scene={scene}
+              people={people.filter(({ id }) => scene.people.includes(id))}
+              handle={
+                <MoveHandle
+                  name={scene.name || 'this scene'}
+                  onStep={(step) => move(scene.id, index + step)}
+                  onGrab={() => setDragged(scene.id)}
+                  onDrag={dragOver}
+                  onDrop={() => setDragged(null)}
+                />
+              }
+            />
+          </li>
+        ))}
+        <li className="grid">
+          <AddScene sessionId={session.id} first={scenes.length === 0} />
+        </li>
+      </ul>
+    </section>
+  )
+}
+
+function SceneCard({ sessionId, scene, people, handle }: { sessionId: Id; scene: Scene; people: Person[]; handle: React.ReactNode }) {
+  const details = scene.lookCloser.map(({ what }) => what).filter(Boolean).join(', ')
+  return (
+    <PictureCard
+      to={`/sessions/${sessionId}/scenes/${scene.id}`}
+      art={<SceneArt mood={scene.mood} pictureId={scene.pictureId} seed={scene.id} />}
+      title={scene.name || 'Untitled scene'}
+      className="min-h-[272px]"
+      actions={handle}
+    >
+      {scene.place && <p className="mt-1">{scene.place}</p>}
+      {details && <p className="line-clamp-1 text-mute">{details}</p>}
+      <div className="mt-2.5 flex flex-wrap items-center gap-1">
+        {people.map((person) => (
+          <span key={person.id} title={person.name}>
+            <Portrait person={person} className="h-11 w-[38px]" />
+            <span className="sr-only">{person.name}</span>
+          </span>
+        ))}
+        {scene.fight && <span className="ml-1.5 font-bold text-warn">Fight ready</span>}
+      </div>
+    </PictureCard>
+  )
+}
+
+function MoveHandle({
+  name,
+  onStep,
+  onGrab,
+  onDrag,
+  onDrop,
+}: {
+  name: string
+  onStep: (step: number) => void
+  onGrab: () => void
+  onDrag: (event: PointerEvent) => void
+  onDrop: () => void
+}) {
+  const step = (event: KeyboardEvent) => {
+    const direction = BACKWARD.includes(event.key) ? -1 : FORWARD.includes(event.key) ? 1 : 0
+    if (!direction) return
+    event.preventDefault()
+    onStep(direction)
+  }
+  return (
+    <button
+      type="button"
+      aria-label={`Move ${name}. Use the arrow keys, or drag`}
+      title="Drag to change the order"
+      onKeyDown={step}
+      onPointerDown={(event) => {
+        event.currentTarget.setPointerCapture(event.pointerId)
+        onGrab()
+      }}
+      onPointerMove={onDrag}
+      onPointerUp={onDrop}
+      onPointerCancel={onDrop}
+      className="inline-grid size-11 cursor-grab touch-none place-items-center rounded-control bg-sheet text-ink select-none active:cursor-grabbing"
+    >
+      <Icon name="grip" />
+    </button>
+  )
+}
+
+function AddScene({ sessionId, first }: { sessionId: Id; first: boolean }) {
+  const addScene = useAddScene(sessionId)
+  const navigate = useNavigate()
+  const [writing, setWriting] = useState(false)
+
+  const add = (scene: SceneDraft) =>
+    addScene.mutate(scene, { onSuccess: ({ id }) => navigate(`/sessions/${sessionId}/scenes/${id}`) })
+
+  return (
+    <div className="flex min-h-[220px] flex-col justify-end gap-3 rounded-panel bg-panel p-5">
+      <h3 className="font-display text-title">{first ? 'Where does it start?' : 'One more place'}</h3>
+      <p className="text-mute">A scene is a place or a situation. Your players can walk into it at any time.</p>
+      <div className="flex flex-wrap gap-2.5">
+        <Button look="go" icon="pen" onClick={() => setWriting(true)}>
+          Write me a scene
+        </Button>
+        <Button icon="add" onClick={() => add(BLANK)} disabled={addScene.isPending}>
+          Empty scene
+        </Button>
+      </div>
+      {addScene.isError && !writing && <ErrorNote error={addScene.error} className="p-0!" />}
+      <Drawer open={writing} onClose={() => setWriting(false)} title="Write me a scene">
+        <WriteScene sessionId={sessionId} onKeep={add} keeping={addScene.isPending} error={addScene.error} />
+      </Drawer>
+    </div>
+  )
+}
