@@ -1,0 +1,100 @@
+package ch.gdevxy.gemumasuta.assistant.domain.answer;
+
+import ch.gdevxy.gemumasuta.script.SessionView.Ground;
+import ch.gdevxy.gemumasuta.script.SessionView.Mood;
+import ch.gdevxy.gemumasuta.script.SessionView.PieceKind;
+import java.util.List;
+
+/**
+ * The shapes the writer fills in. People and secrets are handles, never ids.
+ * What may be missing is a list, because every field is required of the writer.
+ */
+public final class Answers {
+
+	private Answers() {
+	}
+
+	public record Questions(List<Question> questions) {
+	}
+
+	public record Question(String question, List<String> suggestions) {
+	}
+
+	public record Sketch(String title, String premise, String tone, List<SketchedSecret> secrets, List<SketchedPerson> people, Plan session) {
+	}
+
+	public record SketchedSecret(String handle, String text) {
+	}
+
+	public record SketchedPerson(String handle, String name, String role, boolean group, String wants, String fears, String look,
+			String voice, String never, List<String> knows) {
+	}
+
+	public record Plan(String title, String recap, String opening, List<Hour> timeline, List<PlannedScene> scenes) {
+	}
+
+	public record Hour(String at, String what) {
+	}
+
+	public record PlannedScene(String name, String place, Mood mood, String idea, List<String> people, List<String> secrets, String fight) {
+	}
+
+	public record Person(String name, String role, boolean group, String wants, String fears, String look, String voice, String hello,
+			List<Line> ask, List<Line> push, String never, List<SheetValue> sheet, List<Attack> attacks, String gear) {
+	}
+
+	public record Line(String topic, String say, String how) {
+	}
+
+	public record SheetValue(String key, String value) {
+	}
+
+	public record Attack(String name, String effect) {
+	}
+
+	public record Scene(String name, String place, Mood mood, List<String> readAloud, List<Detail> lookCloser, List<String> people,
+			List<String> secrets, List<String> moments, List<Fight> fight) {
+	}
+
+	public record Detail(String what, String text) {
+	}
+
+	public record Fight(String name, String begin, String plan, String twist, List<Ending> endings, BattleMap map, List<Foe> foes, List<Spot> playerSpots) {
+	}
+
+	public record Ending(String when, String text) {
+	}
+
+	public record BattleMap(int width, int height, Ground ground, List<Piece> pieces) {
+	}
+
+	public record Piece(PieceKind kind, int x, int y, int w, int h) {
+	}
+
+	public record Foe(String person, String name, int x, int y) {
+	}
+
+	public record Spot(int x, int y) {
+	}
+
+	public record Cue(String read, List<Spoken> lines, String note) {
+	}
+
+	public record Spoken(String who, String say, String how) {
+	}
+
+	public record Gaps(List<Gap> gaps, List<Chance> chances) {
+	}
+
+	public record Gap(String question, String why, String suggestion) {
+	}
+
+	public record Chance(String secret, String suggestion) {
+	}
+
+	public record Aftermath(List<Move> moves) {
+	}
+
+	public record Move(String person, String text) {
+	}
+}

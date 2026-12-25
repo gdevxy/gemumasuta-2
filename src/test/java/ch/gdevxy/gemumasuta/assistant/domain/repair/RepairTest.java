@@ -1,0 +1,112 @@
+package ch.gdevxy.gemumasuta.assistant.domain.repair;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import ch.gdevxy.gemumasuta.assistant.BerthNine;
+import ch.gdevxy.gemumasuta.assistant.Games;
+import ch.gdevxy.gemumasuta.assistant.Written;
+import ch.gdevxy.gemumasuta.assistant.domain.Drafts.PersonDraft;
+import ch.gdevxy.gemumasuta.assistant.domain.SecretChances;
+import ch.gdevxy.gemumasuta.assistant.domain.SessionPlan.ScenePlan;
+import ch.gdevxy.gemumasuta.assistant.domain.WriterUnavailableException;
+import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers;
+import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.script.Scripts.NewScene;
+import ch.gdevxy.gemumasuta.script.SessionView.FightView;
+import ch.gdevxy.gemumasuta.script.SessionView.Mood;
+import ch.gdevxy.gemumasuta.script.SessionView.Spot;
+import ch.gdevxy.gemumasuta.world.WorldView.Line;
+import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
+import java.util.List;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+
+class RepairTest {
+
+	private final Repair repair = new Repair(new Games(), Games.SHADOWRUN, BerthNine.WORLD);
+
+	@Test
+	void a_sheet_keeps_only_what_the_game_accepts() {
+		PersonDraft person = repair.person(Written.PERSON);
+
+		assertThat(person.sheet()).containsOnly(java.util.Map.entry("metatype", "Human"), java.util.Map.entry("body", "3"));
+		assertThat(person.ask()).containsExactly(new Line("The rain", "It's only water, mostly.", ""));
+	}
+
+	@Test
+	void a_scene_knows_only_people_and_secrets_that_exist() {
+		NewScene scene = repair.scene(Written.SCENE);
+
+		assertThat(scene.people()).containsExactly(BerthNine.INES);
+		assertThat(scene.secrets()).containsExactly(BerthNine.CARGO);
+		assertThat(scene.readAloud()).containsExactly("A desk.");
+		assertThat(scene.fight()).isNull();
+	}
+
+	@Test
+	void a_scene_without_words_is_rejected() {
+		Answers.Scene silent = new Answers.Scene("Office", "", Mood.INTERIOR, List.of(" "), List.of(), List.of(), List.of(), List.of(), List.of());
+
+		assertThatThrownBy(() -> repair.scene(silent)).isInstanceOf(WriterUnavailableException.class);
+	}
+
+	@Test
+	void opponents_are_people_who_exist_and_everybody_has_a_square_of_their_own() {
+		NewScene scene = repair.scene(Written.scene("Yard", List.of(), List.of(), List.of(Written.fight("p4", "Meridian guard", "p99"))));
+
+		FightView fight = scene.fight();
+		assertThat(fight.foes()).hasSize(2).allMatch(foe -> foe.personId().equals(BerthNine.GUARD) && foe.y() >= 1);
+		assertThat(fight.playerSpots()).hasSize(BerthNine.WORLD.campaign().players().size());
+		assertThat(Stream.concat(fight.foes().stream().map(foe -> new Spot(foe.x(), foe.y())), fight.playerSpots().stream())).doesNotHaveDuplicates();
+		assertThat(scene.people()).containsExactly(BerthNine.GUARD);
+	}
+
+	@Test
+	void a_fight_without_opponents_is_no_fight() {
+		assertThat(repair.scene(Written.scene("Yard", List.of(), List.of(), List.of(Written.fight("p99")))).fight()).isNull();
+	}
+
+	@Test
+	void what_was_planned_for_a_scene_stands() {
+		ScenePlan plan = new ScenePlan("Docks", "Outside", Mood.INDUSTRIAL, "", List.of(BerthNine.VENN), List.of(BerthNine.SOLD), "");
+
+		NewScene scene = repair.scene(Written.scene("Other", List.of("p1"), List.of("s1"), List.of(Written.fight("p4"))), plan);
+
+		assertThat(scene.name()).isEqualTo("Docks");
+		assertThat(scene.people()).containsExactly(BerthNine.VENN);
+		assertThat(scene.secrets()).containsExactly(BerthNine.SOLD);
+		assertThat(scene.fight()).isNull();
+	}
+
+	@Test
+	void easily_missed_secrets_are_gaps_even_when_the_writer_forgets_them() {
+		var atRisk = SecretChances.atRisk(BerthNine.STORY);
+
+		assertThat(repair.gaps(new Answers.Gaps(List.of(new Answers.Gap("Who pays?", "Nobody says.", "Ines.")), List.of()), atRisk))
+				.extracting("question").containsExactly("Who pays?", "How will they find out? Meridian knows the truck will be stolen tonight");
+		assertThat(repair.gaps(new Answers.Gaps(List.of(), List.of(new Answers.Chance("[S3]", "The guard's radio says so."))), atRisk))
+				.extracting("suggestion").containsExactly("The guard's radio says so.");
+	}
+
+	@Test
+	void a_move_of_somebody_unknown_belongs_to_the_world() {
+		assertThat(repair.moves(new Answers.Aftermath(List.of(new Answers.Move("p2", "He resigns."), new Answers.Move("p50", "It snows.")))))
+				.extracting("personId").containsExactly(BerthNine.TOLLIVER, null);
+	}
+
+	@Test
+	void a_sketch_gets_real_ids_and_loses_what_points_nowhere() {
+		Blueprint blueprint = Blueprint.of(GameKey.SHADOWRUN, Written.SKETCH);
+
+		assertThat(blueprint.world().people()).extracting(PersonView::name).containsExactly("Ada", "Bo");
+		var ada = blueprint.world().people().getFirst().id();
+		var bo = blueprint.world().people().getLast().id();
+		var alive = blueprint.world().secrets().getFirst().id();
+		var lied = blueprint.world().secrets().getLast().id();
+		assertThat(blueprint.plan().scenes()).extracting(ScenePlan::people).containsExactly(List.of(ada), List.of(bo), List.of());
+		assertThat(blueprint.knows()).containsEntry(ada, List.of(lied)).containsEntry(bo, List.of(alive));
+		assertThat(blueprint.plan().scenes()).filteredOn(scene -> scene.secrets().contains(lied)).hasSize(2);
+		assertThat(blueprint.plan().scenes()).filteredOn(scene -> scene.secrets().contains(alive)).hasSize(2);
+	}
+}
