@@ -51,7 +51,7 @@ class PersonController {
 			List<Attack> attacks, String gear, Long version) {
 
 		Profile profile() {
-			return new Profile(name, role, group, wants, fears, look, voice, hello, ask, push, never, sheet, attacks, gear);
+			return Profile.written(name, role, group, wants, fears, look, voice, hello, ask, push, never, sheet, attacks, gear);
 		}
 
 		long readVersion() {

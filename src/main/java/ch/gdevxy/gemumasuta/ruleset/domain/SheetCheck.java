@@ -2,6 +2,7 @@ package ch.gdevxy.gemumasuta.ruleset.domain;
 
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.SheetField;
+import ch.gdevxy.gemumasuta.shared.Inputs;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -40,7 +41,7 @@ public class SheetCheck {
 		return switch (field.kind()) {
 			case NUMBER -> number(field, value);
 			case CHOICE -> choice(field, value);
-			case TEXT -> text(field, value);
+			case TEXT -> Inputs.text(field.label(), value, LONGEST_TEXT);
 		};
 	}
 
@@ -55,12 +56,5 @@ public class SheetCheck {
 		return field.options().stream().filter(value::equalsIgnoreCase).findFirst()
 				.orElseThrow(() -> new InvalidInputException(
 						"%s must be one of: %s".formatted(field.label(), String.join(", ", field.options()))));
-	}
-
-	private static String text(SheetField field, String value) {
-		if (value.length() > LONGEST_TEXT) {
-			throw new InvalidInputException("%s can have at most %d characters".formatted(field.label(), LONGEST_TEXT));
-		}
-		return value;
 	}
 }

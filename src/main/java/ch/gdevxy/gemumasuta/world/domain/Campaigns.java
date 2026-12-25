@@ -10,6 +10,8 @@ public interface Campaigns {
 	/** Newest first. */
 	List<CampaignCard> cards(GmId gm);
 
+	int count(GmId gm);
+
 	Optional<Campaign> find(GmId gm, CampaignId id);
 
 	/** Everything that changes a world goes through this, so changes to one campaign happen one after the other. */

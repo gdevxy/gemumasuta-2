@@ -8,9 +8,17 @@ import ch.gdevxy.gemumasuta.world.CampaignId;
 
 public record Campaign(CampaignId id, GmId gm, GameKey game, CampaignDetails details, long version) {
 
-	private static final int MOST_PEOPLE = 300;
-	private static final int MOST_SECRETS = 300;
+	public static final int MOST_PEOPLE = 300;
+	public static final int MOST_SECRETS = 300;
+	private static final int MOST_CAMPAIGNS = 200;
 	private static final int MOST_FACTS = 2000;
+
+	public static void checkRoomForAnother(int owned) {
+		if (owned >= MOST_CAMPAIGNS) {
+			throw new InvalidInputException("You already have %d campaigns, which is the most. Remove one you no longer need first"
+					.formatted(MOST_CAMPAIGNS));
+		}
+	}
 
 	public static Campaign begin(GmId gm, GameKey game, CampaignDetails details) {
 		return new Campaign(CampaignId.random(), gm, game, details, 0);
@@ -27,14 +35,20 @@ public record Campaign(CampaignId id, GmId gm, GameKey game, CampaignDetails det
 	}
 
 	public void checkRoomForPeople(int count) {
-		Limits.room("People in one campaign", count, MOST_PEOPLE);
+		checkRoom("People in one campaign", count, MOST_PEOPLE);
 	}
 
 	public void checkRoomForSecrets(int count) {
-		Limits.room("Secrets in one campaign", count, MOST_SECRETS);
+		checkRoom("Secrets in one campaign", count, MOST_SECRETS);
 	}
 
 	public void checkRoomForFacts(int count) {
-		Limits.room("Facts in one campaign", count, MOST_FACTS);
+		checkRoom("Facts in one campaign", count, MOST_FACTS);
+	}
+
+	private static void checkRoom(String what, int count, int most) {
+		if (count > most) {
+			throw new InvalidInputException("%s: %d is the most".formatted(what, most));
+		}
 	}
 }

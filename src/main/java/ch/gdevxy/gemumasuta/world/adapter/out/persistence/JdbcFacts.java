@@ -34,5 +34,10 @@ class JdbcFacts extends JdbcBelongings<Fact> implements Facts {
 	}
 
 	private record StoredFact(String text, Origin origin) {
+
+		StoredFact {
+			text = Missing.asEmpty(text);
+			origin = origin == null ? Origin.WRITTEN : origin;
+		}
 	}
 }

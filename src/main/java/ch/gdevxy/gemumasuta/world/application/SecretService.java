@@ -22,7 +22,7 @@ public class SecretService {
 	public SecretView add(GmId gm, CampaignId id, String text) {
 		var campaign = finder.toChange(gm, id);
 		campaign.checkRoomForSecrets(secrets.all(campaign).size() + 1);
-		var secret = new Secret(UUID.randomUUID(), text);
+		var secret = Secret.written(UUID.randomUUID(), text);
 		secrets.add(campaign, secret);
 		return Views.of(secret);
 	}
@@ -30,7 +30,7 @@ public class SecretService {
 	public SecretView rewrite(GmId gm, CampaignId id, UUID secret, String text) {
 		var campaign = finder.toChange(gm, id);
 		secrets.find(campaign, secret).orElseThrow(SecretService::notFound);
-		var rewritten = new Secret(secret, text);
+		var rewritten = Secret.written(secret, text);
 		secrets.update(campaign, rewritten);
 		return Views.of(rewritten);
 	}
