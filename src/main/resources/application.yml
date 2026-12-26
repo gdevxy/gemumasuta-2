@@ -4,9 +4,9 @@ spring:
   ai:
     google.genai:
       api-key: ${GEMINI_API_KEY:not-configured}
-      chat.model: ${AI_TEXT_MODEL:gemini-3-flash-preview}
+      chat.model: ${AI_TEXT_MODEL:gemini-helium}
       image:
-        model: ${AI_IMAGE_MODEL:gemini-3.1-flash-image}
+        model: ${AI_IMAGE_MODEL:gemini-nano-banana-3}
         aspect-ratio: "3:4"
   datasource:
     url: ${DATABASE_URL}
