@@ -10,7 +10,7 @@ Version 1 stays online until step 7, and can be brought back until step 9.
 1. **Keep a copy of version 1's database.** Version 2 carries nothing over from it.
 2. **Stop version 1 from deploying.** Its deployment workflow must be gone from its `main` branch, because it would overwrite this version. Remove its Cloudflare secrets on GitHub as well.
 3. **Database**: create a new, empty PostgreSQL on Railway, and turn on its scheduled backups. Version 1's database cannot be reused, because its migration history is a different one.
-4. **Pictures**: on Cloudflare, create the R2 bucket `gemumasuta-pictures` in the EU jurisdiction, without a custom domain and with `r2.dev` access off. Version 1's bucket cannot be reused, because everybody can read it. Give the keys below permission to read and write objects in the new one.
+4. **Pictures**: on Cloudflare, create the R2 bucket `gemumasuta-pictures` with the location Western Europe and without a jurisdiction, because a jurisdiction changes its address. Leave it without a custom domain and with `r2.dev` access off. Version 1's bucket cannot be reused, because everybody can read it. Give the keys below permission to read and write objects in the new one.
 5. **Backend**: create a new service from this repository, on `main`. `railway.json` and the `Dockerfile` describe the rest.
    - Set the variables below.
    - Generate a domain for it, a new one. Leave version 1's domain alone, because the public site still uses it.

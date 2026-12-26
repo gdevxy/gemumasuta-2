@@ -7,7 +7,7 @@ The backend runs in a container without a lasting disk, so files in it vanish wi
 Version 1 kept its pictures in a Cloudflare R2 bucket that everybody could read.
 
 ## Decision
-- In production, pictures live in the R2 bucket `gemumasuta-pictures`, in the EU jurisdiction. It has no public address, and only the backend holds its keys.
+- In production, pictures live in the R2 bucket `gemumasuta-pictures`, located in Western Europe. It has no public address, and only the backend holds its keys.
 - The browser never talks to R2. The backend passes every picture on, at the same addresses as before.
 - Whoever has the random link to a picture can open it, because the players' screen has no sign-in.
 - Without both keys the application does not start.
@@ -15,5 +15,5 @@ Version 1 kept its pictures in a Cloudflare R2 bucket that everybody could read.
 
 ## Consequences
 - Deployments no longer need a volume, and pictures no longer limit the backend to one instance.
-- When R2 cannot be reached, pictures fail with an error after 20 seconds at most. Everything else keeps working.
+- When R2 cannot be reached, each attempt to reach it ends after 20 seconds with an error. A failed upload takes up to twice as long, because it also cleans up. Everything else keeps working.
 - The database's backups do not contain pictures. A lost bucket means lost pictures.

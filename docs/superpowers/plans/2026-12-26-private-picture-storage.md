@@ -15,7 +15,7 @@
 - Work on the branch `private-picture-storage`, never directly on `main`: a push to `main` deploys.
 - Commit messages carry no co-author line.
 - Never use the em dash. Java uses tabs, records for values, constructor injection, package-private by default. Tests are snake_case, without sleeping.
-- Production uses the bucket `gemumasuta-pictures` at `https://8377711659499fd311a7f677fa37955d.eu.r2.cloudflarestorage.com`, region `auto`, with `R2_ACCESS_KEY` and `R2_SECRET_KEY`.
+- Production uses the bucket `gemumasuta-pictures` at `https://8377711659499fd311a7f677fa37955d.r2.cloudflarestorage.com`, region `auto`, with `R2_ACCESS_KEY` and `R2_SECRET_KEY`.
 - Keys never enter the repository, a log or an error message.
 - A missing picture is "not found". A refused or unreachable store is an error.
 - `src/main` below means `src/main/java/ch/gdevxy/gemumasuta`, and `src/test` means `src/test/java/ch/gdevxy/gemumasuta`.
@@ -170,7 +170,7 @@ void production_refuses_to_start_without_a_key(String missing)               // 
 
 ```yaml
   illustration.storage.bucket:
-    endpoint: https://8377711659499fd311a7f677fa37955d.eu.r2.cloudflarestorage.com
+    endpoint: https://8377711659499fd311a7f677fa37955d.r2.cloudflarestorage.com
     name: gemumasuta-pictures
     access-key: ${R2_ACCESS_KEY:}
     secret-key: ${R2_SECRET_KEY:}
@@ -197,7 +197,7 @@ void production_refuses_to_start_without_a_key(String missing)               // 
 - [ ] **Step 2: Point to it.** Add it to the README list. In 008, "decided in" points to 011. In 010, mark the volume decision as replaced by 011, and correct the consequences: only live table updates and the limit on simultaneous requests still require a single instance.
 - [ ] **Step 3: Update `going-live.md`.**
   Remove the volume from step 4.
-  Before it, add a step to create the bucket `gemumasuta-pictures` in the EU jurisdiction, without a public domain and with `r2.dev` access off, and to give the keys read and write access to its objects.
+  Before it, add a step to create the bucket `gemumasuta-pictures` in Western Europe, without a jurisdiction, without a public domain and with `r2.dev` access off, and to give the keys read and write access to its objects.
   Correct every reference to a step number.
   Add `R2_ACCESS_KEY`, `R2_SECRET_KEY` to the table of variables: "The keys to the private bucket for pictures. The application refuses to start without them".
 - [ ] **Step 4: Update `overview.md`**: outgoing adapters are "database, AI provider, file storage".
@@ -210,7 +210,7 @@ void production_refuses_to_start_without_a_key(String missing)               // 
 
 These steps need the owner, because a merge deploys.
 
-- [ ] The bucket `gemumasuta-pictures` exists in the EU jurisdiction, without public access.
+- [ ] The bucket `gemumasuta-pictures` exists in Western Europe, without a jurisdiction, without public access.
 - [ ] The keys behind `R2_ACCESS_KEY` and `R2_SECRET_KEY` may read and write its objects, and both are set on the version 2 service on Railway.
 - [ ] After the deployment: upload a picture, see it, deploy again, and see it still.
 - [ ] Only then remove `PICTURES_DIRECTORY` and any volume from Railway. Pictures stored there before are not moved.

@@ -10,7 +10,7 @@ gemumasuta:
     public-address: ${PUBLIC_ADDRESS:https://www.gemumasuta.com}
     invited: ${INVITED_EMAILS}
   illustration.storage.bucket:
-    endpoint: https://8377711659499fd311a7f677fa37955d.eu.r2.cloudflarestorage.com
+    endpoint: https://8377711659499fd311a7f677fa37955d.r2.cloudflarestorage.com
     name: gemumasuta-pictures
     access-key: ${R2_ACCESS_KEY:}
     secret-key: ${R2_SECRET_KEY:}

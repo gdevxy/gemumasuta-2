@@ -57,7 +57,7 @@ class PictureStorageSettingsTest {
 			assertThat(settings.bucket().name()).isEqualTo("gemumasuta-pictures");
 			assertThat(settings.bucket().region()).isEqualTo("auto");
 			assertThat(settings.bucket().endpoint())
-					.isEqualTo(URI.create("https://8377711659499fd311a7f677fa37955d.eu.r2.cloudflarestorage.com"));
+					.isEqualTo(URI.create("https://8377711659499fd311a7f677fa37955d.r2.cloudflarestorage.com"));
 		});
 	}
 

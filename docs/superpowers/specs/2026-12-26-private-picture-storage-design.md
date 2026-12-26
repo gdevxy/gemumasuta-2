@@ -9,7 +9,7 @@ They move to Cloudflare R2, where only the backend can reach them.
 
 ## Goals
 
-- In production, pictures live in the private R2 bucket `gemumasuta-pictures`, in the EU jurisdiction.
+- In production, pictures live in the private R2 bucket `gemumasuta-pictures`, located in Western Europe.
 - The backend signs in with `R2_ACCESS_KEY` and `R2_SECRET_KEY`, which already exist in production.
 - The application refuses to start when the storage settings are incomplete, and says which one is missing.
 - Local development and most tests keep using a folder.
@@ -39,7 +39,7 @@ They move to Cloudflare R2, where only the backend can reach them.
 
 ## Outside the code
 
-- Create `gemumasuta-pictures` on Cloudflare in the EU jurisdiction, without a public domain and with `r2.dev` access off.
+- Create `gemumasuta-pictures` on Cloudflare in Western Europe, without a jurisdiction, without a public domain and with `r2.dev` access off.
 - Make sure the existing keys may read and write objects in it.
 
 ## Documentation
