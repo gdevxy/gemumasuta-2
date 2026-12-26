@@ -52,10 +52,20 @@ public class Gallery {
 		try {
 			files.write(picture.id(), painting.content());
 		} catch (RuntimeException e) {
-			remove(picture);
+			abandon(picture, e);
 			throw e;
 		}
 		return picture;
+	}
+
+	/** When the files cannot be reached at all, the regular clean-up tries again later. */
+	private void abandon(Picture picture, RuntimeException reason) {
+		try {
+			remove(picture);
+		} catch (RuntimeException e) {
+			reason.addSuppressed(e);
+			pictures.markReplaced(picture.id());
+		}
 	}
 
 	long placesOf(CampaignId campaign) {
