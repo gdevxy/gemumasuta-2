@@ -1,7 +1,10 @@
-import type { CombatProfile, Combatant, Id } from '@/api/contract'
+import { useState } from 'react'
+import type { Battlefield, CombatProfile, Combatant, Id } from '@/api/contract'
 import { Facts, factsOfAttacks, initiativeText } from '@/features/play/Sheet'
-import { Button, classes } from '@/ui'
-import { isPlayer, levelAfterPress } from './battle'
+import { Button, classes, Dialog } from '@/ui'
+import { isPlayer, isPool, levelAfterPress } from './battle'
+import { Conditions } from './Conditions'
+import { Points } from './Points'
 import { Standing } from './Standing'
 import type { BattleActions } from './useBattleActions'
 
@@ -34,9 +37,10 @@ const Track = ({ track, level, onSet }: { track: CombatProfile['tracks'][number]
   )
 }
 
-interface Props { combatant: Combatant; actions: BattleActions; onTalk: (personId: Id) => void }
+interface Props { combatant: Combatant; battlefield: Battlefield; actions: BattleActions; onTalk: (personId: Id) => void }
 
-export const Selected = ({ combatant, actions, onTalk }: Props) => {
+export const Selected = ({ combatant, battlefield, actions, onTalk }: Props) => {
+  const [leaving, setLeaving] = useState(false)
   const { id, name, personId, profile, damage, attacks, hidden, out } = combatant
   const facts = [
     ...factsOfAttacks(attacks),
@@ -47,17 +51,26 @@ export const Selected = ({ combatant, actions, onTalk }: Props) => {
     <section aria-label={name} className="rounded-panel bg-panel px-4.5 py-4">
       <h3 className="font-display text-heading">{name}</h3>
       {isPlayer(combatant) && <p className="mt-1 text-mute">The player keeps their own sheet.</p>}
-      {profile?.tracks.map((track) => (
+      {profile?.tracks.map((track) => isPool(track) ? <Points key={track.key} track={track} combatant={combatant} actions={actions} /> : (
         <Track key={track.key} track={track} level={damage[track.key] ?? 0} onSet={(level) => void actions.setDamage(id, track.key, level)} />
       ))}
+      <Conditions combatant={combatant} known={battlefield.conditions} actions={actions} />
       <div className="mt-4 flex flex-wrap gap-2">
         {personId && <Button onClick={() => onTalk(personId)}>What they say</Button>}
         {personId && <Button onClick={() => void actions.setHidden(id, !hidden)}>{hidden ? 'Reveal' : 'Hide'}</Button>}
         <Button onClick={() => void actions.setOut(id, !out)}>{out ? 'Back in' : 'Out of the fight'}</Button>
+        {personId && <Button onClick={() => setLeaving(true)}>Take off the map</Button>}
       </div>
       {hidden && <p className="mt-2 text-[15px] text-mute">Only you can see them. The table screen shows nothing.</p>}
-      <Standing combatant={combatant} battle={actions.battle} />
+      <Standing combatant={combatant} battle={actions.battle} measure={battlefield.measure} />
       <Facts facts={facts} />
+      <Dialog open={leaving} onClose={() => setLeaving(false)} title={`Take ${name} off the map?`}
+        actions={<>
+          <Button look="go" onClick={() => void actions.leave(id)}>Take them off</Button>
+          <Button onClick={() => setLeaving(false)}>Leave them</Button>
+        </>}>
+        <p>They are gone from this fight, with everything you noted about them here. They stay in your story.</p>
+      </Dialog>
     </section>
   )
 }

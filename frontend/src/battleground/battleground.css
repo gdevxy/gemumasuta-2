@@ -10,6 +10,7 @@
   --map-tuft: rgb(146 196 150 / 0.34);
   --map-grain: 0.2;
   --map-shadow: 0.45;
+  --map-bevel: 1;
   --map-wall-lit: #5d736c;
   --map-wall-shaded: var(--map-wall-edge);
   --map-headlight: #ffe9c4;
@@ -54,6 +55,7 @@
   --map-tuft: rgb(10 117 68 / 0.4);
   --map-grain: 0;
   --map-shadow: 0;
+  --map-bevel: 0;
   --map-wall-lit: var(--map-wall);
   --map-wall-shaded: var(--map-wall);
   --map-headlight: #fffefa;
@@ -100,12 +102,34 @@
 .map-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .map-terrain { will-change: transform; }
 
+.map-painting { overflow: hidden; background: #0c0e10; }
+.map-painting canvas { position: absolute; inset: 0; width: 100%; height: 100%; animation: fade 0.4s both; }
+.map-firelight { mix-blend-mode: plus-lighter; opacity: 0.22; animation: map-firelight 2.3s ease-in-out infinite; }
+.map-strip { position: absolute; aspect-ratio: 1; overflow: hidden; pointer-events: none; }
+.map-strip img { position: absolute; inset: 0 auto 0 0; max-width: none; height: 100%; will-change: transform; }
+.map-fire img { animation: map-strip var(--pace) steps(24) var(--beat) infinite; }
+.map-explosion img { animation: map-strip 1.25s steps(24) both; }
+.map-explosion { animation: map-gone 0s 1.25s both; }
+.map-ripples { mix-blend-mode: screen; opacity: 0.13; }
+.map-ripples rect { animation: map-drift 26s linear infinite; }
+.map-ripples [data-pace='quick'] { animation-duration: 17s; animation-direction: reverse; opacity: 0.7; }
+.map-squares-dark { stroke: #000; stroke-opacity: 0.26; stroke-width: 1.6; }
+.map-squares-light { stroke: #fff; stroke-opacity: 0.1; stroke-width: 1; transform: translate(1px, 1px); }
+.m-hay { fill: #c9a24e; }
+[data-pool='LAVA'] { --map-water: #d8431a; --map-wave: #ffd257; --map-shore: #5a1c0c; }
+[data-pool='CHASM'] { --map-water: #050708; --map-wave: transparent; --map-shore: #000; }
+
 .map-ground { fill: var(--map-concrete); }
 .map-ground[data-ground='ASPHALT'] { fill: var(--map-asphalt); }
 .map-ground[data-ground='TILE'] { fill: var(--map-tile); }
 .map-ground[data-ground='WOOD'] { fill: var(--map-wood); }
 .map-ground[data-ground='GRASS'] { fill: var(--map-grass); }
 .map-ground[data-ground='METAL'] { fill: var(--map-metal); }
+.map-ground[data-ground='FLAGSTONE'] { fill: var(--map-flagstone); }
+.map-ground[data-ground='DIRT'] { fill: var(--map-dirt); }
+.map-ground[data-ground='CAVE'] { fill: var(--map-cave); }
+.map-ground[data-ground='SAND'] { fill: var(--map-sand); }
+.map-ground[data-ground='SNOW'] { fill: var(--map-snow); }
 .map-grain { opacity: var(--map-grain); }
 .map-tint-dark { fill: var(--map-tint-dark); }
 .map-tint-light { fill: var(--map-tint-light); }
@@ -229,6 +253,7 @@
 .map-veiled { stroke: var(--map-veil-line); stroke-width: 3; stroke-dasharray: 9 7; }
 .map-room-names text { font-family: var(--map-label-font); font-weight: 700; fill: var(--map-label); stroke: var(--map-label-halo); stroke-width: 4; paint-order: stroke; opacity: 0.85; }
 .map-preview { display: block; width: 100%; height: 100%; }
+.map-preview img { width: 100%; height: 100%; object-fit: cover; }
 
 .map-effects { pointer-events: none; }
 .map-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: map-flicker 1s ease-in-out infinite alternate; }
@@ -254,12 +279,20 @@
 .map-token[data-out='true'] .map-token-face { opacity: 0.5; filter: grayscale(1); }
 .map-token[data-hidden='true'] .map-token-face { opacity: 0.6; }
 .map-token-body { fill: var(--map-foe-body); }
-.map-token-rim { fill: none; stroke: var(--foe); stroke-width: 4; }
+.map-token { --rim: var(--foe); }
+.map-token[data-side='player'] { --rim: var(--player); }
+.map-token-shadow { fill: #000; opacity: var(--map-shadow); }
+.map-token-edge { fill: none; stroke: rgb(0 0 0 / 0.55); stroke-width: calc(var(--map-bevel) * 8); }
+.map-token-rim { fill: none; }
+.map-rim-plain { stop-color: var(--rim); }
+.map-rim-lit { stop-color: color-mix(in oklab, var(--rim), #fff calc(var(--map-bevel) * 55%)); }
+.map-rim-dark { stop-color: color-mix(in oklab, var(--rim), #000 calc(var(--map-bevel) * 48%)); }
+.map-strength circle { fill: none; stroke: rgb(0 0 0 / 0.6); stroke-width: 4.5; }
+.map-strength circle + circle { stroke: #8fe3a0; stroke-width: 3; }
+.map-strength[data-low='true'] circle + circle { stroke: #ffb13d; }
 .map-token[data-side='player'] .map-token-body { fill: var(--player); }
-.map-token[data-side='player'] .map-token-rim { stroke: var(--player); }
 .map-token[data-hidden='true'] .map-token-rim { stroke-dasharray: 7 6; }
-.map-initials { font: var(--map-label-weight) 25px var(--map-label-font); text-anchor: middle; fill: var(--map-foe-ink); }
-.map-initials[data-long='true'] { font-size: 18px; }
+.map-initials { font-family: var(--map-label-font); font-weight: var(--map-label-weight); text-anchor: middle; fill: var(--map-foe-ink); }
 .map-token[data-side='player'] .map-initials { fill: var(--on-player); }
 .map-turn-ring { fill: none; stroke: var(--map-ring); stroke-width: 5; animation: map-turn 2.4s ease-in-out infinite; }
 .map-selected-ring { fill: none; stroke: var(--map-ring); stroke-width: 2.5; stroke-dasharray: 5 5; }
@@ -286,17 +319,29 @@
   50% { transform: scale(1.04, 1.12) skewX(3deg); }
   100% { transform: scale(0.97, 0.96) skewX(-2deg); }
 }
+@keyframes map-strip { to { transform: translateX(-100%); } }
+@keyframes map-gone { to { visibility: hidden; } }
+@keyframes map-drift { to { transform: translate(150px, 150px); } }
+@keyframes map-firelight {
+  0%, 100% { opacity: 0.16; }
+  17% { opacity: 0.34; }
+  31% { opacity: 0.2; }
+  52% { opacity: 0.4; }
+  68% { opacity: 0.18; }
+  84% { opacity: 0.3; }
+}
 @keyframes map-blast {
   0% { transform: scale(0.1); opacity: 1; }
   35% { opacity: 0.95; }
   100% { transform: scale(1.25); opacity: 0; }
 }
-@keyframes map-turn { 50% { stroke-opacity: 0.45; r: 35px; } }
+@keyframes map-turn { 50% { stroke-opacity: 0.4; stroke-width: 8; } }
 @media (prefers-reduced-motion: reduce) {
   .map-token { transition: none; }
   .map-turn-ring, .map-flame { animation: none; }
   .map-leaf { transition: none; }
-  .map-blast { display: none; }
+  .map-blast, .map-explosion { display: none; }
+  .map-fire img, .map-ripples rect, .map-firelight { animation: none !important; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -5,7 +5,7 @@ import { explain } from '@/api/client'
 import { useResetEvening, useStartBattle } from '@/api/play'
 import { useCurrentSession, useStory } from '@/app/story'
 import { passagesOf, voicesOf } from '@/speech'
-import { Backdrop, Busy, Button, ErrorNote, useToast } from '@/ui'
+import { Backdrop, Busy, Button, ErrorNote, useToast, worldOf } from '@/ui'
 import { Elsewhere } from './Elsewhere'
 import { learnables } from './evening'
 import { Learned } from './Learned'
@@ -73,7 +73,7 @@ export const RunningEvening = ({ evening: known }: { evening: Evening }) => {
 
   return (
     <>
-      <Backdrop mood={scene?.mood ?? session.scenes[0]?.mood ?? 'STREET'} pictureId={scene?.pictureId} seed={scene?.id} />
+      <Backdrop mood={scene?.mood ?? session.scenes[0]?.mood} pictureId={scene?.pictureId} seed={scene?.id} />
       <main className="gutter grid flex-1 items-start gap-x-[clamp(20px,3.2vw,56px)] pt-4 pb-24 md:grid-cols-[minmax(0,1fr)_300px] min-[74rem]:grid-cols-[210px_minmax(0,1fr)_minmax(290px,350px)] min-[74rem]:pt-5">
         <SceneRail evening={evening} scenes={session.scenes} timeline={session.timeline} atOpening={atOpening} hasOpening={hasOpening}
           onOpening={() => setShowingOpening(true)} onScene={enter} onElsewhere={() => places.setOpen(true)} onHour={(hour) => void actions.setHour(hour)} />
@@ -113,7 +113,7 @@ export const RunningEvening = ({ evening: known }: { evening: Evening }) => {
       </main>
       <Elsewhere open={places.open} typed={places.typed} onType={places.setTyped} onClose={() => places.setOpen(false)}
         onWrite={(brief) => void places.write(brief, evening.currentSceneId)}
-        onEmpty={(name) => void places.addEmpty(name, scene?.mood ?? 'STREET', evening.currentSceneId)} />
+        onEmpty={(name) => void places.addEmpty(name, scene?.mood ?? worldOf(game.key).front, evening.currentSceneId)} />
       <PersonDrawer person={world.people.find(({ id }) => id === personId)} campaignId={world.campaign.id} game={game} replies={replies} onClose={() => setPersonId(null)} />
     </>
   )

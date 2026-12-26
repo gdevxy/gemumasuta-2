@@ -16,7 +16,7 @@ export function FightEditor({ fight, people, onChange, onPicture }: {
   onChange: (fight: Fight | null) => void
   onPicture: (picture: Id | null) => void
 }) {
-  const { world } = useStory()
+  const { world, game } = useStory()
   const toast = useToast()
 
   if (!fight) {
@@ -24,7 +24,7 @@ export function FightEditor({ fight, people, onChange, onPicture }: {
       <section className="mt-14">
         <h2 className="font-display text-title">If it comes to a fight</h2>
         <p className="mt-1 mb-4 text-mute">Prepare the ground, the people in it and what you will say. Leave it out where nobody would draw a weapon.</p>
-        <Button icon="add" onClick={() => onChange(blankFight(world.campaign.players.length))}>
+        <Button icon="add" onClick={() => onChange(blankFight(world.campaign.players.length, game.battlefield.scenery.grounds[0]))}>
           Prepare a fight
         </Button>
       </section>

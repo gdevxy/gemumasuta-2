@@ -1,12 +1,12 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { BattleMap, Id } from '@/api/contract'
-import { SQUARE, centreOf, drawnBox, drawnSpots, metresBetween, type Spot } from './geometry'
+import type { BattleMap, Id, Measure } from '@/api/contract'
+import { SQUARE, centreOf, distanceBetween, drawnBox, drawnSpots, inUnits, inWords, METRES, type Spot } from './geometry'
 import { labelSizeForDesk, labelSizeForTable, placeLabels } from './labels'
-import { Terrain } from './Terrain'
+import { Scenery } from './Scenery'
 import { Token } from './Token'
+import { useWorld } from '@/ui'
 import { labelOf, type MapToken } from './tokens'
 import { useTokenMove, type HeldToken } from './useTokenMove'
-import { Effects } from './Effects'
 import { conditionOf, changesOf } from './changes'
 import { modelOf } from './models'
 import './battleground.css'
@@ -16,6 +16,8 @@ interface Props {
   /** Read out in place of the picture. */
   label: string
   tokens?: MapToken[]
+  /** How the game counts distances. */
+  measure?: Measure
   turnOf?: Id | null
   selectedId?: Id | null
   /** `desk` keeps squares large enough to touch and scrolls when needed. `build` fits the width. `table` shows everything at once, with large names. */
@@ -35,20 +37,22 @@ interface Props {
 export interface MapPlace { type: 'piece' | 'room'; index: number }
 
 const Ruler = ({ held }: { held: HeldToken }) => {
-  const [from, to] = [centreOf(held.from), held.drawnAt]
-  const metres = metresBetween(held.from, held.to)
+  const [from, to] = [centreOf({ ...held.from, space: held.space }), held.drawnAt]
+  const side = held.space * SQUARE - 4
+  const moved = held.from.x !== held.to.x || held.from.y !== held.to.y
   return <g className="map-ruler" aria-hidden="true">
-    <rect x={held.to.x * SQUARE + 2} y={held.to.y * SQUARE + 2} width={SQUARE - 4} height={SQUARE - 4} className="map-landing" />
-    {metres > 0 && <path d={`M${from.x} ${from.y}L${to.x} ${to.y}`} className="map-measure" />}
+    <rect x={held.to.x * SQUARE + 2} y={held.to.y * SQUARE + 2} width={side} height={side} className="map-landing" />
+    {moved && <path d={`M${from.x} ${from.y}L${to.x} ${to.y}`} className="map-measure" />}
   </g>
 }
 
-const Distance = ({ held, map }: { held: HeldToken; map: BattleMap }) => {
-  const metres = metresBetween(held.from, held.to)
-  if (metres === 0) return null
-  const above = held.drawnAt.y > SQUARE * 1.6
+const Distance = ({ held, map, measure }: { held: HeldToken; map: BattleMap; measure: Measure }) => {
+  const distance = distanceBetween(measure, held.from, held.to)
+  if (distance === 0) return null
+  const reach = (held.space * SQUARE) / 2
+  const above = held.drawnAt.y > SQUARE + reach
   return <text className="map-distance" x={Math.max(40, Math.min(map.width * SQUARE - 40, held.drawnAt.x))}
-    y={held.drawnAt.y + (above ? -42 : 66)}>{metres} m</text>
+    y={held.drawnAt.y + (above ? -reach - 17 : reach + 41)}>{inUnits(measure, distance)}</text>
 }
 
 const NEAR_EDGE = 60
@@ -63,10 +67,10 @@ const bringIntoFrame = (frame: HTMLElement | null, columns: number, spot: Spot) 
   if (!visible) frame.scrollTo?.({ left: left - frame.clientWidth / 2, top: top - frame.clientHeight / 2 })
 }
 
-const spoken = (held: HeldToken | null, tokens: MapToken[]) => {
+const spoken = (held: HeldToken | null, tokens: MapToken[], measure: Measure) => {
   if (!held || held.dragging) return ''
   const name = tokens.find(({ id }) => id === held.id)?.name
-  return `${name}: ${metresBetween(held.from, held.to)} metres. Enter to stay here, Escape to go back.`
+  return `${name}: ${inWords(measure, distanceBetween(measure, held.from, held.to))}. Enter to stay here, Escape to go back.`
 }
 
 const STEPS: Record<string, number | undefined> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }
@@ -101,9 +105,10 @@ const Places = ({ map, selected, onSelect }: { map: BattleMap; selected: MapPlac
 }
 
 export const BattleMapView = ({
-  map, label, tokens = [], turnOf = null, selectedId = null, fit = 'desk', onSelect, onMove, children, picture = null, selectedPlace = null, onSelectPlace,
+  map, label, tokens = [], measure = METRES, turnOf = null, selectedId = null, fit = 'desk', onSelect, onMove, children, picture = null, selectedPlace = null, onSelectPlace,
 }: Props) => {
   const id = useId()
+  const { badlyHurt } = useWorld()
   const svg = useRef<SVGSVGElement>(null)
   const { held, handlersFor } = useTokenMove({ map, svg, onSelect, onMove })
   const spots = useMemo(() => drawnSpots(tokens), [tokens])
@@ -115,15 +120,14 @@ export const BattleMapView = ({
     if (focusX !== undefined && focusY !== undefined) bringIntoFrame(frame.current, map.width, { x: focusX, y: focusY })
   }, [focusX, focusY, map.width])
   const labels = useMemo(() => {
-    const named = tokens.map((token) => ({ id: token.id, x: token.x, y: token.y, text: labelOf(token) }))
+    const named = tokens.map((token) => ({ id: token.id, x: token.x, y: token.y, space: token.space, text: labelOf(token, badlyHurt) }))
     return placeLabels(named, labelSize, map)
-  }, [tokens, labelSize, map])
+  }, [tokens, labelSize, map, badlyHurt])
 
   return <div ref={frame} className="map-frame" data-fit={fit}
     style={{ '--map-columns': map.width, '--map-rows': map.height } as React.CSSProperties}>
     <div className="map-sheet">
-      <Terrain map={map} picture={picture} players={fit === 'table'} />
-      <Effects map={map} />
+      <Scenery map={map} picture={picture} players={fit === 'table'} crowd={tokens} />
       <svg ref={svg} viewBox={`0 0 ${map.width * SQUARE} ${map.height * SQUARE}`} className="map-layer"
         role="group" aria-label={label}>
         {onSelectPlace && <Places map={map} selected={selectedPlace} onSelect={onSelectPlace} />}
@@ -142,9 +146,9 @@ export const BattleMapView = ({
               data-out={token.condition === 'OUT'}>{placed.text}</text>
           })}
         </g>
-        {held && <Distance held={held} map={map} />}
+        {held && <Distance held={held} map={map} measure={measure} />}
       </svg>
     </div>
-    {onMove && <p className="sr-only" role="status">{spoken(held, tokens)}</p>}
+    {onMove && <p className="sr-only" role="status">{spoken(held, tokens, measure)}</p>}
   </div>
 }

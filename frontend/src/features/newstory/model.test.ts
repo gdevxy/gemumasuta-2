@@ -14,10 +14,10 @@ const fight = {
   playerSpots: [],
 }
 const outline: Outline = {
-  ...outlineByHand('A quiet lift'),
+  ...outlineByHand('A quiet lift', 'STREET'),
   people: [mara, nobody],
   secrets: [{ id: 's1', text: 'It never stops' }, { id: 's2', text: ' ' }],
-  session: { title: '', recap: '', opening: '', timeline: [], scenes: [{ ...blankScene(), people: ['mara', 'nobody'], secrets: ['s1', 's2'], fight }] },
+  session: { title: '', recap: '', opening: '', timeline: [], scenes: [{ ...blankScene('STREET'), people: ['mara', 'nobody'], secrets: ['s1', 's2'], fight }] },
 }
 
 test('a person who is removed leaves every scene and fight', () => {

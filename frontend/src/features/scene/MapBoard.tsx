@@ -1,6 +1,6 @@
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useMemo, useRef, useState } from 'react'
 import type { Fight, Id } from '@/api/contract'
-import { conditionOf, Effects, labelSizeForDesk, type MapToken, modelOf, placeLabels, SQUARE, Terrain, Token } from '@/battleground'
+import { centreOf, conditionOf, labelSizeForDesk, type MapToken, modelOf, placeLabels, Scenery, SQUARE, Token } from '@/battleground'
 import { between, type Cell, draw, growBy, insideMap, type Item, moveBy, type Tool } from './map'
 
 type Drag = { from: Cell; to: Cell } & ({ mode: 'draw'; tool: Exclude<Tool, 'MOVE'> } | { mode: 'move' | 'grow'; item: Item })
@@ -20,6 +20,7 @@ export function MapBoard({
   fight: stored,
   players,
   portraitOf,
+  spaceOf,
   picture,
   tool,
   selected,
@@ -31,6 +32,7 @@ export function MapBoard({
   fight: Fight
   players: string[]
   portraitOf: (personId: Id) => Id | null
+  spaceOf: (personId: Id) => number
   picture: string | null
   tool: Tool
   selected: Item | null
@@ -106,19 +108,18 @@ export function MapBoard({
 
   const selectedBlock = selected?.type === 'piece' ? map.pieces[selected.index] : selected?.type === 'room' ? map.rooms[selected.index] : undefined
   const tokens = [
-    ...playerSpots.map((spot, index) => ({ item: { type: 'spot', index } as Item, token: standing(`spot:${index}`, players[index] ?? `Player ${index + 1}`, spot, true, null) })),
-    ...foes.map((foe, index) => ({ item: { type: 'foe', index } as Item, token: standing(`foe:${index}`, foe.name, foe, false, portraitOf(foe.personId)) })),
+    ...playerSpots.map((spot, index) => ({ item: { type: 'spot', index } as Item, token: standing(`spot:${index}`, players[index] ?? `Player ${index + 1}`, spot, true, null, 1) })),
+    ...foes.map((foe, index) => ({ item: { type: 'foe', index } as Item, token: standing(`foe:${index}`, foe.name, foe, false, portraitOf(foe.personId), spaceOf(foe.personId)) })),
   ]
 
   return (
     <div className="map-frame" data-fit="build" style={{ '--map-columns': map.width, '--map-rows': map.height } as React.CSSProperties}>
       <div className="map-sheet">
-        <Terrain map={map} picture={picture} />
-        <Effects map={map} />
+        <Scenery map={map} picture={picture} crowd={tokens.map(({ token }) => token)} />
         <svg
           ref={board}
           role="group"
-          aria-label={`Map, ${map.width} by ${map.height} metres`}
+          aria-label={`Map, ${map.width} by ${map.height} squares`}
           viewBox={`0 0 ${map.width} ${map.height}`}
           onPointerDown={start}
           onPointerMove={go}
@@ -139,9 +140,9 @@ export function MapBoard({
           {tokens.map(({ item, token }) => (
             <g key={token.id} {...itemProps(item, token.name, token)}>
               <g transform={`scale(${1 / SQUARE})`} aria-hidden="true">
-                <Token token={token} at={{ x: (token.x + 0.5) * SQUARE, y: (token.y + 0.5) * SQUARE }} clipId={`build-${token.id}`} hasTurn={false} selected={isSame(selected, item)} dragging={false} interactive={false} />
+                <Token token={token} at={centreOf(token)} clipId={`build-${token.id}`} hasTurn={false} selected={isSame(selected, item)} dragging={false} interactive={false} />
               </g>
-              <rect x={token.x} y={token.y} width="1" height="1" fill="transparent" />
+              <rect x={token.x} y={token.y} width={token.space} height={token.space} fill="transparent" />
             </g>
           ))}
           <Names tokens={tokens.map(({ token }) => token)} map={map} />
@@ -159,12 +160,12 @@ export function MapBoard({
   )
 }
 
-const standing = (id: string, name: string, { x, y }: Cell, player: boolean, portraitId: Id | null): MapToken =>
-  ({ id, name, x, y, player, portraitId, condition: 'UNHURT', hidden: false })
+const standing = (id: string, name: string, { x, y }: Cell, player: boolean, portraitId: Id | null, space: number): MapToken =>
+  ({ id, name, x, y, player, portraitId, condition: 'UNHURT', hidden: false, space })
 
 function Names({ tokens, map }: { tokens: MapToken[]; map: Fight['map'] }) {
   const size = labelSizeForDesk(map)
-  const labels = useMemo(() => [...placeLabels(tokens.map(({ id, name, x, y }) => ({ id, text: name, x, y })), size, map)], [tokens, size, map])
+  const labels = useMemo(() => [...placeLabels(tokens.map(({ id, name, x, y, space }) => ({ id, text: name, x, y, space })), size, map)], [tokens, size, map])
   return (
     <g className="map-labels" fontSize={size} transform={`scale(${1 / SQUARE})`} aria-hidden="true">
       {labels.map(([id, { text, at }]) => <text key={id} x={at.x} y={at.y}>{text}</text>)}

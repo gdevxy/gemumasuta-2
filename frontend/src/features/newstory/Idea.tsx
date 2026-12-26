@@ -1,13 +1,8 @@
 import { type FormEvent, useState } from 'react'
 import type { Drafting } from '@/api/assistant'
 import type { GameKey } from '@/api/contract'
-import { Busy, Button, ErrorNote, TextArea } from '@/ui'
+import { Busy, Button, ErrorNote, TextArea, worldOf } from '@/ui'
 import { useWritingHelp } from '@/writing/WritingHelp'
-
-const EXAMPLES: Record<GameKey, string[]> = {
-  'shadowrun-6e': ['A truck of tuna leaves the docks at four, and there is no tuna', 'A wedding both families want stopped', 'Somebody is stealing one minute from every clock in Tacoma'],
-  'paranoia-perfect': ['A sector has been perfectly happy for 211 days', 'The team must return a balloon', 'Everyone has been promoted, including the furniture'],
-}
 
 export function Idea({
   game,
@@ -47,7 +42,7 @@ export function Idea({
         />
         {!text && (
           <ul className="mt-3 grid gap-1.5" aria-label="Examples">
-            {EXAMPLES[game].map((example) => (
+            {worldOf(game).examples.map((example) => (
               <li key={example}>
                 <button type="button" onClick={() => setText(example)} className="min-h-11 rounded-panel bg-panel px-4 py-2 text-left hover:bg-sheet">
                   {example}

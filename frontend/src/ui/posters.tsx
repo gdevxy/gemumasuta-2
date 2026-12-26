@@ -75,7 +75,10 @@ interface Look {
   prop: ReactNode
 }
 
-const FIELDS: Record<Mood, readonly [Pick<Look, 'field' | 'glow'>, ...Pick<Look, 'field' | 'glow'>[]]> = {
+/** The places a poster can show. Any other is shown as a street. */
+type Drawn = Extract<Mood, 'STREET' | 'INTERIOR' | 'INDUSTRIAL' | 'CLINICAL' | 'OPEN_ROAD' | 'SKYLINE'>
+
+const FIELDS: Record<Drawn, readonly [Pick<Look, 'field' | 'glow'>, ...Pick<Look, 'field' | 'glow'>[]]> = {
   STREET: [{ field: ORANGE, glow: '#ffb066' }, { field: '#8fd0ff', glow: '#b5e0ff' }, { field: '#b9a4ff', glow: '#cdbdff' }],
   INTERIOR: [{ field: '#ff8272', glow: '#ff9a8b' }, { field: '#6fc3ff', glow: '#8fd0ff' }, { field: '#6fdc9c', glow: '#93e8b5' }],
   INDUSTRIAL: [{ field: '#ffc21f', glow: '#ffd566' }, { field: '#ff9a8b', glow: '#ffb4a8' }, { field: '#8fd0ff', glow: '#b5e0ff' }],
@@ -139,7 +142,7 @@ function Bunting() {
 
 const PROPS = [<Balloons key="balloons" />, <Camera key="camera" />, <Loudspeaker key="loudspeaker" />, <Bunting key="bunting" />] as const
 
-const lookOf = (mood: Mood, seed: string): Look => ({
+const lookOf = (mood: Drawn, seed: string): Look => ({
   ...pick(FIELDS[mood], `${seed} field`),
   iris: pick([RED, BLUE, GREEN, ORANGE, VIOLET], `${seed} iris`),
   gaze: pick(GAZES, `${seed} gaze`),
@@ -147,7 +150,7 @@ const lookOf = (mood: Mood, seed: string): Look => ({
   prop: pick(PROPS, `${seed} prop`),
 })
 
-const POSTERS: Record<Mood, (look: Look) => ReactNode> = {
+const POSTERS: Record<Drawn, (look: Look) => ReactNode> = {
   STREET: (look) => (
     <>
       <Field fill={look.field} />
@@ -276,7 +279,10 @@ function Rect({ x, y, w, h, fill }: { x: number; y: number; w: number; h: number
 }
 
 /** Cheerful public information from a computer that means well. */
-export function Poster({ mood, seed, className }: { mood: Mood; seed: string; className?: string }) {
+const isDrawn = (mood: Mood): mood is Drawn => mood in POSTERS
+
+export function Poster({ mood: asked, seed, className }: { mood: Mood; seed: string; className?: string }) {
+  const mood = isDrawn(asked) ? asked : 'STREET'
   return (
     <svg aria-hidden="true" viewBox="0 0 1600 900" preserveAspectRatio="xMaxYMin slice" className={className}>
       {POSTERS[mood](lookOf(mood, seed))}

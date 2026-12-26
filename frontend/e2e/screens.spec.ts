@@ -59,7 +59,7 @@ for (const { name: size, ...viewport } of SIZES) {
           const cutOff = await signs.evaluateAll((all) => all.filter((sign) => {
             const text = document.createRange()
             text.selectNodeContents(sign)
-            return text.getBoundingClientRect().width > sign.getBoundingClientRect().width * 0.92
+            return text.getBoundingClientRect().width > (sign.closest('svg') ?? sign).getBoundingClientRect().width * 0.92
           }).length)
           expect(cutOff, `cut off on ${path}`).toBe(0)
           await picture(page, `three-signs-${path.includes('people') ? 'person' : 'script'}-${story.game}-${size}`)

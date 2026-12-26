@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { type Model, Preview, SHELVES } from '@/battleground'
+import type { Ground, Thing } from '@/api/contract'
+import { type Model, Preview, shelvesFor, useShelfPictures } from '@/battleground'
 import { classes } from '@/ui'
 import type { Tool } from './map'
 
@@ -13,9 +14,11 @@ const PLAIN: { tool: Tool; name: string }[] = [
 const isSame = (tool: Tool, model: Model) => typeof tool !== 'string' && tool.kind === model.kind && tool.thing === model.thing
 
 /** Everything that can be put on a map, shown as it will look there. */
-export function Palette({ tool, onChoose }: { tool: Tool; onChoose: (tool: Tool) => void }) {
-  const [shelf, setShelf] = useState(SHELVES[0]?.name)
-  const models = SHELVES.find(({ name }) => name === shelf)?.models ?? []
+export function Palette({ things, ground, tool, onChoose }: { things: Thing[]; ground: Ground; tool: Tool; onChoose: (tool: Tool) => void }) {
+  const shelves = shelvesFor(things)
+  const [shelf, setShelf] = useState(shelves[0]?.name)
+  const models = shelves.find(({ name }) => name === shelf)?.models ?? []
+  const pictures = useShelfPictures(models, ground)
   return (
     <div className="mb-3 grid gap-2">
       <div role="group" aria-label="What to do" className="flex flex-wrap gap-1.5">
@@ -26,7 +29,7 @@ export function Palette({ tool, onChoose }: { tool: Tool; onChoose: (tool: Tool)
         ))}
       </div>
       <div role="group" aria-label="Kinds of things" className="flex flex-wrap gap-x-4">
-        {SHELVES.map(({ name }) => (
+        {shelves.map(({ name }) => (
           <button key={name} type="button" aria-pressed={shelf === name} onClick={() => setShelf(name)}
             className={classes('min-h-11 border-b-3 px-0.5 font-semibold', shelf === name ? 'border-ink' : 'border-transparent text-mute hover:text-ink')}>
             {name}
@@ -37,7 +40,7 @@ export function Palette({ tool, onChoose }: { tool: Tool; onChoose: (tool: Tool)
         {models.map((model) => (
           <button key={model.name} type="button" aria-pressed={isSame(tool, model)} onClick={() => onChoose(model)}
             className={classes('grid w-24 content-between justify-items-center gap-1 rounded-[min(var(--round-panel),12px)] p-1.5 text-[15px] font-semibold', look(isSame(tool, model)))}>
-            <span className="grid h-14 w-full place-items-center overflow-hidden rounded-[min(var(--round-panel),8px)]"><Preview model={model} /></span>
+            <span className="grid h-14 w-full place-items-center overflow-hidden rounded-[min(var(--round-panel),8px)]"><Preview model={model} picture={pictures.get(model.name)} /></span>
             {model.name}
           </button>
         ))}

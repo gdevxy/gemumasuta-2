@@ -48,7 +48,7 @@ function Frame({ game, world, children }: { game: GameKey; world?: World; childr
           )}
         </header>
         <div className="relative isolate flex flex-1 flex-col">
-          <Backdrop mood="STREET" tone="quiet" />
+          <Backdrop tone="quiet" />
           {children}
         </div>
       </div>

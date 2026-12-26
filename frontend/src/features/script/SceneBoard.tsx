@@ -4,14 +4,13 @@ import type { Id, Person, Scene, SceneDraft, Session } from '@/api/contract'
 import { useAddScene } from '@/api/script'
 import { useStory } from '@/app/story'
 import { useRemoval } from '@/editing'
-import { Button, classes, Drawer, ErrorNote, Icon, PictureCard, Portrait, SceneArt } from '@/ui'
+import { Button, classes, Drawer, ErrorNote, Icon, PictureCard, Portrait, SceneArt, useWorld } from '@/ui'
 import { moveItem } from '@/ui/lists'
 import { WriteScene } from './WriteScene'
 
-const BLANK: SceneDraft = {
+const BLANK: Omit<SceneDraft, 'mood'> = {
   name: '',
   place: '',
-  mood: 'STREET',
   readAloud: [''],
   lookCloser: [],
   notes: [],
@@ -151,6 +150,7 @@ function AddScene({ sessionId, first }: { sessionId: Id; first: boolean }) {
   const add = (scene: SceneDraft) =>
     addScene.mutate(scene, { onSuccess: ({ id }) => navigate(`/sessions/${sessionId}/scenes/${id}`) })
 
+  const { front } = useWorld()
   return (
     <div className="flex min-h-[220px] flex-col justify-end gap-3 rounded-panel bg-panel p-5">
       <h3 className="font-display text-title">{first ? 'Where does it start?' : 'One more place'}</h3>
@@ -159,7 +159,7 @@ function AddScene({ sessionId, first }: { sessionId: Id; first: boolean }) {
         <Button look="go" icon="pen" onClick={() => setWriting(true)}>
           Write me a scene
         </Button>
-        <Button icon="add" onClick={() => add(BLANK)} disabled={addScene.isPending}>
+        <Button icon="add" onClick={() => add({ ...BLANK, mood: front })} disabled={addScene.isPending}>
           Empty scene
         </Button>
       </div>

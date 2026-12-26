@@ -102,6 +102,7 @@ const Plates = ({ map }: { map: Surfaced }) => {
 
 const SURFACES: Record<GroundKind, (props: { map: Surfaced }) => React.ReactNode> = {
   CONCRETE: Slabs, ASPHALT: Road, TILE: Tiles, WOOD: Planks, GRASS: Meadow, METAL: Plates,
+  FLAGSTONE: Tiles, DIRT: Slabs, CAVE: Slabs, SAND: Meadow, SNOW: Meadow,
 }
 
 /** A street is only a street outdoors. */

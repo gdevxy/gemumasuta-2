@@ -1,59 +1,72 @@
 import type { SVGProps } from 'react'
 import { SQUARE, type Spot } from './geometry'
-import { initials } from '@/ui'
+import { initials, useWorld } from '@/ui'
 import { conditionWord, type MapToken } from './tokens'
 
-const RADIUS = 23
-const CORNER = RADIUS * 0.42
-const OCTAGON = [
-  [-CORNER, -RADIUS], [CORNER, -RADIUS], [RADIUS, -CORNER], [RADIUS, CORNER],
-  [CORNER, RADIUS], [-CORNER, RADIUS], [-RADIUS, CORNER], [-RADIUS, -CORNER],
-].map((corner) => corner.join(' ')).join('L')
+const radiusOf = (space: number) => (space * SQUARE) / 2 - 2
 
-const Shape = ({ player, ...rest }: { player: boolean } & SVGProps<SVGPathElement>) =>
-  <path d={player ? `M${-RADIUS} 0a${RADIUS} ${RADIUS} 0 1 0 ${RADIUS * 2} 0a${RADIUS} ${RADIUS} 0 1 0 ${-RADIUS * 2} 0Z` : `M${OCTAGON}Z`} {...rest} />
+const outlineOf = (player: boolean, r: number) => {
+  if (player) return `M${-r} 0a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0Z`
+  const corner = r * 0.42
+  return `M${[[-corner, -r], [corner, -r], [r, -corner], [r, corner], [corner, r], [-corner, r], [-r, corner], [-r, -corner]].map((point) => point.join(' ')).join('L')}Z`
+}
 
-const HiddenMark = () => <g className="map-hidden-mark" transform="translate(17 -17)">
+const HiddenMark = ({ r }: { r: number }) => <g className="map-hidden-mark" transform={`translate(${r * 0.74} ${-r * 0.74})`}>
   <circle r="11" />
   <path d="M-6 0q6 -7 12 0q-6 7 -12 0M-6 6L6 -6" />
 </g>
+
+/** How much of them is left, for the game master alone. */
+const Strength = ({ r, left }: { r: number; left: number }) => {
+  const round = 2 * Math.PI * r
+  return <g transform="rotate(-90)" className="map-strength" data-low={left <= 0.5}>
+    <circle r={r} /><circle r={r} strokeDasharray={`${round * left} ${round}`} />
+  </g>
+}
 
 interface Props extends SVGProps<SVGGElement> {
   token: MapToken; at: Spot; clipId: string
   hasTurn: boolean; selected: boolean; dragging: boolean; interactive: boolean
 }
 
-const describe = ({ name, player, condition, hidden, x, y }: MapToken, hasTurn: boolean) => [
-  name, player ? 'player' : 'opponent', conditionWord(condition),
+const describe = ({ name, player, condition, hidden, marks = [], x, y }: MapToken, hasTurn: boolean, badlyHurt: string) => [
+  name, player ? 'player' : 'opponent', conditionWord(condition, badlyHurt), ...marks.map((mark) => mark.toLowerCase()),
   hidden && 'hidden from the table', hasTurn && 'their turn', `column ${x + 1}, row ${y + 1}`,
 ].filter(Boolean).join(', ')
 
 export const Token = ({ token, at, clipId, hasTurn, selected, dragging, interactive, ...handlers }: Props) => {
-  const { player, portraitId, condition, hidden } = token
+  const { player, portraitId, condition, hidden, space = 1, strength = 1 } = token
+  const { badlyHurt } = useWorld()
   const letters = initials(token.name)
+  const r = radiusOf(space)
+  const outline = outlineOf(player, r)
+  const [reach, cross] = [(space * SQUARE) / 2 + 5, r * 0.65]
+  const name = describe(token, hasTurn, badlyHurt)
   return <g data-token={token.id} data-side={player ? 'player' : 'foe'} data-hidden={hidden} data-out={condition === 'OUT'}
     data-turn={hasTurn} data-dragging={dragging} className="map-token" style={{ transform: `translate(${at.x}px, ${at.y}px)` }}
-    {...(interactive
-      ? { role: 'button', tabIndex: 0, 'aria-label': describe(token, hasTurn), 'aria-pressed': selected }
-      : { role: 'img', 'aria-label': describe(token, hasTurn) })}
+    {...(interactive ? { role: 'button', tabIndex: 0, 'aria-pressed': selected } : { role: 'img' })} aria-label={name}
     {...handlers}>
-    {interactive && <rect x={-SQUARE * 0.6} y={-SQUARE * 0.6} width={SQUARE * 1.2} height={SQUARE * 1.2} fill="transparent" />}
-    <ellipse cx="4" cy="8" rx="26" ry="23" className="map-shadow" />
-    {hasTurn && <circle r="33" className="map-turn-ring" />}
-    {selected && <circle r="29" className="map-selected-ring" />}
-    <circle r="36" className="map-focus-ring" />
+    {interactive && <rect x={-reach} y={-reach} width={reach * 2} height={reach * 2} fill="transparent" />}
+    <ellipse cx="5" cy="8" rx={r + 3} ry={r + 1} className="map-token-shadow" />
+    {hasTurn && <circle r={r + 10} className="map-turn-ring" />}
+    {selected && <circle r={r + 6} className="map-selected-ring" />}
+    <circle r={r + 13} className="map-focus-ring" />
     <g className="map-token-face">
-      <Shape player={player} className="map-token-body" />
+      <defs>
+        <clipPath id={clipId}><path d={outline} /></clipPath>
+        <linearGradient id={`${clipId}-rim`} x1=".2" y1="0" x2=".8" y2="1">
+          <stop offset="0" className="map-rim-lit" /><stop offset=".45" className="map-rim-plain" /><stop offset="1" className="map-rim-dark" />
+        </linearGradient>
+      </defs>
+      <path d={outline} className="map-token-body" />
       {portraitId
-        ? <>
-          <clipPath id={clipId}><Shape player={player} /></clipPath>
-          <image href={`/api/pictures/${portraitId}`} x={-RADIUS} y={-RADIUS} width={RADIUS * 2} height={RADIUS * 2.6}
-            preserveAspectRatio="xMidYMin slice" clipPath={`url(#${clipId})`} />
-        </>
-        : <text y={letters.length > 2 ? 6 : 8.5} data-long={letters.length > 2} className="map-initials">{letters}</text>}
-      <Shape player={player} className="map-token-rim" />
-      {condition === 'OUT' && <path d="M-15 -15L15 15M15 -15L-15 15" className="map-out-cross" />}
+        ? <image href={`/api/pictures/${portraitId}`} x={-r} y={-r} width={r * 2} height={r * 2.6} preserveAspectRatio="xMidYMin slice" clipPath={`url(#${clipId})`} />
+        : <text y={(letters.length > 2 ? 0.26 : 0.37) * r} fontSize={(letters.length > 2 ? 0.78 : 1.08) * r} className="map-initials">{letters}</text>}
+      <path d={outline} className="map-token-edge" />
+      <path d={outline} className="map-token-rim" stroke={`url(#${clipId}-rim)`} strokeWidth={3 + space} />
+      {strength < 1 && condition !== 'OUT' && <Strength r={r - 4} left={strength} />}
+      {condition === 'OUT' && <path d={`M${-cross} ${-cross}L${cross} ${cross}M${cross} ${-cross}L${-cross} ${cross}`} className="map-out-cross" />}
     </g>
-    {hidden && <HiddenMark />}
+    {hidden && <HiddenMark r={r} />}
   </g>
 }

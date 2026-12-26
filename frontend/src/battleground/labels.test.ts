@@ -24,3 +24,11 @@ it('keeps names on the map at its edges', () => {
 it('writes larger on the table when the map is larger', () => {
   expect(labelSizeForTable({ width: 40, height: 30 })).toBeGreaterThan(labelSizeForTable(map))
 })
+
+it('leaves out a number that its token shows already, once there is no room', () => {
+  const crowd = [4, 5, 6].flatMap((x) => [4, 5, 6].map((y) => token(`Reaver ${(x - 4) * 3 + y - 3}`, x, y)))
+  const labels = placeLabels([...crowd, token('Kettrick Vane', 7, 5)], 20, map)
+  expect(labels.has('Kettrick Vane')).toBe(true)
+  expect(labels.has('Reaver 5')).toBe(false)
+  expect(placeLabels([token('Reaver 1', 5, 5)], 20, map).has('Reaver 1')).toBe(true)
+})

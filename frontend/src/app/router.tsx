@@ -31,6 +31,7 @@ export const routes: RouteObject[] = [
     HydrateFallback: Loading,
     children: [
       { path: '/sign-in', Component: SignInPage },
+      { path: '/credits', lazy: async () => ({ Component: (await import('@/features/credits')).CreditsPage }) },
       { path: '/table/:code', lazy: async () => ({ Component: (await import('@/features/table')).TablePage }) },
       {
         Component: SignedIn,

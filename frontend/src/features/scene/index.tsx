@@ -6,6 +6,7 @@ import { useRemoval, useSceneEditor } from '@/editing'
 import { passagesOf, voicesOf } from '@/speech'
 import { Backdrop, Button, ButtonLink, classes, EditableText, EmptyState, EntryList, SceneArt } from '@/ui'
 import { FightEditor } from './FightEditor'
+import { withCurrent } from './map'
 import { People } from './People'
 import { ReadAloud } from './ReadAloud'
 import { Secrets } from './Secrets'
@@ -20,7 +21,7 @@ export function ScenePage() {
   if (!scene || isRemoved(scene.id)) {
     return (
       <main className="gutter py-20">
-        <Backdrop mood="SKYLINE" tone="quiet" />
+        <Backdrop tone="quiet" />
         <EmptyState title="This scene isn't here any more" action={<ButtonLink to={`/sessions/${session.id}`}>Back to the script</ButtonLink>} />
       </main>
     )
@@ -133,31 +134,28 @@ function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene:
   )
 }
 
-const MOODS: { mood: Mood; name: string }[] = [
-  { mood: 'STREET', name: 'Street' },
-  { mood: 'INTERIOR', name: 'Indoors' },
-  { mood: 'INDUSTRIAL', name: 'Industrial' },
-  { mood: 'CLINICAL', name: 'Clinical' },
-  { mood: 'OPEN_ROAD', name: 'Open road' },
-  { mood: 'SKYLINE', name: 'Skyline' },
-]
+const MOODS: Record<Mood, string> = {
+  STREET: 'Street', INTERIOR: 'Indoors', INDUSTRIAL: 'Industrial', CLINICAL: 'Clinical', OPEN_ROAD: 'Open road', SKYLINE: 'Skyline',
+  TAVERN: 'Tavern', VILLAGE: 'Village', FOREST: 'Forest', MOUNTAINS: 'Mountains', DUNGEON: 'Underground', HALL: 'Great hall',
+}
 
 function MoodChoice({ mood, seed, onChange }: { mood: Mood; seed: string; onChange: (mood: Mood) => void }) {
+  const { moods } = useStory().game.battlefield.scenery
   return (
     <fieldset>
       <legend className="mb-3 font-display text-title">What it looks like</legend>
       <div className="grid grid-cols-3 gap-1.5">
-        {MOODS.map((option) => (
+        {withCurrent(moods, mood).map((option) => (
           <label
-            key={option.mood}
+            key={option}
             className={classes(
               'relative flex h-20 cursor-pointer items-end overflow-hidden rounded-[min(var(--round-panel),12px)] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--focus)',
-              option.mood === mood && 'shadow-[0_0_0_3px_var(--accent)]',
+              option === mood && 'shadow-[0_0_0_3px_var(--accent)]',
             )}
           >
-            <input type="radio" name="mood" className="sr-only" checked={option.mood === mood} onChange={() => onChange(option.mood)} />
-            <SceneArt mood={option.mood} seed={seed} />
-            <span className="relative w-full bg-panel px-2 py-0.5 text-[14px] font-semibold">{option.name}</span>
+            <input type="radio" name="mood" className="sr-only" checked={option === mood} onChange={() => onChange(option)} />
+            <SceneArt mood={option} seed={seed} />
+            <span className="relative w-full bg-panel px-2 py-0.5 text-[14px] font-semibold">{MOODS[option]}</span>
           </label>
         ))}
       </div>

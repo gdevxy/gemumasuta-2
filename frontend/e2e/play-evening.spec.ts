@@ -184,9 +184,10 @@ for (const story of STORIES) {
       await expect(page.getByRole('button', { name: /Keep it/ })).toBeVisible()
       await shot(page, name('18-next'))
       await fitsTheScreen(page)
+      const kept = server.sessions.size
       await page.getByRole('button', { name: /Keep it/ }).click()
       await expect(page).not.toHaveURL(/afterwards/)
-      expect(server.sessions.size).toBe(3)
+      expect(server.sessions.size).toBe(kept + 1)
     })
   }
 }

@@ -5,10 +5,10 @@ import { lookOf, Splinters } from './drawings'
 
 const MARGIN = 4
 
-const seedOf = ({ variant, x, y }: Piece) => (variant ?? x * 3 + y * 7) + 1
+export const seedOf = ({ variant, x, y }: Piece) => (variant ?? x * 3 + y * 7) + 1
 
 /** Vehicles look towards the middle of the map, everything else lies along its longer side. */
-const headingOf = (piece: Piece, map: Pick<BattleMap, 'width' | 'height'>) => {
+export const headingOf = (piece: Piece, map: Pick<BattleMap, 'width' | 'height'>) => {
   const across = piece.w >= piece.h
   if (piece.kind !== 'VEHICLE') return across ? 0 : 90
   if (across) return piece.x + piece.w / 2 <= map.width / 2 ? 0 : 180

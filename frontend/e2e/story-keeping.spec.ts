@@ -18,7 +18,7 @@ test('a story is opened from the library, and removed only after asking', async 
   await expect(page.getByText('The Harmon Files is gone')).toBeVisible()
   await expect(page.getByRole('link', { name: 'The Harmon Files' })).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'The Smile Quota' })).toBeVisible()
-  expect([...server.worlds.keys()]).toEqual(['smile-quota'])
+  expect([...server.worlds.keys()]).toEqual(['smile-quota', 'the-night-mill', 'nine-saints'])
 })
 
 test('a story that could not be removed stays, and says why', async ({ page }) => {
@@ -88,7 +88,7 @@ test('foes and players are placed, and the ground changes', async ({ page }) => 
   await expect.poll(() => fight()?.foes).toHaveLength(before.foes.length)
   await page.reload()
   await expect(page.getByLabel('Wood')).toBeChecked()
-  await expect(page.getByRole('group', { name: `Map, ${before.map.width + 1} by ${before.map.height - 1} metres` })).toBeVisible()
+  await expect(page.getByRole('group', { name: `Map, ${before.map.width + 1} by ${before.map.height - 1} squares` })).toBeVisible()
 })
 
 test('a portrait is painted and taken away again', async ({ page }) => {

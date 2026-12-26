@@ -3,7 +3,7 @@ import type { Id, Session, SessionHead } from '@/api/contract'
 import { useEvening, useStartEvening } from '@/api/play'
 import { useCurrentSession, useStory } from '@/app/story'
 import { useRemoval, useSavers, useSessionEditor } from '@/editing'
-import { Backdrop, Button, EditableText, ErrorNote } from '@/ui'
+import { Backdrop, Button, EditableText, ErrorNote, worldOf } from '@/ui'
 import { AboutTheStory } from './AboutTheStory'
 import { Facts } from './Facts'
 import { Gaps } from './Gaps'
@@ -37,7 +37,7 @@ function Script({ session }: { session: Session }) {
 
   return (
     <main className="gutter flex-1 pb-20">
-      <Backdrop mood="SKYLINE" />
+      <Backdrop mood={worldOf(world.campaign.game).covers[0]} />
       <header className="hero">
         <p className="text-lg">Session {NUMBERS[session.number] ?? session.number}</p>
         <h1 className="sr-only">{head.title || 'Untitled session'}</h1>

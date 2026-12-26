@@ -36,7 +36,7 @@ export function PeoplePage() {
 
   return (
     <main className="gutter flex-1 pb-20">
-      <Backdrop mood="STREET" tone="quiet" />
+      <Backdrop tone="quiet" />
       <h1 className="pt-[clamp(20px,4vh,44px)] pb-6 font-display text-hero">Everyone</h1>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
         {people.map((person) => (

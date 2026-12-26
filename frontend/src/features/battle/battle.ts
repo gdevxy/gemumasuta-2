@@ -1,4 +1,4 @@
-import type { Battle, Combatant, Id, PieceState } from '@/api/contract'
+import type { Battle, Blow, Combatant, Id, PieceState } from '@/api/contract'
 
 export const isPlayer = ({ personId }: Combatant) => personId === null
 
@@ -25,6 +25,40 @@ export const unexploring = (index: number, unexplored: boolean) => (battle: Batt
   ({ ...battle, map: { ...battle.map, rooms: at(battle.map.rooms, index, { unexplored }) } })
 
 export const givingTurn = (combatantId: Id | null) => (battle: Battle): Battle => ({ ...battle, turnOf: combatantId })
+
+export const spending = (pool: number) => (battle: Battle): Battle => ({ ...battle, pool })
+
+/** Only pools of points are counted here. What a blow does to levels is for the rules. */
+export const hurting = (track: string, blows: Blow[]) => (battle: Battle): Battle =>
+  blows.reduce((state, { combatantId, amount }) => changing(combatantId, ({ damage, profile }) => {
+    const most = profile?.tracks.find(({ key }) => key === track)?.outAt ?? Infinity
+    return { damage: { ...damage, [track]: Math.max(0, Math.min(most, (damage[track] ?? 0) + amount)) } }
+  })(state), battle)
+
+export const marking = (combatantId: Id, condition: string, on: boolean) =>
+  changing(combatantId, ({ marks }) => ({ marks: on ? [...marks.filter((mark) => mark !== condition), condition] : marks.filter((mark) => mark !== condition) }))
+
+export const leaving = (combatantId: Id) => (battle: Battle): Battle => ({ ...battle, combatants: battle.combatants.filter(({ id }) => id !== combatantId) })
+
+const isSquad = ([first]: Combatant[], another: Combatant) => another.profile?.squad === true && first?.personId === another.personId
+
+/** Everybody who acts in the same turn, in the order of the fight. */
+export const inSquads = (combatants: Combatant[]) => combatants.reduce<Combatant[][]>((squads, combatant) => {
+  const own = squads.find((squad) => isSquad(squad, combatant))
+  return own ? squads.map((squad) => (squad === own ? [...squad, combatant] : squad)) : [...squads, [combatant]]
+}, [])
+
+/** What all of them are called: "Reaver 1" and "Reaver 2" are Reaver. */
+export const nameOfSquad = (squad: Combatant[]) => {
+  const names = new Set(squad.map(({ name }) => name.replace(/\s\d+$/, '')))
+  const [name = ''] = names
+  return names.size === 1 ? name : 'Squad'
+}
+
+/** A track without levels is a number that runs down to nothing. */
+export const isPool = ({ levels }: { levels: string[] }) => levels.length === 0
+
+export const halfOf = (amount: number) => Math.floor(amount / 2)
 
 /** The most likely next one. Only the server knows who already acted in this round. */
 export const nextInOrder = ({ combatants, turnOf }: Battle): Id | null => {

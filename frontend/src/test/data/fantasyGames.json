@@ -1,0 +1,571 @@
+[
+ {
+  "key": "fifth-edition",
+  "name": "Fifth Edition",
+  "setting": "Old roads, older ruins and something with too many teeth. Compatible with fifth edition",
+  "checkedAgainstRulebook": false,
+  "sheet": [
+   {
+    "label": "What they are",
+    "fields": [
+     {
+      "key": "size",
+      "label": "Size",
+      "kind": "CHOICE",
+      "options": [
+       "Tiny",
+       "Small",
+       "Medium",
+       "Large",
+       "Huge",
+       "Gargantuan"
+      ],
+      "least": null,
+      "most": null
+     },
+     {
+      "key": "challenge",
+      "label": "Challenge rating",
+      "kind": "CHOICE",
+      "options": [
+       "0",
+       "1/8",
+       "1/4",
+       "1/2",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8",
+       "9",
+       "10",
+       "11",
+       "12",
+       "13",
+       "14",
+       "15",
+       "16",
+       "17",
+       "18",
+       "19",
+       "20",
+       "21",
+       "22",
+       "23",
+       "24",
+       "25",
+       "26",
+       "27",
+       "28",
+       "29",
+       "30"
+      ],
+      "least": null,
+      "most": null
+     },
+     {
+      "key": "type",
+      "label": "Kind of creature",
+      "kind": "TEXT",
+      "options": [],
+      "least": null,
+      "most": null
+     }
+    ]
+   },
+   {
+    "label": "Abilities",
+    "fields": [
+     {
+      "key": "strength",
+      "label": "Strength",
+      "kind": "NUMBER",
+      "options": [],
+      "least": 1,
+      "most": 30
+     },
+     {
+      "key": "dexterity",
+      "label": "Dexterity",
+      "kind": "NUMBER",
+      "options": [],
+      "least": 1,
+      "most": 30
+     },
+     {
+      "key": "constitution",
+      "label": "Constitution",
+      "kind": "NUMBER",
+      "options": [],
+      "least": 1,
+      "most": 30
+     },
+     {
+      "key": "intelligence",
+      "label": "Intelligence",
+      "kind": "NUMBER",
+      "options": [],
+      "least": 1,
+      "most": 30
+     },
+     {
+      "key": "wisdom",
+      "label": "Wisdom",
+      "kind": "NUMBER",
+      "options": [],
+      "least": 1,
+      "most": 30
+     },
+     {
+      "key": "charisma",
+      "label": "Charisma",
+      "kind": "NUMBER",
+      "options": [],
+      "least": 1,
+      "most": 30
+     }
+    ]
+   },
+   {
+    "label": "Defense",
+    "fields": [
+     {
+      "key": "armorClass",
+      "label": "Armor Class",
+      "kind": "NUMBER",
+      "options": [],
+      "least": 1,
+      "most": 40
+     },
+     {
+      "key": "hitPoints",
+      "label": "Hit points",
+      "kind": "NUMBER",
+      "options": [],
+      "least": 1,
+      "most": 999
+     },
+     {
+      "key": "speed",
+      "label": "Speed in feet",
+      "kind": "NUMBER",
+      "options": [],
+      "least": 0,
+      "most": 200
+     },
+     {
+      "key": "initiative",
+      "label": "Initiative bonus",
+      "kind": "NUMBER",
+      "options": [],
+      "least": -10,
+      "most": 30
+     },
+     {
+      "key": "saves",
+      "label": "Trained saves",
+      "kind": "TEXT",
+      "options": [],
+      "least": null,
+      "most": null
+     },
+     {
+      "key": "resistances",
+      "label": "Resists or ignores",
+      "kind": "TEXT",
+      "options": [],
+      "least": null,
+      "most": null
+     },
+     {
+      "key": "senses",
+      "label": "Senses",
+      "kind": "TEXT",
+      "options": [],
+      "least": null,
+      "most": null
+     }
+    ]
+   }
+  ],
+  "turnOrder": "INITIATIVE",
+  "words": {
+   "player": "adventurer",
+   "players": "adventurers",
+   "gameMaster": "Game Master",
+   "mission": "adventure",
+   "badlyHurt": "bloodied"
+  },
+  "battlefield": {
+   "measure": {
+    "unit": "ft",
+    "perSquare": 5,
+    "straightDiagonals": true
+   },
+   "conditions": [
+    "Blinded",
+    "Charmed",
+    "Concentrating",
+    "Deafened",
+    "Exhaustion",
+    "Frightened",
+    "Grappled",
+    "Incapacitated",
+    "Invisible",
+    "Paralyzed",
+    "Petrified",
+    "Poisoned",
+    "Prone",
+    "Restrained",
+    "Stunned",
+    "Unconscious"
+   ],
+   "scenery": {
+    "moods": [
+     "TAVERN",
+     "VILLAGE",
+     "FOREST",
+     "MOUNTAINS",
+     "DUNGEON",
+     "HALL"
+    ],
+    "grounds": [
+     "FLAGSTONE",
+     "DIRT",
+     "GRASS",
+     "WOOD",
+     "CAVE",
+     "SAND",
+     "SNOW"
+    ],
+    "things": [
+     "WINDOW",
+     "FENCE",
+     "PALISADE",
+     "GATE",
+     "PORTCULLIS",
+     "PILLAR",
+     "CRATE",
+     "BARREL",
+     "SACKS",
+     "CHEST",
+     "SHELF",
+     "TABLE",
+     "BENCH",
+     "COUNTER",
+     "BED",
+     "BOOKCASE",
+     "THRONE",
+     "ALTAR",
+     "STATUE",
+     "COFFIN",
+     "ANVIL",
+     "TREE",
+     "PINE",
+     "BUSH",
+     "STUMP",
+     "LOG",
+     "BOULDER",
+     "STALAGMITE",
+     "RUBBLE",
+     "HAY",
+     "WELL",
+     "TENT",
+     "CART",
+     "BOAT",
+     "LAVA",
+     "CHASM",
+     "FIRE",
+     "TORCH",
+     "BRAZIER",
+     "CANDLES",
+     "CRYSTAL"
+    ]
+   },
+   "pool": null
+  }
+ },
+ {
+  "key": "draw-steel",
+  "name": "Draw Steel",
+  "setting": "Heroes who stand together, monsters who fight dirty, and a world worth the trouble",
+  "checkedAgainstRulebook": false,
+  "sheet": [
+   {
+    "label": "What they are",
+    "fields": [
+     {
+      "key": "size",
+      "label": "Size",
+      "kind": "CHOICE",
+      "options": [
+       "1T",
+       "1S",
+       "1M",
+       "1L",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "least": null,
+      "most": null
+     },
+     {
+      "key": "organization",
+      "label": "Organization",
+      "kind": "CHOICE",
+      "options": [
+       "Minion",
+       "Horde",
+       "Platoon",
+       "Elite",
+       "Leader",
+       "Solo"
+      ],
+      "least": null,
+      "most": null
+     },
+     {
+      "key": "role",
+      "label": "Role",
+      "kind": "CHOICE",
+      "options": [
+       "Ambusher",
+       "Artillery",
+       "Brute",
+       "Controller",
+       "Defender",
+       "Harrier",
+       "Hexer",
+       "Mount",
+       "Support"
+      ],
+      "least": null,
+      "most": null
+     },
+     {
+      "key": "level",
+      "label": "Level",
+      "kind": "NUMBER",
+      "options": [],
+      "least": 1,
+      "most": 20
+     }
+    ]
+   },
+   {
+    "label": "Characteristics",
+    "fields": [
+     {
+      "key": "might",
+      "label": "Might",
+      "kind": "NUMBER",
+      "options": [],
+      "least": -5,
+      "most": 5
+     },
+     {
+      "key": "agility",
+      "label": "Agility",
+      "kind": "NUMBER",
+      "options": [],
+      "least": -5,
+      "most": 5
+     },
+     {
+      "key": "reason",
+      "label": "Reason",
+      "kind": "NUMBER",
+      "options": [],
+      "least": -5,
+      "most": 5
+     },
+     {
+      "key": "intuition",
+      "label": "Intuition",
+      "kind": "NUMBER",
+      "options": [],
+      "least": -5,
+      "most": 5
+     },
+     {
+      "key": "presence",
+      "label": "Presence",
+      "kind": "NUMBER",
+      "options": [],
+      "least": -5,
+      "most": 5
+     }
+    ]
+   },
+   {
+    "label": "In a fight",
+    "fields": [
+     {
+      "key": "stamina",
+      "label": "Stamina",
+      "kind": "NUMBER",
+      "options": [],
+      "least": 1,
+      "most": 999
+     },
+     {
+      "key": "speed",
+      "label": "Speed",
+      "kind": "NUMBER",
+      "options": [],
+      "least": 0,
+      "most": 40
+     },
+     {
+      "key": "stability",
+      "label": "Stability",
+      "kind": "NUMBER",
+      "options": [],
+      "least": 0,
+      "most": 20
+     },
+     {
+      "key": "freeStrike",
+      "label": "Free strike",
+      "kind": "NUMBER",
+      "options": [],
+      "least": 0,
+      "most": 50
+     },
+     {
+      "key": "movement",
+      "label": "Moves by",
+      "kind": "TEXT",
+      "options": [],
+      "least": null,
+      "most": null
+     },
+     {
+      "key": "immunity",
+      "label": "Immunity",
+      "kind": "TEXT",
+      "options": [],
+      "least": null,
+      "most": null
+     },
+     {
+      "key": "weakness",
+      "label": "Weakness",
+      "kind": "TEXT",
+      "options": [],
+      "least": null,
+      "most": null
+     },
+     {
+      "key": "captain",
+      "label": "With captain",
+      "kind": "TEXT",
+      "options": [],
+      "least": null,
+      "most": null
+     }
+    ]
+   }
+  ],
+  "turnOrder": "SIDES",
+  "words": {
+   "player": "hero",
+   "players": "heroes",
+   "gameMaster": "Director",
+   "mission": "adventure",
+   "badlyHurt": "winded"
+  },
+  "battlefield": {
+   "measure": {
+    "unit": "squares",
+    "perSquare": 1,
+    "straightDiagonals": true
+   },
+   "conditions": [
+    "Bleeding",
+    "Dazed",
+    "Frightened",
+    "Grabbed",
+    "Prone",
+    "Restrained",
+    "Slowed",
+    "Surprised",
+    "Taunted",
+    "Weakened"
+   ],
+   "scenery": {
+    "moods": [
+     "TAVERN",
+     "VILLAGE",
+     "FOREST",
+     "MOUNTAINS",
+     "DUNGEON",
+     "HALL"
+    ],
+    "grounds": [
+     "FLAGSTONE",
+     "DIRT",
+     "GRASS",
+     "WOOD",
+     "CAVE",
+     "SAND",
+     "SNOW"
+    ],
+    "things": [
+     "WINDOW",
+     "FENCE",
+     "PALISADE",
+     "GATE",
+     "PORTCULLIS",
+     "PILLAR",
+     "CRATE",
+     "BARREL",
+     "SACKS",
+     "CHEST",
+     "SHELF",
+     "TABLE",
+     "BENCH",
+     "COUNTER",
+     "BED",
+     "BOOKCASE",
+     "THRONE",
+     "ALTAR",
+     "STATUE",
+     "COFFIN",
+     "ANVIL",
+     "TREE",
+     "PINE",
+     "BUSH",
+     "STUMP",
+     "LOG",
+     "BOULDER",
+     "STALAGMITE",
+     "RUBBLE",
+     "HAY",
+     "WELL",
+     "TENT",
+     "CART",
+     "BOAT",
+     "LAVA",
+     "CHASM",
+     "FIRE",
+     "TORCH",
+     "BRAZIER",
+     "CANDLES",
+     "CRYSTAL"
+    ]
+   },
+   "pool": {
+    "name": "Malice",
+    "rule": "Begin with the average Victories of the heroes. Each round adds one for every hero, and the number of the round",
+    "perPlayer": 1,
+    "perRound": 1
+   }
+  }
+ }
+]

@@ -1,5 +1,5 @@
 import type { Game, GameKey } from '@/api/contract'
-import { GameFace, PictureCard, SceneArt } from '@/ui'
+import { GameFace, PictureCard, SceneArt, worldOf } from '@/ui'
 
 export function ChooseGame({ games, onChoose }: { games: Game[]; onChoose: (game: GameKey) => void }) {
   return (
@@ -10,7 +10,7 @@ export function ChooseGame({ games, onChoose }: { games: Game[]; onChoose: (game
           <GameFace key={game.key} game={game.key} className="grid">
             <PictureCard
               onOpen={() => onChoose(game.key)}
-              art={<SceneArt mood={game.key === 'paranoia-perfect' ? 'INTERIOR' : 'STREET'} />}
+              art={<SceneArt mood={worldOf(game.key).front} />}
               title={game.name}
               titleClass="text-[clamp(32px,3.6vw,56px)]"
               className="min-h-[clamp(280px,42vh,640px)]"

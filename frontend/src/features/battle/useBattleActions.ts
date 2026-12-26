@@ -1,7 +1,7 @@
-import type { Battle, Id, PieceState } from '@/api/contract'
+import type { Battle, Blow, Id, PieceState } from '@/api/contract'
 import { useBattleCommands } from '@/api/play'
 import { useAtOnce } from '@/features/play/useAtOnce'
-import { changingThing, damaging, givingTurn, hiding, moving, nextInOrder, puttingOut, scoring, unexploring } from './battle'
+import { changingThing, damaging, givingTurn, hiding, hurting, leaving, marking, moving, nextInOrder, puttingOut, scoring, spending, unexploring } from './battle'
 
 /** The fight as the GM sees it, and what they can do to it. */
 export const useBattleActions = (known: Battle) => {
@@ -16,6 +16,12 @@ export const useBattleActions = (known: Battle) => {
       send(() => commands.setInitiative.mutateAsync({ combatantId, score }), scoring(combatantId, score)),
     setDamage: (combatantId: Id, track: string, level: number) =>
       send(() => commands.setDamage.mutateAsync({ combatantId, track, level }), damaging(combatantId, track, level)),
+    hurt: (track: string, blows: Blow[]) => send(() => commands.hurt.mutateAsync({ track, blows }), hurting(track, blows)),
+    setCondition: (combatantId: Id, condition: string, on: boolean) =>
+      send(() => commands.setCondition.mutateAsync({ combatantId, condition, on }), marking(combatantId, condition, on)),
+    setPool: (left: number) => send(() => commands.setPool.mutateAsync({ left }), spending(left)),
+    join: (personId: Id, name: string) => send(() => commands.join.mutateAsync({ personId, name })),
+    leave: (combatantId: Id) => send(() => commands.leave.mutateAsync({ combatantId }), leaving(combatantId)),
     setOut: (combatantId: Id, out: boolean) => send(() => commands.setOut.mutateAsync({ combatantId, out }), puttingOut(combatantId, out)),
     setHidden: (combatantId: Id, hidden: boolean) =>
       send(() => commands.setHidden.mutateAsync({ combatantId, hidden }), hiding(combatantId, hidden)),

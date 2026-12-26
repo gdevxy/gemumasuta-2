@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react'
 import type { Game, GameKey, Person, SheetField } from '@/api/contract'
 import { useCombatProfile } from '@/api/ruleset'
+import { initiativeText, trackText } from '@/features/play/Sheet'
 import { classes, EditableText, EntryList, ErrorNote, Select } from '@/ui'
 
 export function Sheet({ game, person, onChange }: { game: Game; person: Person; onChange: (patch: Partial<Person>) => void }) {
@@ -91,16 +92,17 @@ function SheetInput({ field, value, onChange }: { field: SheetField; value: stri
       </div>
     )
   }
+  const mayBeNegative = (field.least ?? 0) < 0
   return (
     <div className={CELL}>
       {label}
       <input
         id={id}
-        inputMode="numeric"
+        inputMode={mayBeNegative ? 'text' : 'numeric'}
         maxLength={3}
         placeholder="-"
         value={value}
-        onChange={(event) => onChange(event.target.value.replace(/\D/g, ''))}
+        onChange={(event) => onChange(mayBeNegative ? event.target.value.replace(/(?!^-)\D/g, '') : event.target.value.replace(/\D/g, ''))}
         className="min-h-11 w-full bg-transparent font-display text-[31px] outline-none"
       />
     </div>
@@ -127,14 +129,11 @@ function InAFight({ game, sheet }: { game: GameKey; sheet: Record<string, string
     <div>
       <h3 className="mb-2 font-display text-heading">What that means in a fight</h3>
       <dl className="grid gap-x-8 rounded-panel bg-panel px-5 py-2 sm:grid-cols-2">
-        {initiative && <Number label="Initiative" value={`${initiative.base} + ${initiative.dice}D6`} />}
+        {initiative && <Number label="Initiative" value={initiativeText(initiative)} />}
         {numbers.map(({ label, value }) => (
           <Number key={label} label={label} value={value} />
         ))}
-        {tracks.map(({ key, label, levels }) => {
-          const names = levels.filter(Boolean)
-          return <Number key={key} label={label} value={names.length > 0 ? names.join(', ') : `${levels.length} boxes`} />
-        })}
+        {tracks.map((track) => <Number key={track.key} label={track.label} value={trackText(track)} />)}
       </dl>
     </div>
   )

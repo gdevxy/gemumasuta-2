@@ -22,7 +22,7 @@ export const PlayPage = () => {
   }
   return (
     <>
-      <Backdrop mood={session.scenes[0]?.mood ?? 'STREET'} pictureId={session.scenes[0]?.pictureId} seed={session.scenes[0]?.name} />
+      <Backdrop mood={session.scenes[0]?.mood} pictureId={session.scenes[0]?.pictureId} seed={session.scenes[0]?.name} />
       <main className="gutter grid flex-1 content-end gap-6 pt-[30dvh] pb-[12dvh]">
         <header className="play-title">
           <h1 className="font-display text-hero">{session.title}</h1>

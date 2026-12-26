@@ -35,7 +35,7 @@ export interface ConnectionQuestion { assistant: string; host: string; onThisCom
  * GET    /games                                     -> Game[]
  * POST   /games/{key}/combat-profile  { sheet }     -> CombatProfile
  */
-export type GameKey = 'shadowrun-6e' | 'paranoia-perfect'
+export type GameKey = 'shadowrun-6e' | 'paranoia-perfect' | 'fifth-edition' | 'draw-steel'
 export interface Game {
   key: GameKey
   name: string
@@ -61,6 +61,7 @@ export interface CombatProfile {
   initiative: { base: number; dice: number; sides: number; together: boolean } | null
   numbers: { label: string; value: string }[]
   space: number /* squares they are wide and high */
+  squad: boolean /* everybody of one kind acts in the same turn */
 }
 
 /* World
@@ -118,6 +119,7 @@ export interface Session {
   timeline: Hour[]; scenes: Scene[]; version: number
 }
 export type Mood = 'STREET' | 'INTERIOR' | 'INDUSTRIAL' | 'CLINICAL' | 'OPEN_ROAD' | 'SKYLINE'
+  | 'TAVERN' | 'VILLAGE' | 'FOREST' | 'MOUNTAINS' | 'DUNGEON' | 'HALL'
 export interface Detail { what: string; text: string }
 export interface SceneDraft {
   name: string; place: string; mood: Mood
@@ -130,20 +132,23 @@ export interface Fight {
   endings: { when: string; text: string }[]
   map: BattleMap; foes: { personId: Id; name: string; x: number; y: number }[]; playerSpots: { x: number; y: number }[]
 }
-/** Squares of one metre, at most 40 by 30. */
+/** At most 40 by 30 squares. The game says how long one is. */
 export interface BattleMap {
   width: number; height: number; ground: Ground; pieces: Piece[]; rooms: Room[]
   pictureId: Id | null /* lies under everything, in place of a drawn floor */
 }
-export type Ground = 'CONCRETE' | 'ASPHALT' | 'TILE' | 'WOOD' | 'GRASS' | 'METAL'
+export type Ground = 'CONCRETE' | 'ASPHALT' | 'TILE' | 'WOOD' | 'GRASS' | 'METAL' | 'FLAGSTONE' | 'DIRT' | 'CAVE' | 'SAND' | 'SNOW'
 export type PieceKind = 'WALL' | 'COVER' | 'VEHICLE' | 'DOOR' | 'WATER' | 'LIGHT'
 /** What a piece looks like. Each belongs to one kind, which says how it behaves. */
 export type Thing =
-  | 'WINDOW' | 'FENCE' | 'GATE'
+  | 'WINDOW' | 'FENCE' | 'PALISADE' | 'GATE' | 'PORTCULLIS'
   | 'CRATE' | 'CONTAINER' | 'BARREL' | 'BARRIER' | 'RUBBLE' | 'DESK' | 'TABLE' | 'COUNTER' | 'SHELF' | 'SOFA' | 'BED'
   | 'SERVER' | 'MACHINE' | 'TANK' | 'TREE' | 'BUSH' | 'PILLAR'
-  | 'CAR' | 'VAN' | 'TRUCK' | 'AIRCRAFT'
-  | 'NEON' | 'FIRE'
+  | 'PINE' | 'BOULDER' | 'LOG' | 'STUMP' | 'TENT' | 'WELL' | 'HAY' | 'SACKS' | 'CHEST' | 'BENCH' | 'BOOKCASE' | 'STATUE' | 'ALTAR' | 'COFFIN'
+  | 'THRONE' | 'ANVIL' | 'STALAGMITE'
+  | 'CAR' | 'VAN' | 'TRUCK' | 'AIRCRAFT' | 'CART' | 'BOAT'
+  | 'LAVA' | 'CHASM'
+  | 'NEON' | 'FIRE' | 'TORCH' | 'BRAZIER' | 'CANDLES' | 'CRYSTAL'
 /** null is how it was built: a door is closed, a light is on. ABSENT things arrive later, and only the GM sees them. */
 export type PieceState = 'OPEN' | 'LOCKED' | 'OFF' | 'BROKEN' | 'BURNING' | 'ABSENT'
 export interface Piece {

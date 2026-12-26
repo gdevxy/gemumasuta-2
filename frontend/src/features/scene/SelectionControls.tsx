@@ -1,7 +1,7 @@
 import type { Fight, Ground, Piece, PieceState, Room } from '@/api/contract'
 import { beginningsOf, modelOf } from '@/battleground'
 import { Button, CheckRow, EditableText, IconButton, Select } from '@/ui'
-import { changePiece, changeRoom, GROUNDS, growBy, type Item, moveBy, turn } from './map'
+import { changePiece, changeRoom, GROUNDS, growBy, type Item, moveBy, turn, withCurrent } from './map'
 import { Stepper } from './Stepper'
 
 const AS_BUILT = 'AS_BUILT'
@@ -27,20 +27,20 @@ const PieceDetails = ({ piece, onChange }: { piece: Piece; onChange: (change: Pa
   )
 }
 
-const RoomDetails = ({ room, onChange }: { room: Room; onChange: (change: Partial<Room>) => void }) => (
+const RoomDetails = ({ grounds, room, onChange }: { grounds: Ground[]; room: Room; onChange: (change: Partial<Room>) => void }) => (
   <div className="flex basis-full flex-wrap items-center gap-x-5 gap-y-2">
     <div className="min-w-0 flex-1 basis-48">
       <EditableText singleLine label="Name of the room" placeholder="Name this room, for you alone" value={room.name} onChange={(name) => onChange({ name })} className="font-display text-heading" />
     </div>
     <Select aria-label="Floor of the room" value={room.ground} className="rounded-control bg-soft pl-4 font-semibold" onChange={({ target }) => onChange({ ground: target.value as Ground })}>
-      {Object.entries(GROUNDS).map(([ground, name]) => <option key={ground} value={ground}>{name}</option>)}
+      {withCurrent(grounds, room.ground).map((ground) => <option key={ground} value={ground}>{GROUNDS[ground]}</option>)}
     </Select>
     <CheckRow checked={room.unexplored} onChange={(unexplored) => onChange({ unexplored })}>Dark until a player walks in</CheckRow>
     <CheckRow checked={room.raised} onChange={(raised) => onChange({ raised })}>Higher than the rest</CheckRow>
   </div>
 )
 
-export function SelectionControls({ fight, item, onChange, onRemove }: { fight: Fight; item: Item; onChange: (fight: Fight) => void; onRemove: () => void }) {
+export function SelectionControls({ grounds, fight, item, onChange, onRemove }: { grounds: Ground[]; fight: Fight; item: Item; onChange: (fight: Fight) => void; onRemove: () => void }) {
   const piece = item.type === 'piece' ? fight.map.pieces[item.index] : undefined
   const room = item.type === 'room' ? fight.map.rooms[item.index] : undefined
   const block = piece ?? room
@@ -49,7 +49,7 @@ export function SelectionControls({ fight, item, onChange, onRemove }: { fight: 
   return (
     <>
       {piece && <PieceDetails key={item.index} piece={piece} onChange={(change) => onChange(changePiece(fight, item.index, change))} />}
-      {room && <RoomDetails key={item.index} room={room} onChange={(change) => onChange(changeRoom(fight, item.index, change))} />}
+      {room && <RoomDetails grounds={grounds} key={item.index} room={room} onChange={(change) => onChange(changeRoom(fight, item.index, change))} />}
       <div role="group" aria-label="Move it" className="flex gap-1.5">
         <IconButton filled icon="back" label="Move left" onClick={shift(-1, 0)} />
         <IconButton filled icon="up" label="Move up" onClick={shift(0, -1)} />

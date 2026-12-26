@@ -2,10 +2,9 @@ import { memo, useId, useMemo } from 'react'
 import type { BattleMap, Piece } from '@/api/contract'
 import { Region, SQUARE } from './geometry'
 import { Ground } from './Ground'
-import { labelSizeForDesk } from './labels'
 import { Lighting } from './Lighting'
-import { Darkness, Floor, Platform, RoomNames } from './Rooms'
-import { Door, Fence, Walls, Water, Window } from './Structure'
+import { Darkness, Floor, Platform } from './Rooms'
+import { Door, Fence, isSetIn, Walls, Water, Window } from './Structure'
 import { shadowOf, ThingView } from './Things'
 
 interface Props {
@@ -15,8 +14,9 @@ interface Props {
   players?: boolean
 }
 
+const POOLS = [null, 'LAVA', 'CHASM'] as const
+
 const isStanding = ({ state }: Piece) => state !== 'BROKEN'
-const isSetIn = ({ thing }: Piece) => thing === 'WINDOW' || thing === 'FENCE'
 
 /** The filters and shades shared by everything on the map. */
 export const Shades = ({ id }: { id: string }) => <defs>
@@ -34,13 +34,13 @@ export const Shades = ({ id }: { id: string }) => <defs>
 export const Terrain = memo(function Terrain({ map, picture = null, players = false }: Props) {
   const id = useId()
   const { pieces, rooms } = map
-  const { water, walls, things, shadows } = useMemo(() => {
+  const { pools, walls, things, shadows } = useMemo(() => {
     const openings = Region.of(pieces.filter(({ kind }) => kind === 'DOOR')).with(Region.of(pieces.filter(isSetIn)))
     const holes = Region.of(pieces.filter((piece) => piece.kind === 'WALL' && !isSetIn(piece) && !isStanding(piece)))
     const solid = Region.of(pieces.filter((piece) => piece.kind === 'WALL' && !isSetIn(piece))).without(openings).without(holes)
     const loose = pieces.filter(({ kind }) => kind === 'COVER' || kind === 'VEHICLE')
     return {
-      water: Region.of(pieces.filter(({ kind }) => kind === 'WATER')),
+      pools: POOLS.map((thing) => ({ thing, region: Region.of(pieces.filter((piece) => piece.kind === 'WATER' && piece.thing === thing)) })),
       walls: solid,
       things: [...loose.filter(({ state }) => state === 'BROKEN'), ...loose.filter(({ state }) => state !== 'BROKEN')],
       shadows: { low: loose.map(shadowOf).join(''), high: solid.fill },
@@ -58,7 +58,7 @@ export const Terrain = memo(function Terrain({ map, picture = null, players = fa
         {rooms.map((room, index) => <Floor key={index} room={room} id={`${id}-${index}`} />)}
       </>}
     {rooms.map((room, index) => room.raised && <Platform key={index} room={room} />)}
-    <Water region={water} id={id} />
+    {pools.map(({ thing, region }) => <g key={thing} data-pool={thing}><Water region={region} id={`${id}-${thing}`} /></g>)}
     <g className="map-shadow" filter={`url(#${id}-soft)`}>
       <path d={shadows.high} transform="translate(9 13)" /><path d={shadows.high} className="map-shadow-foot" />
       <path d={shadows.low} transform="translate(6 9)" />
@@ -67,10 +67,9 @@ export const Terrain = memo(function Terrain({ map, picture = null, players = fa
     {things.map((piece, index) => <ThingView key={index} piece={piece} map={map} id={id} />)}
     <Walls region={walls} id={id} />
     {pieces.map((piece, index) => piece.thing === 'WINDOW' && <Window key={index} piece={piece} walls={walls} />)}
-    {pieces.map((piece, index) => piece.thing === 'FENCE' && <Fence key={index} piece={piece} walls={walls} />)}
+    {pieces.map((piece, index) => (piece.thing === 'FENCE' || piece.thing === 'PALISADE') && <Fence key={index} piece={piece} walls={walls} />)}
     {pieces.map((piece, index) => piece.kind === 'DOOR' && <Door key={index} piece={piece} walls={walls} />)}
     <Lighting map={map} id={id} />
     <Darkness map={map} id={id} players={players} />
-    {!players && <RoomNames rooms={rooms} size={labelSizeForDesk(map)} />}
   </svg>
 })

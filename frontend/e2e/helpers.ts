@@ -9,6 +9,8 @@ export const SIZES = [
 export const STORIES = [
   { game: 'shadowrun', campaign: 'harmon', title: 'The Harmon Files', session: 'berth-nine', scene: 'scene-floor', person: 'tolliver' },
   { game: 'paranoia', campaign: 'smile-quota', title: 'The Smile Quota', session: 'perfect-day', scene: 'scene-pumps', person: 'gus' },
+  { game: 'fifth-edition', campaign: 'the-night-mill', title: 'The Night Mill', session: 'the-night-mill-1', scene: 'the-night-mill-scene-2', person: 'wenna' },
+  { game: 'draw-steel', campaign: 'nine-saints', title: 'The Bridge of Nine Saints', session: 'nine-saints-1', scene: 'nine-saints-scene-2', person: 'vane' },
 ]
 
 export async function expectNoSidewaysScroll(page: Page) {

@@ -7,6 +7,10 @@
 @import '@fontsource/m-plus-rounded-1c/latin-ext-500.css';
 @import '@fontsource/m-plus-rounded-1c/latin-ext-700.css';
 @import '@fontsource/m-plus-rounded-1c/latin-ext-900.css';
+@import '@fontsource/alegreya/800.css';
+@import '@fontsource/alegreya-sans/500.css';
+@import '@fontsource/alegreya-sans/700.css';
+@import '@fontsource/grenze/800.css';
 @import './tokens.css';
 
 @theme inline {
@@ -53,6 +57,11 @@
   }
   [data-game='shadowrun-6e'] {
     font-weight: 400;
+  }
+  [data-game='fifth-edition'],
+  [data-game='draw-steel'] {
+    font-size: 1.0625em;
+    line-height: 1.42;
   }
   button:not(:disabled),
   summary,
@@ -165,7 +174,7 @@
 @layer components {
   .caption {
     padding: 64px 20px 18px;
-    background: linear-gradient(0deg, rgb(4 11 10 / 0.96) 12%, rgb(4 11 10 / 0.72) 62%, transparent);
+    background: linear-gradient(0deg, rgb(var(--shade) / 0.96) 12%, rgb(var(--shade) / 0.72) 62%, transparent);
     line-height: 1.35;
   }
   [data-game='paranoia-perfect'] .caption {

@@ -1,5 +1,5 @@
 import type { Battle, Combatant } from '@/api/contract'
-import { damaging, levelAfterPress, nextInOrder } from './battle'
+import { damaging, halfOf, hurting, inSquads, levelAfterPress, nameOfSquad, nextInOrder } from './battle'
 
 const fighter = (id: string, out = false): Combatant => ({
   id, name: id, personId: null, x: 0, y: 0, hidden: false, initiative: null, profile: null, attacks: [], damage: {}, out, condition: 'UNHURT', space: 1, marks: [], hadTheirTurn: false,
@@ -24,4 +24,23 @@ it('takes the last damage step back when it is pressed again', () => {
 it('changes one track of one combatant', () => {
   const hurt = damaging('a', 'stun', 2)(battle(null, { ...fighter('a'), damage: { physical: 1 } }, fighter('b')))
   expect(hurt.combatants.map(({ damage }) => damage)).toEqual([{ physical: 1, stun: 2 }, {}])
+})
+
+const reaver = (number: number, out = false): Combatant => ({
+  ...fighter(`r${number}`, out), name: `Reaver ${number}`, personId: 'reavers',
+  profile: { tracks: [{ key: 'stamina', label: 'Stamina', levels: [], outAt: 4, badlyHurtAt: 4 }], initiative: null, numbers: [], space: 1, squad: true },
+})
+
+it('lists a squad once, where its first member stands', () => {
+  const squads = inSquads([fighter('a'), reaver(1), fighter('b'), reaver(2)])
+  expect(squads.map((squad) => squad.map(({ id }) => id))).toEqual([['a'], ['r1', 'r2'], ['b']])
+  expect(nameOfSquad([reaver(1), reaver(2)])).toBe('Reaver')
+  expect(nameOfSquad([reaver(1), { ...reaver(2), name: 'Hob' }])).toBe('Squad')
+})
+
+it('never counts damage beyond the end, nor healing beyond the start', () => {
+  const [hurt, whole] = hurting('stamina', [{ combatantId: 'r1', amount: 9 }, { combatantId: 'r2', amount: -3 }])(battle(null, reaver(1), reaver(2))).combatants
+  expect(hurt?.damage).toEqual({ stamina: 4 })
+  expect(whole?.damage).toEqual({ stamina: 0 })
+  expect(halfOf(7)).toBe(3)
 })

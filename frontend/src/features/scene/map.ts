@@ -18,7 +18,15 @@ export const GROUNDS: Record<Ground, string> = {
   WOOD: 'Wood',
   GRASS: 'Grass',
   METAL: 'Metal',
+  FLAGSTONE: 'Flagstones',
+  DIRT: 'Earth',
+  CAVE: 'Cave',
+  SAND: 'Sand',
+  SNOW: 'Snow',
 }
+
+/** Keeps a choice that was made before, also where the game would not offer it. */
+export const withCurrent = <T,>(offered: T[], current: T) => (offered.includes(current) ? offered : [...offered, current])
 
 const clamp = (value: number, low: number, high: number) => Math.min(Math.max(value, low), high)
 
@@ -56,8 +64,12 @@ export const addModel = (fight: Fight, model: Model, block: Block) => {
 const SMALLEST_WALLED = 3
 const USUAL_ROOM = 5
 
+const INDOORS: Partial<Record<Ground, Ground>> = { CONCRETE: 'TILE', ASPHALT: 'TILE', GRASS: 'WOOD', DIRT: 'WOOD', SAND: 'WOOD', SNOW: 'WOOD' }
+const OUTDOORS: Partial<Record<Ground, Ground>> = { ASPHALT: 'CONCRETE', GRASS: 'DIRT', DIRT: 'GRASS', SNOW: 'DIRT', CAVE: 'FLAGSTONE' }
+
+/** Laid with something else than the ground around it, so that it can be seen. */
 const addFloor = (fight: Fight, block: Block, isIndoors: boolean) =>
-  withRooms(fight, [...fight.map.rooms, { ...fit(fight.map, block), name: '', ground: isIndoors ? 'TILE' : 'CONCRETE', unexplored: false, raised: false }])
+  withRooms(fight, [...fight.map.rooms, { ...fit(fight.map, block), name: '', ground: (isIndoors ? INDOORS : OUTDOORS)[fight.map.ground] ?? fight.map.ground, unexplored: false, raised: false }])
 
 /** Four walls with a floor between them. Too small for walls, it is only the floor. */
 export function addRoom(fight: Fight, drawn: Block, walled: boolean): Fight {
@@ -142,8 +154,8 @@ export function freeCell({ map, foes, playerSpots }: Fight): Cell {
   return cells.filter((cell) => !taken(cell)).sort((one, other) => distance(one) - distance(other))[0] ?? middle
 }
 
-export function blankFight(players: number): Fight {
-  const map: BattleMap = { width: 16, height: 10, ground: 'CONCRETE', pieces: [], rooms: [], pictureId: null }
+export function blankFight(players: number, ground: Ground = 'CONCRETE'): Fight {
+  const map: BattleMap = { width: 16, height: 10, ground, pieces: [], rooms: [], pictureId: null }
   return {
     name: '',
     begin: '',

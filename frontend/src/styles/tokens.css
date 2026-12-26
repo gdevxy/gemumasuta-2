@@ -28,6 +28,7 @@
   --on-foe: #1c0602;
   --focus: #94efd0;
   --veil: rgb(3 9 8 / 0.82);
+  --shade: 6 15 14;
   --font-display: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
   --font-text: 'Sofia Sans Variable', system-ui, sans-serif;
   --display-weight: 800;
@@ -35,6 +36,7 @@
   --size-hero: clamp(50px, 6.6vw, 104px);
   --size-title: clamp(32px, 3vw, 44px);
   --size-heading: 28px;
+  --size-name: 25px;
   --size-read: clamp(21px, 1.85vw, 27px);
   --size-quote: clamp(28px, 3vw, 36px);
   --billboard: min(40vh, 356px);
@@ -51,6 +53,11 @@
   --map-wood: #46372b;
   --map-grass: #263d2c;
   --map-metal: #35414a;
+  --map-flagstone: #4a4a48;
+  --map-dirt: #43382b;
+  --map-cave: #35343a;
+  --map-sand: #7a6a4c;
+  --map-snow: #8b98a4;
   --map-wall: #34433f;
   --map-wall-edge: #1a2422;
   --map-cover: #61756f;
@@ -96,6 +103,7 @@
   --size-hero: clamp(36px, 5vw, 76px);
   --size-title: clamp(25px, 2.3vw, 34px);
   --size-heading: 21px;
+  --size-name: 18px;
   --size-read: clamp(19px, 1.6vw, 23px);
   --size-quote: clamp(23px, 2.4vw, 29px);
   --card-height: 340px;
@@ -111,6 +119,11 @@
   --map-wood: #f7dcb0;
   --map-grass: #c5ebbd;
   --map-metal: #d3e3f2;
+  --map-flagstone: #dcd8ea;
+  --map-dirt: #ecc9a0;
+  --map-cave: #c3bcd8;
+  --map-sand: #ffe9b0;
+  --map-snow: #fffefa;
   --map-wall: #362a69;
   --map-wall-edge: #1b1240;
   --map-cover: #ff9a3d;
@@ -119,4 +132,90 @@
   --map-door: #ffd23d;
   --map-water: #58b7ff;
   --map-light: #ffe063;
+}
+
+[data-game='fifth-edition'] {
+  color-scheme: light;
+  --ink: #2a1c14;
+  --mute: #66523f;
+  --ground: #e9ddc4;
+  --panel: rgb(250 243 228 / 0.93);
+  --sheet: #faf3e4;
+  --line: rgb(74 47 28 / 0.24);
+  --soft: rgb(120 82 44 / 0.13);
+  --soft-strong: rgb(120 82 44 / 0.24);
+  --field: rgb(255 252 244 / 0.86);
+  --accent: #9b2c1f;
+  --accent-strong: #7f2016;
+  --on-accent: #fff6e6;
+  --known: #1f6045;
+  --voice-1: #1f4f86;
+  --voice-2: #7d4c00;
+  --voice-3: #6b2f86;
+  --voice-4: #445c0a;
+  --voice-5: #97265e;
+  --voice-6: #0c5f69;
+  --warn: #97261a;
+  --player: #1f5c8a;
+  --on-player: #ffffff;
+  --foe: #9b2c1f;
+  --on-foe: #fff6e6;
+  --focus: #1f5c8a;
+  --veil: rgb(42 28 20 / 0.7);
+  --shade: 246 236 216;
+  --font-display: 'Alegreya', Georgia, serif;
+  --font-text: 'Alegreya Sans', 'Gill Sans', sans-serif;
+  --display-weight: 800;
+  --display-leading: 1.02;
+  --size-hero: clamp(42px, 5.4vw, 84px);
+  --size-title: clamp(28px, 2.6vw, 38px);
+  --size-heading: 25px;
+  --size-name: 22px;
+  --size-read: clamp(22px, 1.9vw, 28px);
+  --size-quote: clamp(27px, 2.8vw, 34px);
+  --round-control: 6px;
+  --round-panel: 6px;
+}
+
+[data-game='draw-steel'] {
+  color-scheme: dark;
+  --ink: #f6efe4;
+  --mute: #c4b5b4;
+  --ground: #170f16;
+  --panel: rgb(40 27 38 / 0.9);
+  --sheet: #21161f;
+  --line: rgb(240 214 178 / 0.2);
+  --soft: rgb(240 214 178 / 0.13);
+  --soft-strong: rgb(240 214 178 / 0.24);
+  --field: rgb(14 8 13 / 0.66);
+  --accent: #e0a63a;
+  --accent-strong: #f0bd5c;
+  --on-accent: #22130a;
+  --known: #a5e0b4;
+  --voice-1: #a9c9ff;
+  --voice-2: #f6cf7a;
+  --voice-3: #dbb8ff;
+  --voice-4: #cde38c;
+  --voice-5: #ffb3cd;
+  --voice-6: #8fdeea;
+  --warn: #ff9c86;
+  --player: #8fc4ff;
+  --on-player: #0b1c30;
+  --foe: #ff6a4d;
+  --on-foe: #230701;
+  --focus: #8fc4ff;
+  --veil: rgb(12 6 11 / 0.82);
+  --shade: 23 14 21;
+  --font-display: 'Grenze', Georgia, serif;
+  --font-text: 'Alegreya Sans', 'Gill Sans', sans-serif;
+  --display-weight: 800;
+  --display-leading: 0.94;
+  --size-hero: clamp(50px, 6.4vw, 100px);
+  --size-title: clamp(32px, 3vw, 44px);
+  --size-heading: 28px;
+  --size-name: 25px;
+  --size-read: clamp(22px, 1.9vw, 28px);
+  --size-quote: clamp(29px, 3vw, 37px);
+  --round-control: 2px;
+  --round-panel: 2px;
 }

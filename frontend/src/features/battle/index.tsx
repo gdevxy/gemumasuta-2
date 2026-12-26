@@ -9,7 +9,9 @@ import { useReplies } from '@/features/play/useReplies'
 import { Backdrop, ButtonLink, useToast } from '@/ui'
 import { pictureUrl } from '@/api/illustration'
 import { BattleMapView, type MapPlace, tokensOfBattle } from '@/battleground'
+import { Newcomers } from './Newcomers'
 import { PlaceBar } from './PlaceBar'
+import { Reserve } from './Reserve'
 import { SightLines } from './SightLines'
 import { Selected } from './Selected'
 import { ShowTable } from './ShowTable'
@@ -43,7 +45,7 @@ const RunningFight = ({ battle: known }: { battle: Battle }) => {
 
   return (
     <>
-      <Backdrop tone="quiet" mood={scene?.mood ?? 'STREET'} pictureId={scene?.pictureId} seed={scene?.id} />
+      <Backdrop tone="quiet" mood={scene?.mood} pictureId={scene?.pictureId} seed={scene?.id} />
       <main className="gutter flex-1 pt-4 pb-24">
         <header className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
           <h1 className="near-title mb-0! text-[clamp(30px,3.4vw,50px)]!">{title}</h1>
@@ -54,7 +56,7 @@ const RunningFight = ({ battle: known }: { battle: Battle }) => {
         </header>
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4.5 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]">
           <div className="overflow-clip rounded-panel bg-panel">
-            <BattleMapView map={battle.map} label={`Map: ${title}`} tokens={tokensOfBattle(battle, (id) => person(id)?.portraitId ?? null)}
+            <BattleMapView map={battle.map} label={`Map: ${title}`} measure={game.battlefield.measure} tokens={tokensOfBattle(battle, (id) => person(id)?.portraitId ?? null)}
               turnOf={battle.turnOf} selectedId={selected?.id ?? null} onSelect={setChosenId} onMove={(id, to) => void actions.move(id, to)}
               picture={battle.map.pictureId && pictureUrl(battle.map.pictureId)} selectedPlace={place} onSelectPlace={setPlace}>
               {selected && <SightLines from={selected} battle={battle} />}
@@ -62,8 +64,10 @@ const RunningFight = ({ battle: known }: { battle: Battle }) => {
             {place && <PlaceBar place={place} actions={actions} onClose={() => setPlace(null)} />}
           </div>
           <aside aria-label="Who is fighting" className="grid min-w-0 gap-3.5 lg:sticky lg:row-span-2 lg:top-21 lg:max-h-[calc(100dvh-6.25rem)] lg:overflow-y-auto">
+            {game.battlefield.pool && <Reserve pool={game.battlefield.pool} actions={actions} />}
             <TurnOrder game={game} actions={actions} selectedId={selected?.id ?? null} onSelect={setChosenId} onTurn={() => setChosenId(null)} />
-            {selected && <Selected key={selected.id} combatant={selected} actions={actions} onTalk={setPersonId} />}
+            <Newcomers people={world.people} actions={actions} onCome={setChosenId} />
+            {selected && <Selected key={selected.id} combatant={selected} battlefield={game.battlefield} actions={actions} onTalk={setPersonId} />}
           </aside>
           <Texts fight={scene?.fight ?? null} round={battle.round} onEnd={end} />
         </div>

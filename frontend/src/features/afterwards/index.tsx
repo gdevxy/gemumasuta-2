@@ -184,7 +184,7 @@ export const AfterwardsPage = () => {
   if (evening.isPending) return <Loading />
   return (
     <>
-      <Backdrop tone="quiet" mood="STREET" seed={session.title} />
+      <Backdrop tone="quiet" seed={session.title} />
       <main className="gutter mx-auto w-full max-w-[1180px] flex-1 pt-9 pb-24">
         {evening.data
           ? <PlayedEvening key={evening.data.id} evening={evening.data} />

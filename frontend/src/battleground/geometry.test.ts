@@ -1,12 +1,27 @@
 import type { BattleMap, Piece } from '@/api/contract'
-import { Region, drawnSpots, insideMap, metresBetween, squareAt } from './geometry'
+import { Region, drawnSpots, distanceBetween, insideMap, inUnits, inWords, METRES, nearest, squareAt } from './geometry'
 
 const map: BattleMap = { width: 4, height: 3, ground: 'TILE', pieces: [], rooms: [], pictureId: null }
 const wall = (x: number, y: number, w: number, h: number): Piece => ({ kind: 'WALL', thing: null, x, y, w, h, state: null, note: '', variant: null })
 
-it('measures in whole metres', () => {
-  expect(metresBetween({ x: 0, y: 0 }, { x: 3, y: 4 })).toBe(5)
-  expect(metresBetween({ x: 0, y: 0 }, { x: 1, y: 1 })).toBe(1)
+const FEET = { unit: 'ft', perSquare: 5, straightDiagonals: true }
+
+it('measures the way the game does', () => {
+  expect(distanceBetween(METRES, { x: 0, y: 0 }, { x: 3, y: 4 })).toBe(5)
+  expect(distanceBetween(METRES, { x: 0, y: 0 }, { x: 1, y: 1 })).toBe(1)
+  expect(distanceBetween(FEET, { x: 0, y: 0 }, { x: 3, y: 4 })).toBe(20)
+  expect([inUnits(FEET, 20), inWords(FEET, 20), inWords(METRES, 1)]).toEqual(['20 ft', '20 feet', '1 metre'])
+})
+
+it('measures from the side of a large one that is closest', () => {
+  expect(nearest({ x: 2, y: 2, space: 3 }, { x: 8, y: 3 })).toEqual([{ x: 4, y: 3 }, { x: 8, y: 3 }])
+  expect(distanceBetween(FEET, { x: 2, y: 2, space: 3 }, { x: 5, y: 5 })).toBe(5)
+  expect(distanceBetween(FEET, { x: 5, y: 5 }, { x: 2, y: 2, space: 3 })).toBe(5)
+})
+
+it('puts a large one down around the point it was dropped on', () => {
+  expect(squareAt(map, { x: 100, y: 100 }, 2)).toEqual({ x: 1, y: 1 })
+  expect(squareAt(map, { x: 199, y: 149 }, 2)).toEqual({ x: 2, y: 1 })
 })
 
 it('keeps every place on the map', () => {

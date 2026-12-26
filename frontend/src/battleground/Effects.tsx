@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import type { BattleMap, Piece } from '@/api/contract'
-import { explodes } from './changes'
+import { explodes, isFlame } from './changes'
 import { chance, drawnBox, SQUARE } from './geometry'
 import { cellsAlong, range } from './drawings/parts'
 
@@ -44,10 +44,12 @@ const Blast = ({ piece }: { piece: Piece }) => {
   </g>
 }
 
-const keyOf = ({ kind, thing, x, y }: Piece) => `${kind} ${thing} ${x} ${y}`
+export const keyOf = ({ kind, thing, x, y }: Piece) => `${kind} ${thing} ${x} ${y}`
+
+export const isBurning = ({ kind, thing, state }: Piece) => state === 'BURNING' || (kind === 'LIGHT' && isFlame(thing) && state === null)
 
 /** What blew up since the last look at the map. */
-const useBlasts = (pieces: Piece[]) => {
+export const useBlasts = (pieces: Piece[]) => {
   const [seen, setSeen] = useState({ pieces, blasts: [] as Piece[] })
   if (seen.pieces === pieces) return seen.blasts
   const standing = new Set(seen.pieces.filter(({ state }) => state !== 'BROKEN').map(keyOf))
@@ -60,7 +62,7 @@ const useBlasts = (pieces: Piece[]) => {
 /** Whatever moves by itself, apart from the still terrain, so that it can burn without repainting everything. */
 export const Effects = ({ map }: { map: BattleMap }) => {
   const blasts = useBlasts(map.pieces)
-  const burning = map.pieces.filter(({ kind, thing, state }) => state === 'BURNING' || (kind === 'LIGHT' && thing === 'FIRE' && state === null))
+  const burning = map.pieces.filter(isBurning)
   if (burning.length + blasts.length === 0) return null
   return <svg viewBox={`0 0 ${map.width * SQUARE} ${map.height * SQUARE}`} className="map-layer map-effects" aria-hidden="true">
     {burning.map((piece) => <Flames key={keyOf(piece)} piece={piece} />)}

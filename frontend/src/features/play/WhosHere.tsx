@@ -6,7 +6,7 @@ const Card = ({ person, voice, onOpen }: { person: Person; voice?: string; onOpe
     className="grid w-full border-r-6 border-transparent grid-cols-[74px_1fr] items-center gap-3.5 overflow-hidden rounded-panel bg-panel text-left leading-tight hover:bg-sheet">
     <Portrait person={person} className="h-21 w-full" />
     <span className="min-w-0 py-2 pr-3">
-      <b className="mb-1 block font-display text-[25px] in-data-[game=paranoia-perfect]:text-[18px]">{person.name}</b>
+      <b className="mb-1 block font-display text-(length:--size-name)">{person.name}</b>
       <span className="line-clamp-3 text-[16px]">{person.wants ? `Wants: ${person.wants}` : person.role}</span>
     </span>
   </button>

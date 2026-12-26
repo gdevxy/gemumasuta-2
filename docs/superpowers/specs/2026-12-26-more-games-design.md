@@ -37,7 +37,7 @@ Both attributions stand on a page of credits.
 
 ## The look
 
-Shadowrun, Fifth Edition and Draw Steel share painted things and floors, rendered from models in `art/`.
+Shadowrun, Fifth Edition and Draw Steel share painted things and floors, painted in the browser as [ADR 014](../../adr/014-maps-are-painted-in-the-browser.md) says.
 Paranoia keeps its drawn ones, because that is its face.
 Light stops at walls.
 Nothing that moves may repaint the still part of a map.

@@ -27,7 +27,10 @@ export const Walls = ({ region, id }: { region: Region; id: string }) => region.
   </g>
 </g>
 
-const runsAcross = ({ x, y, w, h }: Piece, walls: Region) => {
+/** Takes the place of the wall around it. */
+export const isSetIn = ({ thing }: Piece) => thing === 'WINDOW' || thing === 'FENCE' || thing === 'PALISADE'
+
+export const runsAcross = ({ x, y, w, h }: Piece, walls: Region) => {
   if (w !== h) return w > h
   return walls.has(x - 1, y) || walls.has(x + w, y) || !(walls.has(x, y - 1) || walls.has(x, y + h))
 }
@@ -58,7 +61,7 @@ const Lock = ({ x, y }: { x: number; y: number }) => <g transform={`translate(${
 export const Door = ({ piece, walls }: { piece: Piece; walls: Region }) => (
   <InWall piece={piece} walls={walls}>
     {(long, deep) => {
-      const gate = piece.thing === 'GATE'
+      const gate = piece.thing === 'GATE' || piece.thing === 'PORTCULLIS'
       const double = long >= SQUARE * 2
       const leaf = (double ? long / 2 : long) - 6
       const turned = piece.state === 'OPEN' ? 82 : 0
@@ -95,8 +98,10 @@ export const Window = ({ piece, walls }: { piece: Piece; walls: Region }) => (
 export const Fence = ({ piece, walls }: { piece: Piece; walls: Region }) => (
   <InWall piece={piece} walls={walls}>
     {(long, deep) => piece.state === 'BROKEN'
-      ? <g transform={`translate(${long / 2} ${deep / 2})`}><Splinters long={long} wide={deep} seed={piece.x + piece.y} m="steel" /></g>
-      : <g transform={`translate(0 ${deep / 2})`}>
+      ? <g transform={`translate(${long / 2} ${deep / 2})`}><Splinters long={long} wide={deep} seed={piece.x + piece.y} m={piece.thing === 'PALISADE' ? 'wood' : 'steel'} /></g>
+      : piece.thing === 'PALISADE'
+        ? <g transform={`translate(0 ${deep / 2})`}>{cellsAlong(long, 13).map(({ index, at }) => <circle key={index} cx={long / 2 + at} r="7" className="thing m-wood" data-tone={index % 3} />)}</g>
+        : <g transform={`translate(0 ${deep / 2})`}>
         <path d={`M0 0H${long}`} className="map-fence-shadow" transform="translate(5 8)" />
         <path d={range(Math.floor(long / 9)).map((link) => `M${link * 9} -5l9 10M${link * 9} 5l9 -10`).join('')} className="map-mesh" />
         <path d={`M0 -5H${long}M0 5H${long}`} className="map-mesh" />

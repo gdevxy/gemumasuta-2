@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react'
-import { Navigate, useLocation } from 'react-router'
-import type { SignInOptions } from '@/api/contract'
+import { Link, Navigate, useLocation } from 'react-router'
+import type { GameKey, SignInOptions } from '@/api/contract'
 import { signInUrl, useLocalSignIn, useMe, useSignInOptions } from '@/api/identity'
 import { Loading } from '@/app/states'
 import { rememberWayBack } from '@/app/wayBack'
-import { Button, ErrorNote, GameFace, SceneArt } from '@/ui'
+import { Button, classes, ErrorNote, GameFace, SceneArt, worldOf } from '@/ui'
 
 const PROVIDERS: Record<SignInOptions['providers'][number], string> = { google: 'Google', github: 'GitHub' }
 
@@ -19,7 +19,7 @@ export function SignInPage() {
 
   return (
     <main className="relative isolate flex min-h-dvh items-end overflow-hidden">
-      <TwoWorlds />
+      <Worlds />
       <div className="gutter w-full pt-40 pb-[max(6vh,28px)]">
         <h1 className="font-display text-[clamp(60px,10vw,140px)]">Gemumasuta</h1>
         <p className="mt-3 max-w-[560px] text-[clamp(20px,1.8vw,25px)] leading-snug">
@@ -28,6 +28,7 @@ export function SignInPage() {
             : 'Write your story, know it by heart, and have an answer ready when your players do something else entirely.'}
         </p>
         <SignInChoices />
+        <p className="mt-5"><Link to="/credits" className="inline-flex min-h-11 items-center underline underline-offset-4">Credits</Link></p>
       </div>
     </main>
   )
@@ -91,14 +92,24 @@ function SignInChoices() {
   )
 }
 
-function TwoWorlds() {
+const SLICES: { game: GameKey; clip: string }[] = [
+  { game: 'draw-steel', clip: 'lg:[clip-path:polygon(58%_0,74%_0,60%_100%,44%_100%)] max-lg:[clip-path:polygon(0_0,44%_0,28%_100%,0_100%)]' },
+  { game: 'paranoia-perfect', clip: 'lg:[clip-path:polygon(74%_0,90%_0,76%_100%,60%_100%)] max-lg:[clip-path:polygon(44%_0,78%_0,62%_100%,28%_100%)]' },
+  { game: 'fifth-edition', clip: 'lg:[clip-path:polygon(90%_0,100%_0,100%_100%,76%_100%)] max-lg:[clip-path:polygon(78%_0,100%_0,100%_100%,62%_100%)]' },
+]
+const CENTRED: Partial<Record<GameKey, string>> = { 'draw-steel': 'lg:translate-x-[9%]', 'paranoia-perfect': 'lg:translate-x-[6%]', 'fifth-edition': 'lg:translate-x-[34%]' }
+
+/** One slice of every game. */
+function Worlds() {
   return (
-    <div aria-hidden="true" className="absolute inset-0 -z-10 bg-ground">
+    <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden bg-ground">
       <SceneArt mood="STREET" className="object-[30%_50%]" />
       <div className="absolute inset-0 bg-[linear-gradient(0deg,rgb(6_15_14/.95)_6%,rgb(6_15_14/.7)_45%,rgb(6_15_14/.1)_85%)]" />
-      <GameFace game="paranoia-perfect" className="absolute inset-0 [clip-path:polygon(72%_0,100%_0,100%_100%,56%_100%)] max-lg:bottom-auto max-lg:h-[38%] max-lg:[clip-path:polygon(0_0,100%_0,100%_72%,0_100%)]">
-        <SceneArt mood="SKYLINE" className="lg:translate-x-[6%]" />
-      </GameFace>
+      {SLICES.map(({ game, clip }) => (
+        <GameFace key={game} game={game} className={classes('absolute inset-0 overflow-hidden max-lg:bottom-auto max-lg:h-[38%]', clip)}>
+          <SceneArt mood={worldOf(game).covers[0]} className={CENTRED[game]} />
+        </GameFace>
+      ))}
     </div>
   )
 }

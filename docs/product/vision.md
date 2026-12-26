@@ -17,7 +17,7 @@ Only the battleground is worth showing to players.
 3. **Nothing becomes true by itself.** The GM keeps an answer, asks for another, or ignores it.
 4. **Find the holes before the players do.**
 5. **A person is what they want and what they hide.** Stats come last.
-6. **Each game has its own face.** Shadowrun and Paranoia do not look alike, but work the same way.
+6. **Each game has its own face.** Shadowrun, Paranoia, Fifth Edition and Draw Steel do not look alike, but work the same way.
 
 ## The scene
 

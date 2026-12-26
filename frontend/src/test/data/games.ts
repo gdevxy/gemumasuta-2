@@ -1,3 +1,4 @@
+import { fantasyGames, fantasyProfile, fantasyStories } from './fantasy'
 import type { Battlefield, CombatProfile, Game, GameKey, Sample, SheetField } from '../../api/contract'
 
 const number = (key: string, label: string): SheetField => ({ key, label, kind: 'NUMBER', options: [], least: 0, most: 99 })
@@ -74,16 +75,20 @@ export const games: Game[] = [
     words: { player: 'Troubleshooter', players: 'Troubleshooters', gameMaster: 'Game Master', mission: 'mission', badlyHurt: 'badly hurt' },
     battlefield: modern,
   },
+  ...fantasyGames,
 ]
 
 export const samples: Sample[] = [
   { key: 'berth-nine', game: 'shadowrun-6e', title: 'Berth Nine', line: 'A truck of tuna leaves the docks at four. There is no tuna.' },
   { key: 'perfect-day', game: 'paranoia-perfect', title: 'A Perfect Day in QLT', line: '211 days of perfect happiness. Friend Computer would like to know how.' },
+  ...fantasyStories.map(({ sample }) => sample),
 ]
 
 const steps = (count: number) => Array.from({ length: Math.max(1, count) }, () => '')
 
 export function combatProfile(game: GameKey, sheet: Record<string, string>): CombatProfile {
+  const fantasy = fantasyProfile(game, sheet)
+  if (fantasy) return fantasy
   const value = (key: string, average: number) => Number(sheet[key] ?? average) || 0
   if (game === 'paranoia-perfect') {
     const levels = ['Fine', 'Hurt', 'Injured', 'Maimed', 'Dead']
@@ -95,6 +100,7 @@ export function combatProfile(game: GameKey, sheet: Record<string, string>): Com
         { label: 'Moxie', value: String(value('moxie', 5)) },
       ],
       space: 1,
+      squad: false,
     }
   }
   const physical = 8 + Math.ceil(value('body', 3) / 2)
@@ -111,5 +117,6 @@ export function combatProfile(game: GameKey, sheet: Record<string, string>): Com
       { label: 'Composure', value: String(value('willpower', 3) + value('charisma', 3)) },
     ],
     space: 1,
+    squad: false,
   }
 }

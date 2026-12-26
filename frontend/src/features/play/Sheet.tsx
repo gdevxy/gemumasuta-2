@@ -13,9 +13,17 @@ export const Facts = ({ facts }: { facts: { label: string; value: string }[] }) 
   </dl>
 )
 
-export const initiativeText = ({ base, dice }: { base: number; dice: number }) => (dice > 0 ? `${base} + ${dice}D6` : `${base}`)
+type Initiative = NonNullable<CombatProfile['initiative']>
 
-const trackText = ({ levels }: CombatProfile['tracks'][number]) => {
+export const initiativeText = ({ base, dice, sides }: Initiative) => {
+  if (dice === 0) return `${base}`
+  if (sides !== 6) return `${dice === 1 ? '' : dice}D${sides} ${base < 0 ? '-' : '+'} ${Math.abs(base)}`
+  return `${base} + ${dice}D${sides}`
+}
+
+/** A track without levels is a number that runs down to nothing. */
+export const trackText = ({ levels, outAt }: CombatProfile['tracks'][number]) => {
+  if (levels.length === 0) return `${outAt}`
   const names = levels.filter(Boolean)
   return names.length > 0 ? names.join(', ') : `${levels.length} boxes`
 }

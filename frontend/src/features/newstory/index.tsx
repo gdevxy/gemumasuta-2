@@ -4,7 +4,7 @@ import { useOutline, useQuestions } from '@/api/assistant'
 import type { GameKey } from '@/api/contract'
 import { useGames } from '@/api/ruleset'
 import { Loading, Trouble } from '@/app/states'
-import { Backdrop, Button, GamePage, useToast } from '@/ui'
+import { Backdrop, Button, GamePage, useToast, worldOf } from '@/ui'
 import { ChooseGame } from './ChooseGame'
 import { Idea } from './Idea'
 import { answersOf, EMPTY_PLAN, loadPlan, outlineByHand, storePlan, type StoryPlan } from './model'
@@ -64,7 +64,7 @@ export function NewStoryPage() {
           sketching={outline}
           onAnswer={answer}
           onSketch={() => void sketch(plan)}
-          onByHand={() => update({ outline: outlineByHand(plan.idea) })}
+          onByHand={() => update({ outline: outlineByHand(plan.idea, worldOf(game).front) })}
         />
       )
     }
@@ -74,7 +74,7 @@ export function NewStoryPage() {
         idea={plan.idea}
         asking={questions}
         onAsk={(idea) => void askQuestions(idea)}
-        onByHand={(idea) => update({ idea, outline: outlineByHand(idea) })}
+        onByHand={(idea) => update({ idea, outline: outlineByHand(idea, worldOf(game).front) })}
       />
     )
   }
@@ -101,7 +101,7 @@ function Frame({ game = 'shadowrun-6e', quiet = false, onStartOver, children }: 
           )}
         </header>
         <div className="relative isolate flex flex-1 flex-col md:[--billboard:300px] lg:[--billboard:min(62vh,560px)]">
-          <Backdrop mood={game === 'paranoia-perfect' ? 'INTERIOR' : 'INDUSTRIAL'} tone={quiet ? 'quiet' : 'scene'} />
+          <Backdrop mood={worldOf(game).work} tone={quiet ? 'quiet' : 'scene'} />
           {children}
         </div>
       </div>

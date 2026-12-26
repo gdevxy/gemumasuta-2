@@ -17,7 +17,7 @@ export function PersonPage() {
   if (!person || isRemoved(person.id)) {
     return (
       <main className="gutter py-20">
-        <Backdrop mood="STREET" tone="quiet" />
+        <Backdrop tone="quiet" />
         <EmptyState title="Nobody here by that name" action={<ButtonLink to={`/campaigns/${world.campaign.id}/people`}>To everyone</ButtonLink>} />
       </main>
     )
@@ -43,7 +43,7 @@ function PersonEditor({ campaignId, person: stored }: { campaignId: Id; person: 
 
   return (
     <main className="gutter flex-1 pt-6 pb-20">
-      <Backdrop mood="STREET" tone="quiet" />
+      <Backdrop tone="quiet" />
       <div className="grid items-start gap-x-[4vw] gap-y-8 lg:grid-cols-[minmax(280px,400px)_minmax(0,1fr)]">
         <PortraitStudio campaignId={campaignId} person={person} beforePainting={flush} />
         <div className="grid min-w-0 gap-10">

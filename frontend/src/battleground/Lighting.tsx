@@ -1,11 +1,13 @@
-import type { BattleMap, Piece } from '@/api/contract'
+import type { BattleMap, Piece, Thing } from '@/api/contract'
 import { drawnBox, SQUARE } from './geometry'
+import { isFlame } from './changes'
 import { placeOf } from './Things'
 
 type Glow = 'lamp' | 'neon' | 'fire'
+const UNLIT: (Thing | null)[] = ['AIRCRAFT', 'CART', 'BOAT']
 const GLOWS: Glow[] = ['lamp', 'neon', 'fire']
 
-const glowOf = ({ thing, state }: Piece): Glow => (state === 'BURNING' || thing === 'FIRE' ? 'fire' : thing === 'NEON' ? 'neon' : 'lamp')
+const glowOf = ({ thing, state }: Piece): Glow => (state === 'BURNING' || isFlame(thing) ? 'fire' : thing === 'NEON' || thing === 'CRYSTAL' ? 'neon' : 'lamp')
 
 const isLit = ({ kind, state }: Piece) => (kind === 'LIGHT' ? state === null : state === 'BURNING')
 
@@ -22,7 +24,7 @@ const Bulb = ({ piece }: { piece: Piece }) => {
     const reach = (Math.max(piece.w, piece.h) * SQUARE) / 2 - 8
     return <path d={across ? `M${cx - reach} ${cy}H${cx + reach}` : `M${cx} ${cy - reach}V${cy + reach}`} className="map-tube" data-lit={lit} />
   }
-  if (piece.thing === 'FIRE') return <g>
+  if (isFlame(piece.thing)) return <g>
     <circle cx={cx} cy={cy} r="17" className="thing m-dark" />
     <circle cx={cx} cy={cy} r="12" className="map-embers" data-lit={lit} />
   </g>
@@ -47,7 +49,7 @@ const Headlights = ({ piece, map, id }: { piece: Piece; map: BattleMap; id: stri
 export const Lighting = ({ map, id }: { map: BattleMap; id: string }) => {
   const lamps = map.pieces.filter(({ kind }) => kind === 'LIGHT')
   const lit = map.pieces.filter(isLit)
-  const driving = map.pieces.filter(({ kind, thing, state }) => kind === 'VEHICLE' && thing !== 'AIRCRAFT' && state === null)
+  const driving = map.pieces.filter(({ kind, thing, state }) => kind === 'VEHICLE' && !UNLIT.includes(thing) && state === null)
   const size = { width: map.width * SQUARE, height: map.height * SQUARE }
   return <g>
     <defs>

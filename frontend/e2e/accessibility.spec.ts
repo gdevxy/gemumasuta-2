@@ -4,7 +4,7 @@ import { waitingPerson, waitingScene, waitingSession, waitingStory } from '../sr
 import { useFakeApi } from './fake'
 import { STORIES } from './helpers'
 
-const FIGHTS = { shadowrun: 'The coast road', paranoia: 'Mood Pumping Station 3' }
+const FIGHTS: Record<string, string> = { shadowrun: 'The coast road', paranoia: 'Mood Pumping Station 3', 'fifth-edition': 'Nine stones', 'draw-steel': 'Nine feet wide' }
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 

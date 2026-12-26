@@ -1,9 +1,9 @@
 import type { Person } from '@/api/contract'
 import { pictureUrl } from '@/api/illustration'
 import { classes } from './classes'
-import { useGameFace } from './GameFace'
 import { pick } from './hash'
 import { initials } from './initials'
+import { useWorld } from './worlds'
 
 type Sitter = Pick<Person, 'name'> & Partial<Pick<Person, 'portraitId' | 'group'>>
 
@@ -36,15 +36,13 @@ const clearanceOf = (name: string) => CLEARANCES[/-([ROYGBIVU])(?:-|$)/.exec(nam
 
 /** Fills its box with the painted portrait, or with a card set in type when nobody has painted one. */
 export function Portrait({ person, className }: { person: Sitter; className?: string }) {
-  const game = useGameFace()
+  const Card = CARDS[useWorld().portraits]
   return (
     <span className={classes('@container-[size] relative block overflow-hidden rounded-[min(var(--round-panel),12%)]', className)} aria-hidden="true">
       {person.portraitId ? (
         <img src={pictureUrl(person.portraitId)} alt="" className="size-full object-cover object-[50%_20%]" />
-      ) : game === 'paranoia-perfect' ? (
-        <Badge name={person.name} />
       ) : (
-        <NightCard name={person.name} />
+        <Card name={person.name} />
       )}
     </span>
   )
@@ -80,3 +78,35 @@ function Badge({ name }: { name: string }) {
     </span>
   )
 }
+
+const TINCTURES: readonly [Tincture, ...Tincture[]] = [
+  { field: '#8f2f2a', charge: '#e7c46f' }, { field: '#28496b', charge: '#dfe6ea' }, { field: '#2f5a41', charge: '#ecd79a' },
+  { field: '#4c2f57', charge: '#e4c882' }, { field: '#a8731f', charge: '#2b1a12' }, { field: '#3b3a3f', charge: '#d9a441' },
+]
+interface Tincture { field: string; charge: string }
+
+/** The ways a shield can be divided, on a square of 100. */
+const DIVISIONS: readonly [string, ...string[]] = [
+  'M50 0H100V100H50Z', 'M0 0L100 100H0Z', 'M0 72L50 34L100 72V100L50 62L0 100Z', 'M0 0H100V34H0Z', 'M36 0H64V100H36Z', 'M0 0H50V50H0ZM50 50H100V100H50Z',
+]
+
+function Crest({ name }: { name: string }) {
+  const { field, charge } = pick(TINCTURES, name)
+  const signs = initials(name)
+  return (
+    <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full" style={{ background: field }}>
+      <path d={pick(DIVISIONS, `${name}.`)} fill={charge} opacity=".2" />
+      <path d="M0 0H100V100H0Z" fill="url(#crest-light)" />
+      <defs>
+        <radialGradient id="crest-light" cx=".3" cy=".15" r="1.1">
+          <stop offset="0" stopColor="#fff" stopOpacity=".22" />
+          <stop offset=".5" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity=".42" />
+        </radialGradient>
+      </defs>
+      <text x="50" y="52" textAnchor="middle" dominantBaseline="central" fill={charge} className="font-display" fontSize={signs.length > 2 ? 28 : signs.length > 1 ? 40 : 54}>{signs}</text>
+    </svg>
+  )
+}
+
+const CARDS = { neon: NightCard, badge: Badge, crest: Crest }

@@ -1,5 +1,6 @@
 import type { BattleMap, Room } from '@/api/contract'
-import { drawnBox, SQUARE } from './geometry'
+import { drawnBox, SQUARE, type Standing } from './geometry'
+import { labelSizeForDesk } from './labels'
 import { Ground } from './Ground'
 
 export const Floor = ({ room, id }: { room: Room; id: string }) => {
@@ -32,6 +33,12 @@ export const Darkness = ({ map, id, players }: { map: BattleMap; id: string; pla
   </g>
 }
 
-export const RoomNames = ({ rooms, size }: { rooms: Room[]; size: number }) => <g className="map-room-names" fontSize={size} aria-hidden="true">
-  {rooms.map((room, index) => room.name && <text key={index} x={room.x * SQUARE + 8} y={room.y * SQUARE + size + 3}>{room.name}</text>)}
+/** A name gives way to whoever stands on it, and to the names around them. */
+const isCrowded = ({ x, y, name }: Room, size: number, crowd: Standing[]) => {
+  const long = (name.length * size * 0.52) / SQUARE
+  return crowd.some((one) => one.x < x + long + 0.6 && one.x + (one.space ?? 1) > x - 0.6 && one.y < y + 2 && one.y + (one.space ?? 1) > y - 0.6)
+}
+
+export const RoomNames = ({ map, crowd, size = labelSizeForDesk(map) }: { map: BattleMap; crowd: Standing[]; size?: number }) => <g className="map-room-names" fontSize={size} aria-hidden="true">
+  {map.rooms.map((room, index) => room.name && !isCrowded(room, size, crowd) && <text key={index} x={room.x * SQUARE + 8} y={room.y * SQUARE + size + 3}>{room.name}</text>)}
 </g>

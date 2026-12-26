@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react'
 import type { BattleMap, Id } from '@/api/contract'
-import { SQUARE, centreOf, insideMap, squareAt, type Spot } from './geometry'
+import { SQUARE, centreOf, insideMap, squareAt, type Spot, type Standing } from './geometry'
 
 /** A token picked up and not yet put down. `drawnAt` follows the finger, `to` is the square it would land on. */
-export interface HeldToken { id: Id; from: Spot; to: Spot; drawnAt: Spot; dragging: boolean }
+export interface HeldToken { id: Id; space: number; from: Spot; to: Spot; drawnAt: Spot; dragging: boolean }
 
-interface Placed extends Spot { id: Id }
+interface Placed extends Standing { id: Id }
 
 interface Options {
   map: BattleMap
@@ -61,12 +61,12 @@ export const useTokenMove = ({ map, svg, onSelect, onMove }: Options) => {
       onSelect?.(token.id)
       if (!onMove) return
       event.currentTarget.setPointerCapture(event.pointerId)
-      setHeld({ id: token.id, from: squareOf(token), to: squareOf(token), drawnAt: centreOf(token), dragging: true })
+      setHeld({ id: token.id, space: token.space ?? 1, from: squareOf(token), to: squareOf(token), drawnAt: centreOf(token), dragging: true })
     },
     onPointerMove: (event: PointerEvent<SVGGElement>) => {
       if (!svg.current || !held?.dragging || held.id !== token.id) return
       const point = drawnPoint(svg.current, event)
-      const to = squareAt(map, point)
+      const to = squareAt(map, point, token.space)
       const drawnAt = {
         x: Math.max(0, Math.min(map.width * SQUARE, point.x)),
         y: Math.max(0, Math.min(map.height * SQUARE, point.y)),
@@ -82,9 +82,9 @@ export const useTokenMove = ({ map, svg, onSelect, onMove }: Options) => {
       if (step && onMove) {
         event.preventDefault()
         const from = held?.id === token.id ? held : { from: squareOf(token), to: squareOf(token) }
-        const to = insideMap(map, { x: from.to.x + step.x, y: from.to.y + step.y })
+        const to = insideMap(map, { x: from.to.x + step.x, y: from.to.y + step.y, space: token.space })
         onSelect?.(token.id)
-        setHeld({ id: token.id, from: from.from, to, drawnAt: centreOf(to), dragging: false })
+        setHeld({ id: token.id, space: token.space ?? 1, from: from.from, to, drawnAt: centreOf({ ...to, space: token.space }), dragging: false })
       } else if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault()
         if (held) putDown()

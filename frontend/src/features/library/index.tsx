@@ -1,14 +1,12 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
-import type { CampaignCard, Mood, Sample } from '@/api/contract'
+import { Link, useNavigate } from 'react-router'
+import type { CampaignCard, Sample } from '@/api/contract'
 import { useMe, useSignOut } from '@/api/identity'
 import { useCopySample, useSamples } from '@/api/samples'
 import { useCampaigns, useRemoveCampaign } from '@/api/world'
 import { useSavers } from '@/editing'
 import { WaitingForYou } from '@/features/suggestion/WaitingForYou'
-import { Backdrop, Button, ButtonLink, classes, Dialog, ErrorNote, GameFace, IconButton, PictureCard, pick, SceneArt, useToast } from '@/ui'
-
-const COVERS: readonly [Mood, ...Mood[]] = ['SKYLINE', 'STREET', 'INTERIOR', 'INDUSTRIAL', 'OPEN_ROAD']
+import { Backdrop, Button, ButtonLink, classes, Dialog, ErrorNote, GameFace, IconButton, PictureCard, pick, SceneArt, useToast, worldOf } from '@/ui'
 
 export function LibraryPage() {
   const campaigns = useCampaigns()
@@ -33,6 +31,7 @@ export function LibraryPage() {
         {campaigns.data?.length === 0 && <FirstStory />}
         {campaigns.data && campaigns.data.length > 0 && <Shelf campaigns={campaigns.data} onRemove={setRemoving} />}
         <Samples />
+        <p className="mt-14"><Link to="/credits" className="inline-flex min-h-11 items-center text-mute underline underline-offset-4 hover:text-ink">Credits</Link></p>
       </main>
       <RemoveStory campaign={removing} onClose={() => setRemoving(null)} />
     </div>
@@ -87,7 +86,7 @@ function Shelf({ campaigns, onRemove }: { campaigns: CampaignCard[]; onRemove: (
           <GameFace key={campaign.id} game={campaign.game} className={classes('grid', wide && 'md:col-span-2')}>
             <PictureCard
               to={`/campaigns/${campaign.id}`}
-              art={<SceneArt mood={pick(COVERS, campaign.title)} seed={campaign.id} />}
+              art={<SceneArt mood={pick(worldOf(campaign.game).covers, campaign.title)} seed={campaign.id} />}
               title={campaign.title || 'Untitled story'}
               titleClass="text-[clamp(34px,3.6vw,56px)]"
               className="min-h-[clamp(380px,56vh,520px)]"
@@ -124,7 +123,7 @@ function Samples() {
             <GameFace key={sample.key} game={sample.game} className="grid">
               <PictureCard
                 onOpen={() => copySample.isPending || open(sample)}
-                art={<SceneArt mood={sample.game === 'paranoia-perfect' ? 'INTERIOR' : 'INDUSTRIAL'} seed={sample.key} />}
+                art={<SceneArt mood={worldOf(sample.game).work} seed={sample.key} />}
                 title={sample.title}
                 className="min-h-[340px]"
               >

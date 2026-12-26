@@ -1,5 +1,5 @@
 import type { Answer, Question } from '@/api/assistant'
-import type { GameKey, Id, NewCampaign, NewSession, Outline, PersonDraft, SceneDraft } from '@/api/contract'
+import type { GameKey, Id, Mood, NewCampaign, NewSession, Outline, PersonDraft, SceneDraft } from '@/api/contract'
 import { sceneWithoutPerson, sceneWithoutSecret } from '@/writing/scenes'
 
 export interface StoryPlan {
@@ -45,10 +45,10 @@ export const firstOpenQuestion = ({ questions, answers }: StoryPlan): number => 
 
 const blankSession = (scenes: SceneDraft[]): NewSession => ({ title: '', recap: '', opening: '', timeline: [], scenes })
 
-export const blankScene = (): SceneDraft => ({
+export const blankScene = (mood: Mood): SceneDraft => ({
   name: '',
   place: '',
-  mood: 'STREET',
+  mood,
   readAloud: [''],
   lookCloser: [],
   notes: [],
@@ -77,13 +77,13 @@ export const blankPerson = (): PersonDraft & { id: Id } => ({
   gear: '',
 })
 
-export const outlineByHand = (idea: string): Outline => ({
+export const outlineByHand = (idea: string, mood: Mood): Outline => ({
   title: '',
   premise: idea,
   tone: '',
   secrets: [],
   people: [],
-  session: blankSession([blankScene()]),
+  session: blankSession([blankScene(mood)]),
 })
 
 const mapScenes = (outline: Outline, change: (scene: SceneDraft) => SceneDraft): Outline => ({

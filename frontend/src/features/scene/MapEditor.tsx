@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import type { BattleMap, Fight, Ground, Id } from '@/api/contract'
 import { pictureUrl } from '@/api/illustration'
+import { useSpaces } from '@/api/ruleset'
 import { useStory } from '@/app/story'
 import { useRemoval } from '@/editing'
 import { Button, classes, EditableText, IconButton, Portrait, Select, useToast } from '@/ui'
-import { draw, freeCell, GROUNDS, type Item, LARGEST, lastDrawn, removeItem, resizeMap, SMALLEST, type Tool } from './map'
+import { draw, freeCell, GROUNDS, type Item, LARGEST, lastDrawn, removeItem, resizeMap, SMALLEST, type Tool, withCurrent } from './map'
 import { MapBoard } from './MapBoard'
 import { Palette } from './Palette'
 import { PlacePicture } from './PlacePicture'
@@ -12,7 +13,9 @@ import { SelectionControls } from './SelectionControls'
 import { Stepper } from './Stepper'
 
 export function MapEditor({ fight, suggested, onChange, onPicture }: { fight: Fight; suggested: Id[]; onChange: (fight: Fight) => void; onPicture: (picture: Id | null) => void }) {
-  const { world } = useStory()
+  const { world, game } = useStory()
+  const { things, grounds } = game.battlefield.scenery
+  const spaces = useSpaces(game.key, world.people.filter(({ id }) => fight.foes.some(({ personId }) => personId === id)))
   const toast = useToast()
   const [tool, setTool] = useState<Tool>('MOVE')
   const [selected, setSelected] = useState<Item | null>(null)
@@ -34,10 +37,11 @@ export function MapEditor({ fight, suggested, onChange, onPicture }: { fight: Fi
   return (
     <div className="grid items-start gap-2.5 xl:grid-cols-[minmax(0,1fr)_340px]">
       <div className="min-w-0 rounded-panel bg-panel p-3">
-        <Palette tool={tool} onChoose={choose} />
+        <Palette things={things} ground={grounds[0] ?? 'CONCRETE'} tool={tool} onChoose={choose} />
         <MapBoard
           fight={fight}
           players={world.campaign.players}
+          spaceOf={(personId) => spaces.get(personId) ?? 1}
           portraitOf={(personId) => world.people.find(({ id }) => id === personId)?.portraitId ?? null}
           picture={fight.map.pictureId && pictureUrl(fight.map.pictureId)}
           tool={tool}
@@ -49,7 +53,7 @@ export function MapEditor({ fight, suggested, onChange, onPicture }: { fight: Fi
         />
         <div className="sticky bottom-0 z-10 -mx-3 -mb-3 flex min-h-17 flex-wrap items-center gap-1.5 rounded-b-panel bg-sheet p-3">
           {selected ? (
-            <SelectionControls fight={fight} item={selected} onChange={onChange} onRemove={() => remove(selected)} />
+            <SelectionControls grounds={grounds} fight={fight} item={selected} onChange={onChange} onRemove={() => remove(selected)} />
           ) : tool === 'MOVE' ? (
             <p className="text-mute">Drag anything to move it, or choose something to put on the map.</p>
           ) : (
@@ -64,7 +68,7 @@ export function MapEditor({ fight, suggested, onChange, onPicture }: { fight: Fi
       </div>
       <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-1">
         <Foes fight={fight} suggested={suggested} onChange={onChange} onSelect={setSelected} onRemove={(index) => remove({ type: 'foe', index })} />
-        <MapSettings fight={fight} onChange={onChange} onPicture={onPicture} onSelect={setSelected} />
+        <MapSettings grounds={grounds} fight={fight} onChange={onChange} onPicture={onPicture} onSelect={setSelected} />
       </div>
     </div>
   )
@@ -142,7 +146,7 @@ function Foes({
   )
 }
 
-function MapSettings({ fight, onChange, onPicture, onSelect }: { fight: Fight; onChange: (fight: Fight) => void; onPicture: (picture: Id | null) => void; onSelect: (item: Item | null) => void }) {
+function MapSettings({ grounds, fight, onChange, onPicture, onSelect }: { grounds: Ground[]; fight: Fight; onChange: (fight: Fight) => void; onPicture: (picture: Id | null) => void; onSelect: (item: Item | null) => void }) {
   const { map } = fight
   const [smallest, largest] = map.pictureId ? [map, map] : [SMALLEST, LARGEST]
   const resize = (size: Partial<Pick<BattleMap, 'width' | 'height'>>) => {
@@ -162,17 +166,17 @@ function MapSettings({ fight, onChange, onPicture, onSelect }: { fight: Fight; o
       </div>
       <fieldset className="grid grid-cols-3 gap-1.5">
         <legend className="sr-only">Surface</legend>
-        {(Object.keys(GROUNDS) as Ground[]).map((ground) => (
+        {withCurrent(grounds, map.ground).map((ground) => (
           <label
             key={ground}
             className={classes(
-              'grid min-h-14 cursor-pointer content-end overflow-hidden rounded-[min(var(--round-panel),12px)] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--focus)',
+              'grid min-h-17 cursor-pointer content-end overflow-hidden rounded-[min(var(--round-panel),12px)] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--focus)',
               map.ground === ground && 'shadow-[0_0_0_3px_var(--accent)]',
             )}
             style={{ background: `var(--map-${ground.toLowerCase()})` }}
           >
             <input type="radio" name="ground" className="sr-only" checked={map.ground === ground} onChange={() => onChange({ ...fight, map: { ...map, ground } })} />
-            <span className="px-2 py-1 text-[15px] font-semibold">{GROUNDS[ground]}</span>
+            <span className="bg-panel px-2 py-1 text-[15px] font-semibold">{GROUNDS[ground]}</span>
           </label>
         ))}
       </fieldset>

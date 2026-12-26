@@ -4,7 +4,7 @@ import type { Game, Outline, SceneDraft } from '@/api/contract'
 import { useGames } from '@/api/ruleset'
 import { useCreateSession } from '@/api/script'
 import { useCreateCampaign } from '@/api/world'
-import { Button, Disclosure, EditableText, EntryList, ErrorNote, IconButton, KeepBar, Portrait, SceneArt, useToast } from '@/ui'
+import { Button, Disclosure, EditableText, EntryList, ErrorNote, IconButton, KeepBar, Portrait, SceneArt, useToast, useWorld } from '@/ui'
 import { removeAt, replaceAt } from '@/ui/lists'
 import { PersonDetails } from '@/writing/PersonPreview'
 import { SceneDetails } from '@/writing/ScenePreview'
@@ -131,6 +131,7 @@ const hasDetails = ({ lookCloser, notes, moments, people, secrets, fight }: Scen
   fight !== null || [lookCloser, notes, moments, people, secrets].some((part) => part.length > 0)
 
 function FirstSession({ outline, onChange }: PartProps) {
+  const { front } = useWorld()
   const { session } = outline
   const toast = useToast()
   const edit = (patch: Partial<typeof session>) => onChange({ session: { ...session, ...patch } })
@@ -178,7 +179,7 @@ function FirstSession({ outline, onChange }: PartProps) {
           )
         })}
       </ul>
-      <Button icon="add" className="mt-3" onClick={() => edit({ scenes: [...session.scenes, blankScene()] })}>
+      <Button icon="add" className="mt-3" onClick={() => edit({ scenes: [...session.scenes, blankScene(front)] })}>
         Add a scene
       </Button>
     </section>

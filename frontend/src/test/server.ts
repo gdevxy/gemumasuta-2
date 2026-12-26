@@ -34,6 +34,7 @@ import type {
   TableView,
   World,
 } from '../api/contract'
+import { fantasyStories } from './data/fantasy'
 import { combatProfile, games, samples } from './data/games'
 import { afterLunch, lostProperty, perfectDay, reportThemselves, smileQuota, theFrownInquiry } from './data/paranoia'
 import { berthNine, buyTheCompany, harmonFiles, morningAfter, theNinthFloor, tolliversFlat } from './data/shadowrun'
@@ -74,6 +75,12 @@ class Raw {
     this.contentType = contentType
     this.body = body
   }
+}
+
+/** What the assistant writes for games without drafts of their own is borrowed, their story is not. */
+const draftsOf = (game: GameKey) => {
+  const own = fantasyStories.find(({ world }) => world.campaign.game === game)
+  return own ? { ...DRAFTS['shadowrun-6e'], world: own.world, session: own.session } : DRAFTS[game === 'paranoia-perfect' ? game : 'shadowrun-6e']
 }
 
 const PUBLIC = ['/sign-in-options', '/sign-in/local', '/table/', '/pictures/']
@@ -134,8 +141,8 @@ export function createFakeServer({
   let me: Me | null = signedIn ? { name: 'Robin', email: 'robin@example.org' } : null
   let nextId = 1
   let leftToday = 40
-  const worlds = new Map<Id, World>(stories ? [harmonFiles, smileQuota].map((world) => [world.campaign.id, copy(world)]) : [])
-  const sessions = new Map<Id, Session>(stories ? [berthNine, perfectDay].map((session) => [session.id, copy(session)]) : [])
+  const worlds = new Map<Id, World>(stories ? [harmonFiles, smileQuota, ...fantasyStories.map(({ world }) => world)].map((world) => [world.campaign.id, copy(world)]) : [])
+  const sessions = new Map<Id, Session>(stories ? [berthNine, perfectDay, ...fantasyStories.map(({ session }) => session)].map((session) => [session.id, copy(session)]) : [])
   const evenings = new Map<Id, Evening>()
   const battles = new Map<Id, Battle>()
   const suggestions = new Map<Id, Suggestion>()
@@ -225,7 +232,7 @@ export function createFakeServer({
     if (!assistant) throw new Refusal(503, 'Not configured')
     if (leftToday === 0) throw new Refusal(429, 'Limit reached')
     leftToday -= 1
-    return copy(DRAFTS[game])
+    return copy(draftsOf(game))
   }
 
   function condition(combatant: Combatant): Condition {
@@ -338,8 +345,8 @@ export function createFakeServer({
       done.clear()
     }
     battle.turnOf = chosen ?? standing.find(({ id }) => !done.has(id))?.id ?? null
-    if (battle.turnOf) done.add(battle.turnOf)
     const now = battle.combatants.find(({ id }) => id === battle.turnOf)
+    for (const { id, personId } of battle.combatants) if (id === now?.id || (now?.profile?.squad && personId === now.personId)) done.add(id)
     if (now && !firstSides.has(battle.id)) firstSides.set(battle.id, sideOf(now))
   }
 
@@ -619,7 +626,7 @@ export function createFakeServer({
     ['POST', '/samples/:key', ({ key }) => {
       const sample = samples.find((candidate) => candidate.key === key)
       if (!sample) throw new Refusal(404, 'Unknown')
-      const { world, session } = DRAFTS[sample.game]
+      const { world, session } = draftsOf(sample.game)
       const { campaign } = addWorld({ ...copy(world.campaign), people: copy(world.people), secrets: copy(world.secrets) })
       return { campaignId: campaign.id, sessionId: addSession(campaign.id, copy(session)).id }
     }],
