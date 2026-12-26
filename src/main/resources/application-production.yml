@@ -2,8 +2,8 @@ server:
   port: ${PORT:8080}
   # Anyone can send forwarded headers, and nothing here needs them: the public address is a setting,
   # cookies are always secure, and redirects are relative.
-  forward-headers-strategy: none
-  tomcat.use-relative-redirects: true
+  request.header.forwarded.strategy: none
+  tomcat.servlet.use-relative-redirects: true
 
 gemumasuta:
   identity:

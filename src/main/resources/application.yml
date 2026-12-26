@@ -19,12 +19,12 @@ spring:
       jdbc.schema-initialization.enabled: false
       republish-outstanding-events-on-restart: true
   mvc.problemdetails.enabled: true
+  web.error.include-stacktrace: never
   session.jdbc:
     initialize-schema: never
     table-name: identity.web_session
 
 server:
-  error.include-stacktrace: never
   servlet.session:
     timeout: 30m
     cookie:
