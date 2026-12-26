@@ -42,8 +42,8 @@ public final class Stage {
 	public static final UUID DOCK = UUID.randomUUID();
 	public static final BattleMap MAP = new BattleMap(10, 8, Ground.CONCRETE, List.of(new Piece(PieceKind.WALL, 0, 0, 10, 1)));
 	public static final CombatProfile PROFILE = new CombatProfile(
-			List.of(new DamageTrack("physical", "Physical", Collections.nCopies(10, ""), 10), new DamageTrack("stun", "Stun", Collections.nCopies(9, ""), 9)),
-			new Initiative(8, 2), List.of());
+			List.of(new DamageTrack("physical", "Physical", Collections.nCopies(10, ""), 10, 6), new DamageTrack("stun", "Stun", Collections.nCopies(9, ""), 9, 6)),
+			new Initiative(8, 2, 6, false), List.of(), 1);
 
 	private Stage() {
 	}
@@ -86,7 +86,7 @@ public final class Stage {
 	}
 
 	public static GameSystem game(TurnOrder order) {
-		return new GameSystem(GameKey.SHADOWRUN, "Shadowrun", "", false, List.of(), order, new Words("", "", "", ""), "", "");
+		return new GameSystem(GameKey.SHADOWRUN, "Shadowrun", "", false, List.of(), order, new Words("", "", "", "", ""), null, "", "");
 	}
 
 	static FightView ambush() {

@@ -26,7 +26,9 @@ public final class SketchPrompt {
 			  "voice" is a habit of speech the game master can really do. "never" is one thing they will not admit, a clause that starts with "That".
 			  "knows" lists the handles of the secrets they know. Somebody knows each secret, and nobody knows all of them.
 			- session: title, and recap, which is empty because this is the first evening.
-			""" + Shapes.PLAN + """
+			""";
+
+	private static final String RULES = """
 			Every secret belongs to at least two scenes, in different ways: seen in one, told in another. Everyone appears in at least one scene.
 			One scene can end the evening, wherever the players come from.""";
 
@@ -36,6 +38,6 @@ public final class SketchPrompt {
 	public static Assignment<Sketch> of(GameSystem game, String idea, List<Answer> answers) {
 		String answered = answers.stream().map(answer -> "Question: " + answer.question() + "\nAnswer: " + answer.answer())
 				.collect(Collectors.joining("\n"));
-		return new Assignment<>(Sketch.class, Effort.DEEP, 32_000, Style.of(game, TASK), Quoted.block("idea", idea) + Quoted.block("answers", answered));
+		return new Assignment<>(Sketch.class, Effort.DEEP, 32_000, Style.of(game, TASK + Shapes.plan(game) + RULES), Quoted.block("idea", idea) + Quoted.block("answers", answered));
 	}
 }

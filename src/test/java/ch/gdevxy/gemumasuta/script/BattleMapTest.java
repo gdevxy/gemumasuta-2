@@ -39,16 +39,24 @@ class BattleMapTest {
 	void the_nearest_free_square_is_the_wanted_one_when_possible() {
 		var map = map(new Piece(PieceKind.WALL, 0, 0, 4, 2));
 
-		assertThat(map.nearestFree(new Spot(2, 2), Set.of())).contains(new Spot(2, 2));
-		assertThat(map.nearestFree(new Spot(0, 0), Set.of()).orElseThrow().y()).isEqualTo(2);
+		assertThat(map.nearestFree(new Spot(2, 2), Set.of(), 1)).contains(new Spot(2, 2));
+		assertThat(map.nearestFree(new Spot(0, 0), Set.of(), 1).orElseThrow().y()).isEqualTo(2);
+	}
+
+	@Test
+	void somebody_large_needs_every_square_they_stand_on() {
+		var map = map(new Piece(PieceKind.WALL, 0, 0, 4, 2));
+
+		assertThat(map.nearestFree(new Spot(3, 1), Set.of(new Spot(4, 1)), 2)).hasValueSatisfying(spot ->
+				assertThat(spot.block(2)).hasSize(4).allMatch(map::canStandOn).doesNotContain(new Spot(4, 1)));
 	}
 
 	@Test
 	void solid_squares_are_used_when_nothing_else_is_left() {
 		var map = new BattleMap(1, 2, Ground.TILE, List.of(new Piece(PieceKind.WALL, 0, 0, 1, 1)));
 
-		assertThat(map.nearestFree(new Spot(0, 1), Set.of(new Spot(0, 1)))).contains(new Spot(0, 0));
-		assertThat(map.nearestFree(new Spot(0, 1), Set.of(new Spot(0, 0), new Spot(0, 1)))).isEmpty();
+		assertThat(map.nearestFree(new Spot(0, 1), Set.of(new Spot(0, 1)), 1)).contains(new Spot(0, 0));
+		assertThat(map.nearestFree(new Spot(0, 1), Set.of(new Spot(0, 0), new Spot(0, 1)), 1)).isEmpty();
 	}
 
 	@ParameterizedTest

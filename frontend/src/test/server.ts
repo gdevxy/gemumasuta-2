@@ -2,6 +2,7 @@ import type {
   PieceState,
   Battle,
   BattleMap,
+  Blow,
   Campaign,
   CampaignCard,
   Combatant,
@@ -140,6 +141,8 @@ export function createFakeServer({
   const suggestions = new Map<Id, Suggestion>()
   const acted = new Map<Id, Set<Id>>()
   const turnsShown = new Map<Id, Id>()
+  const firstSides = new Map<Id, 'PLAYERS' | 'FOES'>()
+  const sideOf = ({ personId }: Combatant) => (personId === null ? 'PLAYERS' : 'FOES')
   const failures: { method: Method; path: RegExp; status: number; detail: string; times: number }[] = []
   const delays: { path: RegExp; milliseconds: number }[] = []
   const requests: { method: Method; path: string; body: unknown }[] = []
@@ -227,27 +230,43 @@ export function createFakeServer({
 
   function condition(combatant: Combatant): Condition {
     if (combatant.out) return 'OUT'
-    const worst = Math.max(0, ...(combatant.profile?.tracks ?? []).map(({ key, outAt }) => (combatant.damage[key] ?? 0) / outAt))
-    if (worst >= 1) return 'OUT'
-    if (worst >= 0.6) return 'BADLY_HURT'
-    return worst > 0 ? 'HURT' : 'UNHURT'
+    const tracks = (combatant.profile?.tracks ?? []).map((track) => ({ ...track, level: combatant.damage[track.key] ?? 0 }))
+    if (tracks.some(({ level, badlyHurtAt }) => level > 0 && level >= badlyHurtAt)) return 'BADLY_HURT'
+    return tracks.some(({ level }) => level > 0) ? 'HURT' : 'UNHURT'
+  }
+
+  function foe({ campaign, people }: World, personId: Id, name: string, index: number): Combatant {
+    const person = people.find(({ id }) => id === personId)
+    const profile = combatProfile(campaign.game, person?.sheet ?? {})
+    const initiative = profile.initiative && profile.initiative.base + 1 + (index % profile.initiative.sides)
+    return {
+      id: newId('foe'), name: name || (person?.name ?? ''), personId, x: 0, y: 0, hidden: false, initiative, profile, attacks: person?.attacks ?? [],
+      damage: {}, out: false, condition: 'UNHURT', space: profile.space, marks: [], hadTheirTurn: false,
+    }
+  }
+
+  /** Whoever began the fight begins every round. */
+  function nextSide(battle: Battle): Battle['nextSide'] {
+    const { campaign } = known(worlds, known(sessions, eveningById(battle.eveningId).sessionId).campaignId)
+    const now = battle.combatants.find(({ id }) => id === battle.turnOf)
+    const began = firstSides.get(battle.id)
+    if (games.find(({ key }) => key === campaign.game)?.turnOrder !== 'SIDES' || !now || !began) return null
+    const open = new Set(battle.combatants.filter((one) => !one.out && !one.hadTheirTurn).map(sideOf))
+    const other = sideOf(now) === 'FOES' ? 'PLAYERS' : 'FOES'
+    return open.size === 0 ? began : open.has(other) ? other : sideOf(now)
   }
 
   function startBattle(evening: Evening, sceneId: Id): Battle {
     const running = evening.battleId && battles.get(evening.battleId)
     if (running) return running
     const { campaignId, scenes } = known(sessions, evening.sessionId)
-    const { campaign, people } = known(worlds, campaignId)
+    const battleWorld = known(worlds, campaignId)
+    const { campaign } = battleWorld
     const { fight } = among(scenes, sceneId)
     if (!fight) throw new Refusal(422, 'This scene has no fight.')
-    const byInitiative = campaign.game === 'shadowrun-6e'
-    const blank = { hidden: false, damage: {}, out: false, condition: 'UNHURT' as const }
-    const foes = fight.foes.map(({ personId, name, x, y }, index): Combatant => {
-      const person = people.find(({ id }) => id === personId)
-      const profile = combatProfile(campaign.game, person?.sheet ?? {})
-      const initiative = profile.initiative && profile.initiative.base + 1 + (index % 6)
-      return { ...blank, id: newId('foe'), name, personId, x, y, initiative, profile, attacks: person?.attacks ?? [] }
-    })
+    const byInitiative = games.find(({ key }) => key === campaign.game)?.turnOrder === 'INITIATIVE'
+    const blank = { hidden: false, damage: {}, out: false, condition: 'UNHURT' as const, space: 1, marks: [], hadTheirTurn: false }
+    const foes = fight.foes.map(({ personId, name, x, y }, index) => ({ ...foe(battleWorld, personId, name, index), x, y }))
     const players = campaign.players.map((name, index): Combatant => {
       const { x, y } = fight.playerSpots[index] ?? { x: index, y: 0 }
       return { ...blank, id: newId('player'), name, personId: null, x, y, initiative: byInitiative ? 12 - index : null, profile: null, attacks: [] }
@@ -262,6 +281,8 @@ export function createFakeServer({
       turnOf: null,
       map: copy(fight.map),
       combatants,
+      nextSide: null,
+      pool: 0,
     }
     battles.set(battle.id, battle)
     evening.battleId = battle.id
@@ -297,6 +318,8 @@ export function createFakeServer({
     for (const combatant of battle.combatants) combatant.condition = condition(combatant)
     const now = battle.combatants.find(({ id }) => id === battle.turnOf)
     if (now && !now.hidden) turnsShown.set(battle.id, now.id)
+    for (const combatant of battle.combatants) combatant.hadTheirTurn = acted.get(battle.id)?.has(combatant.id) ?? false
+    battle.nextSide = nextSide(battle)
     return battle
   }
 
@@ -316,6 +339,8 @@ export function createFakeServer({
     }
     battle.turnOf = chosen ?? standing.find(({ id }) => !done.has(id))?.id ?? null
     if (battle.turnOf) done.add(battle.turnOf)
+    const now = battle.combatants.find(({ id }) => id === battle.turnOf)
+    if (now && !firstSides.has(battle.id)) firstSides.set(battle.id, sideOf(now))
   }
 
   function table(code: string | undefined): TableView {
@@ -330,7 +355,7 @@ export function createFakeServer({
       turnOf: visible.find(({ id }) => id === turnsShown.get(battle.id))?.id ?? null,
       map: asPlayersSeeIt(battle.map),
       picture: battle.map.pictureId,
-      tokens: visible.map(({ id, name, x, y, personId, condition: shown }) => ({
+      tokens: visible.map(({ id, name, x, y, personId, condition: shown, space, marks }) => ({
         id,
         name,
         x,
@@ -338,6 +363,8 @@ export function createFakeServer({
         player: personId === null,
         portraitId: people.find((person) => person.id === personId)?.portraitId ?? null,
         condition: shown,
+        space,
+        marks,
       })),
     }
   }
@@ -500,6 +527,24 @@ export function createFakeServer({
         combatant.damage = { ...combatant.damage, [track]: level }
         combatant.out = (combatant.profile?.tracks ?? []).some(({ key, outAt }) => (combatant.damage[key] ?? 0) >= outAt)
       })],
+    ['POST', '/battles/:id/hurt', ({ id }, { track, blows }: { track: string; blows: Blow[] }) => command(id, ({ combatants }) => {
+      for (const { combatantId, amount } of blows) {
+        const combatant = among(combatants, combatantId)
+        const { outAt } = among((combatant.profile?.tracks ?? []).map((one) => ({ ...one, id: one.key })), track)
+        const level = Math.max(0, Math.min(outAt, (combatant.damage[track] ?? 0) + amount))
+        change(combatant, { damage: { ...combatant.damage, [track]: level }, out: level >= outAt })
+      }
+    })],
+    ['POST', '/battles/:id/condition', ({ id }, { combatantId, condition: mark, on }: { combatantId: Id; condition: string; on: boolean }) => command(id, ({ combatants }) => {
+      const combatant = among(combatants, combatantId)
+      combatant.marks = [...combatant.marks.filter((other) => other !== mark), ...(on ? [mark] : [])]
+    })],
+    ['POST', '/battles/:id/pool', ({ id }, { left }: { left: number }) => command(id, (battle) => change(battle, { pool: left }))],
+    ['POST', '/battles/:id/join', ({ id }, { personId, name }: { personId: Id; name: string }) => command(id, ({ eveningId, combatants, map }) => {
+      const world = known(worlds, known(sessions, eveningById(eveningId).sessionId).campaignId)
+      combatants.push({ ...foe(world, personId, name, combatants.length), x: Math.floor(map.width / 2), y: Math.floor(map.height / 2), hidden: true })
+    })],
+    ['POST', '/battles/:id/leave', ({ id }, { combatantId }: { combatantId: Id }) => command(id, ({ combatants }) => void dropFrom(combatants, combatantId))],
     ['POST', '/battles/:id/out', ({ id }, { combatantId, out }: { combatantId: Id; out: boolean }) => command(id, ({ combatants }) => change(among(combatants, combatantId), { out }))],
     ['POST', '/battles/:id/hide', ({ id }, { combatantId, hidden }: { combatantId: Id; hidden: boolean }) => command(id, ({ combatants }) => change(among(combatants, combatantId), { hidden }))],
     ['POST', '/battles/:id/thing', ({ id }, { index, state }: { index: number; state: PieceState | null }) => command(id, ({ map }) => {

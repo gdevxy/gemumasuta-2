@@ -1,5 +1,8 @@
 package ch.gdevxy.gemumasuta.assistant;
 
+import ch.gdevxy.gemumasuta.ruleset.Battlefield.Measure;
+import ch.gdevxy.gemumasuta.ruleset.Battlefield.Scenery;
+import ch.gdevxy.gemumasuta.ruleset.Battlefield;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
@@ -18,12 +21,15 @@ import java.util.stream.Stream;
 /** Stands in for the ruleset context with the same sheet keys. */
 public final class Games implements Rulesets {
 
+	private static final Battlefield MODERN = new Battlefield(new Measure("m", 1, false), List.of("Prone"), new Scenery(List.of("INTERIOR", "STREET", "INDUSTRIAL", "CLINICAL", "OPEN_ROAD", "SKYLINE"),
+			List.of("CONCRETE", "ASPHALT", "TILE", "WOOD", "GRASS", "METAL"), List.of("CAR", "VAN", "DESK", "CRATE", "CONTAINER", "BARREL", "BARRIER", "RUBBLE", "TABLE", "COUNTER", "SHELF", "WINDOW", "GATE", "FENCE", "NEON", "FIRE")), null);
+
 	public static final GameSystem SHADOWRUN = new GameSystem(GameKey.SHADOWRUN, "Shadowrun, Sixth World",
 			"The 2080s. Megacorporations are above the law, magic is back, and deniable criminals called shadowrunners do their dirty work.", false,
 			List.of(new SheetSection("Attributes", Stream.concat(Stream.of(choice("metatype", "Human", "Elf", "Dwarf", "Ork", "Troll")),
 							Stream.of("body", "agility", "reaction", "strength", "willpower", "logic", "intuition", "charisma", "edge", "magic").map(Games::number)).toList()),
 					new SheetSection("Protection", List.of(number("armor"), number("rating")))),
-			TurnOrder.INITIATIVE, new Words("runner", "runners", "game master", "run"),
+			TurnOrder.INITIATIVE, new Words("runner", "runners", "game master", "run", "badly hurt"), MODERN,
 			"Neon, rain and paperwork. Corporations are banal rather than evil: someone signed a form. Working people have tired jokes and good manners. "
 					+ "Attributes run from 1 to 6, 3 is ordinary, orks and trolls are stronger. Leave magic out for people without it. "
 					+ "Rating is how professional someone is as an opponent, from 0 to 10. Attack effects are short, such as 3P or 5S.", "Rain and neon.");
@@ -35,21 +41,21 @@ public final class Games implements Rulesets {
 							choice("clearance", "INFRARED", "RED", "ORANGE", "YELLOW", "GREEN", "BLUE", "INDIGO", "VIOLET", "ULTRAVIOLET"),
 							number("violence"), number("brains"), number("chutzpah"), number("mechanics"), number("moxie"))),
 					new SheetSection("Treason", List.of(text("mutantPower"), text("secretSociety"), number("treason")))),
-			TurnOrder.CALLED, new Words("Troubleshooter", "Troubleshooters", "Gamemaster", "mission"),
+			TurnOrder.CALLED, new Words("Troubleshooter", "Troubleshooters", "Gamemaster", "mission", "badly hurt"), MODERN,
 			"Deadpan bureaucratic comedy. Fear and ignorance, cheerfully announced. Friend Computer is kind, literal and always listening. Happiness is mandatory. "
 					+ "Names look like Name-R-SEC-1: a pun, a clearance letter, a three-letter sector and a clone number. "
 					+ "Skills run from 0 to 5. Attack effects are short, such as Hurt or Maimed.", "Bright and cheerful surveillance.");
 
 	private static SheetField number(String key) {
-		return new SheetField(key, key.substring(0, 1).toUpperCase() + key.substring(1), FieldKind.NUMBER, List.of());
+		return new SheetField(key, key.substring(0, 1).toUpperCase() + key.substring(1), FieldKind.NUMBER, List.of(), 0, 99);
 	}
 
 	private static SheetField text(String key) {
-		return new SheetField(key, key, FieldKind.TEXT, List.of());
+		return new SheetField(key, key, FieldKind.TEXT, List.of(), null, null);
 	}
 
 	private static SheetField choice(String key, String... options) {
-		return new SheetField(key, key, FieldKind.CHOICE, List.of(options));
+		return new SheetField(key, key, FieldKind.CHOICE, List.of(options), null, null);
 	}
 
 	@Override

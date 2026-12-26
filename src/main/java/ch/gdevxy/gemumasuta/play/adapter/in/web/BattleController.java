@@ -5,7 +5,10 @@ import ch.gdevxy.gemumasuta.play.application.BattleService;
 import ch.gdevxy.gemumasuta.play.application.BattleView;
 import ch.gdevxy.gemumasuta.script.PieceState;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.Inputs;
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -39,6 +42,32 @@ class BattleController {
 	@PostMapping("/damage")
 	BattleView damage(GmId gm, @PathVariable UUID id, @RequestBody Damage damage) {
 		return battles.damage(gm, id, damage.combatantId(), damage.track(), damage.level());
+	}
+
+	@PostMapping("/hurt")
+	BattleView hurt(GmId gm, @PathVariable UUID id, @RequestBody Hurt hurt) {
+		var blows = Inputs.list("One blow", hurt.blows(), 100).stream().collect(Collectors.toMap(Blow::combatantId, Blow::amount, Integer::sum));
+		return battles.hurt(gm, id, hurt.track(), blows);
+	}
+
+	@PostMapping("/condition")
+	BattleView mark(GmId gm, @PathVariable UUID id, @RequestBody Mark mark) {
+		return battles.mark(gm, id, mark.combatantId(), mark.condition(), mark.on());
+	}
+
+	@PostMapping("/pool")
+	BattleView setPool(GmId gm, @PathVariable UUID id, @RequestBody Pool pool) {
+		return battles.setPool(gm, id, pool.left());
+	}
+
+	@PostMapping("/join")
+	BattleView join(GmId gm, @PathVariable UUID id, @RequestBody Join join) {
+		return battles.join(gm, id, join.personId(), join.name());
+	}
+
+	@PostMapping("/leave")
+	BattleView leave(GmId gm, @PathVariable UUID id, @RequestBody Leave leave) {
+		return battles.leave(gm, id, leave.combatantId());
 	}
 
 	@PostMapping("/out")
@@ -78,6 +107,24 @@ class BattleController {
 	}
 
 	record Damage(UUID combatantId, String track, int level) {
+	}
+
+	record Hurt(String track, List<Blow> blows) {
+	}
+
+	record Blow(UUID combatantId, int amount) {
+	}
+
+	record Mark(UUID combatantId, String condition, boolean on) {
+	}
+
+	record Pool(int left) {
+	}
+
+	record Join(UUID personId, String name) {
+	}
+
+	record Leave(UUID combatantId) {
 	}
 
 	record Out(UUID combatantId, boolean out) {

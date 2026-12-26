@@ -12,6 +12,7 @@ import ch.gdevxy.gemumasuta.assistant.domain.SessionPlan;
 import ch.gdevxy.gemumasuta.assistant.domain.SessionPlan.ScenePlan;
 import ch.gdevxy.gemumasuta.assistant.domain.WriterUnavailableException;
 import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers;
+import ch.gdevxy.gemumasuta.ruleset.Battlefield.Scenery;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
 import ch.gdevxy.gemumasuta.script.Detail;
@@ -40,11 +41,13 @@ public final class Repair {
 
 	private final Handles handles;
 	private final SheetRepair sheets;
+	private final Scenery scenery;
 	private final int players;
 
 	public Repair(Rulesets rulesets, GameSystem game, WorldView world) {
 		this.handles = Handles.of(world);
 		this.sheets = new SheetRepair(rulesets, game);
+		this.scenery = game.battlefield().scenery();
 		this.players = world.campaign().players().isEmpty() ? USUAL_PLAYERS : world.campaign().players().size();
 	}
 
@@ -87,7 +90,7 @@ public final class Repair {
 	private NewScene scene(Answers.Scene raw, List<UUID> people, List<UUID> secrets, boolean mayFight) {
 		FightView fight = mayFight ? Clean.list(raw.fight(), 1, this::fight).stream().findFirst().orElse(null) : null;
 		Stream<UUID> foes = fight == null ? Stream.empty() : fight.foes().stream().map(Foe::personId);
-		return new NewScene(needed(raw.name(), Clean.NAME), Clean.text(raw.place(), Clean.SHORT), moodOr(raw.mood()),
+		return new NewScene(needed(raw.name(), Clean.NAME), Clean.text(raw.place(), Clean.SHORT), fitting(raw.mood(), scenery),
 				needed(Clean.texts(raw.readAloud(), 10, Clean.LONG)),
 				details(raw.lookCloser()), details(raw.notes()),
 				Stream.concat(people.stream(), foes).distinct().toList(), secrets, Clean.texts(raw.moments(), 6, Clean.LONG), fight);
@@ -102,7 +105,7 @@ public final class Repair {
 		if (raw.map() == null || isBlank(raw.begin())) {
 			return null;
 		}
-		Battleground ground = Battleground.of(raw.map());
+		Battleground ground = Battleground.of(raw.map(), scenery);
 		List<Foe> foes = Clean.list(raw.foes(), 12, foe -> foe(foe, ground));
 		if (foes.isEmpty()) {
 			return null;
@@ -133,15 +136,15 @@ public final class Repair {
 	}
 
 	public SessionPlan plan(Answers.Plan raw) {
-		return plan(raw, handles);
+		return plan(raw, handles, scenery);
 	}
 
-	static SessionPlan plan(Answers.Plan raw, Handles handles) {
+	static SessionPlan plan(Answers.Plan raw, Handles handles, Scenery scenery) {
 		return new SessionPlan(needed(raw.title(), Clean.NAME), Clean.text(raw.recap(), Clean.LONG), needed(raw.opening(), Clean.LONG),
 				Clean.list(raw.timeline(), 12, hour -> isBlank(hour.at()) || isBlank(hour.what()) ? null
 						: new Hour(Clean.text(hour.at(), Clean.NAME), Clean.text(hour.what(), Clean.SHORT))),
 				needed(Clean.list(raw.scenes(), MOST_SCENES, scene -> isBlank(scene.name()) ? null
-						: new ScenePlan(Clean.text(scene.name(), Clean.NAME), Clean.text(scene.place(), Clean.SHORT), moodOr(scene.mood()),
+						: new ScenePlan(Clean.text(scene.name(), Clean.NAME), Clean.text(scene.place(), Clean.SHORT), fitting(scene.mood(), scenery),
 								Clean.text(scene.idea(), Clean.LONG), handles.people(scene.people()), handles.secrets(scene.secrets()),
 								Clean.text(scene.fight(), Clean.SHORT)))));
 	}
@@ -175,8 +178,8 @@ public final class Repair {
 				: new Move(handles.person(move.person()).orElse(null), Clean.text(move.text(), Clean.LONG))));
 	}
 
-	private static Mood moodOr(Mood mood) {
-		return mood == null ? Mood.INTERIOR : mood;
+	private static Mood fitting(Mood mood, Scenery scenery) {
+		return mood != null && scenery.moods().contains(mood.name()) ? mood : Mood.valueOf(scenery.moods().getFirst());
 	}
 
 	private static boolean isBlank(String text) {

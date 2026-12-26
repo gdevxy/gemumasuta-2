@@ -42,14 +42,25 @@ export interface Game {
   setting: string
   checkedAgainstRulebook: boolean
   sheet: { label: string; fields: SheetField[] }[]
-  turnOrder: 'INITIATIVE' | 'CALLED'
-  words: { player: string; players: string; gameMaster: string; mission: string }
+  turnOrder: 'INITIATIVE' | 'CALLED' | 'SIDES' /* SIDES: called as well, and the two sides take turns */
+  words: { player: string; players: string; gameMaster: string; mission: string; badlyHurt: string }
+  battlefield: Battlefield
 }
-export interface SheetField { key: string; label: string; kind: 'NUMBER' | 'TEXT' | 'CHOICE'; options: string[] }
+/** What a fight looks like in this game. Its conditions are suggestions: any other word will do. */
+export interface Battlefield {
+  measure: Measure
+  conditions: string[]
+  scenery: { moods: Mood[]; grounds: Ground[]; things: Thing[] } /* the first of each is the usual one */
+  pool: { name: string; rule: string; perPlayer: number; perRound: number } | null /* what the GM spends */
+}
+export interface Measure { unit: string; perSquare: number; straightDiagonals: boolean /* a diagonal step counts like any other */ }
+export interface SheetField { key: string; label: string; kind: 'NUMBER' | 'TEXT' | 'CHOICE'; options: string[]; least: number | null; most: number | null }
+/** A track without levels is a pool of `outAt`, counted down. */
 export interface CombatProfile {
-  tracks: { key: string; label: string; levels: string[]; outAt: number }[]
-  initiative: { base: number; dice: number } | null
+  tracks: { key: string; label: string; levels: string[]; outAt: number; badlyHurtAt: number }[]
+  initiative: { base: number; dice: number; sides: number; together: boolean } | null
   numbers: { label: string; value: string }[]
+  space: number /* squares they are wide and high */
 }
 
 /* World
@@ -160,6 +171,11 @@ export interface Room { name: string; x: number; y: number; w: number; h: number
  * POST   /battles/{id}/move          { combatantId, x, y } -> Battle
  * POST   /battles/{id}/initiative    { combatantId, score } -> Battle
  * POST   /battles/{id}/damage        { combatantId, track, level } -> Battle   0 heals fully
+ * POST   /battles/{id}/hurt          { track, blows: { combatantId, amount }[] } -> Battle   one blow, all or nobody. Negative heals
+ * POST   /battles/{id}/condition     { combatantId, condition, on } -> Battle   players carry them too
+ * POST   /battles/{id}/pool          { left }       -> Battle
+ * POST   /battles/{id}/join          { personId, name } -> Battle       somebody comes later, hidden at first
+ * POST   /battles/{id}/leave         { combatantId } -> Battle          never a player
  * POST   /battles/{id}/out           { combatantId, out } -> Battle
  * POST   /battles/{id}/hide          { combatantId, hidden } -> Battle
  * POST   /battles/{id}/thing         { index, state } -> Battle       what happened to a piece of the map
@@ -182,19 +198,22 @@ export interface Cue extends CueDraft { id: Id; sceneId: Id | null; kept: boolea
 export interface Battle {
   id: Id; eveningId: Id; sceneId: Id; tableCode: string; round: number; turnOf: Id | null
   map: BattleMap; combatants: Combatant[]
+  nextSide: 'PLAYERS' | 'FOES' | null /* a hint, only where sides take turns */; pool: number
 }
 /** In turn order. Players have a null personId and profile, and only the `out` flag. */
 export interface Combatant {
   id: Id; name: string; personId: Id | null; x: number; y: number; hidden: boolean
   initiative: number | null; profile: CombatProfile | null; attacks: { name: string; effect: string }[]
   damage: Record<string, number>; out: boolean; condition: Condition
+  space: number; marks: string[] /* conditions */; hadTheirTurn: boolean
 }
+export type Blow = { combatantId: Id; amount: number }
 export type Condition = 'UNHURT' | 'HURT' | 'BADLY_HURT' | 'OUT'
 /** What players may see: no hidden combatant, no number, no clue that something is missing. */
 export interface TableView {
   game: GameKey; round: number; turnOf: Id | null; map: BattleMap
   picture: string | null /* differs whenever the picture does */
-  tokens: { id: Id; name: string; x: number; y: number; player: boolean; portraitId: Id | null; condition: Condition }[]
+  tokens: { id: Id; name: string; x: number; y: number; player: boolean; portraitId: Id | null; condition: Condition; space: number; marks: string[] }[]
 }
 
 /* Assistant. Everything it answers is a draft: nothing is stored until the GM keeps it through the endpoints above.

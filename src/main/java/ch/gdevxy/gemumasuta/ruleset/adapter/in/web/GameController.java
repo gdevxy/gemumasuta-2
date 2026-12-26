@@ -1,5 +1,6 @@
 package ch.gdevxy.gemumasuta.ruleset.adapter.in.web;
 
+import ch.gdevxy.gemumasuta.ruleset.Battlefield;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
@@ -40,11 +41,11 @@ class GameController {
 	}
 
 	record Game(GameKey key, String name, String setting, boolean checkedAgainstRulebook, List<SheetSection> sheet,
-			TurnOrder turnOrder, Words words) {
+			TurnOrder turnOrder, Words words, Battlefield battlefield) {
 
 		static Game of(GameSystem system) {
 			return new Game(system.key(), system.name(), system.setting(), system.checkedAgainstRulebook(),
-					system.sheet(), system.turnOrder(), system.words());
+					system.sheet(), system.turnOrder(), system.words(), system.battlefield());
 		}
 	}
 }

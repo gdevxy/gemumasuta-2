@@ -5,48 +5,55 @@ import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
 import ch.gdevxy.gemumasuta.world.WorldView;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 record StoredCombatant(UUID id, String name, UUID personId, UUID portraitId, int x, int y, boolean hidden, Integer initiative,
-		Profile profile, List<Attack> attacks, Map<String, Integer> damage, Boolean outByHand) {
+		Profile profile, List<Attack> attacks, Map<String, Integer> damage, Boolean outByHand, List<String> marks) {
 
 	static StoredCombatant of(Combatant combatant) {
 		return new StoredCombatant(combatant.id(), combatant.name(), combatant.personId(), combatant.portraitId(), combatant.x(),
 				combatant.y(), combatant.hidden(), combatant.initiative(), combatant.profile() == null ? null : Profile.of(combatant.profile()),
 				combatant.attacks().stream().map(attack -> new Attack(attack.name(), attack.effect())).toList(),
-				combatant.damage(), combatant.outByHand());
+				combatant.damage(), combatant.outByHand(), combatant.marks());
 	}
 
 	Combatant toCombatant() {
 		return new Combatant(id, name, personId, portraitId, x, y, hidden, initiative, profile == null ? null : profile.toProfile(),
-				Missing.toList(attacks, attack -> new WorldView.Attack(attack.name, attack.effect)), Missing.toMap(damage), outByHand);
+				Missing.toList(attacks, attack -> new WorldView.Attack(attack.name, attack.effect)), Missing.toMap(damage), outByHand, Missing.toList(marks));
 	}
 
 	record Attack(String name, String effect) {
 	}
 
-	record Profile(List<Track> tracks, Initiative initiative, List<Derived> numbers) {
+	record Profile(List<Track> tracks, Initiative initiative, List<Derived> numbers, Integer space) {
 
 		static Profile of(CombatProfile profile) {
 			var initiative = profile.initiative();
 			return new Profile(
-					profile.tracks().stream().map(track -> new Track(track.key(), track.label(), track.levels(), track.outAt())).toList(),
-					initiative == null ? null : new Initiative(initiative.base(), initiative.dice()),
-					profile.numbers().stream().map(number -> new Derived(number.label(), number.value())).toList());
+					profile.tracks().stream().map(track -> new Track(track.key(), track.label(), track.levels(), track.outAt(), track.badlyHurtAt())).toList(),
+					initiative == null ? null : new Initiative(initiative.base(), initiative.dice(), initiative.sides()),
+					profile.numbers().stream().map(number -> new Derived(number.label(), number.value())).toList(), profile.space());
 		}
 
 		CombatProfile toProfile() {
 			return new CombatProfile(
-					Missing.toList(tracks, track -> new CombatProfile.DamageTrack(track.key, track.label, Missing.toList(track.levels), track.outAt)),
-					initiative == null ? null : new CombatProfile.Initiative(initiative.base, initiative.dice),
-					Missing.toList(numbers, number -> new CombatProfile.Derived(number.label, number.value)));
+					Missing.toList(tracks, Track::toTrack),
+					initiative == null ? null : new CombatProfile.Initiative(initiative.base, initiative.dice, Objects.requireNonNullElse(initiative.sides, 6), false),
+					Missing.toList(numbers, number -> new CombatProfile.Derived(number.label, number.value)), Objects.requireNonNullElse(space, 1));
 		}
 	}
 
-	record Track(String key, String label, List<String> levels, int outAt) {
+	/** @param badlyHurtAt null in fights stored when that was the same for every game */
+	record Track(String key, String label, List<String> levels, int outAt, Integer badlyHurtAt) {
+
+		CombatProfile.DamageTrack toTrack() {
+			return new CombatProfile.DamageTrack(key, label, Missing.toList(levels), outAt,
+					Objects.requireNonNullElseGet(badlyHurtAt, () -> Math.ceilDiv(outAt * 3, 5)));
+		}
 	}
 
-	record Initiative(int base, int dice) {
+	record Initiative(int base, int dice, Integer sides) {
 	}
 
 	record Derived(String label, String value) {

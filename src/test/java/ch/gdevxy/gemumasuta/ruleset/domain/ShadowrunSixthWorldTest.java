@@ -26,15 +26,15 @@ class ShadowrunSixthWorldTest {
 		var profile = shadowrun.combatProfile(
 				new Sheet(Map.of("body", "4", "armor", "3", "reaction", "5", "intuition", "2")));
 
-		assertThat(profile.initiative()).isEqualTo(new Initiative(7, 1));
+		assertThat(profile.initiative()).isEqualTo(new Initiative(7, 1, 6, false));
 		assertThat(profile.numbers()).containsExactly(new Derived("Defense Rating", "7"),
 				new Derived("Dodge", "7 dice"), new Derived("Resist damage", "4 dice"));
 	}
 
 	@Test
 	void faster_people_roll_more_initiative_dice_and_nobody_rolls_none() {
-		assertThat(initiativeWithDice("3")).isEqualTo(new Initiative(10, 3));
-		assertThat(initiativeWithDice("0")).isEqualTo(new Initiative(10, 1));
+		assertThat(initiativeWithDice("3")).isEqualTo(new Initiative(10, 3, 6, false));
+		assertThat(initiativeWithDice("0")).isEqualTo(new Initiative(10, 1, 6, false));
 	}
 
 	private Initiative initiativeWithDice(String dice) {
@@ -45,7 +45,7 @@ class ShadowrunSixthWorldTest {
 	void an_empty_or_unreadable_sheet_is_an_average_person_without_armor() {
 		var average = shadowrun.combatProfile(new Sheet(null));
 
-		assertThat(average.initiative()).isEqualTo(new Initiative(6, 1));
+		assertThat(average.initiative()).isEqualTo(new Initiative(6, 1, 6, false));
 		assertThat(average.numbers()).contains(new Derived("Defense Rating", "3"));
 		assertThat(shadowrun.combatProfile(new Sheet(Map.of("body", "a lot", "reaction", "999999999")))).isEqualTo(average);
 	}

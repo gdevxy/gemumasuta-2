@@ -19,10 +19,10 @@ import java.util.UUID;
 public final class People {
 
 	public static final GameSystem SHADOWRUN = game(GameKey.SHADOWRUN,
-			new SheetField("metatype", "Metatype", FieldKind.CHOICE, List.of("Human", "Elf", "Dwarf", "Ork", "Troll")),
+			new SheetField("metatype", "Metatype", FieldKind.CHOICE, List.of("Human", "Elf", "Dwarf", "Ork", "Troll"), null, null),
 			"A rain-soaked near-future city where magic came back: neon, chrome, worn work clothes, corporate glass.");
 	public static final GameSystem PARANOIA = game(GameKey.PARANOIA,
-			new SheetField("clearance", "Security clearance", FieldKind.CHOICE, List.of("INFRARED", "RED", "ORANGE")),
+			new SheetField("clearance", "Security clearance", FieldKind.CHOICE, List.of("INFRARED", "RED", "ORANGE"), null, null),
 			"A sealed underground city run by a cheerful, paranoid computer: colour-coded jumpsuits, flickering strip lights, stained concrete.");
 
 	private People() {
@@ -54,8 +54,8 @@ public final class People {
 	}
 
 	private static GameSystem game(GameKey key, SheetField choice, String painting) {
-		var body = new SheetField("body", "Body", FieldKind.NUMBER, List.of());
+		var body = new SheetField("body", "Body", FieldKind.NUMBER, List.of(), 0, 99);
 		return new GameSystem(key, key.value(), "", false, List.of(new SheetSection("Who they are", List.of(choice, body))),
-				TurnOrder.INITIATIVE, new Words("", "", "", ""), "", painting);
+				TurnOrder.INITIATIVE, new Words("", "", "", "", ""), null, "", painting);
 	}
 }

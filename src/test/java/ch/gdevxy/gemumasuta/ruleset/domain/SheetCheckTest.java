@@ -31,6 +31,15 @@ class SheetCheckTest {
 	}
 
 	@Test
+	void numbers_stay_within_what_the_field_allows() {
+		var drawSteel = new SheetCheck(new DrawSteel().system());
+
+		assertThat(drawSteel.check(new Sheet(Map.of("might", "-2", "stamina", "240")))).isEqualTo(Map.of("might", "-2", "stamina", "240"));
+		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(() -> drawSteel.check(new Sheet(Map.of("might", "-6"))))
+				.withMessage("Might must be a whole number from -5 to 5");
+	}
+
+	@Test
 	void keeps_free_text_but_not_without_end() {
 		assertThat(paranoia.check(new Sheet(Map.of("mutantPower", "Speech")))).containsEntry("mutantPower", "Speech");
 		assertThatExceptionOfType(InvalidInputException.class)

@@ -11,7 +11,6 @@ import ch.gdevxy.gemumasuta.assistant.domain.SecretChances;
 import ch.gdevxy.gemumasuta.assistant.domain.SessionPlan.ScenePlan;
 import ch.gdevxy.gemumasuta.assistant.domain.WriterUnavailableException;
 import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers;
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.script.Detail;
 import ch.gdevxy.gemumasuta.script.Mood;
 import ch.gdevxy.gemumasuta.script.Scripts.NewScene;
@@ -101,7 +100,7 @@ class RepairTest {
 
 	@Test
 	void a_sketch_gets_real_ids_and_loses_what_points_nowhere() {
-		Blueprint blueprint = Blueprint.of(GameKey.SHADOWRUN, Written.SKETCH);
+		Blueprint blueprint = Blueprint.of(Games.SHADOWRUN, Written.SKETCH);
 
 		assertThat(blueprint.world().people()).extracting(PersonView::name).containsExactly("Ada", "Bo");
 		var ada = blueprint.world().people().getFirst().id();

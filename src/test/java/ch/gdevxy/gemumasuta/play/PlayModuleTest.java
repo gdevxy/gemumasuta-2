@@ -261,6 +261,12 @@ class PlayModuleTest {
 		send(gm, post("/api/battles/{id}/turn", battle)).andExpect(jsonPath("$.turnOf").value(ana.toString()));
 		command(battle, "move", "\"combatantId\": \"%s\", \"x\": 10, \"y\": 6".formatted(ana)).andExpect(status().isUnprocessableContent());
 		command(battle, "move", "\"combatantId\": \"%s\", \"x\": 1".formatted(ana)).andExpect(status().isBadRequest());
+		command(battle, "hurt", "\"track\": \"stun\", \"blows\": [{\"combatantId\": \"%s\", \"amount\": 3}]".formatted(mage)).andExpect(status().isOk());
+		command(battle, "condition", "\"combatantId\": \"%s\", \"condition\": \"Prone\", \"on\": true".formatted(mage)).andExpect(status().isOk());
+		command(battle, "pool", "\"left\": 4").andExpect(jsonPath("$.pool").value(4));
+		command(battle, "join", "\"personId\": \"%s\", \"name\": \"Backup\"".formatted(MAGE))
+				.andExpect(jsonPath("$.combatants[?(@.name == 'Backup')].hidden").value(true));
+		command(battle, "leave", "\"combatantId\": \"%s\"".formatted(ana)).andExpect(status().isUnprocessableContent());
 		command(battle, "thing", "\"index\": 0, \"state\": \"BROKEN\"").andExpect(jsonPath("$.map.pieces[0].state").value("BROKEN"));
 		command(battle, "thing", "\"index\": 0, \"state\": \"OPEN\"").andExpect(status().isUnprocessableContent());
 		command(battle, "room", "\"index\": 0, \"unexplored\": false").andExpect(status().isNotFound());
@@ -274,6 +280,8 @@ class PlayModuleTest {
 				.andExpect(jsonPath("$.combatants[0].profile").isEmpty())
 				.andExpect(jsonPath("$.combatants[?(@.name == 'Mage')].condition").value("BADLY_HURT"))
 				.andExpect(jsonPath("$.combatants[?(@.name == 'Mage')].damage.physical").value(6))
+				.andExpect(jsonPath("$.combatants[?(@.name == 'Mage')].damage.stun").value(3))
+				.andExpect(jsonPath("$.combatants[?(@.name == 'Mage')].marks[0]").value("Prone"))
 				.andExpect(jsonPath("$.combatants[?(@.name == 'Mage')].profile.tracks[0].outAt").value(10))
 				.andExpect(jsonPath("$.combatants[?(@.name == 'Mage')].personId").value(MAGE.toString()));
 

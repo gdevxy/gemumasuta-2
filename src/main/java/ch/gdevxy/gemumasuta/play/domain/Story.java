@@ -34,7 +34,7 @@ public record Story(WorldView world, SessionView session) {
 				.orElseThrow(() -> new NotFoundException("Secret"));
 	}
 
-	Optional<PersonView> findPerson(UUID id) {
+	public Optional<PersonView> findPerson(UUID id) {
 		return world.people().stream().filter(person -> person.id().equals(id)).findFirst();
 	}
 }

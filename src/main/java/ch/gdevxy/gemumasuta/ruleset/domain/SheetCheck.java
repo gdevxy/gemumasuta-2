@@ -46,8 +46,8 @@ public class SheetCheck {
 	}
 
 	private static String number(SheetField field, String value) {
-		if (!Sheet.isNumber(value)) {
-			throw new InvalidInputException("%s must be a whole number from 0 to 99".formatted(field.label()));
+		if (!Sheet.isNumber(value) || Integer.parseInt(value) < field.least() || Integer.parseInt(value) > field.most()) {
+			throw new InvalidInputException("%s must be a whole number from %d to %d".formatted(field.label(), field.least(), field.most()));
 		}
 		return String.valueOf(Integer.parseInt(value));
 	}

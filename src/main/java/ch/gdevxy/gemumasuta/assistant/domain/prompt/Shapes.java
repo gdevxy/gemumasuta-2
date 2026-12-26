@@ -1,13 +1,16 @@
 package ch.gdevxy.gemumasuta.assistant.domain.prompt;
 
+import ch.gdevxy.gemumasuta.ruleset.Battlefield.Scenery;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.SheetField;
+import ch.gdevxy.gemumasuta.script.Thing;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 /** What a finished person, scene and session consist of, said once for every task that writes them. */
 final class Shapes {
 
-	static final String SCENE = """
+	private static final String SCENE = """
 			A scene is a place or a situation, not a step in a sequence. The players may arrive from anywhere, at any time, in any mood,
 			so it never says how they got there, what they did before, or what they will do next.
 			- name: what the game master would call it. place: where that is, in a few words.
@@ -24,7 +27,7 @@ final class Shapes {
 			  and it changes nothing that matters.
 			""";
 
-	static final String FIGHT = """
+	private static final String FIGHT = """
 			The fight, when there is one:
 			- name: the place, in two or three words. begin: 2 or 3 sentences to read as it breaks out. Something falls, breaks or lights up.
 			- plan: for the game master, 2 to 4 sentences. What the opponents want, where they go on this map, who hesitates, and when they stop.
@@ -32,14 +35,14 @@ final class Shapes {
 			- twist: for the game master, what changes in the second or third round, with a sentence that can be read aloud. The ground, the light or the sides change.
 			- endings: exactly 3. "when" is a few words, "text" is 2 or 3 sentences to read. One is the players winning, one is the other side giving up
 			  or finding out something, one is the players leaving or losing. None says how the players feel.
-			- map: squares of one metre, seen from above. x runs from 0 at the left to width - 1, y from 0 at the top to height - 1.
+			- map: squares of %s, seen from above. x runs from 0 at the left to width - 1, y from 0 at the top to height - 1.
 			  A piece covers w by h squares, starting at its top left square. A room is about 18 to 26 wide and 12 to 18 high.
 			  WALL blocks the way and the view, COVER can be hidden behind, DOOR is an opening, LIGHT is only decoration.
 			  Indoors, draw the outer walls one square thick, as separate pieces that leave a gap where each DOOR piece goes.
 			  Outdoors, no outer walls. Place 5 to 10 pieces of COVER or VEHICLE where such things would really stand, with ways around them.
-			  "thing" says what a piece really is, and is empty for a plain one. WALL: WINDOW, FENCE. DOOR: GATE. LIGHT: NEON, FIRE.
-			  VEHICLE: CAR, VAN, TRUCK, AIRCRAFT. COVER: CRATE, CONTAINER, BARREL, BARRIER, RUBBLE, DESK, TABLE, COUNTER, SHELF, SOFA, BED,
-			  SERVER, MACHINE, TANK, TREE, BUSH, PILLAR. A car is about 4 by 2, a truck 8 by 3, a barrel 1 by 1, a desk 2 by 1.
+			  "thing" says what a piece really is, and is empty for a plain one. Behind each stands how many squares it usually covers.
+			%s
+			  "ground" of the map and of a room is one of %s.
 			  rooms: the floors inside walls, without the walls themselves. A room players cannot see into yet is unexplored,
 			  but never the one where they start. Outdoors there may be none.
 			  What begin, plan and twist mention stands on the map.
@@ -49,7 +52,7 @@ final class Shapes {
 			  at least 6 squares from the closest opponent. Nobody stands on a piece.
 			""";
 
-	static final String PLAN = """
+	private static final String PLAN = """
 			- opening: 4 to 7 sentences to read aloud before the first scene. It ends with a reason to act now.
 			- timeline: 4 to 6 hours. "at" is a clock time or a moment, "what" is what happens then if the players do nothing.
 			- scenes: 5 to 7, each reachable without having seen the others. Different kinds of places, moods and ways to be stuck.
@@ -59,6 +62,25 @@ final class Shapes {
 			""";
 
 	private Shapes() {
+	}
+
+	static String scene(GameSystem game) {
+		return SCENE + moods(game) + FIGHT.formatted(game.battlefield().measure().inWords(), things(game.battlefield().scenery()),
+				String.join(", ", game.battlefield().scenery().grounds()));
+	}
+
+	static String plan(GameSystem game) {
+		return PLAN + moods(game);
+	}
+
+	private static String moods(GameSystem game) {
+		return "- mood: the kind of place, one of " + String.join(", ", game.battlefield().scenery().moods()) + ".\n";
+	}
+
+	private static String things(Scenery scenery) {
+		var known = scenery.things().stream().map(Thing::valueOf).collect(Collectors.groupingBy(Thing::kind, TreeMap::new,
+				Collectors.mapping(thing -> thing.name() + " " + thing.usualSize(), Collectors.joining(", "))));
+		return known.entrySet().stream().map(kind -> "  " + kind.getKey() + ": " + kind.getValue() + ".").collect(Collectors.joining("\n"));
 	}
 
 	static String person(GameSystem game) {
@@ -84,7 +106,7 @@ final class Shapes {
 
 	private static String field(SheetField field) {
 		return "  " + field.key() + ": " + field.label() + switch (field.kind()) {
-			case NUMBER -> ", a whole number\n";
+			case NUMBER -> ", a whole number from " + field.least() + " to " + field.most() + "\n";
 			case TEXT -> ", a few words\n";
 			case CHOICE -> ", exactly one of " + String.join(" / ", field.options()) + "\n";
 		};

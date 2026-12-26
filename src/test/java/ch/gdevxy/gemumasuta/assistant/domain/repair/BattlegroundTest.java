@@ -2,7 +2,9 @@ package ch.gdevxy.gemumasuta.assistant.domain.repair;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ch.gdevxy.gemumasuta.assistant.Games;
 import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers;
+import ch.gdevxy.gemumasuta.ruleset.Battlefield.Scenery;
 import ch.gdevxy.gemumasuta.script.Ground;
 import ch.gdevxy.gemumasuta.script.Piece;
 import ch.gdevxy.gemumasuta.script.PieceKind;
@@ -13,6 +15,8 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class BattlegroundTest {
+
+	private static final Scenery SCENERY = Games.SHADOWRUN.battlefield().scenery();
 
 	@Test
 	void size_and_pieces_are_kept_within_the_limits() {
@@ -56,14 +60,25 @@ class BattlegroundTest {
 		var raw = new Answers.BattleMap(10, 10, Ground.TILE, List.of(new Answers.Room("Vault", 8, 8, 9, 9, Ground.METAL, true), new Answers.Room("Nowhere", 20, 1, 2, 2, Ground.WOOD, false)),
 				List.of(new Answers.Piece(PieceKind.COVER, "DESK", 1, 1, 2, 1), new Answers.Piece(PieceKind.COVER, "CAR", 4, 4, 1, 1), new Answers.Piece(PieceKind.WALL, null, 0, 0, 1, 1)));
 
-		var map = Battleground.of(raw).map();
+		var map = Battleground.of(raw, SCENERY).map();
 
 		assertThat(map.pieces()).extracting(Piece::thing).containsExactly(Thing.DESK, null, null);
 		assertThat(map.rooms()).containsExactly(new Room("Vault", 8, 8, 2, 2, Ground.METAL, true, false));
 	}
 
+	@Test
+	void what_the_game_does_not_know_is_left_out() {
+		var raw = new Answers.BattleMap(10, 10, Ground.SNOW, List.of(), List.of(new Answers.Piece(PieceKind.COVER, "ALTAR", 1, 1, 2, 1),
+				new Answers.Piece(PieceKind.VEHICLE, "CART", 4, 4, 3, 2)));
+
+		var map = Battleground.of(raw, SCENERY).map();
+
+		assertThat(map.ground()).isEqualTo(Ground.CONCRETE);
+		assertThat(map.pieces()).extracting(Piece::thing).containsExactly(null, Thing.CAR);
+	}
+
 	private static Battleground map(int width, int height, Answers.Piece... pieces) {
-		return Battleground.of(new Answers.BattleMap(width, height, Ground.METAL, List.of(), List.of(pieces)));
+		return Battleground.of(new Answers.BattleMap(width, height, Ground.METAL, List.of(), List.of(pieces)), SCENERY);
 	}
 
 	private static Answers.Piece piece(PieceKind kind, int x, int y, int w, int h) {

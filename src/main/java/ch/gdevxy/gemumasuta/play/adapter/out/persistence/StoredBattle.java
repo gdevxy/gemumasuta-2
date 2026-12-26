@@ -1,6 +1,7 @@
 package ch.gdevxy.gemumasuta.play.adapter.out.persistence;
 
 import ch.gdevxy.gemumasuta.play.domain.Battle;
+import ch.gdevxy.gemumasuta.play.domain.Side;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.TurnOrder;
 import ch.gdevxy.gemumasuta.script.BattleMap;
@@ -17,18 +18,19 @@ import java.util.UUID;
 
 /** @param lastSeenRound null in battles stored before players' turns were kept apart */
 record StoredBattle(UUID scene, String game, TurnOrder turnOrder, StoredMap map, List<StoredCombatant> combatants, Set<UUID> hadTheirTurn,
-		UUID turnOf, int round, UUID lastSeenTurn, Integer lastSeenRound) {
+		UUID turnOf, int round, UUID lastSeenTurn, Integer lastSeenRound, Side firstSide, Integer pool) {
 
 	static StoredBattle of(Battle.State state) {
 		return new StoredBattle(state.scene(), state.game().value(), state.turnOrder(), StoredMap.of(state.map()),
 				state.combatants().stream().map(StoredCombatant::of).toList(), state.hadTheirTurn(), state.turnOf(), state.round(),
-				state.lastSeenTurn(), state.lastSeenRound());
+				state.lastSeenTurn(), state.lastSeenRound(), state.firstSide(), state.pool());
 	}
 
 	Battle.State toState() {
 		var hasSeenTurn = lastSeenRound != null;
 		return new Battle.State(scene, new GameKey(game), turnOrder, map.toMap(), Missing.toList(combatants, StoredCombatant::toCombatant),
-				new HashSet<>(Missing.toList(hadTheirTurn)), turnOf, round, hasSeenTurn ? lastSeenTurn : turnOf, hasSeenTurn ? lastSeenRound : round);
+				new HashSet<>(Missing.toList(hadTheirTurn)), turnOf, round, hasSeenTurn ? lastSeenTurn : turnOf, hasSeenTurn ? lastSeenRound : round,
+				firstSide, pool == null ? 0 : pool);
 	}
 
 	record StoredMap(int width, int height, Ground ground, List<StoredPiece> pieces, List<StoredRoom> rooms, UUID pictureId) {

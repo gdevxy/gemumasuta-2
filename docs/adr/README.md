@@ -14,3 +14,4 @@ One decision per file. A changed decision gets a new record that replaces the ol
 - [010 - One server, one front door, invited people only](010-production.md)
 - [011 - Pictures live in a private bucket](011-pictures-in-a-private-bucket.md)
 - [012 - Assistants come to us](012-assistants-come-to-us.md)
+- [013 - What a fight looks like is data of the game](013-fights-differ-by-data.md)

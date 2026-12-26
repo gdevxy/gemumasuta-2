@@ -9,11 +9,13 @@ import ch.gdevxy.gemumasuta.script.BattleMap;
 import ch.gdevxy.gemumasuta.script.Ground;
 import ch.gdevxy.gemumasuta.script.PieceState;
 import ch.gdevxy.gemumasuta.script.Room;
+import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -351,6 +353,89 @@ class BattleTest {
 		assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> battle.setUnexplored(-1, true));
 	}
 
+	@Test
+	void sides_take_turns_and_the_rest_follows_when_one_side_is_done() {
+		var battle = begin(TurnOrder.SIDES);
+		assertThat(battle.nextSide()).isNull();
+
+		battle.giveTurnTo(id(battle, "Mage"));
+		assertThat(battle.nextSide()).isEqualTo(Side.PLAYERS);
+		battle.giveTurnTo(id(battle, "Ana"));
+		assertThat(battle.nextSide()).isEqualTo(Side.FOES);
+		battle.setOut(id(battle, "Left guard"), true);
+		assertThat(battle.nextSide()).isEqualTo(Side.PLAYERS);
+	}
+
+	@Test
+	void the_side_that_began_the_fight_begins_every_round() {
+		var battle = begin(TurnOrder.SIDES);
+		List.of("Mage", "Ana", "Left guard", "Bo").forEach(name -> battle.giveTurnTo(id(battle, name)));
+
+		assertThat(battle.nextSide()).isEqualTo(Side.FOES);
+	}
+
+	@Test
+	void one_blow_hurts_several_people_each_for_their_own_amount() {
+		battle.hurt("physical", Map.of(id(battle, "Left guard"), 4, id(battle, "Mage"), 99));
+
+		assertThat(find(battle, "Left guard").damage()).containsEntry("physical", 4);
+		assertThat(find(battle, "Mage").damage()).containsEntry("physical", 10);
+		assertThat(find(battle, "Mage").out()).isTrue();
+
+		battle.hurt("physical", Map.of(id(battle, "Left guard"), -9));
+		assertThat(find(battle, "Left guard").damage()).containsEntry("physical", 0);
+	}
+
+	@Test
+	void a_blow_that_cannot_hurt_one_of_them_hurts_nobody() {
+		var blows = Map.of(id(battle, "Left guard"), 4, id(battle, "Ana"), 4);
+
+		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(() -> battle.hurt("physical", blows));
+		assertThat(find(battle, "Left guard").damage()).containsEntry("physical", 0);
+	}
+
+	@Test
+	void players_and_opponents_carry_conditions_that_the_table_sees() {
+		battle.mark(id(battle, "Ana"), "Prone", true);
+		battle.mark(id(battle, "Ana"), " prone ", true);
+		battle.mark(id(battle, "Mage"), "Stunned", true);
+		battle.mark(id(battle, "Mage"), "stunned", false);
+
+		assertThat(find(battle, "Ana").marks()).containsExactly("prone");
+		assertThat(find(battle, "Mage").marks()).isEmpty();
+		assertThat(battle.asPlayersSeeIt().tokens()).filteredOn(token -> token.name().equals("Ana")).singleElement()
+				.satisfies(token -> assertThat(token.marks()).containsExactly("prone"));
+	}
+
+	@Test
+	void the_pool_never_goes_below_nothing() {
+		battle.setPool(7);
+
+		assertThat(battle.pool()).isEqualTo(7);
+		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(() -> battle.setPool(-1));
+	}
+
+	@Test
+	void a_latecomer_is_hidden_and_stands_where_nobody_else_does() {
+		var story = Stage.story("Ana", "Bo");
+		var before = battle.combatants().stream().map(c -> new Spot(c.x(), c.y())).toList();
+		battle.join(new Muster(Stage.game(TurnOrder.INITIATIVE), _ -> Stage.PROFILE, _ -> 1)
+				.latecomer(story.findPerson(Stage.GUARD).orElseThrow(), "Third guard", battle));
+
+		var latecomer = find(battle, "Third guard");
+		assertThat(latecomer.hidden()).isTrue();
+		assertThat(latecomer.initiative()).isEqualTo(10);
+		assertThat(before).doesNotContain(new Spot(latecomer.x(), latecomer.y()));
+	}
+
+	@Test
+	void opponents_can_leave_and_players_stay() {
+		battle.leave(id(battle, "Mage"));
+
+		assertThat(battle.combatants()).extracting(Combatant::name).doesNotContain("Mage");
+		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(() -> battle.leave(id(battle, "Ana")));
+	}
+
 	private static Battle beginOn(Room room) {
 		var map = new BattleMap(10, 8, Ground.CONCRETE, List.of(), List.of(room), null);
 		var story = Stage.storyOn(map, "Ana", "Bo");
@@ -363,7 +448,7 @@ class BattleTest {
 
 	private static Battle begin(TurnOrder order, Story story) {
 		var evening = Evening.begin(new GmId(UUID.randomUUID()), story.session().campaignId(), story.session().id());
-		return new Muster(Stage.game(order), _ -> Stage.PROFILE, () -> 1).begin(evening, story.scene(DOCK), story);
+		return new Muster(Stage.game(order), _ -> Stage.PROFILE, _ -> 1).begin(evening, story.scene(DOCK), story);
 	}
 
 	private static void scores(Battle battle, Integer ana, Integer bo, Integer guard, Integer mage) {
@@ -397,5 +482,9 @@ class BattleTest {
 
 	private static void refused(Runnable command) {
 		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(command::run);
+	}
+
+	private static Combatant find(Battle battle, String name) {
+		return battle.combatants().stream().filter(combatant -> combatant.name().equals(name)).findFirst().orElseThrow();
 	}
 }

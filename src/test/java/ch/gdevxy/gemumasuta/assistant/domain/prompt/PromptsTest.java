@@ -11,7 +11,6 @@ import ch.gdevxy.gemumasuta.assistant.domain.SecretChances;
 import ch.gdevxy.gemumasuta.assistant.domain.SessionPlan;
 import ch.gdevxy.gemumasuta.assistant.domain.Story;
 import ch.gdevxy.gemumasuta.assistant.domain.repair.Blueprint;
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.script.SessionView.SceneView;
 import ch.gdevxy.gemumasuta.world.WorldView;
 import ch.gdevxy.gemumasuta.world.WorldView.FactView;
@@ -42,7 +41,7 @@ class PromptsTest {
 
 	@Test
 	void every_task_carries_the_game_and_the_house_style() {
-		Blueprint blueprint = Blueprint.of(GameKey.SHADOWRUN, Written.SKETCH);
+		Blueprint blueprint = Blueprint.of(Games.SHADOWRUN, Written.SKETCH);
 		List<Assignment<?>> all = List.of(QuestionsPrompt.of(Games.SHADOWRUN, "idea"), SketchPrompt.of(Games.SHADOWRUN, "idea", List.of()),
 				PersonPrompt.asked(STORY, ""), PersonPrompt.sketched(Games.SHADOWRUN, blueprint, blueprint.world().people().getFirst()),
 				ScenePrompt.asked(STORY, ""), ScenePrompt.planned(STORY, blueprint.plan(), blueprint.plan().scenes().getFirst()),
@@ -87,7 +86,7 @@ class PromptsTest {
 	void no_assignment_is_ever_larger_than_its_effort_allows() {
 		Story story = crowded(300, "Ada ".repeat(1_000), 2_000);
 		SceneView here = story.scenes().get(1);
-		SessionPlan plan = Blueprint.of(GameKey.SHADOWRUN, Written.SKETCH).plan();
+		SessionPlan plan = Blueprint.of(Games.SHADOWRUN, Written.SKETCH).plan();
 		String longest = "x".repeat(10_000);
 
 		assertThat(List.of(PersonPrompt.asked(story, longest), ScenePrompt.asked(story, longest), ScenePrompt.planned(story, plan, plan.scenes().getFirst()),

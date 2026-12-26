@@ -10,21 +10,28 @@ import java.util.List;
  * @param paintingGuidance visual direction handed to the illustrator
  */
 public record GameSystem(GameKey key, String name, String setting, boolean checkedAgainstRulebook,
-		List<SheetSection> sheet, TurnOrder turnOrder, Words words, String writingGuidance, String paintingGuidance) {
+		List<SheetSection> sheet, TurnOrder turnOrder, Words words, Battlefield battlefield, String writingGuidance, String paintingGuidance) {
 
 	public record SheetSection(String label, List<SheetField> fields) {
 	}
 
-	/** @param options allowed values, empty unless the kind is CHOICE */
-	public record SheetField(String key, String label, FieldKind kind, List<String> options) {
+	/**
+	 * @param options allowed values, empty unless the kind is CHOICE
+	 * @param least the lowest NUMBER allowed, and {@code most} the highest. Null for every other kind
+	 */
+	public record SheetField(String key, String label, FieldKind kind, List<String> options, Integer least, Integer most) {
 	}
 
 	public enum FieldKind { NUMBER, TEXT, CHOICE }
 
-	/** INITIATIVE: highest score first. CALLED: the game master decides who goes next. */
-	public enum TurnOrder { INITIATIVE, CALLED }
+	/** INITIATIVE: highest score first. CALLED: the game master decides who goes next. SIDES: the same, and the two sides take turns. */
+	public enum TurnOrder { INITIATIVE, CALLED, SIDES }
 
-	/** The game's own words for the people at the table, such as "runner" or "troubleshooter". */
-	public record Words(String player, String players, String gameMaster, String mission) {
+	/**
+	 * The game's own words, such as "runner" or "troubleshooter".
+	 *
+	 * @param badlyHurt how the game calls somebody who can't take much more
+	 */
+	public record Words(String player, String players, String gameMaster, String mission, String badlyHurt) {
 	}
 }

@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 /** Keeps the part of a generated sheet that the game accepts. */
 final class SheetRepair {
 
-	private static final Pattern NUMBER = Pattern.compile("\\d{1,4}");
+	private static final Pattern NUMBER = Pattern.compile("-?\\d{1,4}");
 
 	private final Rulesets rulesets;
 	private final GameSystem game;

@@ -1,8 +1,22 @@
-import type { CombatProfile, Game, GameKey, Sample, SheetField } from '../../api/contract'
+import type { Battlefield, CombatProfile, Game, GameKey, Sample, SheetField } from '../../api/contract'
 
-const number = (key: string, label: string): SheetField => ({ key, label, kind: 'NUMBER', options: [] })
-const text = (key: string, label: string): SheetField => ({ key, label, kind: 'TEXT', options: [] })
-const choice = (key: string, label: string, options: string[]): SheetField => ({ key, label, kind: 'CHOICE', options })
+const number = (key: string, label: string): SheetField => ({ key, label, kind: 'NUMBER', options: [], least: 0, most: 99 })
+const text = (key: string, label: string): SheetField => ({ key, label, kind: 'TEXT', options: [], least: null, most: null })
+const choice = (key: string, label: string, options: string[]): SheetField => ({ key, label, kind: 'CHOICE', options, least: null, most: null })
+
+const modern: Battlefield = {
+  measure: { unit: 'm', perSquare: 1, straightDiagonals: false },
+  conditions: ['Blinded', 'Prone', 'Stunned'],
+  scenery: {
+    moods: ['INTERIOR', 'STREET', 'INDUSTRIAL', 'CLINICAL', 'OPEN_ROAD', 'SKYLINE'],
+    grounds: ['CONCRETE', 'ASPHALT', 'TILE', 'WOOD', 'GRASS', 'METAL'],
+    things: [
+      'WINDOW', 'FENCE', 'GATE', 'CRATE', 'CONTAINER', 'BARREL', 'BARRIER', 'RUBBLE', 'DESK', 'TABLE', 'COUNTER', 'SHELF', 'SOFA', 'BED',
+      'SERVER', 'MACHINE', 'TANK', 'TREE', 'BUSH', 'PILLAR', 'CAR', 'VAN', 'TRUCK', 'AIRCRAFT', 'NEON', 'FIRE',
+    ],
+  },
+  pool: null,
+}
 
 export const games: Game[] = [
   {
@@ -28,7 +42,8 @@ export const games: Game[] = [
       { label: 'In a fight', fields: [number('armor', 'Armour'), number('initiativeDice', 'Initiative dice')] },
     ],
     turnOrder: 'INITIATIVE',
-    words: { player: 'runner', players: 'runners', gameMaster: 'game master', mission: 'run' },
+    words: { player: 'runner', players: 'runners', gameMaster: 'game master', mission: 'run', badlyHurt: 'badly hurt' },
+    battlefield: modern,
   },
   {
     key: 'paranoia-perfect',
@@ -56,7 +71,8 @@ export const games: Game[] = [
       },
     ],
     turnOrder: 'CALLED',
-    words: { player: 'Troubleshooter', players: 'Troubleshooters', gameMaster: 'Game Master', mission: 'mission' },
+    words: { player: 'Troubleshooter', players: 'Troubleshooters', gameMaster: 'Game Master', mission: 'mission', badlyHurt: 'badly hurt' },
+    battlefield: modern,
   },
 ]
 
@@ -72,26 +88,28 @@ export function combatProfile(game: GameKey, sheet: Record<string, string>): Com
   if (game === 'paranoia-perfect') {
     const levels = ['Fine', 'Hurt', 'Injured', 'Maimed', 'Dead']
     return {
-      tracks: [{ key: 'wounds', label: 'Wounds', levels: levels.slice(1), outAt: 4 }],
+      tracks: [{ key: 'wounds', label: 'Wounds', levels: levels.slice(1), outAt: 4, badlyHurtAt: 3 }],
       initiative: null,
       numbers: [
         { label: 'Violence dice', value: String(value('violence', 1)) },
         { label: 'Moxie', value: String(value('moxie', 5)) },
       ],
+      space: 1,
     }
   }
   const physical = 8 + Math.ceil(value('body', 3) / 2)
   const stun = 8 + Math.ceil(value('willpower', 3) / 2)
   return {
     tracks: [
-      { key: 'physical', label: 'Physical', levels: steps(physical), outAt: physical },
-      { key: 'stun', label: 'Stun', levels: steps(stun), outAt: stun },
+      { key: 'physical', label: 'Physical', levels: steps(physical), outAt: physical, badlyHurtAt: Math.ceil(physical * 0.6) },
+      { key: 'stun', label: 'Stun', levels: steps(stun), outAt: stun, badlyHurtAt: Math.ceil(stun * 0.6) },
     ],
-    initiative: { base: value('reaction', 3) + value('intuition', 3), dice: value('initiativeDice', 1) },
+    initiative: { base: value('reaction', 3) + value('intuition', 3), dice: value('initiativeDice', 1), sides: 6, together: false },
     numbers: [
       { label: 'Defence rating', value: String(value('body', 3) + value('armor', 0)) },
       { label: 'Soak', value: String(value('body', 3)) },
       { label: 'Composure', value: String(value('willpower', 3) + value('charisma', 3)) },
     ],
+    space: 1,
   }
 }

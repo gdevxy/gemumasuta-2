@@ -7,11 +7,13 @@ import ch.gdevxy.gemumasuta.play.domain.Dice;
 import ch.gdevxy.gemumasuta.play.domain.Evening;
 import ch.gdevxy.gemumasuta.play.domain.EveningRepository;
 import ch.gdevxy.gemumasuta.play.domain.Muster;
+import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
 import ch.gdevxy.gemumasuta.script.PieceState;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import lombok.RequiredArgsConstructor;
@@ -39,8 +41,7 @@ public class BattleService {
 		var story = stories.of(gm, evening.session());
 		var scene = story.scene(sceneId);
 		var game = story.world().campaign().game();
-		var muster = new Muster(rulesets.get(game), person -> rulesets.combatProfile(game, person.sheet()), dice);
-		var battle = muster.begin(evening, scene, story);
+		var battle = musterOf(game).begin(evening, scene, story);
 		evening.fight(battle, scene);
 		battles.add(battle);
 		evenings.update(evening);
@@ -68,6 +69,29 @@ public class BattleService {
 
 	public BattleView damage(GmId gm, UUID id, UUID who, String track, int level) {
 		return change(gm, id, battle -> battle.damage(who, track, level));
+	}
+
+	public BattleView hurt(GmId gm, UUID id, String track, Map<UUID, Integer> blows) {
+		return change(gm, id, battle -> battle.hurt(track, blows));
+	}
+
+	public BattleView mark(GmId gm, UUID id, UUID who, String mark, boolean on) {
+		return change(gm, id, battle -> battle.mark(who, mark, on));
+	}
+
+	public BattleView setPool(GmId gm, UUID id, int left) {
+		return change(gm, id, battle -> battle.setPool(left));
+	}
+
+	/** Somebody from the story comes into the fight that is going on. */
+	public BattleView join(GmId gm, UUID id, UUID personId, String name) {
+		var evening = lockEvening(gm, battles.find(gm, id).orElseThrow(BattleService::noBattle).evening());
+		var person = stories.of(gm, evening.session()).findPerson(personId).orElseThrow(() -> new NotFoundException("Person"));
+		return change(gm, id, battle -> battle.join(musterOf(battle.game()).latecomer(person, name, battle)));
+	}
+
+	public BattleView leave(GmId gm, UUID id, UUID who) {
+		return change(gm, id, battle -> battle.leave(who));
 	}
 
 	public BattleView setOut(GmId gm, UUID id, UUID who, boolean out) {
@@ -105,6 +129,10 @@ public class BattleService {
 			tables.closed(battle);
 		}
 		return views.of(evening, stories.of(gm, evening.session()));
+	}
+
+	private Muster musterOf(GameKey game) {
+		return new Muster(rulesets.get(game), person -> rulesets.combatProfile(game, person.sheet()), dice);
 	}
 
 	private BattleView change(GmId gm, UUID id, Consumer<Battle> command) {

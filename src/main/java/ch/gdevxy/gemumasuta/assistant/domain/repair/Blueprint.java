@@ -7,7 +7,7 @@ import ch.gdevxy.gemumasuta.assistant.domain.SessionPlan;
 import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers;
 import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers.SketchedPerson;
 import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers.SketchedSecret;
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.WorldView;
 import ch.gdevxy.gemumasuta.world.WorldView.CampaignView;
@@ -32,18 +32,18 @@ public record Blueprint(WorldView world, SessionPlan plan, Map<UUID, List<UUID>>
 	public static final int MOST_PEOPLE = 8;
 	private static final int MOST_SECRETS = 6;
 
-	public static Blueprint of(GameKey game, Answers.Sketch raw) {
+	public static Blueprint of(GameSystem game, Answers.Sketch raw) {
 		Map<String, SketchedPerson> people = byHandle(raw.people(), SketchedPerson::handle, SketchedPerson::name, MOST_PEOPLE);
 		Map<String, SketchedSecret> secrets = byHandle(raw.secrets(), SketchedSecret::handle, SketchedSecret::text, MOST_SECRETS);
 		Map<String, UUID> peopleIds = withIds(people);
 		Map<String, UUID> secretIds = withIds(secrets);
 		Handles handles = Handles.chosen(peopleIds, secretIds);
 
-		CampaignView campaign = new CampaignView(CampaignId.random(), game, needed(raw.title(), Clean.NAME),
+		CampaignView campaign = new CampaignView(CampaignId.random(), game.key(), needed(raw.title(), Clean.NAME),
 				needed(raw.premise(), Clean.LONG), Clean.text(raw.tone(), Clean.SHORT), List.of(), 0);
 		WorldView world = new WorldView(campaign, identified(people, peopleIds, Blueprint::person),
 				identified(secrets, secretIds, (secret, id) -> new SecretView(id, Clean.text(secret.text(), Clean.SHORT))), List.of());
-		return new Blueprint(world, Repair.plan(raw.session(), handles).withSecondChances(secretIds.values()),
+		return new Blueprint(world, Repair.plan(raw.session(), handles, game.battlefield().scenery()).withSecondChances(secretIds.values()),
 				people.entrySet().stream().collect(Collectors.toMap(person -> peopleIds.get(person.getKey()),
 						person -> handles.secrets(person.getValue().knows()))));
 	}

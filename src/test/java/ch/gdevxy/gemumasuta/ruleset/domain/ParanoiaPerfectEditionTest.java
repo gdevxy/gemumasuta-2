@@ -18,7 +18,7 @@ class ParanoiaPerfectEditionTest {
 
 		assertThat(profile.initiative()).isNull();
 		assertThat(profile.tracks()).containsExactly(
-				new DamageTrack("wounds", "Wounds", List.of("Hurt", "Injured", "Maimed", "Dead"), 4));
+				new DamageTrack("wounds", "Wounds", List.of("Hurt", "Injured", "Maimed", "Dead"), 4, 3));
 	}
 
 	@Test

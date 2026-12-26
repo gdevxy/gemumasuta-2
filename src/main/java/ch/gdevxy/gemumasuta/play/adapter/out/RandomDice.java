@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 class RandomDice implements Dice {
 
 	@Override
-	public int roll() {
-		return ThreadLocalRandom.current().nextInt(1, 7);
+	public int roll(int sides) {
+		return ThreadLocalRandom.current().nextInt(1, sides + 1);
 	}
 }

@@ -12,6 +12,7 @@ import java.util.UUID;
  */
 public record TableView(GameKey game, int round, UUID turnOf, BattleMap map, String picture, List<Token> tokens) {
 
-	public record Token(UUID id, String name, int x, int y, boolean player, UUID portraitId, Condition condition) {
+	public record Token(UUID id, String name, int x, int y, boolean player, UUID portraitId, Condition condition, int space,
+			List<String> marks) {
 	}
 }

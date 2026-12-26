@@ -76,10 +76,14 @@ class StoredPlayTest {
 		assertThat(battle.lastSeenTurn()).isEqualTo(ONE);
 		assertThat(battle.lastSeenRound()).isEqualTo(3);
 		var guard = battle.combatants().getFirst();
-		assertThat(guard.profile().initiative()).isEqualTo(new Initiative(8, 1));
+		assertThat(guard.profile().initiative()).isEqualTo(new Initiative(8, 1, 6, false));
 		assertThat(guard.profile().numbers()).containsExactly(new Derived("Defense", "4"));
 		assertThat(guard.attacks()).containsExactly(new Attack("Pistol", "3P"));
 		assertThat(guard.damage()).containsEntry("stun", 1);
+		assertThat(guard.profile().tracks().getFirst().badlyHurtAt()).isEqualTo(2);
+		assertThat(guard.space()).isEqualTo(1);
+		assertThat(guard.marks()).isEmpty();
+		assertThat(battle.firstSide()).isNull();
 		assertThat(guard.outByHand()).isFalse();
 		assertThat(guard.hidden()).isTrue();
 	}

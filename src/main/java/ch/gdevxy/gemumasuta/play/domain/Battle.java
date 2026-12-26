@@ -13,11 +13,13 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.Getter;
 import lombok.experimental.Accessors;
@@ -27,6 +29,8 @@ import lombok.experimental.Accessors;
 @Accessors(fluent = true)
 public final class Battle {
 
+	private static final int FULLEST_POOL = 999;
+	private static final int MOST_COMBATANTS = 60;
 	private static final Comparator<Combatant> HIGHEST_FIRST =
 			Comparator.comparing(Combatant::initiative, Comparator.nullsLast(Comparator.reverseOrder()));
 
@@ -44,6 +48,8 @@ public final class Battle {
 	private int round;
 	private UUID lastSeenTurn;
 	private int lastSeenRound;
+	private Side firstSide;
+	private int pool;
 	private boolean ended;
 	private final long version;
 
@@ -63,18 +69,20 @@ public final class Battle {
 		this.round = state.round();
 		this.lastSeenTurn = state.lastSeenTurn();
 		this.lastSeenRound = state.lastSeenRound();
+		this.firstSide = state.firstSide();
+		this.pool = state.pool();
 		this.version = version;
 	}
 
 	static Battle begin(Evening evening, UUID scene, GameSystem game, BattleMap map, List<Combatant> combatants) {
 		var battle = new Battle(UUID.randomUUID(), evening.owner(), evening.id(), TableCode.unguessable(), false,
-				new State(scene, game.key(), game.turnOrder(), map, combatants, Set.of(), null, 1, null, 1), 1);
+				new State(scene, game.key(), game.turnOrder(), map, combatants, Set.of(), null, 1, null, 1, null, 0), 1);
 		battle.lookAround();
 		return battle;
 	}
 
 	public State state() {
-		return new State(scene, game, turnOrder, map, List.copyOf(combatants), Set.copyOf(hadTheirTurn), turnOf, round, lastSeenTurn, lastSeenRound);
+		return new State(scene, game, turnOrder, map, List.copyOf(combatants), Set.copyOf(hadTheirTurn), turnOf, round, lastSeenTurn, lastSeenRound, firstSide, pool);
 	}
 
 	/** Highest initiative first and unknown scores last. Equal scores, and games without scores, keep players in front. */
@@ -84,7 +92,7 @@ public final class Battle {
 
 	public void move(UUID who, int x, int y) {
 		var spot = new Spot(x, y);
-		if (!map.contains(spot)) {
+		if (!spot.block(find(who).space()).allMatch(map::contains)) {
 			throw new InvalidInputException("That is outside the map.");
 		}
 		change(who, combatant -> combatant.at(spot));
@@ -116,7 +124,7 @@ public final class Battle {
 	}
 
 	private boolean isVisible(Combatant combatant) {
-		return !combatant.hidden() && !map.isUnexplored(spotOf(combatant));
+		return !combatant.hidden() && combatant.squares().anyMatch(square -> !map.isUnexplored(square));
 	}
 
 	private static Spot spotOf(Combatant combatant) {
@@ -124,7 +132,7 @@ public final class Battle {
 	}
 
 	public void setInitiative(UUID who, Integer score) {
-		if (turnOrder == TurnOrder.CALLED) {
+		if (turnOrder != TurnOrder.INITIATIVE) {
 			throw new InvalidInputException("In this game you decide who goes next, there is no initiative score.");
 		}
 		change(who, combatant -> combatant.withInitiative(score));
@@ -132,6 +140,56 @@ public final class Battle {
 
 	public void damage(UUID who, String track, int level) {
 		change(who, combatant -> combatant.withDamage(track, level));
+	}
+
+	/** One blow for several people, or for nobody when one of them can't be hurt like that. */
+	public void hurt(String track, Map<UUID, Integer> blows) {
+		var hurt = blows.entrySet().stream().map(blow -> find(blow.getKey()).hurtBy(track, blow.getValue())).toList();
+		hurt.forEach(combatant -> change(combatant.id(), _ -> combatant));
+	}
+
+	public void mark(UUID who, String mark, boolean on) {
+		change(who, combatant -> combatant.withMark(mark, on));
+	}
+
+	public void setPool(int left) {
+		if (left < 0 || left > FULLEST_POOL) {
+			throw new InvalidInputException("That goes from 0 to " + FULLEST_POOL + ".");
+		}
+		pool = left;
+	}
+
+	public void join(Combatant latecomer) {
+		if (combatants.size() >= MOST_COMBATANTS) {
+			throw new InvalidInputException("There are enough people in this fight.");
+		}
+		combatants.add(latecomer);
+	}
+
+	/** Players stay: they are out of the fight at most. */
+	public void leave(UUID who) {
+		var leaving = find(who);
+		if (leaving.player()) {
+			throw new InvalidInputException("Players stay in the fight.");
+		}
+		combatants.remove(leaving);
+		hadTheirTurn.remove(who);
+		if (who.equals(turnOf)) {
+			turnOf = null;
+		}
+	}
+
+	/** Whose side is next where sides take turns, or null when that is open. Nobody has to keep to it. */
+	public Side nextSide() {
+		if (turnOrder != TurnOrder.SIDES || turnOf == null) {
+			return null;
+		}
+		var open = waiting().map(Combatant::side).collect(Collectors.toSet());
+		if (open.isEmpty()) {
+			return firstSide;
+		}
+		var other = find(turnOf).side().other();
+		return open.contains(other) ? other : other.other();
 	}
 
 	public void setOut(UUID who, boolean out) {
@@ -154,7 +212,7 @@ public final class Battle {
 
 	public void giveTurnTo(UUID who) {
 		var chosen = find(who);
-		if (turnOrder != TurnOrder.CALLED) {
+		if (turnOrder == TurnOrder.INITIATIVE) {
 			throw new InvalidInputException("In this game the initiative score decides who goes next.");
 		}
 		if (chosen.out()) {
@@ -187,7 +245,7 @@ public final class Battle {
 
 	private static TableView.Token token(Combatant combatant) {
 		return new TableView.Token(combatant.id(), combatant.name(), combatant.x(), combatant.y(), combatant.player(),
-				combatant.portraitId(), combatant.condition());
+				combatant.portraitId(), combatant.condition(), combatant.space(), combatant.marks());
 	}
 
 	private Stream<Combatant> waiting() {
@@ -205,6 +263,9 @@ public final class Battle {
 	}
 
 	private void giveTurnTo(Combatant combatant) {
+		if (firstSide == null) {
+			firstSide = combatant.side();
+		}
 		turnOf = combatant.id();
 		hadTheirTurn.add(combatant.id());
 		noticeTurn();
@@ -231,9 +292,11 @@ public final class Battle {
 
 	/**
 	 * @param combatants players first, in the order they were written, which also settles equal scores
+	 * @param firstSide who began the fight, or null when nobody acted yet
+	 * @param pool what the game master has left to spend
 	 * @param lastSeenTurn whose turn players see, who may be hidden by now, or null when they saw nobody act yet
 	 */
 	public record State(UUID scene, GameKey game, TurnOrder turnOrder, BattleMap map, List<Combatant> combatants,
-			Set<UUID> hadTheirTurn, UUID turnOf, int round, UUID lastSeenTurn, int lastSeenRound) {
+			Set<UUID> hadTheirTurn, UUID turnOf, int round, UUID lastSeenTurn, int lastSeenRound, Side firstSide, int pool) {
 	}
 }

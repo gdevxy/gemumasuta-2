@@ -4,6 +4,8 @@ import static ch.gdevxy.gemumasuta.ruleset.domain.SheetFields.choice;
 import static ch.gdevxy.gemumasuta.ruleset.domain.SheetFields.number;
 import static ch.gdevxy.gemumasuta.ruleset.domain.SheetFields.text;
 
+import ch.gdevxy.gemumasuta.ruleset.Battlefield;
+import ch.gdevxy.gemumasuta.ruleset.Battlefield.Measure;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.DamageTrack;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Derived;
@@ -67,6 +69,8 @@ public class ParanoiaPerfectEdition implements GameRules {
 			Avoid realism, neon, rain, gore, grim shadows, lettering, logos, real political symbols \
 			and any resemblance to existing characters or artwork.""";
 
+	private static final List<String> CONDITIONS = List.of("Confused", "On fire", "Prone", "Radioactive", "Stunned", "Stuck", "Under arrest");
+
 	private static final GameSystem SYSTEM = new GameSystem(GameKey.PARANOIA, "Paranoia, Perfect Edition",
 			"A happy underground city, a helpful Computer and traitors everywhere", false,
 			List.of(
@@ -80,7 +84,8 @@ public class ParanoiaPerfectEdition implements GameRules {
 					new SheetSection("Secrets", List.of(
 							text("mutantPower", "Mutant power"), text("secretSociety", "Secret society"),
 							number("treason", "Treason stars")))),
-			TurnOrder.CALLED, new Words("Troubleshooter", "Troubleshooters", "Gamemaster", "mission"),
+			TurnOrder.CALLED, new Words("Troubleshooter", "Troubleshooters", "Gamemaster", "mission", "badly hurt"),
+			new Battlefield(new Measure("m", 1, false), CONDITIONS, Sceneries.MODERN, null),
 			WRITING_GUIDANCE, PAINTING_GUIDANCE);
 
 	@Override
@@ -90,7 +95,7 @@ public class ParanoiaPerfectEdition implements GameRules {
 
 	@Override
 	public CombatProfile combatProfile(Sheet sheet) {
-		return new CombatProfile(List.of(new DamageTrack("wounds", "Wounds", WOUNDS, WOUNDS.size())), null, numbers(sheet));
+		return new CombatProfile(List.of(new DamageTrack("wounds", "Wounds", WOUNDS, WOUNDS.size(), WOUNDS.indexOf("Maimed") + 1)), null, numbers(sheet), 1);
 	}
 
 	private static List<Derived> numbers(Sheet sheet) {

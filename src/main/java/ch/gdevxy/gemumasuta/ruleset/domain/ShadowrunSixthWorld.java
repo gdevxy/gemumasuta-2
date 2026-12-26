@@ -3,6 +3,8 @@ package ch.gdevxy.gemumasuta.ruleset.domain;
 import static ch.gdevxy.gemumasuta.ruleset.domain.SheetFields.choice;
 import static ch.gdevxy.gemumasuta.ruleset.domain.SheetFields.number;
 
+import ch.gdevxy.gemumasuta.ruleset.Battlefield;
+import ch.gdevxy.gemumasuta.ruleset.Battlefield.Measure;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.DamageTrack;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Derived;
@@ -63,6 +65,9 @@ public class ShadowrunSixthWorld implements GameRules {
 			Avoid glossy skin, plastic or wooden textures, pin-up poses, raised weapons, symmetrical studio light, \
 			lettering, logos, frames and any resemblance to existing characters or actors.""";
 
+	private static final List<String> CONDITIONS = List.of("Blinded", "Burning", "Confused", "Corrosive", "Dazed", "Deafened", "Frightened",
+			"Hobbled", "Immobilized", "Invisible", "Nauseated", "Panicked", "Poisoned", "Prone", "Stunned", "Zapped");
+
 	private static final GameSystem SYSTEM = new GameSystem(GameKey.SHADOWRUN, "Shadowrun, Sixth World",
 			"Megacorporations, magic and people who work in the shadows, in the 2080s", false,
 			List.of(
@@ -78,7 +83,8 @@ public class ShadowrunSixthWorld implements GameRules {
 					new SheetSection("Special", List.of(
 							number("edge", "Edge"), number("magic", "Magic"), number("armor", "Armor"),
 							number("initiativeDice", "Initiative dice")))),
-			TurnOrder.INITIATIVE, new Words("runner", "runners", "gamemaster", "run"),
+			TurnOrder.INITIATIVE, new Words("runner", "runners", "gamemaster", "run", "badly hurt"),
+			new Battlefield(new Measure("m", 1, false), CONDITIONS, Sceneries.MODERN, null),
 			WRITING_GUIDANCE, PAINTING_GUIDANCE);
 
 	@Override
@@ -92,10 +98,10 @@ public class ShadowrunSixthWorld implements GameRules {
 		int reflexes = attribute(sheet, "reaction") + attribute(sheet, "intuition");
 		return new CombatProfile(
 				List.of(track("physical", "Physical", body), track("stun", "Stun", attribute(sheet, "willpower"))),
-				new Initiative(reflexes, Math.max(INITIATIVE_DICE, sheet.number("initiativeDice", INITIATIVE_DICE))),
+				new Initiative(reflexes, Math.max(INITIATIVE_DICE, sheet.number("initiativeDice", INITIATIVE_DICE)), 6, false),
 				List.of(new Derived("Defense Rating", String.valueOf(body + sheet.number("armor", UNARMORED))),
 						new Derived("Dodge", dice(reflexes)),
-						new Derived("Resist damage", dice(body))));
+						new Derived("Resist damage", dice(body))), 1);
 	}
 
 	private static int attribute(Sheet sheet, String key) {
@@ -104,7 +110,7 @@ public class ShadowrunSixthWorld implements GameRules {
 
 	private static DamageTrack track(String key, String label, int attribute) {
 		int boxes = SMALLEST_TRACK + Math.ceilDiv(attribute, 2);
-		return new DamageTrack(key, label, Collections.nCopies(boxes, ""), boxes);
+		return new DamageTrack(key, label, Collections.nCopies(boxes, ""), boxes, Math.ceilDiv(boxes * 3, 5));
 	}
 
 	private static String dice(int count) {

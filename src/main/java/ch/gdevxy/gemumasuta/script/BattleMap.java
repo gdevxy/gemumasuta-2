@@ -97,9 +97,9 @@ public record BattleMap(int width, int height, Ground ground, List<Piece> pieces
 	}
 
 	/** The wanted square itself when it is free. A square to stand on comes first, then any other that is not taken. */
-	public Optional<Spot> nearestFree(Spot wanted, Collection<Spot> taken) {
-		return nearest(wanted, spot -> !taken.contains(spot) && canStandOn(spot))
-				.or(() -> nearest(wanted, spot -> !taken.contains(spot)));
+	public Optional<Spot> nearestFree(Spot wanted, Collection<Spot> taken, int space) {
+		return nearest(wanted, spot -> spot.block(space).allMatch(square -> !taken.contains(square) && canStandOn(square)))
+				.or(() -> nearest(wanted, spot -> spot.block(space).allMatch(square -> !taken.contains(square) && contains(square))));
 	}
 
 	private Optional<Spot> nearest(Spot wanted, Predicate<Spot> suitable) {

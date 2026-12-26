@@ -6,6 +6,8 @@ import static ch.gdevxy.gemumasuta.play.domain.Stage.MAP;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
+import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
+import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Initiative;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.TurnOrder;
 import ch.gdevxy.gemumasuta.script.BattleMap;
 import ch.gdevxy.gemumasuta.script.Foe;
@@ -44,10 +46,25 @@ class MusterTest {
 		var rolls = new ArrayDeque<>(List.of(3, 4, 6, 6));
 		var story = Stage.story("Ana");
 
-		var battle = new Muster(Stage.game(TurnOrder.INITIATIVE), _ -> Stage.PROFILE, rolls::pop).begin(evening(story), story.scene(DOCK), story);
+		var battle = new Muster(Stage.game(TurnOrder.INITIATIVE), _ -> Stage.PROFILE, _ -> rolls.pop()).begin(evening(story), story.scene(DOCK), story);
 
 		assertThat(battle.combatants()).extracting(Combatant::initiative).containsExactly(null, 15, 20);
 		assertThat(battle.inTurnOrder()).extracting(Combatant::name).containsExactly("Mage", "Left guard", "Ana");
+	}
+
+	@Test
+	void identical_creatures_share_one_roll() {
+		var twenty = new CombatProfile(Stage.PROFILE.tracks(), new Initiative(2, 1, 20, true), List.of(), 2);
+		var fight = Stage.fight(Stage.MAP, List.of(new Foe(Stage.GUARD, "One", 2, 3), new Foe(Stage.GUARD, "Two", 5, 3), new Foe(Stage.MAGE, "", 7, 5)),
+				List.of(new Spot(1, 6)));
+		var rolls = new ArrayDeque<>(List.of(17, 4));
+		var story = Stage.story("Ana");
+
+		var battle = new Muster(Stage.game(TurnOrder.INITIATIVE), _ -> twenty, sides -> sides == 20 ? rolls.pop() : 0)
+				.begin(evening(story), Stage.scene(DOCK, "The dock", fight), story);
+
+		assertThat(battle.combatants()).extracting(Combatant::initiative).containsExactly(null, 19, 19, 6);
+		assertThat(battle.combatants().stream().flatMap(Combatant::squares)).hasSize(13).doesNotHaveDuplicates();
 	}
 
 	@Test
@@ -113,7 +130,7 @@ class MusterTest {
 
 	private static Battle begin(TurnOrder order, FightView fight, String... players) {
 		var story = Stage.story(players);
-		return new Muster(Stage.game(order), _ -> Stage.PROFILE, () -> 1).begin(evening(story), Stage.scene(DOCK, "The dock", fight), story);
+		return new Muster(Stage.game(order), _ -> Stage.PROFILE, _ -> 1).begin(evening(story), Stage.scene(DOCK, "The dock", fight), story);
 	}
 
 	private static Evening evening(Story story) {

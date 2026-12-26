@@ -7,14 +7,29 @@ import java.util.List;
  *
  * @param initiative null when the game has no initiative score
  * @param numbers derived values worth showing next to the damage tracks
+ * @param space how many squares somebody is wide and high
  */
-public record CombatProfile(List<DamageTrack> tracks, Initiative initiative, List<Derived> numbers) {
+public record CombatProfile(List<DamageTrack> tracks, Initiative initiative, List<Derived> numbers, int space) {
 
-	/** A row of {@code levels.size()} steps. Labels are empty strings when steps have no name. */
-	public record DamageTrack(String key, String label, List<String> levels, int outAt) {
+	/**
+	 * A row of steps, or a pool that is counted down when there are none.
+	 *
+	 * @param levels empty strings when steps have no name, and nothing at all for a pool
+	 * @param badlyHurtAt how much damage it takes until everybody can see it
+	 */
+	public record DamageTrack(String key, String label, List<String> levels, int outAt, int badlyHurtAt) {
+
+		public static DamageTrack pool(String key, String label, int size, int badlyHurtAt) {
+			return new DamageTrack(key, label, List.of(), size, badlyHurtAt);
+		}
+
+		public int most() {
+			return levels.isEmpty() ? outAt : levels.size();
+		}
 	}
 
-	public record Initiative(int base, int dice) {
+	/** @param together everybody of one kind shares a single roll */
+	public record Initiative(int base, int dice, int sides, boolean together) {
 	}
 
 	public record Derived(String label, String value) {

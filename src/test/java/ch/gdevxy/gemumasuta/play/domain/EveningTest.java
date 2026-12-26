@@ -137,7 +137,7 @@ class EveningTest {
 	@Test
 	void a_fight_is_told_from_start_to_end() {
 		var scene = story.scene(DOCK);
-		var battle = new Muster(Stage.game(TurnOrder.INITIATIVE), _ -> Stage.PROFILE, () -> 1)
+		var battle = new Muster(Stage.game(TurnOrder.INITIATIVE), _ -> Stage.PROFILE, _ -> 1)
 				.begin(evening, scene, story);
 
 		evening.fight(battle, scene);

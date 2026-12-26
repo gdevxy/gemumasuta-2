@@ -17,7 +17,9 @@ public final class NextSessionPrompt {
 			- title: 1 to 4 words.
 			- recap: 4 to 7 sentences to read aloud, starting the way one would say "Last time". Only what the players saw, did or learned,
 			  told to them as "you". If something was not recorded, leave it out.
-			""" + Shapes.PLAN + """
+			""";
+
+	private static final String RULES = """
 			The opening happens some time after the last evening, and one of the moves arrives at the players' door in person.
 			A secret the players do not know yet belongs to at least two scenes if it comes up at all. One they know is not listed again.""";
 
@@ -25,7 +27,7 @@ public final class NextSessionPrompt {
 	}
 
 	public static Assignment<Plan> of(Story story, List<String> moves) {
-		return Assignment.fitting(Plan.class, Effort.DEEP, 32_000, Style.of(story.game(), TASK),
+		return Assignment.fitting(Plan.class, Effort.DEEP, 32_000, Style.of(story.game(), TASK + Shapes.plan(story.game()) + RULES),
 				room -> Material.everything(story, room), Quoted.block("moves", String.join("\n", moves)));
 	}
 }

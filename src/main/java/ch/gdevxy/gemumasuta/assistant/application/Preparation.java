@@ -54,7 +54,7 @@ public class Preparation {
 		String request = Request.required(idea, NO_IDEA);
 		List<Answer> given = Request.answers(answers);
 		return allowance.spend(gm, 1 + Blueprint.MOST_PEOPLE + Repair.MOST_SCENES,
-				pen -> writtenOut(pen, game, pen.write(SketchPrompt.of(game, request, given), sketch -> Blueprint.of(key, sketch))));
+				pen -> writtenOut(pen, game, pen.write(SketchPrompt.of(game, request, given), sketch -> Blueprint.of(game, sketch))));
 	}
 
 	private Outline writtenOut(Pen pen, GameSystem game, Blueprint blueprint) {

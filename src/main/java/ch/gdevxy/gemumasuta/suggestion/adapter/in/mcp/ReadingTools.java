@@ -3,6 +3,7 @@ package ch.gdevxy.gemumasuta.suggestion.adapter.in.mcp;
 import ch.gdevxy.gemumasuta.play.EveningView;
 import ch.gdevxy.gemumasuta.play.EveningView.Cue;
 import ch.gdevxy.gemumasuta.play.Evenings;
+import ch.gdevxy.gemumasuta.ruleset.Battlefield;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.SheetSection;
@@ -139,17 +140,21 @@ class ReadingTools {
 	record Guide(GameKey game, String name, String style, List<SheetSection> sheet, MapGuide map) {
 
 		static Guide of(GameSystem game) {
-			return new Guide(game.key(), game.name(), HouseStyle.of(game), game.sheet(), MapGuide.ALL);
+			return new Guide(game.key(), game.name(), HouseStyle.of(game), game.sheet(), MapGuide.of(game.battlefield()));
 		}
 	}
 
-	record MapGuide(String about, List<ThingGuide> things) {
+	record MapGuide(String about, List<String> moods, List<String> grounds, List<ThingGuide> things) {
 
-		static final MapGuide ALL = new MapGuide(
-				("One square is one metre. A map is at most %d squares wide and %d high. The first square, at the top left, is 0, 0. "
+		static MapGuide of(Battlefield field) {
+			var scenery = field.scenery();
+			return new MapGuide(
+				("One square is %s. A map is at most %d squares wide and %d high. The first square, at the top left, is 0, 0. "
 						+ "Everything has to lie on the map. People stand on free squares, not inside things. Leave out the look or the state for a plain one.")
-						.formatted(BattleMap.WIDEST, BattleMap.HIGHEST),
-				Stream.of(PieceKind.values()).map(kind -> new ThingGuide(kind, Thing.of(kind), kind.states())).toList());
+						.formatted(field.measure().inWords(), BattleMap.WIDEST, BattleMap.HIGHEST),
+				scenery.moods(), scenery.grounds(), Stream.of(PieceKind.values()).map(kind -> new ThingGuide(kind,
+						Thing.of(kind).stream().filter(thing -> scenery.things().contains(thing.name())).toList(), kind.states())).toList());
+		}
 	}
 
 	record ThingGuide(PieceKind kind, List<Thing> looks, List<PieceState> states) {
