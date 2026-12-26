@@ -14,9 +14,9 @@ Version 1 already runs behind a Cloudflare Worker, with its backend on Railway, 
 - Sessions are rows in PostgreSQL. A visitor's session ends after 30 minutes without use, a signed-in one after 30 days.
 - The public address is a setting. The backend ignores forwarded headers, since anyone can send them to its Railway address.
 - Bodies over 10 MB are refused, also when they do not announce their size.
-- Pictures stay files on disk, on a Railway volume. Without a volume the application does not start, because the pictures would vanish with the next deployment.
+- Pictures stay files on disk, on a Railway volume. Replaced by [011](011-pictures-in-a-private-bucket.md): they live in a private bucket.
 
 ## Consequences
-- A volume belongs to one instance, so there is only one, with a short interruption at each deployment. Live table updates and the limit on simultaneous requests assume a single instance as well.
+- Live table updates and the limit on simultaneous requests assume a single instance, so there is only one, with a short interruption at each deployment.
 - Sessions are serialised Java objects. After an upgrade that cannot read them, people sign in again instead of seeing errors.
-- More than one instance would need shared storage for pictures behind the existing port, and a shared channel for table updates.
+- More than one instance would need a shared channel for table updates.

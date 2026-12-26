@@ -5,22 +5,22 @@ The reasons are in [decision 010](adr/010-production.md).
 
 ## The first time
 
-Version 1 stays online until step 6, and can be brought back until step 8.
+Version 1 stays online until step 7, and can be brought back until step 9.
 
 1. **Keep a copy of version 1's database.** Version 2 carries nothing over from it.
 2. **Stop version 1 from deploying.** Its deployment workflow must be gone from its `main` branch, because it would overwrite this version. Remove its Cloudflare secrets on GitHub as well.
 3. **Database**: create a new, empty PostgreSQL on Railway, and turn on its scheduled backups. Version 1's database cannot be reused, because its migration history is a different one.
-4. **Backend**: create a new service from this repository, on `main`. `railway.json` and the `Dockerfile` describe the rest.
-   - Attach a volume, mounted at `/data`, and turn on its backups. The application refuses to start without a volume.
+4. **Pictures**: on Cloudflare, create the R2 bucket `gemumasuta-pictures` in the EU jurisdiction, without a custom domain and with `r2.dev` access off. Version 1's bucket cannot be reused, because everybody can read it. Give the keys below permission to read and write objects in the new one.
+5. **Backend**: create a new service from this repository, on `main`. `railway.json` and the `Dockerfile` describe the rest.
    - Set the variables below.
    - Generate a domain for it, a new one. Leave version 1's domain alone, because the public site still uses it.
    - Turn on "Wait for CI", so that a failing build is never deployed.
-5. **Check** that `https://<the new domain>/actuator/health` answers `UP`.
-6. **Frontend**: on GitHub, in this repository's settings for Actions, add the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, and the variable `BACKEND_ORIGIN` with `https://<the new domain>`, without a slash at the end. Then run the workflow "Frontend CI" on `main` by hand. This is the moment version 2 replaces version 1. Without the variable nothing is ever deployed.
-7. **Sign in** at `https://www.gemumasuta.com`, write something, and paint or upload a picture.
-8. **Remove version 1's** service and database from Railway.
+6. **Check** that `https://<the new domain>/actuator/health` answers `UP`.
+7. **Frontend**: on GitHub, in this repository's settings for Actions, add the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, and the variable `BACKEND_ORIGIN` with `https://<the new domain>`, without a slash at the end. Then run the workflow "Frontend CI" on `main` by hand. This is the moment version 2 replaces version 1. Without the variable nothing is ever deployed.
+8. **Sign in** at `https://www.gemumasuta.com`, write something, and paint or upload a picture.
+9. **Remove version 1's** service and database from Railway.
 
-To go back before step 8, roll the Worker `gemumasuta-edge` back to its previous version in the Cloudflare dashboard.
+To go back before step 9, roll the Worker `gemumasuta-edge` back to its previous version in the Cloudflare dashboard.
 
 Google and GitHub need no change: the addresses they send people back to are the ones version 1 used.
 
@@ -30,6 +30,7 @@ Google and GitHub need no change: the addresses they send people back to are the
 |---|---|
 | `DATABASE_URL` | `jdbc:postgresql://<host>:<port>/<database>`. Railway's own `DATABASE_URL` lacks `jdbc:` and contains the password, so build it from the parts |
 | `DATABASE_USERNAME`, `DATABASE_PASSWORD` | |
+| `R2_ACCESS_KEY`, `R2_SECRET_KEY` | The keys to the private bucket for pictures. The application refuses to start without them |
 | `INVITED_EMAILS` | Who may sign in, separated by commas. Nobody when it is missing, everybody with `*`. Whoever is removed is signed out |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | The same as version 1. A provider without an id is not offered |
 | `GEMINI_API_KEY` | Writing help and portraits. Everything else works without it |

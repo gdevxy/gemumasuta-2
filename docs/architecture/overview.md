@@ -25,7 +25,7 @@ world/                  published to other contexts: interfaces, view records, e
 world/domain/           aggregates, value objects, rules, repository interfaces. Plain Java
 world/application/      use cases and transactions
 world/adapter/in/web/   controllers and request records
-world/adapter/out/...   database, AI provider, file system
+world/adapter/out/...   database, AI provider, file storage
 ```
 
 Dependencies point inwards.
