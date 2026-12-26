@@ -95,7 +95,7 @@ public class ParanoiaPerfectEdition implements GameRules {
 
 	@Override
 	public CombatProfile combatProfile(Sheet sheet) {
-		return new CombatProfile(List.of(new DamageTrack("wounds", "Wounds", WOUNDS, WOUNDS.size(), WOUNDS.indexOf("Maimed") + 1)), null, numbers(sheet), 1);
+		return new CombatProfile(List.of(new DamageTrack("wounds", "Wounds", WOUNDS, WOUNDS.size(), WOUNDS.indexOf("Maimed") + 1)), null, numbers(sheet), 1, false);
 	}
 
 	private static List<Derived> numbers(Sheet sheet) {

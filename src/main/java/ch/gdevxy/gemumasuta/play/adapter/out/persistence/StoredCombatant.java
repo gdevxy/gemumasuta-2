@@ -26,21 +26,21 @@ record StoredCombatant(UUID id, String name, UUID personId, UUID portraitId, int
 	record Attack(String name, String effect) {
 	}
 
-	record Profile(List<Track> tracks, Initiative initiative, List<Derived> numbers, Integer space) {
+	record Profile(List<Track> tracks, Initiative initiative, List<Derived> numbers, Integer space, Boolean squad) {
 
 		static Profile of(CombatProfile profile) {
 			var initiative = profile.initiative();
 			return new Profile(
 					profile.tracks().stream().map(track -> new Track(track.key(), track.label(), track.levels(), track.outAt(), track.badlyHurtAt())).toList(),
 					initiative == null ? null : new Initiative(initiative.base(), initiative.dice(), initiative.sides()),
-					profile.numbers().stream().map(number -> new Derived(number.label(), number.value())).toList(), profile.space());
+					profile.numbers().stream().map(number -> new Derived(number.label(), number.value())).toList(), profile.space(), profile.squad());
 		}
 
 		CombatProfile toProfile() {
 			return new CombatProfile(
 					Missing.toList(tracks, Track::toTrack),
 					initiative == null ? null : new CombatProfile.Initiative(initiative.base, initiative.dice, Objects.requireNonNullElse(initiative.sides, 6), false),
-					Missing.toList(numbers, number -> new CombatProfile.Derived(number.label, number.value)), Objects.requireNonNullElse(space, 1));
+					Missing.toList(numbers, number -> new CombatProfile.Derived(number.label, number.value)), Objects.requireNonNullElse(space, 1), Boolean.TRUE.equals(squad));
 		}
 	}
 

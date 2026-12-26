@@ -1,0 +1,1657 @@
+{
+ "key": "nine-saints",
+ "game": "draw-steel",
+ "line": "Hold the bridge until the last cart is across.",
+ "campaign": {
+  "title": "The Bridge of Nine Saints",
+  "premise": "A warlord is coming down from the Red Pass, and a whole town is leaving over one narrow bridge. The heroes only have to hold it until sunset. But nobody burns the back of a man who is attacking, and the town has just taken down the one bell it should never have touched.",
+  "tone": "Big, warm and loud, with a lump in the throat. Terrible things arrive, and decent people get in their way. For heroes of first level.",
+  "players": [
+   "Aurel",
+   "Imke",
+   "Dagny",
+   "Corvin",
+   "Sefa"
+  ],
+  "people": [
+   {
+    "id": "brandt",
+    "name": "Ysolde Brandt",
+    "role": "Marshal of Highmarrow",
+    "group": false,
+    "wants": "Eleven hundred people on the far side of the bridge by morning",
+    "fears": "That she gave the wrong order this afternoon",
+    "look": "Fifty, one arm in a sling, boots that do not match because there was no time. Her helmet is holding her papers down.",
+    "voice": "Short sentences. She thanks people while she is already looking at the next one.",
+    "hello": "You are the ones with the swords? Good. You are also the ones with the backs. Take that end.",
+    "ask": [
+     {
+      "topic": "What is coming",
+      "say": "Kettrick Vane and his war band. Four hundred, says the scout. Of course, she was running at the time.",
+      "how": ""
+     },
+     {
+      "topic": "The plan",
+      "say": "The bridge. It is nine feet wide, and he cannot bring four hundred onto nine feet. You stand there until the last cart is across. Then you run, and I drop it.",
+      "how": ""
+     },
+     {
+      "topic": "Drop it how",
+      "say": "The old empire built it to be dropped. There is one stone at the middle arch with an iron ring in it. Pull that, and be somewhere else.",
+      "how": ""
+     },
+     {
+      "topic": "The empty tower",
+      "say": "The bell? On the last cart. We are not leaving him our bell. It is the only thing in this town that is older than the taxes.",
+      "how": "This is the order she will regret."
+     }
+    ],
+    "push": [
+     {
+      "topic": "They tell her the bell woke the giant",
+      "say": "Then I did this. All right. I will be sorry tomorrow. What do we need?",
+      "how": "She takes one breath. That is all the time she gives it."
+     },
+     {
+      "topic": "They want to let Vane across",
+      "say": "He burned Lower Marrow. I knew people in Lower Marrow. ... How many children has he got with him?",
+      "how": ""
+     }
+    ],
+    "never": "That she has already written the letter to be found if the bridge does not fall.",
+    "sheet": {
+     "size": "1M",
+     "organization": "Leader",
+     "level": "1",
+     "might": "2",
+     "agility": "1",
+     "reason": "2",
+     "intuition": "2",
+     "presence": "3",
+     "stamina": "80",
+     "speed": "5",
+     "stability": "2",
+     "freeStrike": "4"
+    },
+    "skills": [
+     {
+      "name": "Lead",
+      "level": "+2"
+     },
+     {
+      "name": "Strategy",
+      "level": "+2"
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Marshal's mace",
+      "effect": "Melee 1, power roll + 3: 6, 9 or 12 damage"
+     }
+    ],
+    "gear": "A list with eleven hundred names, a third of them ticked"
+   },
+   {
+    "id": "pim",
+    "name": "Pim Orrery",
+    "role": "Driver of the last cart",
+    "group": false,
+    "wants": "To get the bell across without a scratch",
+    "fears": "His own two mules",
+    "look": "Twenty, long as a ladder, a wheelwright's apron and somebody else's hat.",
+    "voice": "Talks to the mules, the wheel, the bell and you, in that order, and does not always say whom he means.",
+    "hello": "Do not lean on that. Not you. The mule. Well, you as well.",
+    "ask": [
+     {
+      "topic": "Why he is last",
+      "say": "A bell is two tons, sir. Everybody behind a bell is late. I thought I would spare them that.",
+      "how": ""
+     },
+     {
+      "topic": "The bell",
+      "say": "It hums. Put your hand on it. Since we took it down it has been humming, and it goes up a bit every hour.",
+      "how": "Let somebody put a hand on it."
+     },
+     {
+      "topic": "The writing on it",
+      "say": "Round the rim, in old letters. My gran could read them. \"While I call, he sleeps.\" We always thought it was about the mayor.",
+      "how": ""
+     }
+    ],
+    "push": [
+     {
+      "topic": "It has to be rung",
+      "say": "Hung from what? ... Give me four people, a rope and that gatehouse beam. And do not let it swing before I say so.",
+      "how": "He stops being nervous. This is the thing he is good at."
+     },
+     {
+      "topic": "Leave the bell behind",
+      "say": "No, sir. I will be polite about it, but no.",
+      "how": ""
+     }
+    ],
+    "never": "That he has never driven a cart before today.",
+    "sheet": {
+     "size": "1M",
+     "organization": "Minion",
+     "role": "Support",
+     "level": "1",
+     "might": "1",
+     "agility": "0",
+     "reason": "2",
+     "intuition": "1",
+     "presence": "1",
+     "stamina": "4",
+     "speed": "5",
+     "stability": "0",
+     "freeStrike": "1"
+    },
+    "skills": [
+     {
+      "name": "Carpentry",
+      "level": "+2"
+     },
+     {
+      "name": "Handle animals",
+      "level": "not at all"
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Mallet",
+      "effect": "Melee 1, 1 damage and an apology"
+     }
+    ],
+    "gear": "Two mules called Before and After, forty feet of rope"
+   },
+   {
+    "id": "vane",
+    "name": "Kettrick Vane",
+    "role": "Warlord of the Red Pass",
+    "group": false,
+    "wants": "To get what is left of his people across that bridge",
+    "fears": "The third time the ground shakes",
+    "look": "Huge, grey, handsome once. His wolf cloak is singed all down the back. Nobody burns the back of a man who is attacking.",
+    "voice": "A stage voice, used to carrying over a battlefield. It cracks when he says a number.",
+    "hello": "Heroes! They told me there would be heroes. I had rather hoped for a slower class of person.",
+    "ask": [
+     {
+      "topic": "What he wants",
+      "say": "The bridge. Quickly. I would rather not go through you, but I have been through better this week.",
+      "how": ""
+     },
+     {
+      "topic": "His army",
+      "say": "Four hundred. I say four hundred. It was four hundred on Tuesday.",
+      "how": "There are sixty. He knows that you can count."
+     },
+     {
+      "topic": "The burns on his cloak",
+      "say": "A misunderstanding with a mountain.",
+      "how": ""
+     }
+    ],
+    "push": [
+     {
+      "topic": "They ask what he is running from",
+      "say": "It got up. We were camped on it. Do you understand me? We had pitched our tents on its chest.",
+      "how": "Nobody has heard him whisper before. His own people look at the floor."
+     },
+     {
+      "topic": "They offer him the bridge",
+      "say": "Then my children go first and I go last, and I stand wherever you put me. You have my name on it. It used to be worth something.",
+      "how": ""
+     }
+    ],
+    "never": "That he went back twice for the wounded, and not a third time.",
+    "sheet": {
+     "size": "1L",
+     "organization": "Leader",
+     "level": "1",
+     "might": "3",
+     "agility": "1",
+     "reason": "1",
+     "intuition": "2",
+     "presence": "3",
+     "stamina": "80",
+     "speed": "5",
+     "stability": "3",
+     "freeStrike": "4",
+     "movement": "climbs"
+    },
+    "skills": [
+     {
+      "name": "Intimidate",
+      "level": "+2"
+     },
+     {
+      "name": "Brag",
+      "level": "+2"
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Splitting axe",
+      "effect": "Melee 1, two targets, power roll + 3: 7, 10 or 13 damage, and on a 12 or more pushed 3"
+     },
+     {
+      "name": "\"With me!\" (2 Malice)",
+      "effect": "Up to three allies within 10 squares move and make a free strike"
+     },
+     {
+      "name": "Break the line (5 Malice)",
+      "effect": "He moves in a straight line up to his speed and pushes everybody in it 2 squares"
+     }
+    ],
+    "gear": "A great axe, a child's mitten in his belt"
+   },
+   {
+    "id": "reavers",
+    "name": "Reaver",
+    "role": "What is left of the war band",
+    "group": true,
+    "wants": "To stop running",
+    "fears": "What is behind them",
+    "look": "Red scarves, frostbitten ears, good weapons and no tents. Every one of them keeps looking back over a shoulder.",
+    "voice": "Hoarse, all at once.",
+    "hello": "Off the bridge! Off, off, get off it!",
+    "ask": [
+     {
+      "topic": "Why they look back",
+      "say": "You do not hear it? Put your ear on the stone.",
+      "how": ""
+     }
+    ],
+    "push": [
+     {
+      "topic": "They are offered a way across",
+      "say": "You mean it? All of us? ... Even Hob? Hob is not nice.",
+      "how": ""
+     }
+    ],
+    "never": "That there are children in the wagons behind them.",
+    "sheet": {
+     "size": "1M",
+     "organization": "Minion",
+     "role": "Harrier",
+     "level": "1",
+     "might": "1",
+     "agility": "2",
+     "reason": "0",
+     "intuition": "0",
+     "presence": "-1",
+     "stamina": "4",
+     "speed": "6",
+     "stability": "0",
+     "freeStrike": "2",
+     "captain": "+2 speed"
+    },
+    "skills": [],
+    "attacks": [
+     {
+      "name": "Hooked blade",
+      "effect": "Melee 1, power roll + 2: 2, 4 or 5 damage. After it they may shift 1"
+     }
+    ],
+    "gear": "A red scarf"
+   },
+   {
+    "id": "shields",
+    "name": "Shieldbearer",
+    "role": "Vane's own guard",
+    "group": true,
+    "wants": "To be the wall somebody else can stand behind",
+    "fears": "Being the last one standing",
+    "look": "Doors. Somebody has given them actual house doors to carry, with the knockers still on.",
+    "voice": "They say what they are doing while they do it.",
+    "hello": "Shield up. Stepping forward. Sorry about this.",
+    "ask": [
+     {
+      "topic": "Whose doors those are",
+      "say": "Ours. We brought them. You would, too.",
+      "how": ""
+     }
+    ],
+    "push": [
+     {
+      "topic": "They are asked to stand down",
+      "say": "Shield down. Stepping back. Thank you.",
+      "how": ""
+     }
+    ],
+    "never": "Which house each door belonged to.",
+    "sheet": {
+     "size": "1M",
+     "organization": "Platoon",
+     "role": "Defender",
+     "level": "1",
+     "might": "2",
+     "agility": "0",
+     "reason": "0",
+     "intuition": "1",
+     "presence": "0",
+     "stamina": "40",
+     "speed": "5",
+     "stability": "2",
+     "freeStrike": "3"
+    },
+    "skills": [],
+    "attacks": [
+     {
+      "name": "Door to the face",
+      "effect": "Melee 1, power roll + 2: 5, 7 or 9 damage, and on a 12 or more prone"
+     }
+    ],
+    "gear": "A front door"
+   },
+   {
+    "id": "giant",
+    "name": "The Sleeper",
+    "role": "A giant of the first age",
+    "group": false,
+    "wants": "Silence, or the bell. It cannot tell them apart any more",
+    "fears": "Being awake",
+    "look": "A hillside with shoulders. Pines grow along its spine. There are tent pegs in its chest, and a few red scarves.",
+    "voice": "Too low to hear. Cups walk off tables. You feel the words in your teeth.",
+    "hello": "WHERE IS THE VOICE.",
+    "ask": [
+     {
+      "topic": "What voice",
+      "say": "IT SANG. I SLEPT. IT STOPPED.",
+      "how": ""
+     }
+    ],
+    "push": [
+     {
+      "topic": "The bell rings once",
+      "say": "It stands still with its hand in the air, like somebody who has remembered a tune.",
+      "how": ""
+     }
+    ],
+    "never": "That it was put to sleep by its own children, who meant well.",
+    "sheet": {
+     "size": "3",
+     "organization": "Solo",
+     "level": "1",
+     "might": "3",
+     "agility": "-1",
+     "reason": "-1",
+     "intuition": "1",
+     "presence": "1",
+     "stamina": "200",
+     "speed": "6",
+     "stability": "6",
+     "freeStrike": "5",
+     "immunity": "Cold 3",
+     "weakness": "Sound 5",
+     "movement": "wades through houses"
+    },
+    "skills": [],
+    "attacks": [
+     {
+      "name": "Open hand",
+      "effect": "Melee 3, two targets, power roll + 3: 8, 12 or 15 damage and pushed 2, 4 or 6"
+     },
+     {
+      "name": "Pick up",
+      "effect": "Melee 3, one target, Agility against 1 or grabbed. It looks at them for a while, then throws them 5 squares"
+     },
+     {
+      "name": "The ground answers (3 Malice)",
+      "effect": "Everybody within 5 squares, Agility against 2 or prone. One building falls down"
+     },
+     {
+      "name": "After every hero's turn",
+      "effect": "It may move 3 squares, or push something over"
+     }
+    ],
+    "gear": "Eleven tents, a cow"
+   },
+   {
+    "id": "shards",
+    "name": "Shard",
+    "role": "What falls off it",
+    "group": true,
+    "wants": "To be part of something large again",
+    "fears": "The bell",
+    "look": "Boulders that have noticed they have hands.",
+    "voice": "Gravel on a tin roof.",
+    "hello": "Krrrk.",
+    "ask": [
+     {
+      "topic": "Anything",
+      "say": "Krrk?",
+      "how": ""
+     }
+    ],
+    "push": [
+     {
+      "topic": "The bell rings",
+      "say": "They sit down, all of them, like children who have been told to.",
+      "how": ""
+     }
+    ],
+    "never": "That they are only a day old.",
+    "sheet": {
+     "size": "1S",
+     "organization": "Minion",
+     "role": "Brute",
+     "level": "1",
+     "might": "2",
+     "agility": "0",
+     "reason": "-3",
+     "intuition": "0",
+     "presence": "-2",
+     "stamina": "5",
+     "speed": "5",
+     "stability": "1",
+     "freeStrike": "2",
+     "weakness": "Sound 3"
+    },
+    "skills": [],
+    "attacks": [
+     {
+      "name": "Fall on somebody",
+      "effect": "Melee 1, power roll + 2: 2, 4 or 6 damage"
+     }
+    ],
+    "gear": ""
+   }
+  ],
+  "secrets": [
+   {
+    "id": "fleeing",
+    "text": "Vane is not attacking. He is running from something, with sixty fighters and all their children."
+   },
+   {
+    "id": "bell",
+    "text": "The bell of Highmarrow kept a giant asleep. Taking it down woke him."
+   },
+   {
+    "id": "keystone",
+    "text": "The old empire built the bridge to be dropped. Pull the ring at the middle arch, and it is gone in three breaths."
+   },
+   {
+    "id": "hang",
+    "text": "The gatehouse beam will carry the bell. Rung there three times, it sends the giant back to sleep."
+   },
+   {
+    "id": "alliance",
+    "text": "Vane will stand and fight beside the heroes if his children go over first."
+   }
+  ]
+ },
+ "session": {
+  "title": "Until the last cart",
+  "recap": "",
+  "opening": "Nobody sent for you. You came up the road to Highmarrow when everybody else was coming down it, and that has always been the short version of how you got into things. It is late afternoon. There is snow in the air, and a town going past you on foot.",
+  "timeline": [
+   {
+    "at": "Four o'clock",
+    "what": "The column begins to cross the bridge."
+   },
+   {
+    "at": "Sunset",
+    "what": "The reavers reach the gorge."
+   },
+   {
+    "at": "Two hours later",
+    "what": "The Sleeper crosses the pass. The rivers behind it change their beds."
+   },
+   {
+    "at": "Midnight",
+    "what": "It leans on the wall of Highmarrow."
+   },
+   {
+    "at": "Dawn",
+    "what": "Without the bell it follows the column."
+   }
+  ],
+  "scenes": [
+   {
+    "name": "Take that end",
+    "place": "The yard of Highmarrow keep, late afternoon",
+    "mood": "HALL",
+    "readAloud": [
+     "The great hall of Highmarrow has its doors off. They needed them for stretchers.",
+     "Eleven hundred people are leaving a town that has stood for six centuries, and they are doing it in one afternoon. They carry beds, geese, grandmothers. A boy walks past with a door handle and nothing else, holding it very carefully.",
+     "At the high table a woman with her arm in a sling is ticking off names. Without looking up she points at you, and then at a very heavy chest.",
+     "Far off in the mountains something rumbles. She stops writing. When it does not come again, she goes on."
+    ],
+    "lookCloser": [
+     {
+      "what": "The list",
+      "text": "Every name is there, and the dogs as well."
+     },
+     {
+      "what": "The bare tower",
+      "text": "High above the yard, a window with clean new scratches. Something very heavy went out of it this morning."
+     },
+     {
+      "what": "The cups",
+      "text": "Whenever it rumbles, they move an inch along the table. Always away from the mountain."
+     }
+    ],
+    "notes": [
+     {
+      "what": "Hurry them",
+      "text": "Every time they take a rest or go looking for something, tick off fifty names. That is how far the column has come."
+     }
+    ],
+    "people": [
+     "brandt",
+     "pim"
+    ],
+    "secrets": [
+     "keystone",
+     "bell"
+    ],
+    "moments": [
+     "An old man refuses to leave without his bees.",
+     "A scout falls off her horse. \"Four hundred,\" she says, and then she is asleep.",
+     "Brandt gives somebody her own coat, and says that it is an order.",
+     "The geese go quiet, all at the same moment."
+    ],
+    "fight": null
+   },
+   {
+    "name": "Nine feet wide",
+    "place": "The Bridge of Nine Saints, at sunset",
+    "mood": "MOUNTAINS",
+    "readAloud": [
+     "The bridge crosses the gorge in one long stride. Nine stone saints used to guard it. By now there are two, and some feet.",
+     "On this side stands one cart, with a broken wheel, two mules and a bell the size of a bedroom. A long young man is lying underneath it and swearing very politely.",
+     "On the other side the road comes out of the pass. First there is only snow in the air. Then there are red scarves in it, a great many of them, and they are running."
+    ],
+    "lookCloser": [
+     {
+      "what": "The iron ring",
+      "text": "Set in the parapet at the middle arch, thick as a wrist. Next to it, worn almost smooth: \"Once.\""
+     },
+     {
+      "what": "The way they run",
+      "text": "No banners, no drums. Half of them have their weapons on their backs."
+     },
+     {
+      "what": "The bell",
+      "text": "It hums. Around the rim are old letters. \"While I call, he sleeps.\""
+     }
+    ],
+    "notes": [
+     {
+      "what": "What it is about",
+      "text": "Not killing them. Four rounds until the cart moves, then everybody off the bridge. Reavers who reach the cart do not touch it. They run past."
+     }
+    ],
+    "people": [
+     "vane",
+     "reavers",
+     "shields",
+     "pim"
+    ],
+    "secrets": [
+     "fleeing",
+     "keystone",
+     "alliance"
+    ],
+    "moments": [
+     "A mule sits down.",
+     "One of the reavers jumps, does not make it, and hangs from a saint by one hand.",
+     "The snow slides off all the pines at once.",
+     "Somebody on the far side is carrying a child, and turns so that you cannot see it."
+    ],
+    "fight": {
+     "name": "Nine feet wide",
+     "begin": "The first of them reach the bridge and do not slow down. Behind them, somebody very large, in a burnt wolf skin, plants an axe on the stones. \"That is my bridge,\" he calls across, and it sounds almost friendly. \"I do hope nobody is standing on it!\"",
+     "plan": "The reavers rush the middle and try to get past, not to win. The shieldbearers push. Vane stays behind them and spends Malice on \"With me!\" as soon as there is a gap. He fights to get across, and he will talk the moment somebody asks the right question.",
+     "twist": "At the end of the second round the ground shakes, and it does not stop at once. Everybody on the bridge makes an Agility test or falls prone. The reavers scream, and not at the heroes. Behind them, a mountain has a different shape than before.",
+     "endings": [
+      {
+       "when": "The heroes win",
+       "text": "Vane goes down on one knee, and has to hold on to a saint to do even that. \"Fine,\" he says. \"Then kill me, and be quick. But let the wagons over. Please.\" It is clear that he has not used that word for years."
+      },
+      {
+       "when": "They talk",
+       "text": "One after another the axes come down. In the quiet you hear it at last, what they have been hearing for three days. Footsteps. A very long time apart."
+      },
+      {
+       "when": "The ring is pulled",
+       "text": "One breath. Two. On the third the saints let go of each other and the whole long bridge sits down into the dark. On the far side nobody curses you. They only turn round, all together, to look at what is coming."
+      },
+      {
+       "when": "The heroes fall back",
+       "text": "They pour past you on both sides and do not strike a single blow. A little girl in a red scarf stops, looks up at you, and says, \"You have to run, too.\""
+      }
+     ],
+     "map": {
+      "width": 28,
+      "height": 14,
+      "ground": "SNOW",
+      "pieces": [
+       {
+        "kind": "WATER",
+        "thing": "CHASM",
+        "x": 8,
+        "y": 0,
+        "w": 12,
+        "h": 5,
+        "state": null,
+        "note": "Three hundred feet, and a river at the bottom that nobody has ever seen, only heard.",
+        "variant": 0
+       },
+       {
+        "kind": "WATER",
+        "thing": "CHASM",
+        "x": 8,
+        "y": 9,
+        "w": 12,
+        "h": 5,
+        "state": null,
+        "note": "",
+        "variant": 1
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 8,
+        "y": 5,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 2
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 8,
+        "y": 8,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 3
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 19,
+        "y": 5,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 4
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 19,
+        "y": 8,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 5
+       },
+       {
+        "kind": "COVER",
+        "thing": "STATUE",
+        "x": 11,
+        "y": 5,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "A saint without a head. Heavy enough to roll.",
+        "variant": 6
+       },
+       {
+        "kind": "COVER",
+        "thing": "STATUE",
+        "x": 16,
+        "y": 8,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 7
+       },
+       {
+        "kind": "COVER",
+        "thing": "RUBBLE",
+        "x": 14,
+        "y": 5,
+        "w": 2,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 8
+       },
+       {
+        "kind": "VEHICLE",
+        "thing": "CART",
+        "x": 2,
+        "y": 5,
+        "w": 3,
+        "h": 2,
+        "state": null,
+        "note": "The last cart, with the bell. A broken wheel. Pim needs until the end of round 4.",
+        "variant": 9
+       },
+       {
+        "kind": "COVER",
+        "thing": "CRATE",
+        "x": 5,
+        "y": 9,
+        "w": 2,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 10
+       },
+       {
+        "kind": "COVER",
+        "thing": "SACKS",
+        "x": 6,
+        "y": 3,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 11
+       },
+       {
+        "kind": "COVER",
+        "thing": "BARREL",
+        "x": 5,
+        "y": 4,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 12
+       },
+       {
+        "kind": "COVER",
+        "thing": "PINE",
+        "x": 0,
+        "y": 0,
+        "w": 2,
+        "h": 2,
+        "state": null,
+        "note": "",
+        "variant": 13
+       },
+       {
+        "kind": "COVER",
+        "thing": "PINE",
+        "x": 4,
+        "y": 11,
+        "w": 2,
+        "h": 2,
+        "state": null,
+        "note": "",
+        "variant": 14
+       },
+       {
+        "kind": "COVER",
+        "thing": "PINE",
+        "x": 24,
+        "y": 0,
+        "w": 2,
+        "h": 2,
+        "state": null,
+        "note": "",
+        "variant": 15
+       },
+       {
+        "kind": "COVER",
+        "thing": "BOULDER",
+        "x": 22,
+        "y": 10,
+        "w": 2,
+        "h": 2,
+        "state": null,
+        "note": "",
+        "variant": 16
+       },
+       {
+        "kind": "COVER",
+        "thing": "LOG",
+        "x": 21,
+        "y": 2,
+        "w": 3,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 17
+       },
+       {
+        "kind": "COVER",
+        "thing": "BOULDER",
+        "x": 26,
+        "y": 4,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 18
+       },
+       {
+        "kind": "LIGHT",
+        "thing": "BRAZIER",
+        "x": 7,
+        "y": 4,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 19
+       },
+       {
+        "kind": "LIGHT",
+        "thing": "BRAZIER",
+        "x": 7,
+        "y": 9,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 20
+       },
+       {
+        "kind": "LIGHT",
+        "thing": "FIRE",
+        "x": 24,
+        "y": 6,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "Reaver torches, thrown down in a heap. They were in a hurry.",
+        "variant": 21
+       }
+      ],
+      "rooms": [
+       {
+        "name": "The Bridge of Nine Saints",
+        "x": 8,
+        "y": 5,
+        "w": 12,
+        "h": 4,
+        "ground": "FLAGSTONE",
+        "unexplored": false,
+        "raised": false
+       },
+       {
+        "name": "The road",
+        "x": 0,
+        "y": 6,
+        "w": 8,
+        "h": 2,
+        "ground": "DIRT",
+        "unexplored": false,
+        "raised": false
+       },
+       {
+        "name": "The road",
+        "x": 20,
+        "y": 6,
+        "w": 8,
+        "h": 2,
+        "ground": "DIRT",
+        "unexplored": false,
+        "raised": false
+       }
+      ],
+      "pictureId": null
+     },
+     "foes": [
+      {
+       "person": "vane",
+       "name": "Kettrick Vane",
+       "x": 22,
+       "y": 7
+      },
+      {
+       "person": "shields",
+       "name": "Shieldbearer 1",
+       "x": 18,
+       "y": 6
+      },
+      {
+       "person": "shields",
+       "name": "Shieldbearer 2",
+       "x": 18,
+       "y": 7
+      },
+      {
+       "person": "reavers",
+       "name": "Reaver 1",
+       "x": 16,
+       "y": 6
+      },
+      {
+       "person": "reavers",
+       "name": "Reaver 2",
+       "x": 16,
+       "y": 7
+      },
+      {
+       "person": "reavers",
+       "name": "Reaver 3",
+       "x": 17,
+       "y": 5
+      },
+      {
+       "person": "reavers",
+       "name": "Reaver 4",
+       "x": 17,
+       "y": 7
+      },
+      {
+       "person": "reavers",
+       "name": "Reaver 5",
+       "x": 20,
+       "y": 5
+      },
+      {
+       "person": "reavers",
+       "name": "Reaver 6",
+       "x": 20,
+       "y": 8
+      },
+      {
+       "person": "reavers",
+       "name": "Reaver 7",
+       "x": 22,
+       "y": 5
+      },
+      {
+       "person": "reavers",
+       "name": "Reaver 8",
+       "x": 21,
+       "y": 8
+      }
+     ],
+     "playerSpots": [
+      {
+       "x": 9,
+       "y": 6
+      },
+      {
+       "x": 9,
+       "y": 7
+      },
+      {
+       "x": 10,
+       "y": 6
+      },
+      {
+       "x": 10,
+       "y": 7
+      },
+      {
+       "x": 7,
+       "y": 6
+      }
+     ]
+    }
+   },
+   {
+    "name": "Sixty, not four hundred",
+    "place": "Vane's fire, under the pines",
+    "mood": "FOREST",
+    "readAloud": [
+     "It is a poor sort of camp. One fire, no tents. Around it sit the terrible reavers of the Red Pass, and most of them have a child asleep on their boots.",
+     "Vane has taken off the wolf skin and put it over three of the smallest. Without it he is an old man with big shoulders. He is counting them. He gets to the end and starts again.",
+     "When the ground shakes, nobody jumps. They put their hands flat on the snow and wait, the way one waits with a horse."
+    ],
+    "lookCloser": [
+     {
+      "what": "The wagons",
+      "text": "Straw, blankets, and front doors. Whoever left took the door along."
+     },
+     {
+      "what": "The burnt cloak",
+      "text": "Not fire. Friction. As if something had been dragged across it, something about the size of a church."
+     },
+     {
+      "what": "The tent pegs",
+      "text": "A bundle of them, bent flat. There is moss on them, and it is warm."
+     }
+    ],
+    "notes": [
+     {
+      "what": "A test of trust",
+      "text": "A negotiation. Vane is proud and at the end of his strength. Pity makes him colder. A job makes him listen."
+     }
+    ],
+    "people": [
+     "vane",
+     "reavers",
+     "shields"
+    ],
+    "secrets": [
+     "fleeing",
+     "alliance",
+     "bell"
+    ],
+    "moments": [
+     "A child offers one of the heroes half a biscuit, and watches very closely what happens to it.",
+     "Vane tells how it got up, and has to stand while he does.",
+     "A shieldbearer asks whether there is anything in the town that needs a door.",
+     "The fire falls over, although nobody has touched it."
+    ],
+    "fight": null
+   },
+   {
+    "name": "While I call",
+    "place": "Below the empty bell tower",
+    "mood": "DUNGEON",
+    "readAloud": [
+     "Below the tower there is a stair that is not on anybody's list. The steps are too high, made for longer legs than yours.",
+     "It leads to a round room of the old empire. The walls are covered in one single picture. You have to walk all the way round to see what it is: a man lying on his side, asleep. The town is drawn into the crook of his arm.",
+     "From the ceiling hangs a rope as thick as a thigh. It goes up through a hole, and at the end of it there is nothing at all."
+    ],
+    "lookCloser": [
+     {
+      "what": "The picture",
+      "text": "Small figures stand around the sleeping man. They are not afraid. One of them is tucking him in."
+     },
+     {
+      "what": "The writing",
+      "text": "A Reason test: \"Three calls, and he turns over. Never let it hang silent for longer than a day.\""
+     },
+     {
+      "what": "The spare hook",
+      "text": "A second one lies in the corner, made for a beam. The mark on it is the mark on the gatehouse."
+     }
+    ],
+    "notes": [
+     {
+      "what": "If they are in a hurry",
+      "text": "One of them reads while the others hold up the ceiling. Every failed test costs a stair."
+     }
+    ],
+    "people": [
+     "pim",
+     "brandt"
+    ],
+    "secrets": [
+     "bell",
+     "hang",
+     "keystone"
+    ],
+    "moments": [
+     "Pim says \"oh\", very quietly, four times.",
+     "Dust falls in time with the footsteps.",
+     "Brandt reads the line about the bell. She folds her list and puts it away for the first time today."
+    ],
+    "fight": null
+   },
+   {
+    "name": "The giant at the gate",
+    "place": "The square of Highmarrow, night",
+    "mood": "VILLAGE",
+    "readAloud": [
+     "The square is empty, and all the lamps are lit. Nobody had the heart to put them out.",
+     "Between the two pillars of the old gatehouse stands the cart. Above it a beam, above the beam the stars. A few of the stars go out. Then a few more, and then you understand that something is standing in front of them.",
+     "It is quite gentle with the wall. It leans on it, the way you would lean on a fence to talk to a neighbour, and the wall lies down."
+    ],
+    "lookCloser": [
+     {
+      "what": "Its eyes",
+      "text": "Not angry. It looks like somebody who has been woken at three in the morning, and has been awake for three days since."
+     },
+     {
+      "what": "The beam",
+      "text": "Oak and iron, and it has a mark that fits the hook."
+     },
+     {
+      "what": "The pines on its back",
+      "text": "A lantern hangs in one of them. It is still burning."
+     }
+    ],
+    "notes": [
+     {
+      "what": "Friends on the map",
+      "text": "If Vane came along, his people hold the shards back: take four shards off the map before you begin."
+     },
+     {
+      "what": "Ringing it",
+      "text": "Each time the bell rings, the giant takes 5 damage, cannot move until the end of the round, and all shards next to the square sit down. The third time it is over."
+     }
+    ],
+    "people": [
+     "giant",
+     "shards",
+     "pim",
+     "vane",
+     "brandt"
+    ],
+    "secrets": [
+     "hang",
+     "alliance"
+    ],
+    "moments": [
+     "It picks up the inn sign, reads it, and puts it back very nearly in the right place.",
+     "Vane laughs for the first time.",
+     "A cow comes down its arm, unharmed, and walks off.",
+     "Before and After, the mules, do not move an inch for anybody."
+    ],
+    "fight": {
+     "name": "The giant at the gate",
+     "begin": "A hand comes over the gatehouse, feeling its way, as if looking for a candle in the dark. You do not hear the voice. You feel it in your teeth. WHERE IS THE VOICE. Beside you Pim throws a rope over the beam. \"I need a moment,\" he says. \"Possibly several.\"",
+     "plan": "The giant goes for whatever is loudest. It does not mean to hurt anybody, and that helps nobody at all. It moves after every hero's turn, clears away houses, and picks up whoever hits it hardest. The shards roll towards the cart. Save Malice for \"The ground answers\" as soon as the bell hangs.",
+     "twist": "When the bell rings for the first time, the giant stands still, and then it comes straight for it, with both arms out, like a child. Everybody between it and the bell is in the way.",
+     "endings": [
+      {
+       "when": "The bell rings three times",
+       "text": "On the third stroke it sits down, very slowly, all along the north side of the town. It puts its head on its arm. The pines on its shoulder shake once and are still. \"Good night,\" says Pim, and then looks around to see whether anybody heard."
+      },
+      {
+       "when": "The giant falls",
+       "text": "It takes a long time, and it sounds like a winter breaking up. When the snow has settled there is a new hill beside Highmarrow. Nobody cheers. After a while Vane takes off his helmet."
+      },
+      {
+       "when": "The heroes fall back",
+       "text": "From the far side of the bridge you see the lamps go out, street by street. It is not rage. It is lifting the roofs off, one after another, and looking under each of them for the voice."
+      }
+     ],
+     "map": {
+      "width": 26,
+      "height": 18,
+      "ground": "SNOW",
+      "pieces": [
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 0,
+        "y": 0,
+        "w": 9,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 0
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 8,
+        "y": 1,
+        "w": 1,
+        "h": 5,
+        "state": null,
+        "note": "",
+        "variant": 1
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 0,
+        "y": 1,
+        "w": 1,
+        "h": 5,
+        "state": null,
+        "note": "",
+        "variant": 2
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 0,
+        "y": 6,
+        "w": 9,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 3
+       },
+       {
+        "kind": "DOOR",
+        "thing": null,
+        "x": 8,
+        "y": 3,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "The Three Mules. The beer is still warm.",
+        "variant": 4
+       },
+       {
+        "kind": "WALL",
+        "thing": "WINDOW",
+        "x": 3,
+        "y": 6,
+        "w": 2,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 5
+       },
+       {
+        "kind": "COVER",
+        "thing": "COUNTER",
+        "x": 1,
+        "y": 1,
+        "w": 4,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 6
+       },
+       {
+        "kind": "COVER",
+        "thing": "TABLE",
+        "x": 4,
+        "y": 3,
+        "w": 2,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 7
+       },
+       {
+        "kind": "COVER",
+        "thing": "BARREL",
+        "x": 1,
+        "y": 4,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 8
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 0,
+        "y": 11,
+        "w": 1,
+        "h": 7,
+        "state": null,
+        "note": "",
+        "variant": 9
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 0,
+        "y": 11,
+        "w": 7,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 10
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 6,
+        "y": 12,
+        "w": 1,
+        "h": 6,
+        "state": null,
+        "note": "",
+        "variant": 11
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 1,
+        "y": 17,
+        "w": 5,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 12
+       },
+       {
+        "kind": "DOOR",
+        "thing": null,
+        "x": 6,
+        "y": 14,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 13
+       },
+       {
+        "kind": "COVER",
+        "thing": "ANVIL",
+        "x": 4,
+        "y": 14,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 14
+       },
+       {
+        "kind": "COVER",
+        "thing": "SHELF",
+        "x": 1,
+        "y": 12,
+        "w": 4,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 15
+       },
+       {
+        "kind": "LIGHT",
+        "thing": "FIRE",
+        "x": 2,
+        "y": 15,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "The forge. Somebody forgot to put it out.",
+        "variant": 16
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 21,
+        "y": 3,
+        "w": 1,
+        "h": 3,
+        "state": null,
+        "note": "",
+        "variant": 17
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 21,
+        "y": 10,
+        "w": 1,
+        "h": 3,
+        "state": null,
+        "note": "",
+        "variant": 18
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 24,
+        "y": 3,
+        "w": 2,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 19
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 24,
+        "y": 12,
+        "w": 2,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 20
+       },
+       {
+        "kind": "DOOR",
+        "thing": "GATE",
+        "x": 21,
+        "y": 6,
+        "w": 1,
+        "h": 4,
+        "state": "BROKEN",
+        "note": "The town gate. It was here a moment ago.",
+        "variant": 21
+       },
+       {
+        "kind": "COVER",
+        "thing": "PILLAR",
+        "x": 13,
+        "y": 1,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "Gatehouse beam, left foot.",
+        "variant": 22
+       },
+       {
+        "kind": "COVER",
+        "thing": "PILLAR",
+        "x": 17,
+        "y": 1,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "Gatehouse beam, right foot.",
+        "variant": 23
+       },
+       {
+        "kind": "VEHICLE",
+        "thing": "CART",
+        "x": 14,
+        "y": 1,
+        "w": 3,
+        "h": 2,
+        "state": null,
+        "note": "The bell. Hang it: two actions of Might or a clever idea, 9 or more. Ring it: one action, up to once a round.",
+        "variant": 24
+       },
+       {
+        "kind": "COVER",
+        "thing": "WELL",
+        "x": 13,
+        "y": 8,
+        "w": 2,
+        "h": 2,
+        "state": null,
+        "note": "",
+        "variant": 25
+       },
+       {
+        "kind": "COVER",
+        "thing": "HAY",
+        "x": 10,
+        "y": 14,
+        "w": 2,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 26
+       },
+       {
+        "kind": "COVER",
+        "thing": "CRATE",
+        "x": 17,
+        "y": 14,
+        "w": 2,
+        "h": 2,
+        "state": null,
+        "note": "",
+        "variant": 27
+       },
+       {
+        "kind": "COVER",
+        "thing": "BENCH",
+        "x": 11,
+        "y": 6,
+        "w": 2,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 28
+       },
+       {
+        "kind": "COVER",
+        "thing": "STATUE",
+        "x": 18,
+        "y": 6,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "The founder, pointing at the mountain. He tried to tell you.",
+        "variant": 29
+       },
+       {
+        "kind": "LIGHT",
+        "thing": "BRAZIER",
+        "x": 12,
+        "y": 3,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 30
+       },
+       {
+        "kind": "LIGHT",
+        "thing": "BRAZIER",
+        "x": 18,
+        "y": 3,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 31
+       },
+       {
+        "kind": "LIGHT",
+        "thing": "TORCH",
+        "x": 9,
+        "y": 7,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 32
+       },
+       {
+        "kind": "LIGHT",
+        "thing": "TORCH",
+        "x": 7,
+        "y": 11,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 33
+       }
+      ],
+      "rooms": [
+       {
+        "name": "The Three Mules",
+        "x": 1,
+        "y": 1,
+        "w": 7,
+        "h": 5,
+        "ground": "WOOD",
+        "unexplored": false,
+        "raised": false
+       },
+       {
+        "name": "The forge",
+        "x": 1,
+        "y": 12,
+        "w": 5,
+        "h": 5,
+        "ground": "DIRT",
+        "unexplored": false,
+        "raised": false
+       },
+       {
+        "name": "The square",
+        "x": 9,
+        "y": 1,
+        "w": 12,
+        "h": 14,
+        "ground": "FLAGSTONE",
+        "unexplored": false,
+        "raised": false
+       }
+      ],
+      "pictureId": null
+     },
+     "foes": [
+      {
+       "person": "giant",
+       "name": "The Sleeper",
+       "x": 22,
+       "y": 6
+      },
+      {
+       "person": "shards",
+       "name": "Shard 1",
+       "x": 19,
+       "y": 5
+      },
+      {
+       "person": "shards",
+       "name": "Shard 2",
+       "x": 19,
+       "y": 8
+      },
+      {
+       "person": "shards",
+       "name": "Shard 3",
+       "x": 20,
+       "y": 10
+      },
+      {
+       "person": "shards",
+       "name": "Shard 4",
+       "x": 19,
+       "y": 11
+      },
+      {
+       "person": "shards",
+       "name": "Shard 5",
+       "x": 18,
+       "y": 9
+      },
+      {
+       "person": "shards",
+       "name": "Shard 6",
+       "x": 20,
+       "y": 4
+      },
+      {
+       "person": "shards",
+       "name": "Shard 7",
+       "x": 17,
+       "y": 12
+      },
+      {
+       "person": "shards",
+       "name": "Shard 8",
+       "x": 20,
+       "y": 13
+      }
+     ],
+     "playerSpots": [
+      {
+       "x": 11,
+       "y": 4
+      },
+      {
+       "x": 12,
+       "y": 5
+      },
+      {
+       "x": 14,
+       "y": 5
+      },
+      {
+       "x": 16,
+       "y": 5
+      },
+      {
+       "x": 10,
+       "y": 8
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

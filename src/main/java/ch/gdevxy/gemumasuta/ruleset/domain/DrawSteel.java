@@ -93,7 +93,7 @@ public class DrawSteel implements GameRules {
 	@Override
 	public CombatProfile combatProfile(Sheet sheet) {
 		int stamina = sheet.number("stamina", usualStamina(sheet));
-		return new CombatProfile(List.of(DamageTrack.pool("stamina", "Stamina", stamina, windedAt(sheet, stamina))), null, numbers(sheet), space(sheet));
+		return new CombatProfile(List.of(DamageTrack.pool("stamina", "Stamina", stamina, windedAt(sheet, stamina))), null, numbers(sheet), space(sheet), isMinion(sheet));
 	}
 
 	/** Minions are never winded: they go straight down. */

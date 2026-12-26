@@ -1,0 +1,1604 @@
+{
+ "key": "the-night-mill",
+ "game": "fifth-edition",
+ "line": "The mill turns at night, and nobody has brought it any grain.",
+ "campaign": {
+  "title": "The Night Mill",
+  "premise": "Harrow Ford should be starving. Instead it is fat, merry and a little forgetful, and the churchyard is running out of gravestones. Something under the mill grinds what hurts into flour, and everybody has had seconds.",
+  "tone": "Warm, eerie and a bit funny. A ghost story told by somebody who is holding your hand. For characters of about third level.",
+  "players": [
+   "Bryn",
+   "Tamsin",
+   "Oskar",
+   "Fennick"
+  ],
+  "people": [
+   {
+    "id": "wenna",
+    "name": "Wenna Pell",
+    "role": "The miller",
+    "group": false,
+    "wants": "One winter in which nobody in Harrow Ford cries at night",
+    "fears": "Remembering what the small blue shoes on her shelf are for",
+    "look": "Forty, broad in the shoulder, flour in her eyebrows. She has not slept, and she looks rested.",
+    "voice": "Warm and a little too quick. She answers the question before the one you asked.",
+    "hello": "Mind the step, it bites. You will have bread. Everybody has bread.",
+    "ask": [
+     {
+      "topic": "The mill at night",
+      "say": "It turns, yes. A mill is meant to turn. I would worry about one that stood still.",
+      "how": "She wipes her hands on a cloth that is already clean."
+     },
+     {
+      "topic": "Where the grain comes from",
+      "say": "There is always something to grind, if you ask the river nicely. We were starving in October, you know. Look at us now.",
+      "how": ""
+     },
+     {
+      "topic": "The missing gravestones",
+      "say": "Old stones. Nobody could read them any more. Is that not the saddest thing, a stone nobody reads?",
+      "how": "The first moment she speaks slowly."
+     },
+     {
+      "topic": "The blue shoes",
+      "say": "Those? I found them on the shelf. I expect they came with the house.",
+      "how": "Say it lightly. Then look at the shoes a little too long."
+     }
+    ],
+    "push": [
+     {
+      "topic": "They show her the stone with the name Elin",
+      "say": "Elin. That is a pretty... Who is... Oh. Oh, no. Give it back. Whatever I gave, I want it back.",
+      "how": "She sits down on the floor. This is the real Wenna, and she has a great deal of crying to catch up on."
+     },
+     {
+      "topic": "They blame her",
+      "say": "Then you go from door to door and hand it all back to them. You look at Marrin the smith and tell him he had a wife.",
+      "how": ""
+     }
+    ],
+    "never": "That she is the one who carries the stones down to the water.",
+    "sheet": {
+     "size": "Medium",
+     "challenge": "0",
+     "type": "Humanoid, human",
+     "strength": "14",
+     "dexterity": "10",
+     "constitution": "13",
+     "intelligence": "11",
+     "wisdom": "9",
+     "charisma": "12",
+     "armorClass": "10",
+     "hitPoints": "9",
+     "speed": "30"
+    },
+    "skills": [
+     {
+      "name": "Persuasion",
+      "level": "+3"
+     },
+     {
+      "name": "Athletics",
+      "level": "+4"
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Flour shovel",
+      "effect": "+4, 1d6 + 2 bludgeoning"
+     }
+    ],
+    "gear": "A ring of keys, a heel of bread, one small blue shoe"
+   },
+   {
+    "id": "aldith",
+    "name": "Sister Aldith",
+    "role": "Keeper of the chapel",
+    "group": false,
+    "wants": "To know why she lights eleven candles every evening",
+    "fears": "That her god has left, and was too polite to say so",
+    "look": "Seventy, thin as a rake, ink on every finger. Her prayer book has gaps in it where names used to be.",
+    "voice": "Dry and exact, like a clerk. She stops in the middle of a sentence and looks for the rest of it.",
+    "hello": "If you have come to be buried, we are short of stones.",
+    "ask": [
+     {
+      "topic": "The churchyard",
+      "say": "Forty-one graves, and nine stones. I counted yesterday. The day before, I am told, I counted twelve.",
+      "how": ""
+     },
+     {
+      "topic": "What she has forgotten",
+      "say": "How would I know, child? That is rather the trouble with it.",
+      "how": "No smile."
+     },
+     {
+      "topic": "The bread",
+      "say": "Very good. I have it with butter. I have not dreamt since the first frost, and at my age that is a mercy.",
+      "how": ""
+     },
+     {
+      "topic": "The noise at night",
+      "say": "They knock. From below. I say good evening, because it seems rude not to, but I cannot tell them who they are.",
+      "how": "She says this as if it were about the plumbing."
+     }
+    ],
+    "push": [
+     {
+      "topic": "They ask her to read the dead their names",
+      "say": "I would need the book of burials. It is in the river, I think. I think I put it there myself. Will you help an old fool look?",
+      "how": ""
+     },
+     {
+      "topic": "They tell her about the hag",
+      "say": "Mother Eel. Yes. My grandmother left her a loaf every new year, and told us never to take one back.",
+      "how": ""
+     }
+    ],
+    "never": "That one of the eleven candles is for her own husband.",
+    "sheet": {
+     "size": "Medium",
+     "challenge": "1/4",
+     "type": "Humanoid, human",
+     "strength": "8",
+     "dexterity": "10",
+     "constitution": "11",
+     "intelligence": "13",
+     "wisdom": "16",
+     "charisma": "12",
+     "armorClass": "10",
+     "hitPoints": "17",
+     "speed": "30"
+    },
+    "skills": [
+     {
+      "name": "Religion",
+      "level": "+5"
+     },
+     {
+      "name": "Insight",
+      "level": "+5"
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Sacred flame",
+      "effect": "Dexterity save 13, 1d8 radiant"
+     }
+    ],
+    "gear": "A candle snuffer, a prayer book with holes in it"
+   },
+   {
+    "id": "toft",
+    "name": "Toft",
+    "role": "A boy of nine who cannot eat bread",
+    "group": false,
+    "wants": "Somebody else to remember his sister Elin",
+    "fears": "That he made her up",
+    "look": "Small, all knees, a wooden sword through his belt. One pocket is full of names, scratched on roof slates.",
+    "voice": "Whispers, then forgets to whisper.",
+    "hello": "Quick, what was your grandmother called? Good. You still have yours.",
+    "ask": [
+     {
+      "topic": "Why he remembers",
+      "say": "Bread makes me sick. It always has. So I get turnip. I hate turnip. But I know everybody, and they do not.",
+      "how": ""
+     },
+     {
+      "topic": "His sister",
+      "say": "Elin. She was five. She fell in by the wheel in the spring. Mam cried until harvest, and then one morning she asked me whose shoes those were.",
+      "how": "He is not crying. He has practised this."
+     },
+     {
+      "topic": "What goes on at the mill",
+      "say": "Mam carries the stones to the water when the moon is up. Something takes them out of her hands. It has got long fingers and it says thank you.",
+      "how": ""
+     },
+     {
+      "topic": "The slates",
+      "say": "Forty-one. I wrote them all. Some I had to ask the dead ones for, they do not mind if you are quick.",
+      "how": ""
+     }
+    ],
+    "push": [
+     {
+      "topic": "They do not believe him",
+      "say": "Then go and stand in the churchyard at midnight and tell them you do not believe them.",
+      "how": ""
+     },
+     {
+      "topic": "They believe him",
+      "say": "Really? He gives you the slates, all of them, and then wants one back to hold.",
+      "how": "Read the second half as what he does."
+     }
+    ],
+    "never": "That he let go of her hand.",
+    "sheet": {
+     "size": "Small",
+     "challenge": "0",
+     "type": "Humanoid, human",
+     "strength": "6",
+     "dexterity": "14",
+     "constitution": "9",
+     "intelligence": "12",
+     "wisdom": "13",
+     "charisma": "13",
+     "armorClass": "12",
+     "hitPoints": "4",
+     "speed": "30"
+    },
+    "skills": [
+     {
+      "name": "Stealth",
+      "level": "+4"
+     },
+     {
+      "name": "Perception",
+      "level": "+3"
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Wooden sword",
+      "effect": "+0, 1 bludgeoning, and a great deal of noise"
+     }
+    ],
+    "gear": "Forty-one roof slates, a turnip, a wooden sword"
+   },
+   {
+    "id": "nameless",
+    "name": "Nameless",
+    "role": "The dead of Harrow Ford",
+    "group": true,
+    "wants": "To hear their own name once",
+    "fears": "The mill wheel",
+    "look": "Bones and burial linen, very clean, as if somebody had washed them. They hold their heads a little to one side, listening.",
+    "voice": "Air through a keyhole. One word at a time.",
+    "hello": "Who?",
+    "ask": [
+     {
+      "topic": "What they want",
+      "say": "Say. Me.",
+      "how": ""
+     },
+     {
+      "topic": "Who they were",
+      "say": "Baker. Tall. Had a dog.",
+      "how": "Whatever they still have is small and useless and dear to them."
+     }
+    ],
+    "push": [
+     {
+      "topic": "Somebody says the right name",
+      "say": "Yes. Yes. That was me.",
+      "how": "It sits down, folds its hands, and is only bones."
+     }
+    ],
+    "never": "That they are more frightened than anybody living.",
+    "sheet": {
+     "size": "Medium",
+     "challenge": "1/4",
+     "type": "Undead",
+     "strength": "10",
+     "dexterity": "15",
+     "constitution": "15",
+     "intelligence": "6",
+     "wisdom": "8",
+     "charisma": "5",
+     "armorClass": "13",
+     "hitPoints": "13",
+     "speed": "30",
+     "resistances": "Ignores poison. Bludgeoning hurts twice as much",
+     "senses": "Sees in the dark, 60 ft"
+    },
+    "skills": [],
+    "attacks": [
+     {
+      "name": "Cold hands",
+      "effect": "+4, 1d6 + 2 cold, and the target forgets one small thing"
+     },
+     {
+      "name": "Thrown gravel",
+      "effect": "+4, range 60 ft, 1d6 + 2 bludgeoning"
+     }
+    ],
+    "gear": "A linen band where a name was stitched"
+   },
+   {
+    "id": "ox",
+    "name": "The drowned ox",
+    "role": "Pulled the mill sledge until the ice broke",
+    "group": false,
+    "wants": "To be led home",
+    "fears": "Deep water",
+    "look": "As tall as a cottage door, weed in its horns, river water running out of it and never stopping.",
+    "voice": "A long, low sound, like a boat against a jetty.",
+    "hello": "It lowers its head and waits, the way it used to wait for the yoke.",
+    "ask": [
+     {
+      "topic": "It is spoken to kindly",
+      "say": "It breathes out. There is mud in it.",
+      "how": ""
+     }
+    ],
+    "push": [
+     {
+      "topic": "Somebody calls it Buttercup",
+      "say": "It stops in the middle of a step. Everybody can see that it would so much like to come.",
+      "how": "Toft knows the name. So does Wenna, if she has her memory back."
+     }
+    ],
+    "never": "That it could have swum, had they cut the harness.",
+    "sheet": {
+     "size": "Large",
+     "challenge": "2",
+     "type": "Undead",
+     "strength": "19",
+     "dexterity": "7",
+     "constitution": "17",
+     "intelligence": "3",
+     "wisdom": "8",
+     "charisma": "5",
+     "armorClass": "11",
+     "hitPoints": "52",
+     "speed": "30",
+     "resistances": "Ignores poison",
+     "senses": "Sees in the dark, 60 ft"
+    },
+    "skills": [],
+    "attacks": [
+     {
+      "name": "Horns",
+      "effect": "+6, 2d8 + 4 piercing. After a run of 20 ft, Strength save 14 or prone"
+     },
+     {
+      "name": "River breath",
+      "effect": "15 ft cone, Constitution save 13, 3d6 cold, half on a success. Once, then again on a 5 or 6"
+     }
+    ],
+    "gear": "A broken yoke, forty feet of chain"
+   },
+   {
+    "id": "chaff",
+    "name": "Chaff",
+    "role": "Sacks that walk",
+    "group": true,
+    "wants": "To be full",
+    "fears": "Fire",
+    "look": "Flour sacks sewn into the shape of people by somebody who had only heard people described.",
+    "voice": "A dry hiss, like grain poured slowly.",
+    "hello": "Shhh.",
+    "ask": [
+     {
+      "topic": "Anything at all",
+      "say": "Shhhh.",
+      "how": ""
+     }
+    ],
+    "push": [
+     {
+      "topic": "One is torn open",
+      "say": "White dust, and for a moment the smell of somebody's kitchen.",
+      "how": ""
+     }
+    ],
+    "never": "That the flour in them is what the village forgot.",
+    "sheet": {
+     "size": "Medium",
+     "challenge": "1/2",
+     "type": "Construct",
+     "strength": "13",
+     "dexterity": "12",
+     "constitution": "11",
+     "intelligence": "4",
+     "wisdom": "10",
+     "charisma": "6",
+     "armorClass": "11",
+     "hitPoints": "22",
+     "speed": "30",
+     "resistances": "Ignores poison. Fire hurts twice as much"
+    },
+    "skills": [],
+    "attacks": [
+     {
+      "name": "Smother",
+      "effect": "+3, 1d8 + 1 bludgeoning, and Wisdom save 11 or frightened until the end of their next turn"
+     }
+    ],
+    "gear": ""
+   },
+   {
+    "id": "eel",
+    "name": "Mother Eel",
+    "role": "The hag under the wheel",
+    "group": false,
+    "wants": "To be owed",
+    "fears": "Being given something back",
+    "look": "An old woman from the front. From the side she goes on for much longer than she should. Her fingers have one joint too many.",
+    "voice": "A kind aunt. She uses pet names and never raises her voice.",
+    "hello": "Wipe your feet, ducklings. No? Then the river will do it for you.",
+    "ask": [
+     {
+      "topic": "What she took",
+      "say": "Only what hurt. They asked me to. Have you ever been thanked by a whole village, my lamb? It is delicious.",
+      "how": ""
+     },
+     {
+      "topic": "Why the stones",
+      "say": "A name weighs so much more once it is carved. Water cannot carry it. A millstone can.",
+      "how": ""
+     },
+     {
+      "topic": "To let them go",
+      "say": "Of course. Somebody only has to take it all back. All of it, at once. I have never met anybody who could hold it.",
+      "how": "She means this kindly, and it is the worst thing she says."
+     }
+    ],
+    "push": [
+     {
+      "topic": "Somebody offers her a memory of their own",
+      "say": "Oh, that one. Yes. I could let a great deal go for that one.",
+      "how": "Let the player choose the memory. Do not hurry them."
+     },
+     {
+      "topic": "Somebody reads the names aloud",
+      "say": "Stop that. Stop that, it is rude, they are mine, I paid for them!",
+      "how": "The first time she raises her voice."
+     }
+    ],
+    "never": "That she cannot remember her own name, and has looked for it on every stone.",
+    "sheet": {
+     "size": "Medium",
+     "challenge": "3",
+     "type": "Fey, hag",
+     "strength": "18",
+     "dexterity": "13",
+     "constitution": "16",
+     "intelligence": "13",
+     "wisdom": "14",
+     "charisma": "15",
+     "armorClass": "16",
+     "hitPoints": "78",
+     "speed": "30",
+     "senses": "Sees in the dark, 60 ft",
+     "resistances": "Half damage from cold"
+    },
+    "skills": [
+     {
+      "name": "Deception",
+      "level": "+4"
+     },
+     {
+      "name": "Perception",
+      "level": "+4"
+     },
+     {
+      "name": "Stealth",
+      "level": "+3"
+     }
+    ],
+    "attacks": [
+     {
+      "name": "Long fingers, twice a turn",
+      "effect": "+6, 2d8 + 3 slashing"
+     },
+     {
+      "name": "Undertow",
+      "effect": "30 ft, Strength save 13 or pulled 15 ft towards the water and prone"
+     },
+     {
+      "name": "Step into the river",
+      "effect": "Instead of an attack: gone into any water, out of any other water within 60 ft"
+     }
+    ],
+    "gear": "A purse of children's teeth, a spoon that was somebody's, the book of burials"
+   }
+  ],
+  "secrets": [
+   {
+    "id": "bread",
+    "text": "The bread takes grief away, and takes the person along with it. Whoever eats it forgets their dead."
+   },
+   {
+    "id": "wenna-carries",
+    "text": "Wenna carries the gravestones to the river herself. Mother Eel grinds the names in them into flour."
+   },
+   {
+    "id": "elin",
+    "text": "Wenna had a daughter, Elin, who drowned by the mill wheel in spring. That is what she paid to forget."
+   },
+   {
+    "id": "names",
+    "text": "The dead lie down when somebody says their name. Toft has all forty-one, scratched on roof slates."
+   },
+   {
+    "id": "burials",
+    "text": "Read aloud beside the millstone, the book of burials gives everything back, to everybody, at once."
+   }
+  ]
+ },
+ "session": {
+  "title": "Everybody has bread",
+  "recap": "",
+  "opening": "You are on your way to somewhere more important. It has rained for three days, the bridge at Coldwater is gone, and so you have come down through the hills to a village called Harrow Ford, of which you know one thing: that its harvest failed, and that nobody there should have anything to sing about.",
+  "timeline": [
+   {
+    "at": "Nightfall",
+    "what": "The Ladle fills up. The first loaves go round."
+   },
+   {
+    "at": "Ten o'clock",
+    "what": "Wenna leaves the mill with the empty sledge."
+   },
+   {
+    "at": "Midnight",
+    "what": "The dead begin to knock."
+   },
+   {
+    "at": "Two in the morning",
+    "what": "One more stone goes into the river."
+   },
+   {
+    "at": "Dawn",
+    "what": "The bread is ready. Whoever eats it today forgets Toft's sister as well."
+   }
+  ],
+  "scenes": [
+   {
+    "name": "The Ladle",
+    "place": "The tavern of Harrow Ford, an hour after dark",
+    "mood": "TAVERN",
+    "readAloud": [
+     "Rain, and a road that has been mostly puddle since noon. Then a window with a light in it, and the smell of new bread.",
+     "The Ladle is full. In a winter like this one a tavern should be quiet and thin, but here they are, thirty people with round cheeks, singing something with too many verses. Somebody takes your coats. Somebody else puts a loaf on the table, still hot, and will not hear of money.",
+     "Every place at the long table is taken but one. The plate there is laid, the cup is full, and nobody looks at it.",
+     "Then the singing stops for breath, and you can hear it from down by the river. Slow and heavy, stone on stone. The mill is grinding."
+    ],
+    "lookCloser": [
+     {
+      "what": "The empty place",
+      "text": "A smaller chair. The plate has a rabbit painted on it. Ask anybody and they will say it has always been laid like that."
+     },
+     {
+      "what": "The bread",
+      "text": "White, soft, and wonderful. An Intelligence (Arcana) check of 13: there is no grain in it."
+     },
+     {
+      "what": "The song",
+      "text": "It is a mourning song. They sing it fast, and clap."
+     },
+     {
+      "what": "The boy under the table",
+      "text": "He is eating a turnip, and shaking his head at whoever reaches for the loaf."
+     }
+    ],
+    "notes": [
+     {
+      "what": "If somebody eats the bread",
+      "text": "They sleep beautifully. In the morning, ask the player for somebody their character has lost, and tell them that they cannot quite recall the face."
+     }
+    ],
+    "people": [
+     "aldith",
+     "toft"
+    ],
+    "secrets": [
+     "bread",
+     "names"
+    ],
+    "moments": [
+     "Marrin the smith shows everybody a ring he found on his own finger. He offers it as a prize at dice.",
+     "Toft pulls at a sleeve and asks for the name of a grandmother.",
+     "The landlady counts her guests twice, gets two different numbers, and laughs.",
+     "A knock at the door. Outside there is nobody, only wet footprints, bare, and leading back to the chapel."
+    ],
+    "fight": null
+   },
+   {
+    "name": "Nine stones",
+    "place": "The churchyard on the hill, close to midnight",
+    "mood": "VILLAGE",
+    "readAloud": [
+     "The path climbs between two walls and ends at a gate that somebody has tied shut with a ribbon.",
+     "Behind it is a churchyard with its teeth pulled. Row after row of neat, square holes, where stones used to stand. Nine are left. In the chapel a few candles are burning, and the light falls out of the door and lies on the grass like a cloth.",
+     "It is very quiet up here. Then, from under your feet, somebody knocks. Three times, politely."
+    ],
+    "lookCloser": [
+     {
+      "what": "The holes",
+      "text": "Dug with a flour shovel. White dust in the corners."
+     },
+     {
+      "what": "The tracks",
+      "text": "A sledge, heavy on the way down to the mill, light on the way back. One pair of boots beside it, a broad woman's."
+     },
+     {
+      "what": "The prayer book",
+      "text": "Whole lines are missing. They were not scratched out. The ink simply is not there any more."
+     }
+    ],
+    "notes": [
+     {
+      "what": "Names instead of swords",
+      "text": "Anybody who has the slates can use an action to call one of the dead by name. Roll a Wisdom check of 10. On a success that one lies down for good."
+     }
+    ],
+    "people": [
+     "aldith",
+     "toft",
+     "nameless",
+     "ox"
+    ],
+    "secrets": [
+     "names",
+     "wenna-carries",
+     "burials"
+    ],
+    "moments": [
+     "Sister Aldith wishes the ground a good evening.",
+     "One of the dead has picked up a stone and is turning it over and over, looking for the writing.",
+     "A linen band flutters against a boot. There is one letter left on it, an E."
+    ],
+    "fight": {
+     "name": "The ones nobody calls",
+     "begin": "The knocking stops. The grass lifts, gently, the way a blanket does when a sleeper sits up. They climb out one by one and turn their heads from side to side, listening. One of them comes towards you with its arms held out. \"Who?\" it says. \"Who?\"",
+     "plan": "They do not hate anybody. They reach for warm people because warm people know names, and their hands do the harm by themselves. They turn first to whoever speaks the loudest. The ox comes last, and goes straight through whatever is in its way.",
+     "twist": "At the end of the second round the long grave opens, and the drowned ox climbs out with the chain of the mill sledge still behind it. If somebody calls it Buttercup, it loses its next turn, remembering.",
+     "endings": [
+      {
+       "when": "The adventurers win",
+       "text": "The last one folds up like washing. It is quiet on the hill again. Then, down by the river, the mill picks up speed, as if somebody had just brought it something to grind."
+      },
+      {
+       "when": "Their names are called",
+       "text": "They lie down where they stand, one after another, and each says thank you in its own way. The grass closes. In the chapel, a candle goes out that has no draught to blame."
+      },
+      {
+       "when": "The adventurers fall back",
+       "text": "They do not follow you beyond the gate. They stand along the wall, forty-one of them now, and watch you go down the hill. One of them waves."
+      }
+     ],
+     "map": {
+      "width": 22,
+      "height": 14,
+      "ground": "GRASS",
+      "pieces": [
+       {
+        "kind": "WALL",
+        "thing": "FENCE",
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 0
+       },
+       {
+        "kind": "WALL",
+        "thing": "FENCE",
+        "x": 14,
+        "y": 0,
+        "w": 8,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 1
+       },
+       {
+        "kind": "WALL",
+        "thing": "FENCE",
+        "x": 0,
+        "y": 1,
+        "w": 1,
+        "h": 12,
+        "state": null,
+        "note": "",
+        "variant": 2
+       },
+       {
+        "kind": "WALL",
+        "thing": "FENCE",
+        "x": 21,
+        "y": 1,
+        "w": 1,
+        "h": 5,
+        "state": null,
+        "note": "",
+        "variant": 3
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 2,
+        "y": 2,
+        "w": 6,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 4
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 2,
+        "y": 3,
+        "w": 1,
+        "h": 4,
+        "state": null,
+        "note": "",
+        "variant": 5
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 2,
+        "y": 7,
+        "w": 6,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 6
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 7,
+        "y": 3,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 7
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 7,
+        "y": 6,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 8
+       },
+       {
+        "kind": "WALL",
+        "thing": "WINDOW",
+        "x": 2,
+        "y": 4,
+        "w": 1,
+        "h": 2,
+        "state": null,
+        "note": "",
+        "variant": 9
+       },
+       {
+        "kind": "DOOR",
+        "thing": null,
+        "x": 7,
+        "y": 4,
+        "w": 1,
+        "h": 2,
+        "state": "OPEN",
+        "note": "The chapel door. It has not closed properly since the frost.",
+        "variant": 10
+       },
+       {
+        "kind": "COVER",
+        "thing": "ALTAR",
+        "x": 3,
+        "y": 4,
+        "w": 1,
+        "h": 2,
+        "state": null,
+        "note": "",
+        "variant": 11
+       },
+       {
+        "kind": "COVER",
+        "thing": "BENCH",
+        "x": 5,
+        "y": 3,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 12
+       },
+       {
+        "kind": "COVER",
+        "thing": "BENCH",
+        "x": 5,
+        "y": 6,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 13
+       },
+       {
+        "kind": "LIGHT",
+        "thing": "CANDLES",
+        "x": 4,
+        "y": 3,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "Eleven candles. Nobody knows what for.",
+        "variant": 14
+       },
+       {
+        "kind": "COVER",
+        "thing": "STATUE",
+        "x": 11,
+        "y": 3,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "The saint of lanterns. The lantern is real, and the players may take it.",
+        "variant": 15
+       },
+       {
+        "kind": "COVER",
+        "thing": "COFFIN",
+        "x": 10,
+        "y": 8,
+        "w": 2,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 16
+       },
+       {
+        "kind": "COVER",
+        "thing": "COFFIN",
+        "x": 14,
+        "y": 5,
+        "w": 2,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 17
+       },
+       {
+        "kind": "COVER",
+        "thing": "COFFIN",
+        "x": 14,
+        "y": 9,
+        "w": 2,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 18
+       },
+       {
+        "kind": "COVER",
+        "thing": "COFFIN",
+        "x": 6,
+        "y": 10,
+        "w": 2,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 19
+       },
+       {
+        "kind": "COVER",
+        "thing": "TREE",
+        "x": 18,
+        "y": 1,
+        "w": 2,
+        "h": 2,
+        "state": null,
+        "note": "",
+        "variant": 20
+       },
+       {
+        "kind": "COVER",
+        "thing": "PINE",
+        "x": 3,
+        "y": 10,
+        "w": 2,
+        "h": 2,
+        "state": null,
+        "note": "",
+        "variant": 21
+       },
+       {
+        "kind": "COVER",
+        "thing": "BUSH",
+        "x": 10,
+        "y": 12,
+        "w": 3,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 22
+       },
+       {
+        "kind": "COVER",
+        "thing": "RUBBLE",
+        "x": 18,
+        "y": 8,
+        "w": 2,
+        "h": 1,
+        "state": null,
+        "note": "What is left of three gravestones. The names were chiselled off.",
+        "variant": 23
+       },
+       {
+        "kind": "WATER",
+        "thing": "CHASM",
+        "x": 16,
+        "y": 12,
+        "w": 6,
+        "h": 2,
+        "state": null,
+        "note": "A grave as long as six. Something large climbed out of it.",
+        "variant": 24
+       },
+       {
+        "kind": "LIGHT",
+        "thing": "TORCH",
+        "x": 12,
+        "y": 6,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 25
+       },
+       {
+        "kind": "LIGHT",
+        "thing": "TORCH",
+        "x": 18,
+        "y": 5,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 26
+       }
+      ],
+      "rooms": [
+       {
+        "name": "The chapel",
+        "x": 3,
+        "y": 3,
+        "w": 4,
+        "h": 4,
+        "ground": "FLAGSTONE",
+        "unexplored": false,
+        "raised": false
+       },
+       {
+        "name": "The path",
+        "x": 8,
+        "y": 4,
+        "w": 14,
+        "h": 2,
+        "ground": "DIRT",
+        "unexplored": false,
+        "raised": false
+       }
+      ],
+      "pictureId": null
+     },
+     "foes": [
+      {
+       "person": "nameless",
+       "name": "Somebody's aunt",
+       "x": 10,
+       "y": 10
+      },
+      {
+       "person": "nameless",
+       "name": "The tall one",
+       "x": 13,
+       "y": 3
+      },
+      {
+       "person": "nameless",
+       "name": "The baker",
+       "x": 13,
+       "y": 8
+      },
+      {
+       "person": "nameless",
+       "name": "Somebody small",
+       "x": 9,
+       "y": 9
+      },
+      {
+       "person": "nameless",
+       "name": "The one with the dog",
+       "x": 16,
+       "y": 7
+      },
+      {
+       "person": "nameless",
+       "name": "The singer",
+       "x": 12,
+       "y": 11
+      },
+      {
+       "person": "ox",
+       "name": "The drowned ox",
+       "x": 18,
+       "y": 10
+      }
+     ],
+     "playerSpots": [
+      {
+       "x": 9,
+       "y": 1
+      },
+      {
+       "x": 10,
+       "y": 2
+      },
+      {
+       "x": 11,
+       "y": 1
+      },
+      {
+       "x": 12,
+       "y": 1
+      },
+      {
+       "x": 13,
+       "y": 1
+      },
+      {
+       "x": 12,
+       "y": 2
+      }
+     ]
+    }
+   },
+   {
+    "name": "Mind the step",
+    "place": "The mill, in the grey before morning",
+    "mood": "HALL",
+    "readAloud": [
+     "The mill stands with its feet in the river. The wheel is still now, and dripping. Up close the whole building smells of a kitchen on a feast day.",
+     "Inside, everything is white. White floor, white beams, white cat. A woman with rolled sleeves is setting loaves in a row, and each is turned so that its best side faces the door.",
+     "There is one thing in the room that is not covered in flour. On a shelf above the oven stands a pair of blue shoes, about as long as your hand. Somebody dusts them every day."
+    ],
+    "lookCloser": [
+     {
+      "what": "The hopper",
+      "text": "Not a single grain. There is grit in it, and one chip of slate with half a letter."
+     },
+     {
+      "what": "The shoes",
+      "text": "River mud in the seams. Inside the left one, in careful stitches: Elin."
+     },
+     {
+      "what": "The trapdoor",
+      "text": "Behind the flour sacks. The rope is new, and wet."
+     },
+     {
+      "what": "The ledger",
+      "text": "What the mill took in since October: Marrin, his wife. The Hobbs, twins. Aldith, a husband. Me. The last line has no more to it than that."
+     }
+    ],
+    "notes": [
+     {
+      "what": "Wenna is not the enemy",
+      "text": "She fights nobody. If she gets her memory back, she will go down the rope first."
+     }
+    ],
+    "people": [
+     "wenna",
+     "toft"
+    ],
+    "secrets": [
+     "wenna-carries",
+     "elin",
+     "bread"
+    ],
+    "moments": [
+     "Wenna offers bread. She offers it again. It matters to her a good deal.",
+     "Toft comes in and calls her Mam, and she needs a moment to work out whom he means.",
+     "The wheel turns once, by itself, like somebody turning over in bed.",
+     "Below the floor a kind voice asks who is up there, dear."
+    ],
+    "fight": null
+   },
+   {
+    "name": "Under the wheel",
+    "place": "A cave below the mill, where the river goes in",
+    "mood": "DUNGEON",
+    "readAloud": [
+     "The rope ends a little above the ground. It is warm down here, and it should not be.",
+     "The river comes in through a crack in the rock and crosses the cave in one long, black muscle. On this side there are gravestones, stacked like plates after a wedding. On the far side a fire is burning, and somebody has put a kettle on.",
+     "In the middle of it all a millstone turns, with nothing to turn it. It sounds like a very old man saying the same word again and again. If you listen long enough, you notice that it is not one word. It is names."
+    ],
+    "lookCloser": [
+     {
+      "what": "The stones",
+      "text": "Thirty-two. The names have been worn away down to the last few. One of them is small, and quite new."
+     },
+     {
+      "what": "The kettle",
+      "text": "Eleven cups, all different. She does like company."
+     },
+     {
+      "what": "The millstone",
+      "text": "It slows down whenever somebody says a name aloud."
+     },
+     {
+      "what": "The black water",
+      "text": "It pulls. A Strength (Athletics) check of 12 crosses it, a boat makes it easy."
+     }
+    ],
+    "notes": [
+     {
+      "what": "Reading the names",
+      "text": "Whoever reads from the book of burials or from the slates within 10 feet of the millstone needs an action for it, in three different rounds. After the third, Mother Eel has nothing left to grind, and she cannot step into the river any more."
+     },
+     {
+      "what": "A bargain",
+      "text": "She will always rather trade than bleed. A memory that hurts is worth a village to her."
+     }
+    ],
+    "people": [
+     "eel",
+     "chaff",
+     "wenna"
+    ],
+    "secrets": [
+     "burials",
+     "elin",
+     "bread"
+    ],
+    "moments": [
+     "She already knows what each of them lost, and she is sorry to hear it.",
+     "A flour sack sits up, puts a hand where its mouth should be, and says shhh.",
+     "The river brings a small wooden sword and lays it on the shore."
+    ],
+    "fight": {
+     "name": "Under the wheel",
+     "begin": "\"Well,\" says Mother Eel, and puts down her cup with great care. \"I did ask nicely.\" Behind her the flour sacks get to their feet. The millstone begins to turn faster, and all the candles lean towards it.",
+     "plan": "She stays near the water and pulls whoever is alone into it. The sacks stand between her and the millstone. She steps into the river as soon as two people stand beside her, and comes out behind somebody who thought they were safe. Below 20 hit points she offers a bargain, and means it.",
+     "twist": "At the start of the third round, or when the sluice gate opens, the river rises. Every square next to the water is water now, and the stacked gravestones begin to slide.",
+     "endings": [
+      {
+       "when": "The adventurers win",
+       "text": "She does not fall. She goes on for a long time, like a rope running out over the side of a boat, and then the water closes. The millstone stops. In the silence, somebody up in the village begins to cry, and then somebody else. It is a terrible sound, and it has been owed for months."
+      },
+      {
+       "when": "The names are read",
+       "text": "With the last name the millstone cracks from edge to edge. Mother Eel puts both hands over her ears. \"And mine?\" she asks. \"Is mine in there?\" Nobody has an answer for her. She takes her kettle and walks into the river, a small old woman after all."
+      },
+      {
+       "when": "A bargain is struck",
+       "text": "She holds the memory up to the light, like a shopkeeper with a coin. \"Oh, that is a good one.\" Then the fire is out, the kettle is gone, and one of you is smiling and cannot say why."
+      },
+      {
+       "when": "The adventurers fall back",
+       "text": "She lets you climb. \"Come back when it hurts, ducklings,\" she calls up after you. \"They always do.\""
+      }
+     ],
+     "map": {
+      "width": 24,
+      "height": 16,
+      "ground": "CAVE",
+      "pieces": [
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 0
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 0,
+        "y": 15,
+        "w": 24,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 1
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 0,
+        "y": 1,
+        "w": 1,
+        "h": 14,
+        "state": null,
+        "note": "",
+        "variant": 2
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 23,
+        "y": 1,
+        "w": 1,
+        "h": 14,
+        "state": null,
+        "note": "",
+        "variant": 3
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 1,
+        "y": 1,
+        "w": 3,
+        "h": 3,
+        "state": null,
+        "note": "",
+        "variant": 4
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 20,
+        "y": 12,
+        "w": 3,
+        "h": 3,
+        "state": null,
+        "note": "",
+        "variant": 5
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 15,
+        "y": 1,
+        "w": 1,
+        "h": 4,
+        "state": null,
+        "note": "",
+        "variant": 6
+       },
+       {
+        "kind": "WALL",
+        "thing": null,
+        "x": 15,
+        "y": 7,
+        "w": 1,
+        "h": 3,
+        "state": null,
+        "note": "",
+        "variant": 7
+       },
+       {
+        "kind": "DOOR",
+        "thing": "PORTCULLIS",
+        "x": 15,
+        "y": 5,
+        "w": 1,
+        "h": 2,
+        "state": "LOCKED",
+        "note": "The old sluice gate. A Strength check of 15 lifts it, and then the water comes, too.",
+        "variant": 8
+       },
+       {
+        "kind": "WATER",
+        "thing": null,
+        "x": 9,
+        "y": 1,
+        "w": 4,
+        "h": 7,
+        "state": null,
+        "note": "The mill race. Whoever begins their turn in it is pulled 10 feet downstream.",
+        "variant": 9
+       },
+       {
+        "kind": "WATER",
+        "thing": null,
+        "x": 9,
+        "y": 8,
+        "w": 5,
+        "h": 3,
+        "state": null,
+        "note": "",
+        "variant": 10
+       },
+       {
+        "kind": "WATER",
+        "thing": null,
+        "x": 10,
+        "y": 11,
+        "w": 5,
+        "h": 4,
+        "state": null,
+        "note": "",
+        "variant": 11
+       },
+       {
+        "kind": "COVER",
+        "thing": "BOULDER",
+        "x": 5,
+        "y": 5,
+        "w": 2,
+        "h": 2,
+        "state": null,
+        "note": "",
+        "variant": 12
+       },
+       {
+        "kind": "COVER",
+        "thing": "STALAGMITE",
+        "x": 7,
+        "y": 10,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 13
+       },
+       {
+        "kind": "COVER",
+        "thing": "STALAGMITE",
+        "x": 17,
+        "y": 12,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 14
+       },
+       {
+        "kind": "COVER",
+        "thing": "RUBBLE",
+        "x": 4,
+        "y": 12,
+        "w": 3,
+        "h": 2,
+        "state": null,
+        "note": "Gravestones, stacked like plates. Some can still be read.",
+        "variant": 15
+       },
+       {
+        "kind": "COVER",
+        "thing": "SACKS",
+        "x": 17,
+        "y": 2,
+        "w": 2,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 16
+       },
+       {
+        "kind": "COVER",
+        "thing": "SACKS",
+        "x": 20,
+        "y": 2,
+        "w": 2,
+        "h": 2,
+        "state": null,
+        "note": "",
+        "variant": 17
+       },
+       {
+        "kind": "COVER",
+        "thing": "BARREL",
+        "x": 19,
+        "y": 8,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 18
+       },
+       {
+        "kind": "COVER",
+        "thing": "WELL",
+        "x": 18,
+        "y": 5,
+        "w": 2,
+        "h": 2,
+        "state": null,
+        "note": "The millstone. It turns by itself. The book of burials has to be read within 10 feet of it.",
+        "variant": 19
+       },
+       {
+        "kind": "COVER",
+        "thing": "CHEST",
+        "x": 22,
+        "y": 10,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "What the village gave her: letters, a wedding ring, eleven locks of hair.",
+        "variant": 20
+       },
+       {
+        "kind": "LIGHT",
+        "thing": "CRYSTAL",
+        "x": 2,
+        "y": 9,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 21
+       },
+       {
+        "kind": "LIGHT",
+        "thing": "CRYSTAL",
+        "x": 7,
+        "y": 2,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 22
+       },
+       {
+        "kind": "LIGHT",
+        "thing": "CANDLES",
+        "x": 17,
+        "y": 8,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 23
+       },
+       {
+        "kind": "LIGHT",
+        "thing": "BRAZIER",
+        "x": 21,
+        "y": 7,
+        "w": 1,
+        "h": 1,
+        "state": null,
+        "note": "",
+        "variant": 24
+       },
+       {
+        "kind": "VEHICLE",
+        "thing": "BOAT",
+        "x": 2,
+        "y": 5,
+        "w": 2,
+        "h": 3,
+        "state": null,
+        "note": "Toft's boat. It leaks, but it holds four people who are fond of each other.",
+        "variant": 25
+       }
+      ],
+      "rooms": [
+       {
+        "name": "Mother Eel's kitchen",
+        "x": 16,
+        "y": 1,
+        "w": 7,
+        "h": 10,
+        "ground": "FLAGSTONE",
+        "unexplored": true,
+        "raised": false
+       },
+       {
+        "name": "The ledge",
+        "x": 4,
+        "y": 1,
+        "w": 5,
+        "h": 3,
+        "ground": "CAVE",
+        "unexplored": false,
+        "raised": true
+       }
+      ],
+      "pictureId": null
+     },
+     "foes": [
+      {
+       "person": "eel",
+       "name": "Mother Eel",
+       "x": 17,
+       "y": 9
+      },
+      {
+       "person": "chaff",
+       "name": "Chaff 1",
+       "x": 16,
+       "y": 5
+      },
+      {
+       "person": "chaff",
+       "name": "Chaff 2",
+       "x": 16,
+       "y": 7
+      },
+      {
+       "person": "chaff",
+       "name": "Chaff 3",
+       "x": 14,
+       "y": 7
+      },
+      {
+       "person": "chaff",
+       "name": "Chaff 4",
+       "x": 21,
+       "y": 5
+      }
+     ],
+     "playerSpots": [
+      {
+       "x": 5,
+       "y": 2
+      },
+      {
+       "x": 6,
+       "y": 2
+      },
+      {
+       "x": 4,
+       "y": 8
+      },
+      {
+       "x": 5,
+       "y": 9
+      },
+      {
+       "x": 6,
+       "y": 8
+      },
+      {
+       "x": 3,
+       "y": 10
+      }
+     ]
+    }
+   },
+   {
+    "name": "The reading",
+    "place": "The churchyard, the next morning",
+    "mood": "VILLAGE",
+    "readAloud": [
+     "It has snowed after all. Not much. Just enough to make everything look as if it had been put away for the winter.",
+     "They have come up the hill, all of Harrow Ford, in their good coats and with swollen eyes. The stones are back in their rows, some of them crooked. Marrin the smith is holding his own hand, the one with the ring on it.",
+     "Sister Aldith opens the book. Then she looks at it for a while, closes it again, and holds it out to a boy of nine."
+    ],
+    "lookCloser": [
+     {
+      "what": "The smallest stone",
+      "text": "Two blue shoes stand on it. The snow has not settled on them."
+     },
+     {
+      "what": "The long table",
+      "text": "In the Ladle it is laid again. The bread is black today, and mostly turnip."
+     }
+    ],
+    "notes": [
+     {
+      "what": "What comes next",
+      "text": "If Mother Eel lives, somebody will find a loaf on their doorstep at the new year. If a memory was traded, it is out there in the river, and somebody could go and look for it."
+     }
+    ],
+    "people": [
+     "wenna",
+     "aldith",
+     "toft"
+    ],
+    "secrets": [
+     "elin",
+     "names"
+    ],
+    "moments": [
+     "Toft reads all forty-one, and needs help with only one of them.",
+     "Wenna asks to hear the last name again.",
+     "Sister Aldith lights a twelfth candle and does not say whom it is for.",
+     "Somebody laughs in the middle of it, about something a dead man once did with a goose. Then everybody laughs."
+    ],
+    "fight": null
+   }
+  ]
+ }
+}

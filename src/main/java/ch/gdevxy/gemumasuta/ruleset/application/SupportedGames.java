@@ -4,6 +4,8 @@ import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
+import ch.gdevxy.gemumasuta.ruleset.domain.DrawSteel;
+import ch.gdevxy.gemumasuta.ruleset.domain.FifthEdition;
 import ch.gdevxy.gemumasuta.ruleset.domain.GameRules;
 import ch.gdevxy.gemumasuta.ruleset.domain.ParanoiaPerfectEdition;
 import ch.gdevxy.gemumasuta.ruleset.domain.ShadowrunSixthWorld;
@@ -17,7 +19,7 @@ import org.springframework.stereotype.Service;
 @Service
 class SupportedGames implements Rulesets {
 
-	private final List<GameRules> games = List.of(new ShadowrunSixthWorld(), new ParanoiaPerfectEdition());
+	private final List<GameRules> games = List.of(new ShadowrunSixthWorld(), new ParanoiaPerfectEdition(), new FifthEdition(), new DrawSteel());
 
 	@Override
 	public List<GameSystem> all() {

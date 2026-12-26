@@ -8,8 +8,9 @@ import java.util.List;
  * @param initiative null when the game has no initiative score
  * @param numbers derived values worth showing next to the damage tracks
  * @param space how many squares somebody is wide and high
+ * @param squad everybody of one kind acts in the same turn, and a blow too big for one of them goes on to the next
  */
-public record CombatProfile(List<DamageTrack> tracks, Initiative initiative, List<Derived> numbers, int space) {
+public record CombatProfile(List<DamageTrack> tracks, Initiative initiative, List<Derived> numbers, int space, boolean squad) {
 
 	/**
 	 * A row of steps, or a pool that is counted down when there are none.

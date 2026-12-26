@@ -54,7 +54,7 @@ class MusterTest {
 
 	@Test
 	void identical_creatures_share_one_roll() {
-		var twenty = new CombatProfile(Stage.PROFILE.tracks(), new Initiative(2, 1, 20, true), List.of(), 2);
+		var twenty = new CombatProfile(Stage.PROFILE.tracks(), new Initiative(2, 1, 20, true), List.of(), 2, false);
 		var fight = Stage.fight(Stage.MAP, List.of(new Foe(Stage.GUARD, "One", 2, 3), new Foe(Stage.GUARD, "Two", 5, 3), new Foe(Stage.MAGE, "", 7, 5)),
 				List.of(new Spot(1, 6)));
 		var rolls = new ArrayDeque<>(List.of(17, 4));

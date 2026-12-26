@@ -86,7 +86,7 @@ class SuggestingTools {
 	}
 
 	record StoryInput(
-			@ToolParam(description = "One of the games that list_stories and how_to_write know, such as shadowrun-6e or paranoia-perfect") String game,
+			@ToolParam(description = "One of the games that list_stories and how_to_write know, such as shadowrun-6e, paranoia-perfect, fifth-edition or draw-steel") String game,
 			String title,
 			@ToolParam(description = "What the story is about, for the game master") String premise,
 			@ToolParam(description = "How it should feel") String tone,

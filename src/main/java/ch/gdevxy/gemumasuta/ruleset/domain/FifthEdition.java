@@ -101,7 +101,7 @@ public class FifthEdition implements GameRules {
 	public CombatProfile combatProfile(Sheet sheet) {
 		int hitPoints = sheet.number("hitPoints", AVERAGE_HIT_POINTS);
 		return new CombatProfile(List.of(DamageTrack.pool("hitPoints", "Hit points", hitPoints, Math.ceilDiv(hitPoints, 2))),
-				new Initiative(sheet.number("initiative", modifier(sheet, "dexterity")), 1, D20, true), numbers(sheet), space(sheet));
+				new Initiative(sheet.number("initiative", modifier(sheet, "dexterity")), 1, D20, true), numbers(sheet), space(sheet), false);
 	}
 
 	private static List<Derived> numbers(Sheet sheet) {

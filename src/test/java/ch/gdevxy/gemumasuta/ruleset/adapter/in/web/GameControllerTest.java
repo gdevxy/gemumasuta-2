@@ -26,7 +26,7 @@ class GameControllerTest {
 	@Test
 	void lists_the_games_without_the_guidance_meant_for_the_assistant() {
 		assertThat(mvc.get().uri("/api/games")).hasStatusOk().bodyJson()
-				.hasPathSatisfying("$[*].key", keys -> keys.assertThat().asArray().containsExactly("shadowrun-6e", "paranoia-perfect"))
+				.hasPathSatisfying("$[*].key", keys -> keys.assertThat().asArray().containsExactly("shadowrun-6e", "paranoia-perfect", "fifth-edition", "draw-steel"))
 				.hasPathSatisfying("$[0].sheet[0].fields[0].options", options -> options.assertThat().asArray().contains("Ork"))
 				.hasPathSatisfying("$[1].turnOrder", order -> order.assertThat().isEqualTo("CALLED"))
 				.hasPathSatisfying("$[0].words.player", word -> word.assertThat().isEqualTo("runner"))

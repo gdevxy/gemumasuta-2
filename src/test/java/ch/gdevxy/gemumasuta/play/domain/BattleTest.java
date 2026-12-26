@@ -1,5 +1,7 @@
 package ch.gdevxy.gemumasuta.play.domain;
 
+import ch.gdevxy.gemumasuta.ruleset.CombatProfile.DamageTrack;
+import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
 import static ch.gdevxy.gemumasuta.play.domain.Stage.DOCK;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -17,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -387,6 +390,34 @@ class BattleTest {
 	}
 
 	@Test
+	void a_squad_takes_its_turn_together() {
+		var battle = squadOf(3);
+		battle.giveTurnTo(id(battle, "Reaver 2"));
+
+		assertThat(battle.nextSide()).isEqualTo(Side.PLAYERS);
+		battle.giveTurnTo(id(battle, "Ana"));
+		assertThat(battle.nextSide()).isEqualTo(Side.PLAYERS);
+	}
+
+	@Test
+	void a_blow_too_big_for_one_of_a_squad_goes_on_to_the_nearest() {
+		var battle = squadOf(3);
+		battle.hurt("stamina", Map.of(id(battle, "Reaver 1"), 9));
+
+		assertThat(find(battle, "Reaver 1").out()).isTrue();
+		assertThat(find(battle, "Reaver 2").out()).isTrue();
+		assertThat(find(battle, "Reaver 3").damage()).containsEntry("stamina", 1);
+	}
+
+	@Test
+	void a_blow_on_several_of_a_squad_stays_with_them() {
+		var battle = squadOf(3);
+		battle.hurt("stamina", Map.of(id(battle, "Reaver 1"), 9, id(battle, "Reaver 2"), 9));
+
+		assertThat(find(battle, "Reaver 3").condition()).isEqualTo(Condition.UNHURT);
+	}
+
+	@Test
 	void a_blow_that_cannot_hurt_one_of_them_hurts_nobody() {
 		var blows = Map.of(id(battle, "Left guard"), 4, id(battle, "Ana"), 4);
 
@@ -434,6 +465,17 @@ class BattleTest {
 
 		assertThat(battle.combatants()).extracting(Combatant::name).doesNotContain("Mage");
 		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(() -> battle.leave(id(battle, "Ana")));
+	}
+
+	private static Battle squadOf(int size) {
+		var battle = begin(TurnOrder.SIDES);
+		battle.leave(id(battle, "Left guard"));
+		battle.leave(id(battle, "Mage"));
+		var profile = new CombatProfile(List.of(DamageTrack.pool("stamina", "Stamina", 4, 4)), null, List.of(), 1, true);
+		var kind = UUID.randomUUID();
+		IntStream.rangeClosed(1, size).forEach(number -> battle.join(new Combatant(UUID.randomUUID(), "Reaver " + number, kind, null, 2 + number, 5,
+				false, null, profile, List.of(), Map.of(), null, List.of())));
+		return battle;
 	}
 
 	private static Battle beginOn(Room room) {

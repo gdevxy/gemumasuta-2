@@ -103,7 +103,7 @@ class ReadingTools {
 	record SessionInput(@ToolParam(description = "The id of the session, from list_stories or read_story") String sessionId) {
 	}
 
-	record GameInput(@ToolParam(description = "The game of the story as list_stories names it, such as shadowrun-6e or paranoia-perfect") String game) {
+	record GameInput(@ToolParam(description = "The game of the story as list_stories names it, such as shadowrun-6e, paranoia-perfect, fifth-edition or draw-steel") String game) {
 	}
 
 	record Stories(List<StoryLine> stories) {

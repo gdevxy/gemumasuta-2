@@ -44,7 +44,7 @@ class WholeEveningTest {
 	private JdbcClient database;
 
 	@ParameterizedTest
-	@ValueSource(strings = {"berth-nine", "missing-minute"})
+	@ValueSource(strings = {"berth-nine", "missing-minute", "nine-saints", "the-night-mill"})
 	void a_sample_can_be_played_from_start_to_end_and_removed_without_a_trace(String sample) throws Exception {
 		var story = post("/samples/" + sample, Map.of());
 		var campaign = "/campaigns/" + story.get("campaignId").asString();

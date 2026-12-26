@@ -109,6 +109,19 @@ public record Combatant(UUID id, String name, UUID personId, UUID portraitId, in
 		return profile == null ? 1 : profile.space();
 	}
 
+	boolean sameSquadAs(Combatant other) {
+		return !id.equals(other.id) && profile != null && profile.squad() && personId.equals(other.personId);
+	}
+
+	/** What a blow of that size would do beyond the end of the track. */
+	int tooMuch(String trackKey, int amount) {
+		return Math.max(0, damageOn(track(trackKey)) + amount - track(trackKey).outAt());
+	}
+
+	int distanceTo(Combatant other) {
+		return Math.max(Math.abs(x - other.x), Math.abs(y - other.y));
+	}
+
 	Stream<Spot> squares() {
 		return new Spot(x, y).block(space());
 	}

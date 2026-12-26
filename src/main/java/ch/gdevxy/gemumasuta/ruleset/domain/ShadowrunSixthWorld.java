@@ -101,7 +101,7 @@ public class ShadowrunSixthWorld implements GameRules {
 				new Initiative(reflexes, Math.max(INITIATIVE_DICE, sheet.number("initiativeDice", INITIATIVE_DICE)), 6, false),
 				List.of(new Derived("Defense Rating", String.valueOf(body + sheet.number("armor", UNARMORED))),
 						new Derived("Dodge", dice(reflexes)),
-						new Derived("Resist damage", dice(body))), 1);
+						new Derived("Resist damage", dice(body))), 1, false);
 	}
 
 	private static int attribute(Sheet sheet, String key) {

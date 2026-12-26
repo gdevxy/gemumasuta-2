@@ -145,7 +145,23 @@ public final class Battle {
 	/** One blow for several people, or for nobody when one of them can't be hurt like that. */
 	public void hurt(String track, Map<UUID, Integer> blows) {
 		var hurt = blows.entrySet().stream().map(blow -> find(blow.getKey()).hurtBy(track, blow.getValue())).toList();
+		var beyond = blows.size() == 1 ? blowBeyond(track, blows.entrySet().iterator().next()) : Map.<UUID, Integer>of();
 		hurt.forEach(combatant -> change(combatant.id(), _ -> combatant));
+		if (!beyond.isEmpty()) {
+			hurt(track, beyond);
+		}
+	}
+
+	/** In a squad, what is left of a blow hits whoever stands nearest. */
+	private Map<UUID, Integer> blowBeyond(String track, Map.Entry<UUID, Integer> blow) {
+		var target = find(blow.getKey());
+		int left = target.tooMuch(track, blow.getValue());
+		return left == 0 ? Map.of() : squadOf(target).filter(mate -> !mate.out())
+				.min(Comparator.comparingInt(target::distanceTo)).map(mate -> Map.of(mate.id(), left)).orElse(Map.of());
+	}
+
+	private Stream<Combatant> squadOf(Combatant combatant) {
+		return combatants.stream().filter(combatant::sameSquadAs);
 	}
 
 	public void mark(UUID who, String mark, boolean on) {
@@ -268,6 +284,7 @@ public final class Battle {
 		}
 		turnOf = combatant.id();
 		hadTheirTurn.add(combatant.id());
+		squadOf(combatant).map(Combatant::id).forEach(hadTheirTurn::add);
 		noticeTurn();
 	}
 
