@@ -12,7 +12,7 @@ import org.springframework.test.context.TestPropertySource;
 @Retention(RetentionPolicy.RUNTIME)
 @ApplicationModuleTest(extraIncludes = "shared")
 @AutoConfigureMockMvc
-@Import(TestDatabase.class)
+@Import({TestDatabase.class, PublishedDocuments.class})
 @ActiveProfiles("test")
 @TestPropertySource(properties = {
 		"gemumasuta.identity.google.client-id=google-id", "gemumasuta.identity.google.client-secret=google-secret",

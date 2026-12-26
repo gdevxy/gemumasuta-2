@@ -1,23 +1,23 @@
 package ch.gdevxy.gemumasuta.identity.adapter.out.persistence;
 
+import ch.gdevxy.gemumasuta.identity.application.AssistantRegistrations;
 import ch.gdevxy.gemumasuta.identity.application.AssistantRights;
-import ch.gdevxy.gemumasuta.identity.application.IssuedValue;
+import ch.gdevxy.gemumasuta.identity.domain.AssistantDocument;
 import ch.gdevxy.gemumasuta.shared.persistence.JsonColumns;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
-import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
-import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
 @RequiredArgsConstructor
-class JdbcAssistantRegistrations implements RegisteredClientRepository {
+class JdbcAssistantRegistrations implements AssistantRegistrations {
 
 	private static final String SELECT = "SELECT id, client_id, name, redirect_uris, created_at FROM identity.assistant_registration ";
 
@@ -25,26 +25,26 @@ class JdbcAssistantRegistrations implements RegisteredClientRepository {
 	private final JsonColumns json;
 
 	@Override
-	public void save(RegisteredClient assistant) {
-		jdbc.sql("INSERT INTO identity.assistant_registration (id, client_id, name, redirect_uris) VALUES (:id, :clientId, :name, :redirectUris)")
-				.param("id", UUID.fromString(assistant.getId()))
-				.param("clientId", assistant.getClientId())
-				.param("name", assistant.getClientName())
-				.param("redirectUris", json.write(assistant.getRedirectUris()))
+	public void keep(AssistantDocument document) {
+		jdbc.sql("""
+				INSERT INTO identity.assistant_registration (id, client_id, name, redirect_uris) VALUES (:id, :clientId, :name, :redirectUris)
+				ON CONFLICT (client_id) DO UPDATE SET name = excluded.name, redirect_uris = excluded.redirect_uris
+				""")
+				.param("id", UUID.randomUUID())
+				.param("clientId", document.address())
+				.param("name", document.name())
+				.param("redirectUris", json.write(document.redirectUris()))
 				.update();
 	}
 
 	@Override
-	public @Nullable RegisteredClient findById(String id) {
-		return jdbc.sql(SELECT + "WHERE id = :id").param("id", UUID.fromString(id)).query(this::assistant).optional().orElse(null);
+	public Optional<RegisteredClient> withId(String id) {
+		return jdbc.sql(SELECT + "WHERE id = :id").param("id", UUID.fromString(id)).query(this::assistant).optional();
 	}
 
 	@Override
-	public @Nullable RegisteredClient findByClientId(String clientId) {
-		if (!IssuedValue.isPossible(clientId)) {
-			return null;
-		}
-		return jdbc.sql(SELECT + "WHERE client_id = :clientId").param("clientId", clientId).query(this::assistant).optional().orElse(null);
+	public Optional<RegisteredClient> publishedAt(String address) {
+		return jdbc.sql(SELECT + "WHERE client_id = :clientId").param("clientId", address).query(this::assistant).optional();
 	}
 
 	private RegisteredClient assistant(ResultSet row, int index) throws SQLException {

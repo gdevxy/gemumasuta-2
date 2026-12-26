@@ -165,7 +165,7 @@ class AssistantDoorTest {
 
 	@Test
 	void renewing_does_not_reset_the_limit() throws Exception {
-		var clientId = assistant.register(CLAUDE);
+		var clientId = AssistantFlow.clientOf(CLAUDE);
 		var first = assistant.allow(clientId, assistant.askFor(clientId, CLAUDE, gm), gm);
 		time.stop();
 		try {

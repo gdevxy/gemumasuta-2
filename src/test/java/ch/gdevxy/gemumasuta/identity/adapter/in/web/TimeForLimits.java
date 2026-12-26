@@ -20,12 +20,6 @@ class TimeForLimits {
 
 	@Bean
 	@Primary
-	RegistrationLimit roomForRegistrations(PassingTime time) {
-		return new RegistrationLimit(time);
-	}
-
-	@Bean
-	@Primary
 	RequestLimit roomForRequests(PassingTime time) {
 		return new RequestLimit(time);
 	}

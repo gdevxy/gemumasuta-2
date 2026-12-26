@@ -1,13 +1,14 @@
 package ch.gdevxy.gemumasuta.identity.adapter.in.web;
 
 import ch.gdevxy.gemumasuta.identity.application.AssistantRights;
+import ch.gdevxy.gemumasuta.identity.application.KnownAssistants;
+import ch.gdevxy.gemumasuta.identity.domain.AccessAddress;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -37,14 +38,10 @@ import org.springframework.security.oauth2.server.authorization.authentication.O
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2AuthorizationCodeRequestAuthenticationException;
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2AuthorizationCodeRequestAuthenticationProvider;
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2AuthorizationCodeRequestAuthenticationToken;
-import org.springframework.security.oauth2.server.authorization.authentication.OAuth2ClientRegistrationAuthenticationProvider;
-import org.springframework.security.oauth2.server.authorization.authentication.OAuth2ClientRegistrationAuthenticationToken;
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2RefreshTokenAuthenticationProvider;
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2TokenSingleUseRegistry;
-import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.header.HeaderWriterFilter;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
@@ -53,7 +50,7 @@ import org.springframework.util.Assert;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.util.UriUtils;
 
-/** Lets assistants register, ask a game master, and get and renew access. Everything else about OAuth stays closed. */
+/** Lets the assistants we know ask a game master, and get and renew access. Everything else about OAuth stays closed. */
 @Configuration(proxyBeanMethods = false)
 class AssistantAccess {
 
@@ -61,25 +58,24 @@ class AssistantAccess {
 	static final String QUESTION_PAGE = "/connect";
 	private static final String FAILED = QUESTION_PAGE + "?failed";
 	private static final String TOKEN = "/oauth2/token";
-	private static final String REGISTER = "/oauth2/register";
 	private static final String METADATA = "/.well-known/oauth-authorization-server";
 	private static final String RESOURCE = "resource";
+	private static final String ISSUER = "iss";
 	private static final String INVALID_TARGET = "invalid_target";
 	private static final Pattern CODE_CHALLENGE = Pattern.compile("[A-Za-z0-9_-]{43}");
 	private static final int LARGEST_BODY = 16 * 1024;
 
 	@Bean
 	@Order(1)
-	SecurityFilterChain assistantAccessChain(HttpSecurity http, IdentitySettings settings, RegisteredClientRepository assistants,
-			OAuth2AuthorizationService authorizations, AccessTokens tokens, RegistrationLimit limit, SecurityProblems problems) {
+	SecurityFilterChain assistantAccessChain(HttpSecurity http, IdentitySettings settings, KnownAssistants assistants,
+			OAuth2AuthorizationService authorizations, AccessTokens tokens, SecurityProblems problems) {
 		var publicAddress = settings.publicAddress();
 		Assert.hasText(publicAddress, "gemumasuta.identity.public-address has to say where the browser sees the application");
 		var refresh = new RefreshWithoutSecret(assistants);
 		var path = PathPatternRequestMatcher.withDefaults();
-		var registrations = path.matcher(HttpMethod.POST, REGISTER);
 		var answers = path.matcher(HttpMethod.POST, AUTHORIZE);
 		http
-				.securityMatcher(new OrRequestMatcher(path.matcher(HttpMethod.GET, METADATA), registrations,
+				.securityMatcher(new OrRequestMatcher(path.matcher(HttpMethod.GET, METADATA),
 						path.matcher(HttpMethod.GET, AUTHORIZE), answers, path.matcher(HttpMethod.POST, TOKEN)))
 				.with(new OAuth2AuthorizationServerConfigurer(), server -> server
 						.registeredClientRepository(assistants)
@@ -87,25 +83,21 @@ class AssistantAccess {
 						.authorizationConsentService(new AlwaysAsk())
 						.tokenGenerator(tokens)
 						.authorizationServerSettings(AuthorizationServerSettings.builder().issuer(publicAddress)
-								.authorizationEndpoint(AUTHORIZE).tokenEndpoint(TOKEN).clientRegistrationEndpoint(REGISTER).build())
+								.authorizationEndpoint(AUTHORIZE).tokenEndpoint(TOKEN).build())
 						.authorizationServerMetadataEndpoint(metadata -> metadata.authorizationServerMetadataCustomizer(AssistantAccess::describe))
-						.clientRegistrationEndpoint(registration -> registration.openRegistrationAllowed(true)
-								.authenticationProviders(providers -> providers.forEach(AssistantAccess::giveAllTheSameRights)))
 						.clientAuthentication(client -> client.authenticationConverter(refresh).authenticationProvider(refresh))
 						.authorizationEndpoint(question -> question.consentPage(publicAddress + QUESTION_PAGE)
-								.errorResponseHandler(AssistantAccess::refuse)
+								.authorizationResponseHandler((_, response, answer) -> allow(response, (OAuth2AuthorizationCodeRequestAuthenticationToken) answer, publicAddress))
+								.errorResponseHandler((_, response, failure) -> refuse(response, failure, assistants, publicAddress))
 								.authorizationCodeRequestAuthenticationValidator(asked -> check(asked, publicAddress + AssistantDoor.PATH))
 								.authenticationProviders(providers -> providers.forEach(AssistantAccess::alwaysAsk)))
 						.tokenEndpoint(token -> token.authenticationProviders(providers -> providers.forEach(AssistantAccess::letTheDatabaseDecide))))
 				.addFilterAfter((request, response, chain) -> refuseForeignAnswers(answers, publicAddress, (HttpServletRequest) request, (HttpServletResponse) response, chain),
 						HeaderWriterFilter.class)
 				.addFilterAfter(new BodyLimit(LARGEST_BODY), HeaderWriterFilter.class)
-				.addFilterBefore((request, response, chain) -> limitRegistrations(registrations, limit, (HttpServletRequest) request, (HttpServletResponse) response, chain),
-						AuthorizationFilter.class)
-				.oauth2ResourceServer(bearer -> bearer.bearerTokenResolver(_ -> null))
-				.authorizeHttpRequests(requests -> requests.requestMatchers(METADATA, REGISTER, TOKEN).permitAll().anyRequest().authenticated())
+				.authorizeHttpRequests(requests -> requests.requestMatchers(METADATA, TOKEN).permitAll().anyRequest().authenticated())
 				.requestCache(RequestCacheConfigurer::disable)
-				.exceptionHandling(errors -> errors.authenticationEntryPoint(AssistantAccess::signInFirst).accessDeniedHandler(problems))
+				.exceptionHandling(errors -> errors.authenticationEntryPoint((request, response, _) -> signInFirst(request, response, assistants)).accessDeniedHandler(problems))
 				.headers(SecurityConfiguration::protect);
 		return http.build();
 	}
@@ -121,41 +113,48 @@ class AssistantAccess {
 		}
 	}
 
-	private static void limitRegistrations(RequestMatcher registration, RegistrationLimit limit, HttpServletRequest request, HttpServletResponse response, FilterChain chain)
-			throws IOException, ServletException {
-		var wait = registration.matches(request) ? limit.register() : Duration.ZERO;
-		if (wait.isZero()) {
-			chain.doFilter(request, response);
-		} else {
-			LastMinute.refuse(response, wait);
-		}
+	private static void signInFirst(HttpServletRequest request, HttpServletResponse response, KnownAssistants assistants) throws IOException {
+		response.sendRedirect(ReturnToQuestion.remember(request, assistants::isKnown) ? "/sign-in?connecting" : FAILED);
 	}
 
-	private static void signInFirst(HttpServletRequest request, HttpServletResponse response, AuthenticationException e) throws IOException {
-		response.sendRedirect(ReturnToQuestion.remember(request) ? "/sign-in?connecting" : FAILED);
+	private static void allow(HttpServletResponse response, OAuth2AuthorizationCodeRequestAuthenticationToken asked, String issuer) throws IOException {
+		var address = UriComponentsBuilder.fromUriString(asked.getRedirectUri());
+		add(address, OAuth2ParameterNames.CODE, asked.getAuthorizationCode().getTokenValue());
+		answer(response, address, asked, issuer);
 	}
 
 	/** Only an address that may receive access hears what went wrong. Everybody else stays here, without a word of what was sent. */
-	private static void refuse(HttpServletRequest request, HttpServletResponse response, AuthenticationException failure) throws IOException {
+	private static void refuse(HttpServletResponse response, AuthenticationException failure, KnownAssistants assistants, String issuer) throws IOException {
 		var asked = failure instanceof OAuth2AuthorizationCodeRequestAuthenticationException refusal ? refusal.getAuthorizationCodeRequestAuthentication() : null;
-		if (asked == null || !RegisteredAssistants.mayReceiveAccess(asked.getRedirectUri())) {
+		var assistant = asked == null ? null : assistants.stored(asked.getClientId());
+		if (assistant == null || !AccessAddress.isPublished(asked.getRedirectUri(), assistant.getRedirectUris())) {
 			response.sendRedirect(FAILED);
 			return;
 		}
 		var error = ((OAuth2AuthenticationException) failure).getError();
-		var address = UriComponentsBuilder.fromUriString(asked.getRedirectUri()).queryParam(OAuth2ParameterNames.ERROR, error.getErrorCode());
-		if (error.getDescription() != null) {
-			address.queryParam(OAuth2ParameterNames.ERROR_DESCRIPTION, UriUtils.encode(error.getDescription(), StandardCharsets.UTF_8));
-		}
-		if (asked.getState() != null) {
-			address.queryParam(OAuth2ParameterNames.STATE, UriUtils.encode(asked.getState(), StandardCharsets.UTF_8));
-		}
+		var address = UriComponentsBuilder.fromUriString(asked.getRedirectUri());
+		add(address, OAuth2ParameterNames.ERROR, error.getErrorCode());
+		add(address, OAuth2ParameterNames.ERROR_DESCRIPTION, error.getDescription());
+		answer(response, address, asked, issuer);
+	}
+
+	/** ChatGPT refuses an answer that does not say who gave it. */
+	private static void answer(HttpServletResponse response, UriComponentsBuilder address, OAuth2AuthorizationCodeRequestAuthenticationToken asked, String issuer)
+			throws IOException {
+		add(address, OAuth2ParameterNames.STATE, asked.getState());
+		add(address, ISSUER, issuer);
 		response.sendRedirect(address.build(true).toUriString());
+	}
+
+	private static void add(UriComponentsBuilder address, String name, @Nullable String value) {
+		if (value != null) {
+			address.queryParam(name, UriUtils.encode(value, StandardCharsets.UTF_8));
+		}
 	}
 
 	private static void check(OAuth2AuthorizationCodeRequestAuthenticationContext context, String resource) {
 		OAuth2AuthorizationCodeRequestAuthenticationToken asked = context.getAuthentication();
-		if (!RegisteredAssistants.mayReceiveAccess(asked.getRedirectUri(), context.getRegisteredClient()) || hasControlCharacters(asked.getState())) {
+		if (!AccessAddress.isPublished(asked.getRedirectUri(), context.getRegisteredClient().getRedirectUris()) || hasControlCharacters(asked.getState())) {
 			throw new OAuth2AuthorizationCodeRequestAuthenticationException(new OAuth2Error(OAuth2ErrorCodes.INVALID_REQUEST), null);
 		}
 		if (!asked.getScopes().equals(context.getRegisteredClient().getScopes())) {
@@ -180,16 +179,6 @@ class AssistantAccess {
 		}
 	}
 
-	private static void giveAllTheSameRights(Object provider) {
-		if (provider instanceof OAuth2ClientRegistrationAuthenticationProvider registration) {
-			registration.setRegisteredClientConverter(new RegisteredAssistants());
-			registration.setAuthenticationValidator(context -> {
-				OAuth2ClientRegistrationAuthenticationToken asked = context.getAuthentication();
-				RegisteredAssistants.check(asked.getClientRegistration());
-			});
-		}
-	}
-
 	/** Spring notices a second use only in memory and for minutes. The database notices it always, so it has the only say. */
 	private static void letTheDatabaseDecide(Object provider) {
 		var never = new OAuth2TokenSingleUseRegistry(new NoOpCache("single use"));
@@ -204,9 +193,11 @@ class AssistantAccess {
 		metadata.claims(claims -> {
 			claims.keySet().retainAll(List.of(OAuth2AuthorizationServerMetadataClaimNames.ISSUER,
 					OAuth2AuthorizationServerMetadataClaimNames.AUTHORIZATION_ENDPOINT, OAuth2AuthorizationServerMetadataClaimNames.TOKEN_ENDPOINT,
-					OAuth2AuthorizationServerMetadataClaimNames.REGISTRATION_ENDPOINT, OAuth2AuthorizationServerMetadataClaimNames.RESPONSE_TYPES_SUPPORTED,
+					OAuth2AuthorizationServerMetadataClaimNames.RESPONSE_TYPES_SUPPORTED,
 					OAuth2AuthorizationServerMetadataClaimNames.CODE_CHALLENGE_METHODS_SUPPORTED));
 			claims.putAll(Map.of(
+					"client_id_metadata_document_supported", true,
+					"authorization_response_iss_parameter_supported", true,
 					OAuth2AuthorizationServerMetadataClaimNames.TOKEN_ENDPOINT_AUTH_METHODS_SUPPORTED, List.of("none"),
 					OAuth2AuthorizationServerMetadataClaimNames.GRANT_TYPES_SUPPORTED, List.of("authorization_code", "refresh_token"),
 					OAuth2AuthorizationServerMetadataClaimNames.SCOPES_SUPPORTED, List.of(AssistantRights.SCOPE)));

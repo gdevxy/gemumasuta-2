@@ -1,7 +1,7 @@
 package ch.gdevxy.gemumasuta.identity.adapter.in.web;
 
 import static ch.gdevxy.gemumasuta.identity.adapter.in.web.AssistantFlow.CLAUDE;
-import static ch.gdevxy.gemumasuta.identity.adapter.in.web.AssistantFlow.registration;
+import static ch.gdevxy.gemumasuta.identity.adapter.in.web.AssistantFlow.clientOf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
@@ -11,7 +11,6 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -22,14 +21,11 @@ import ch.gdevxy.gemumasuta.identity.domain.Connections;
 import ch.gdevxy.gemumasuta.identity.domain.ExternalIdentity;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import com.jayway.jsonpath.JsonPath;
-import java.net.URI;
-import java.time.Duration;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
-import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.session.FindByIndexNameSessionRepository;
@@ -39,8 +35,6 @@ import org.springframework.test.web.servlet.MockMvc;
 @IdentityTest
 @Import(TimeForLimits.class)
 class ConnectionTest {
-
-	private static final String BODY = "{\"redirect_uris\": [\"http://localhost/cb\"]}";
 
 	@Autowired
 	MockMvc http;
@@ -52,8 +46,6 @@ class ConnectionTest {
 	JdbcClient jdbc;
 	@Autowired
 	FindByIndexNameSessionRepository<?> sessions;
-	@Autowired
-	TimeForLimits.PassingTime time;
 	@MockitoSpyBean
 	GuestList guests;
 
@@ -72,7 +64,7 @@ class ConnectionTest {
 	void a_game_master_sees_only_their_own_connections() throws Exception {
 		assistant.connect(CLAUDE, gm);
 		assistant.connect(CLAUDE, other);
-		assistant.askFor(assistant.register(CLAUDE), CLAUDE, gm);
+		assistant.askFor(clientOf(CLAUDE), CLAUDE, gm);
 
 		http.perform(get("/api/connections").with(user(gm.value().toString())))
 				.andExpect(status().isOk())
@@ -96,7 +88,7 @@ class ConnectionTest {
 
 	@Test
 	void a_removed_connection_stops_working_at_once() throws Exception {
-		var clientId = assistant.register(CLAUDE);
+		var clientId = clientOf(CLAUDE);
 		var tokens = assistant.allow(clientId, assistant.askFor(clientId, CLAUDE, gm), gm);
 
 		http.perform(delete("/api/connections/{id}", connections.of(gm).getFirst().id()).with(user(gm.value().toString())).with(csrf()))
@@ -140,7 +132,7 @@ class ConnectionTest {
 
 	@Test
 	void whoever_is_not_invited_any_more_cannot_renew() throws Exception {
-		var clientId = assistant.register(CLAUDE);
+		var clientId = clientOf(CLAUDE);
 		var tokens = assistant.allow(clientId, assistant.askFor(clientId, CLAUDE, gm), gm);
 		doReturn(false).when(guests).invites(any());
 
@@ -152,7 +144,7 @@ class ConnectionTest {
 
 	@Test
 	void a_connection_unused_for_30_days_ends() throws Exception {
-		var clientId = assistant.register(CLAUDE);
+		var clientId = clientOf(CLAUDE);
 		var tokens = assistant.allow(clientId, assistant.askFor(clientId, CLAUDE, gm), gm);
 		assistant.connect(CLAUDE, other);
 		assertThat(jdbc.sql("SELECT refresh_expires_at > now() + INTERVAL '29 days 23 hours' FROM identity.connection WHERE account_id = :gm")
@@ -187,50 +179,8 @@ class ConnectionTest {
 	}
 
 	@Test
-	void a_registration_that_led_nowhere_is_removed_after_a_day() throws Exception {
-		var unused = assistant.register(CLAUDE);
-		var unanswered = assistant.register(CLAUDE);
-		assistant.askFor(unanswered, CLAUDE, gm);
-		var connected = assistant.register(CLAUDE);
-		var tokens = assistant.allow(connected, assistant.askFor(connected, CLAUDE, gm), gm);
-		jdbc.sql("UPDATE identity.assistant_registration SET created_at = now() - INTERVAL '25 hours'").update();
-		jdbc.sql("UPDATE identity.connection SET created_at = now() - INTERVAL '25 hours'").update();
-		var fresh = assistant.register(CLAUDE);
-
-		connections.cleanUp();
-
-		assertThat(rows("assistant_registration WHERE client_id", unused)).isZero();
-		assertThat(rows("assistant_registration WHERE client_id", unanswered)).isZero();
-		assertThat(rows("assistant_registration WHERE client_id", connected)).isOne();
-		assertThat(rows("assistant_registration WHERE client_id", fresh)).isOne();
-		assertThat(connections.using(tokens.access())).isPresent();
-	}
-
-	@Test
-	void an_assistant_that_was_removed_can_ask_again_with_its_old_registration() throws Exception {
-		var removed = assistant.register(CLAUDE);
-		assistant.allow(removed, assistant.askFor(removed, CLAUDE, gm), gm);
-		connections.end(gm, connections.of(gm).getFirst().id());
-		var expired = assistant.register(CLAUDE);
-		assistant.allow(expired, assistant.askFor(expired, CLAUDE, gm), gm);
-		jdbc.sql("UPDATE identity.connection SET refresh_expires_at = now() - INTERVAL '1 second' WHERE account_id = :gm").param("gm", gm.value()).update();
-		var withdrawn = assistant.register(CLAUDE);
-		assistant.allow(withdrawn, assistant.askFor(withdrawn, CLAUDE, other), other);
-		connections.endAll(other);
-		jdbc.sql("UPDATE identity.assistant_registration SET created_at = now() - INTERVAL '1 year'").update();
-
-		connections.cleanUp();
-
-		assertThat(connections.of(gm)).isEmpty();
-		for (var known : new String[] {removed, expired, withdrawn}) {
-			var tokens = assistant.allow(known, assistant.askFor(known, CLAUDE, gm), gm);
-			assertThat(connections.using(tokens.access())).isPresent();
-		}
-	}
-
-	@Test
 	void a_spent_token_is_remembered_only_until_it_would_have_expired() throws Exception {
-		var clientId = assistant.register(CLAUDE);
+		var clientId = clientOf(CLAUDE);
 		var first = assistant.allow(clientId, assistant.askFor(clientId, CLAUDE, gm), gm);
 		var connection = connections.of(gm).getFirst().id();
 		jdbc.sql("UPDATE identity.connection SET refresh_expires_at = now() + INTERVAL '1 day' WHERE id = :id").param("id", connection).update();
@@ -245,25 +195,6 @@ class ConnectionTest {
 		connections.cleanUp();
 		assertThat(rows("spent_refresh_token WHERE connection_id", connection)).isZero();
 		assertThat(connections.using(second.access())).isPresent();
-	}
-
-	@Test
-	void too_many_registrations_are_refused_for_a_while() throws Exception {
-		time.stop();
-		try {
-			for (int i = 0; i < 20; i++) {
-				http.perform(registration(BODY)).andExpect(status().isCreated());
-			}
-
-			http.perform(registration(BODY)).andExpect(status().isTooManyRequests()).andExpect(header().string("Retry-After", "60"));
-			http.perform(post(URI.create("/oauth2/%72egister")).contentType(MediaType.APPLICATION_JSON).content(BODY)).andExpect(status().isTooManyRequests());
-			time.pass(Duration.ofSeconds(59));
-			http.perform(registration(BODY)).andExpect(status().isTooManyRequests()).andExpect(header().string("Retry-After", "1"));
-			time.pass(Duration.ofSeconds(1));
-			http.perform(registration(BODY)).andExpect(status().isCreated());
-		} finally {
-			time.goOn();
-		}
 	}
 
 	private int rows(String where, Object value) {

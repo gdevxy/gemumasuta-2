@@ -63,6 +63,11 @@ gemumasuta:
     github:
       client-id: ${GITHUB_CLIENT_ID:}
       client-secret: ${GITHUB_CLIENT_SECRET:}
+    # Only these can ask for access: Claude, Claude Code and ChatGPT.
+    assistants.documents:
+      - https://claude.ai/oauth/mcp-oauth-client-metadata
+      - https://claude.ai/oauth/claude-code-client-metadata
+      - https://chatgpt.com/oauth/client.json
   illustration:
     paintings-per-day: ${PAINTINGS_PER_DAY:40}
     paintings-per-day-together: ${PAINTINGS_PER_DAY_TOGETHER:100}

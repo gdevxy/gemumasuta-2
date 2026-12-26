@@ -1,5 +1,6 @@
 package ch.gdevxy.gemumasuta.identity.adapter.in.web;
 
+import ch.gdevxy.gemumasuta.identity.application.KnownAssistants;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
@@ -11,7 +12,6 @@ import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2ErrorCodes;
 import org.springframework.security.oauth2.core.endpoint.OAuth2ParameterNames;
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2ClientAuthenticationToken;
-import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
 import org.springframework.security.web.authentication.AuthenticationConverter;
 
 /**
@@ -20,9 +20,9 @@ import org.springframework.security.web.authentication.AuthenticationConverter;
  */
 final class RefreshWithoutSecret implements AuthenticationConverter, AuthenticationProvider {
 
-	private final RegisteredClientRepository assistants;
+	private final KnownAssistants assistants;
 
-	RefreshWithoutSecret(RegisteredClientRepository assistants) {
+	RefreshWithoutSecret(KnownAssistants assistants) {
 		this.assistants = assistants;
 	}
 
@@ -45,7 +45,7 @@ final class RefreshWithoutSecret implements AuthenticationConverter, Authenticat
 		if (!AuthorizationGrantType.REFRESH_TOKEN.getValue().equals(claimed.getAdditionalParameters().get(OAuth2ParameterNames.GRANT_TYPE))) {
 			return null;
 		}
-		var assistant = assistants.findByClientId(claimed.getPrincipal().toString());
+		var assistant = assistants.stored(claimed.getPrincipal().toString());
 		if (assistant == null) {
 			throw new OAuth2AuthenticationException(OAuth2ErrorCodes.INVALID_CLIENT);
 		}

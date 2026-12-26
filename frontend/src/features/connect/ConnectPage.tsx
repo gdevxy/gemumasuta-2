@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
 import { useConnections, useRemoveConnection } from '@/api/connection'
 import type { Connection } from '@/api/contract'
@@ -18,7 +18,7 @@ export function ConnectPage() {
         <div className="max-w-[820px]">
           <h1 className="pt-[clamp(8px,3vh,32px)] font-display text-hero">Connect your assistant</h1>
           <p className="mt-4 text-read text-pretty text-mute">
-            Claude, or another assistant of yours, can read your stories and suggest new ones, with sessions, scenes and people. Nothing is added until you keep it here.
+            Claude, ChatGPT or Claude Code can read your stories and suggest new ones, with sessions, scenes and people. Nothing is added until you keep it here.
           </p>
           <Address />
           <Steps />
@@ -29,17 +29,18 @@ export function ConnectPage() {
   )
 }
 
+const address = () => `${window.location.origin}/mcp`
+
 function Address() {
   const toast = useToast()
-  const address = `${window.location.origin}/mcp`
   const copy = () =>
-    navigator.clipboard.writeText(address).then(
+    navigator.clipboard.writeText(address()).then(
       () => toast('Address copied'),
       () => toast('Copying is not allowed here. Select the address instead.'),
     )
   return (
     <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-panel bg-panel p-5">
-      <p className="min-w-0 flex-1 basis-64 text-xl font-bold break-all select-all">{address}</p>
+      <p className="min-w-0 flex-1 basis-64 text-xl font-bold break-all select-all">{address()}</p>
       <Button look="go" onClick={() => void copy()}>
         Copy the address
       </Button>
@@ -47,24 +48,41 @@ function Address() {
   )
 }
 
-const STEPS = [
-  'Copy the address above.',
-  'In Claude, open Customize, then Connectors. Choose "Add custom connector" and paste it. Other assistants, such as OpenCode, take the same address.',
-  'Press Connect. Gemumasuta then asks whether you allow it.',
-]
-
 function Steps() {
+  const steps: ReactNode[] = [
+    'Copy the address above.',
+    <>
+      Add it to your assistant:
+      <dl className="mt-3 grid gap-3">
+        <Way assistant="Claude">Open Customize, then Connectors. Choose "Add custom connector" and paste the address.</Way>
+        <Way assistant="ChatGPT">Open Plugins, press the plus button and choose "Add custom MCP server". Paste the address under "Connection".</Way>
+        <Way assistant="Claude Code">
+          Run <code className="break-all select-all">claude mcp add --transport http gemumasuta {address()}</code>, then sign in with <code>/mcp</code>.
+        </Way>
+      </dl>
+    </>,
+    'Gemumasuta then asks whether you allow it.',
+  ]
   return (
     <ol className="mt-6 grid gap-3">
-      {STEPS.map((step, index) => (
-        <li key={step} className="grid grid-cols-[26px_minmax(0,1fr)] gap-3">
+      {steps.map((step, index) => (
+        <li key={index} className="grid grid-cols-[26px_minmax(0,1fr)] gap-3">
           <span aria-hidden="true" className="font-display text-heading leading-[25px]! text-mute">
             {index + 1}
           </span>
-          <span className="text-pretty">{step}</span>
+          <div className="text-pretty">{step}</div>
         </li>
       ))}
     </ol>
+  )
+}
+
+function Way({ assistant, children }: { assistant: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt className="font-bold">{assistant}</dt>
+      <dd>{children}</dd>
+    </div>
   )
 }
 

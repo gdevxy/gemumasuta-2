@@ -4,6 +4,7 @@ import static ch.gdevxy.gemumasuta.identity.adapter.in.web.AssistantFlow.CLAUDE;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ch.gdevxy.gemumasuta.TestDatabase;
+import ch.gdevxy.gemumasuta.identity.PublishedDocuments;
 import ch.gdevxy.gemumasuta.identity.application.SignIn;
 import ch.gdevxy.gemumasuta.identity.domain.Account;
 import ch.gdevxy.gemumasuta.identity.domain.ExternalIdentity;
@@ -34,7 +35,7 @@ import org.springframework.web.filter.FormContentFilter;
 /** Against a real server, because it is the server that reads forms. */
 @ApplicationModuleTest(extraIncludes = "shared", webEnvironment = WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
-@Import({TestDatabase.class, TimeForLimits.class, AssistantDoorTest.BehindTheDoor.class})
+@Import({TestDatabase.class, PublishedDocuments.class, TimeForLimits.class, AssistantDoorTest.BehindTheDoor.class})
 @ActiveProfiles("test")
 @TestPropertySource(properties = "spring.ai.mcp.server.enabled=false")
 class BodyLimitTest {
@@ -54,7 +55,6 @@ class BodyLimitTest {
 
 	@ParameterizedTest
 	@CsvSource({
-			"/oauth2/register, application/json", "/oauth2/%72egister, application/json", "/oauth2/register, application/x-www-form-urlencoded",
 			"/oauth2/token, application/x-www-form-urlencoded", "/oauth2/authorize, application/x-www-form-urlencoded",
 			"/oauth2/token, multipart/form-data; boundary=x"})
 	void a_visitor_cannot_send_more_than_16_kilobytes(String path, String type) throws Exception {
@@ -66,12 +66,8 @@ class BodyLimitTest {
 
 	@Test
 	void a_small_request_arrives_whole_whether_it_says_its_size_or_not() throws Exception {
-		var registration = "{\"redirect_uris\": [\"%s\"]}".formatted(CLAUDE);
 		var renewal = "grant_type=refresh_token&client_id=unknown&refresh_token=a%2Bb";
 
-		for (var body : new BodyPublisher[] {announced(registration), unannounced(registration)}) {
-			assertThat(send("/oauth2/register", JSON, body, null).statusCode()).isEqualTo(201);
-		}
 		for (var body : new BodyPublisher[] {announced(renewal), unannounced(renewal)}) {
 			assertThat(send("/oauth2/token", FORM, body, null).body()).contains("invalid_client");
 		}

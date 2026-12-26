@@ -55,9 +55,11 @@ Cloudflare's bot protection must not challenge `/mcp`, `/oauth2/*` and `/.well-k
 Exempt these paths from it before trying.
 
 1. Run `curl -i -X POST https://www.gemumasuta.com/mcp`. It must answer `401`, with `resource_metadata="https://www.gemumasuta.com/.well-known/oauth-protected-resource/mcp"` in `WWW-Authenticate`. If another address stands there, `PUBLIC_ADDRESS` is wrong. If a page of HTML comes back, Cloudflare answered instead of the backend.
-2. In Gemumasuta, open "Connect your assistant" and follow its steps in Claude.
+2. In Gemumasuta, open "Connect your assistant" and follow its steps in Claude. Do the same in ChatGPT and in Claude Code.
 3. Ask Claude for a scene for one of your stories. Open the link it answers with, and keep the scene.
 4. Remove the connection in Gemumasuta. Claude must then ask to connect again.
+
+The backend has to reach `claude.ai` and `chatgpt.com`, where the assistants publish who they are. When it cannot, connecting ends with "This connection couldn't start", and the log says why.
 
 To try the same locally, start the backend with the profile `local` and run `REAL_API=http://localhost:8080 E2E_PORT=3000 pnpm e2e real-connect` in `frontend/`.
 The port has to be the one in `gemumasuta.identity.public-address`.

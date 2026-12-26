@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import ch.gdevxy.gemumasuta.identity.PublishedDocuments;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import com.jayway.jsonpath.JsonPath;
 import java.net.URLDecoder;
@@ -12,7 +13,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
-import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -22,6 +22,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 public class AssistantFlow {
 
 	public static final String CLAUDE = "https://claude.ai/api/mcp/auth_callback";
+	public static final String CHATGPT = "https://chatgpt.com/connector_platform_oauth_redirect";
 	static final String STATE_OF_THE_ASSISTANT = "state of the assistant";
 	static final String VERIFIER = "a-verifier-that-is-long-enough-to-be-allowed-0123456789";
 
@@ -34,17 +35,9 @@ public class AssistantFlow {
 	public record Tokens(String access, String refresh) {
 	}
 
-	/** @return the client id */
-	public String register(String redirectUri) throws Exception {
-		return register("Assistant", redirectUri);
-	}
-
-	public String register(String name, String redirectUri) throws Exception {
-		var answer = http.perform(registration("""
-				{"client_name": "%s", "redirect_uris": ["%s"], "token_endpoint_auth_method": "none"}""".formatted(name, redirectUri)))
-				.andExpect(status().isCreated())
-				.andReturn().getResponse().getContentAsString();
-		return JsonPath.read(answer, "$.client_id");
+	/** @return what the assistant calls itself that receives access at this address */
+	public static String clientOf(String redirectUri) {
+		return PublishedDocuments.at(redirectUri).address();
 	}
 
 	/** @return the state of the waiting question */
@@ -66,7 +59,7 @@ public class AssistantFlow {
 	}
 
 	public Tokens connect(String redirectUri, GmId gm) throws Exception {
-		var clientId = register(redirectUri);
+		var clientId = clientOf(redirectUri);
 		return allow(clientId, askFor(clientId, redirectUri, gm), gm);
 	}
 
@@ -87,10 +80,6 @@ public class AssistantFlow {
 	public MockHttpServletResponse renew(String clientId, String refresh) throws Exception {
 		return http.perform(post("/oauth2/token")
 				.param("grant_type", "refresh_token").param("client_id", clientId).param("refresh_token", refresh)).andReturn().getResponse();
-	}
-
-	static MockHttpServletRequestBuilder registration(String body) {
-		return post("/oauth2/register").contentType(MediaType.APPLICATION_JSON).content(body);
 	}
 
 	static MockHttpServletRequestBuilder question(String clientId, String redirectUri) {

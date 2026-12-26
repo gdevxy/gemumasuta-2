@@ -5,14 +5,27 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import { copySample, picture, removeStory } from './helpers'
 
 test.skip(!process.env.REAL_API, 'Set REAL_API=http://localhost:8080 to run against the real backend')
-test.describe.configure({ timeout: 60_000 })
+// One after the other, because the document has one fixed address, the one in application-local.yml.
+test.describe.configure({ mode: 'serial', timeout: 60_000 })
 test.use({ actionTimeout: 10_000, contextOptions: { reducedMotion: 'reduce' } })
+
+const DOCUMENT = 'http://localhost:3199/assistant.json'
+const NAME = 'Test assistant'
+
+const publisher = createServer((_, response) => {
+  response.setHeader('Content-Type', 'application/json').end(
+    JSON.stringify({ client_id: DOCUMENT, client_name: NAME, redirect_uris: ['http://localhost/callback'], token_endpoint_auth_method: 'none' }),
+  )
+})
+test.beforeAll(() => new Promise<void>((resolve) => publisher.listen(3199, '127.0.0.1', resolve)))
+test.afterAll(() => {
+  publisher.close()
+})
 
 const random = () => randomBytes(32).toString('base64url')
 
-/** What an assistant on the game master's computer does: it registers itself, and listens for the answer. */
+/** What an assistant on the game master's computer does: it publishes who it is, and listens for the answer. */
 async function assistant(request: APIRequestContext, baseURL = '') {
-  const name = `Assistant ${random().slice(0, 6)}`
   const answers: URLSearchParams[] = []
   const listener = createServer((asked, response) => {
     const { pathname, searchParams } = new URL(asked.url ?? '/', 'http://localhost')
@@ -26,31 +39,28 @@ async function assistant(request: APIRequestContext, baseURL = '') {
   const metadata = /resource_metadata="([^"]+)"/.exec(challenge)?.[1] ?? ''
   expect(metadata, 'the backend needs this address as its public address').toBe(`${baseURL}/.well-known/oauth-protected-resource/mcp`)
   const { resource, authorization_servers: [issuer] } = (await (await request.get(metadata)).json()) as { resource: string; authorization_servers: string[] }
-  const server = (await (await request.get(`${issuer}/.well-known/oauth-authorization-server`)).json()) as { registration_endpoint: string; authorization_endpoint: string; token_endpoint: string }
-  const registered = await request.post(server.registration_endpoint, {
-    data: { client_name: name, redirect_uris: [redirectUri], token_endpoint_auth_method: 'none' },
-  })
-  expect(registered.status()).toBe(201)
-  const { client_id: clientId } = (await registered.json()) as { client_id: string }
+  const server = (await (await request.get(`${issuer}/.well-known/oauth-authorization-server`)).json()) as { issuer: string; client_id_metadata_document_supported: boolean; authorization_endpoint: string; token_endpoint: string }
+  expect(server.client_id_metadata_document_supported).toBe(true)
 
   const verifier = random()
   const state = random()
   const query = new URLSearchParams({
-    response_type: 'code', client_id: clientId, redirect_uri: redirectUri, scope: 'stories', state, resource,
+    response_type: 'code', client_id: DOCUMENT, redirect_uri: redirectUri, scope: 'stories', state, resource,
     code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256',
   })
   return {
-    name,
+    name: NAME,
     question: `${server.authorization_endpoint}?${query}`,
     answer: () => {
       const [answer = new URLSearchParams(), ...more] = answers
       expect(more).toEqual([])
       expect(answer.get('state')).toBe(state)
+      expect(answer.get('iss')).toBe(server.issuer)
       return answer
     },
     exchange: async (code: string) => {
       const answer = await request.post(server.token_endpoint, {
-        form: { grant_type: 'authorization_code', client_id: clientId, redirect_uri: redirectUri, code, code_verifier: verifier },
+        form: { grant_type: 'authorization_code', client_id: DOCUMENT, redirect_uri: redirectUri, code, code_verifier: verifier },
       })
       expect(answer.status()).toBe(200)
       return ((await answer.json()) as { access_token: string }).access_token

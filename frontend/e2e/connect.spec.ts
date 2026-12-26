@@ -47,7 +47,8 @@ for (const { name: size, ...viewport } of SIZES) {
       await page.goto('/')
       await page.getByRole('link', { name: 'Connect your assistant' }).click()
       await expect(page.getByRole('heading', { level: 1, name: 'Connect your assistant' })).toBeVisible()
-      await expect(page.getByText(`${baseURL}/mcp`)).toBeVisible()
+      await expect(page.getByText(`${baseURL}/mcp`, { exact: true })).toBeVisible()
+      await expect(page.getByText(`claude mcp add --transport http gemumasuta ${baseURL}/mcp`)).toBeVisible()
       await expect(page.getByText('Nothing is connected yet.')).toBeVisible()
       await expectWellMade(page)
       await picture(page, `connect-empty-${size}`)
@@ -104,10 +105,13 @@ for (const { name: size, ...viewport } of SIZES) {
       await picture(page, `allow-${size}`)
     })
 
-    test('only for claude.ai is Anthropic named', async ({ page }) => {
+    test('only for their own addresses are Anthropic and OpenAI named', async ({ page }) => {
       const server = await useFakeApi(page)
       await page.goto(QUESTION)
       await expect(page.getByText('What Claude reads is sent to Anthropic, under your own agreement with them.')).toBeVisible()
+      server.connecting.question = { assistant: 'ChatGPT', host: 'chatgpt.com', onThisComputer: false }
+      await page.reload()
+      await expect(page.getByText('What ChatGPT reads is sent to OpenAI, under your own agreement with them.')).toBeVisible()
       server.connecting.question = { assistant: 'Claude', host: 'claude.ai.example.org', onThisComputer: false }
       await page.reload()
       await expect(page.getByText('What Claude reads is sent to whoever runs its AI, under your own agreement with them.')).toBeVisible()

@@ -10,7 +10,7 @@ import org.springframework.security.oauth2.server.authorization.settings.ClientS
 import org.springframework.security.oauth2.server.authorization.settings.OAuth2TokenFormat;
 import org.springframework.security.oauth2.server.authorization.settings.TokenSettings;
 
-/** Every assistant gets the same rights, whatever it asks for when it registers. */
+/** Every assistant gets the same rights, whatever its document says. */
 public final class AssistantRights {
 
 	public static final String SCOPE = "stories";

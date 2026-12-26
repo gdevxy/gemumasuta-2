@@ -6,6 +6,8 @@ import { useMe } from '@/api/identity'
 import { Loading, Trouble } from '@/app/states'
 import { Backdrop, Button, ButtonLink, EmptyState } from '@/ui'
 
+const RECEIVERS: Partial<Record<string, string>> = { 'claude.ai': 'Anthropic', 'chatgpt.com': 'OpenAI' }
+
 export function AllowPage({ clientId, state }: { clientId: string; state: string }) {
   const question = useConnectionQuestion(state)
   const onSubmit = useOneAnswer()
@@ -60,7 +62,7 @@ function Question({ question: { assistant, host, onThisComputer } }: { question:
         <Abilities title={`${assistant} can't`} abilities={['change or remove anything', 'add anything until you keep it here']} />
       </dl>
       <p className="mt-5 text-pretty">
-        What {assistant} reads is sent to {host === 'claude.ai' ? 'Anthropic' : 'whoever runs its AI'}, under your own agreement with them.
+        What {assistant} reads is sent to {RECEIVERS[host] ?? 'whoever runs its AI'}, under your own agreement with them.
       </p>
       <p className="mt-2 text-mute">
         Access goes to <strong className="text-ink">{host}</strong>

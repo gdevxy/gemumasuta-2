@@ -85,11 +85,6 @@ class JdbcConnections implements Connections {
 				WHERE refresh_expires_at < now() OR access_hash IS NULL AND created_at < now() - INTERVAL '1 day'
 				""").update();
 		jdbc.sql("DELETE FROM identity.spent_refresh_token WHERE expires_at < now()").update();
-		jdbc.sql("""
-				DELETE FROM identity.assistant_registration r
-				WHERE NOT r.was_connected AND r.created_at < now() - INTERVAL '1 day'
-				AND NOT EXISTS (SELECT 1 FROM identity.connection c WHERE c.registration_id = r.id)
-				""").update();
 	}
 
 	private static Connection connection(ResultSet row, int index) throws SQLException {

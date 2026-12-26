@@ -14,4 +14,10 @@ gemumasuta:
     public-address: http://localhost:3000
     local-sign-in: true
     invited: "*"
+    # A list replaces the whole list of application.yml. The last one is published by real-connect.spec.ts.
+    assistants.documents:
+      - https://claude.ai/oauth/mcp-oauth-client-metadata
+      - https://claude.ai/oauth/claude-code-client-metadata
+      - https://chatgpt.com/oauth/client.json
+      - http://localhost:3199/assistant.json
   illustration.storage.directory: .local/pictures

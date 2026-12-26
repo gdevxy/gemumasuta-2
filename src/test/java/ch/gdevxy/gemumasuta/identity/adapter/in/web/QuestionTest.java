@@ -1,7 +1,9 @@
 package ch.gdevxy.gemumasuta.identity.adapter.in.web;
 
+import static ch.gdevxy.gemumasuta.identity.adapter.in.web.AssistantFlow.CHATGPT;
 import static ch.gdevxy.gemumasuta.identity.adapter.in.web.AssistantFlow.CLAUDE;
 import static ch.gdevxy.gemumasuta.identity.adapter.in.web.AssistantFlow.STATE_OF_THE_ASSISTANT;
+import static ch.gdevxy.gemumasuta.identity.adapter.in.web.AssistantFlow.clientOf;
 import static ch.gdevxy.gemumasuta.identity.adapter.in.web.AssistantFlow.parameter;
 import static ch.gdevxy.gemumasuta.identity.adapter.in.web.AssistantFlow.question;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -59,7 +61,7 @@ class QuestionTest {
 
 	@Test
 	void whoever_is_signed_out_signs_in_first_and_returns_to_the_same_question() throws Exception {
-		var asked = http.perform(question(assistant.register(CLAUDE), CLAUDE)).andExpect(redirectedUrl(SIGN_IN)).andReturn();
+		var asked = http.perform(question(clientOf(CLAUDE), CLAUDE)).andExpect(redirectedUrl(SIGN_IN)).andReturn();
 		var session = signInLocally(asked.getResponse().getCookie("SESSION"));
 
 		var next = http.perform(get("/oauth2/continue").cookie(session)).andExpect(status().isFound()).andReturn().getResponse().getRedirectedUrl();
@@ -74,7 +76,7 @@ class QuestionTest {
 	void signing_in_with_a_provider_returns_to_the_question_too() throws Exception {
 		var request = asked("/oauth2/authorize", "client_id=x");
 		var response = new MockHttpServletResponse();
-		ReturnToQuestion.remember(request);
+		ReturnToQuestion.remember(request, _ -> true);
 
 		SecurityConfiguration.goOn(request, response);
 
@@ -84,7 +86,7 @@ class QuestionTest {
 
 	@Test
 	void the_question_is_returned_to_only_once() throws Exception {
-		var asked = http.perform(question(assistant.register(CLAUDE), CLAUDE)).andReturn();
+		var asked = http.perform(question(clientOf(CLAUDE), CLAUDE)).andReturn();
 		var session = signInLocally(asked.getResponse().getCookie("SESSION"));
 		http.perform(get("/oauth2/continue").cookie(session)).andExpect(status().isFound());
 
@@ -96,7 +98,7 @@ class QuestionTest {
 		for (var path : new String[] {"//evil.example", "https://evil.example/oauth2/authorize", "/\\evil.example", "/oauth2/authorize/../../evil"}) {
 			var request = asked(path, "client_id=x");
 
-			ReturnToQuestion.remember(request);
+			ReturnToQuestion.remember(request, _ -> true);
 
 			assertThat(ReturnToQuestion.next(request)).isEqualTo("/");
 		}
@@ -109,29 +111,29 @@ class QuestionTest {
 
 	@Test
 	void the_question_names_who_asks_and_where_access_goes() throws Exception {
-		var claude = assistant.askFor(assistant.register("Totally Gemumasuta", CLAUDE), CLAUDE, gm);
-		var opencode = assistant.askFor(assistant.register("opencode", LOCAL), LOCAL, gm);
+		var chatgpt = assistant.askFor(clientOf(CHATGPT), CHATGPT, gm);
+		var claudeCode = assistant.askFor(clientOf(LOCAL), LOCAL, gm);
 
-		read(claude, gm).andExpect(status().isOk())
-				.andExpect(jsonPath("$.assistant").value("Claude"))
-				.andExpect(jsonPath("$.host").value("claude.ai"))
+		read(chatgpt, gm).andExpect(status().isOk())
+				.andExpect(jsonPath("$.assistant").value("ChatGPT"))
+				.andExpect(jsonPath("$.host").value("chatgpt.com"))
 				.andExpect(jsonPath("$.onThisComputer").value(false));
-		read(opencode, gm).andExpect(status().isOk())
-				.andExpect(jsonPath("$.assistant").value("opencode"))
+		read(claudeCode, gm).andExpect(status().isOk())
+				.andExpect(jsonPath("$.assistant").value("Claude Code"))
 				.andExpect(jsonPath("$.host").value("localhost"))
 				.andExpect(jsonPath("$.onThisComputer").value(true));
 	}
 
 	@Test
 	void somebody_elses_question_is_not_found() throws Exception {
-		var state = assistant.askFor(assistant.register(CLAUDE), CLAUDE, gm);
+		var state = assistant.askFor(clientOf(CLAUDE), CLAUDE, gm);
 
 		read(state, account("Kestrel")).andExpect(status().isNotFound());
 	}
 
 	@Test
 	void an_answered_question_is_not_found() throws Exception {
-		var clientId = assistant.register(CLAUDE);
+		var clientId = clientOf(CLAUDE);
 		var state = assistant.askFor(clientId, CLAUDE, gm);
 		assistant.answer(clientId, state, gm);
 
@@ -140,7 +142,7 @@ class QuestionTest {
 
 	@Test
 	void refusing_tells_the_assistant() throws Exception {
-		var clientId = assistant.register(CLAUDE);
+		var clientId = clientOf(CLAUDE);
 		var state = assistant.askFor(clientId, CLAUDE, gm);
 
 		var location = http.perform(post("/oauth2/authorize").with(user(gm.value().toString())).param("client_id", clientId).param("state", state))
@@ -148,13 +150,14 @@ class QuestionTest {
 
 		assertThat(location).startsWith(CLAUDE + "?");
 		assertThat(parameter(location, "error")).isEqualTo("access_denied");
+		assertThat(parameter(location, "iss")).isEqualTo("http://localhost");
 		assertThat(parameter(location, "state")).isEqualTo(STATE_OF_THE_ASSISTANT);
 		read(state, gm).andExpect(status().isNotFound());
 	}
 
 	@Test
 	void answering_after_the_session_ended_leads_to_signing_in() throws Exception {
-		var clientId = assistant.register(CLAUDE);
+		var clientId = clientOf(CLAUDE);
 		var state = assistant.askFor(clientId, CLAUDE, gm);
 
 		var answer = http.perform(post("/oauth2/authorize").param("client_id", clientId).param("state", state).param("scope", "stories"))
@@ -169,25 +172,25 @@ class QuestionTest {
 	}
 
 	@ParameterizedTest
-	@CsvSource({"client_id, state", "state, client_id"})
-	void an_answer_that_was_never_ours_is_not_kept(String broken, String intact) throws Exception {
+	@CsvSource({"client_id, state, x", "state, client_id, https://claude.ai/oauth/mcp-oauth-client-metadata"})
+	void an_answer_that_was_never_ours_is_not_kept(String broken, String intact, String good) throws Exception {
 		for (var value : new String[] {"x".repeat(65), "with space", "nul\0", "<b>", ""}) {
-			http.perform(post("/oauth2/authorize").param(broken, value).param(intact, "x"))
+			http.perform(post("/oauth2/authorize").param(broken, value).param(intact, good))
 					.andExpect(redirectedUrl(FAILED)).andExpect(cookie().doesNotExist("SESSION"));
 		}
-		http.perform(post("/oauth2/authorize").param(intact, "x")).andExpect(redirectedUrl(FAILED)).andExpect(cookie().doesNotExist("SESSION"));
+		http.perform(post("/oauth2/authorize").param(intact, good)).andExpect(redirectedUrl(FAILED)).andExpect(cookie().doesNotExist("SESSION"));
 	}
 
 	@Test
 	void a_question_that_is_far_too_long_is_not_kept() throws Exception {
-		http.perform(question(assistant.register(CLAUDE), CLAUDE).queryParam("more", "x".repeat(4096)))
+		http.perform(question(clientOf(CLAUDE), CLAUDE).queryParam("more", "x".repeat(4096)))
 				.andExpect(redirectedUrl(FAILED)).andExpect(cookie().doesNotExist("SESSION"));
 	}
 
 	@ParameterizedTest
 	@ValueSource(strings = {"https://evil.example", "null", "http://localhost.evil.example", "http://localhost:81", "https://localhost", ""})
 	void a_foreign_page_cannot_answer_nor_sign_anybody_out(String origin) throws Exception {
-		var clientId = assistant.register(CLAUDE);
+		var clientId = clientOf(CLAUDE);
 		var state = assistant.askFor(clientId, CLAUDE, gm);
 		var answer = post("/oauth2/authorize").header("Origin", origin).param("client_id", clientId).param("state", state).param("scope", "stories");
 
@@ -199,7 +202,7 @@ class QuestionTest {
 
 	@Test
 	void our_own_page_can_answer() throws Exception {
-		var clientId = assistant.register(CLAUDE);
+		var clientId = clientOf(CLAUDE);
 		var state = assistant.askFor(clientId, CLAUDE, gm);
 
 		var location = http.perform(post("/oauth2/authorize").header("Origin", "http://localhost").with(user(gm.value().toString()))

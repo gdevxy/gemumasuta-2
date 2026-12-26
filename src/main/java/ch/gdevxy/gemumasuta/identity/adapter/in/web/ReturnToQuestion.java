@@ -3,6 +3,7 @@ package ch.gdevxy.gemumasuta.identity.adapter.in.web;
 import ch.gdevxy.gemumasuta.identity.application.AssistantRights;
 import ch.gdevxy.gemumasuta.identity.application.IssuedValue;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.oauth2.core.endpoint.OAuth2ParameterNames;
@@ -24,11 +25,11 @@ final class ReturnToQuestion {
 	 *
 	 * @return whether there is something to return to
 	 */
-	static boolean remember(HttpServletRequest request) {
+	static boolean remember(HttpServletRequest request, Predicate<@Nullable String> knownAssistant) {
 		if (!AssistantAccess.AUTHORIZE.equals(request.getRequestURI())) {
 			return false;
 		}
-		var question = HttpMethod.POST.matches(request.getMethod()) ? pageWithTheQuestion(request) : sameQuestion(request);
+		var question = HttpMethod.POST.matches(request.getMethod()) ? pageWithTheQuestion(request, knownAssistant) : sameQuestion(request);
 		if (question == null) {
 			return false;
 		}
@@ -51,10 +52,10 @@ final class ReturnToQuestion {
 		return question;
 	}
 
-	private static @Nullable String pageWithTheQuestion(HttpServletRequest answer) {
+	private static @Nullable String pageWithTheQuestion(HttpServletRequest answer, Predicate<@Nullable String> knownAssistant) {
 		var clientId = answer.getParameter(OAuth2ParameterNames.CLIENT_ID);
 		var state = answer.getParameter(OAuth2ParameterNames.STATE);
-		if (!IssuedValue.isPossible(clientId) || !IssuedValue.isPossible(state)) {
+		if (!knownAssistant.test(clientId) || !IssuedValue.isPossible(state)) {
 			return null;
 		}
 		return UriComponentsBuilder.fromPath(AssistantAccess.QUESTION_PAGE)

@@ -4,6 +4,7 @@ import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import ch.gdevxy.gemumasuta.identity.PublishedDocuments;
 import ch.gdevxy.gemumasuta.identity.adapter.in.web.AssistantFlow;
 import ch.gdevxy.gemumasuta.identity.adapter.in.web.AssistantFlow.Tokens;
 import ch.gdevxy.gemumasuta.shared.GmId;
@@ -44,7 +45,7 @@ import tools.jackson.databind.json.JsonMapper;
 /** An assistant with access that was really issued, through the real door of a running server. */
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
-@Import(TestDatabase.class)
+@Import({TestDatabase.class, PublishedDocuments.class})
 @ActiveProfiles("test")
 class ConnectedAssistantTest {
 
@@ -82,7 +83,7 @@ class ConnectedAssistantTest {
 		story = sample.get("campaignId").asString();
 		session = sample.get("sessionId").asString();
 		flow = new AssistantFlow(http);
-		clientId = flow.register(AssistantFlow.CLAUDE);
+		clientId = AssistantFlow.clientOf(AssistantFlow.CLAUDE);
 		tokens = flow.allow(clientId, flow.askFor(clientId, AssistantFlow.CLAUDE, gm), gm);
 	}
 

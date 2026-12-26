@@ -127,11 +127,6 @@ class JdbcAuthorizations implements OAuth2AuthorizationService {
 				.param("version", version)
 				.update() > 0;
 		Refresh previous = authorization.getAttribute(REFRESH);
-		if (updated && previous == null && refreshHash != null) {
-			jdbc.sql("UPDATE identity.assistant_registration SET was_connected = true WHERE id = :id")
-					.param("id", UUID.fromString(authorization.getRegisteredClientId()))
-					.update();
-		}
 		if (updated && previous != null && !previous.hash().equals(refreshHash)) {
 			jdbc.sql("INSERT INTO identity.spent_refresh_token (hash, connection_id, expires_at) VALUES (:hash, :connection, :expiresAt)")
 					.param("hash", previous.hash())
