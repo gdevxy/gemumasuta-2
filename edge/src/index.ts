@@ -1,6 +1,13 @@
 // Mirrored by run_worker_first in wrangler.toml, which is what actually gets these requests past
 // Cloudflare's asset router and into this Worker. index.test.ts locks the two together.
-export const BACKEND_PATHS = ["/api", "/oauth2", "/gemumasuta"];
+export const BACKEND_PATHS = [
+  "/api",
+  "/oauth2",
+  "/gemumasuta",
+  "/mcp",
+  "/.well-known/oauth-protected-resource",
+  "/.well-known/oauth-authorization-server",
+];
 
 interface Env {
   BACKEND_ORIGIN: string;

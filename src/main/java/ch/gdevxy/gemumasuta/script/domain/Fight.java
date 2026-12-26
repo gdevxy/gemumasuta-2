@@ -6,12 +6,15 @@ import ch.gdevxy.gemumasuta.script.Foe;
 import ch.gdevxy.gemumasuta.script.Piece;
 import ch.gdevxy.gemumasuta.script.Room;
 import ch.gdevxy.gemumasuta.script.Spot;
+import ch.gdevxy.gemumasuta.script.Thing;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public record Fight(String name, String begin, String plan, String twist, List<Ending> endings, BattleMap map,
 		List<Foe> foes, List<Spot> playerSpots) {
 
+	private static final String KIND = "The kind of a thing on the map";
 	private static final int MOST_ENDINGS = 20;
 	private static final int MOST_PIECES = 400;
 	private static final int MOST_ROOMS = 40;
@@ -40,24 +43,26 @@ public record Fight(String name, String begin, String plan, String twist, List<E
 
 	private static BattleMap written(BattleMap map) {
 		if (!map.possibleSize()) {
-			throw new InvalidInputException("A map is at most %d squares wide and %d high.".formatted(BattleMap.WIDEST, BattleMap.HIGHEST));
+			throw new InvalidInputException("A map is at most %d squares wide and %d high, not %d by %d."
+					.formatted(BattleMap.WIDEST, BattleMap.HIGHEST, map.width(), map.height()));
 		}
 		var pieces = Written.list("Things on the map", map.pieces(), MOST_PIECES);
-		if (!pieces.stream().allMatch(map::contains)) {
-			throw new InvalidInputException("Something lies outside the map.");
-		}
+		pieces.stream().filter(piece -> !map.contains(piece)).findFirst().ifPresent(piece -> {
+			throw outside(map, "The %s at %d, %d lies".formatted(Written.chosen(KIND, piece.kind()), piece.x(), piece.y()));
+		});
 		var rooms = Written.list("Rooms on the map", map.rooms(), MOST_ROOMS);
-		if (!rooms.stream().allMatch(map::contains)) {
-			throw new InvalidInputException("A room lies outside the map.");
-		}
+		rooms.stream().filter(room -> !map.contains(room)).findFirst().ifPresent(room -> {
+			throw outside(map, "The room at %d, %d lies".formatted(room.x(), room.y()));
+		});
 		return new BattleMap(map.width(), map.height(), Written.chosen("The ground of the map", map.ground()),
 				pieces.stream().map(Fight::written).toList(), rooms.stream().map(Fight::written).toList(), map.pictureId());
 	}
 
 	private static Piece written(Piece piece) {
-		Written.chosen("The kind of a thing on the map", piece.kind());
+		Written.chosen(KIND, piece.kind());
 		if (!piece.possible()) {
-			throw new InvalidInputException("Something on the map cannot be like that.");
+			throw new InvalidInputException("The look of a %s must be %s, and its state %s."
+					.formatted(piece.kind(), noneOr(Thing.of(piece.kind())), noneOr(piece.kind().states())));
 		}
 		return new Piece(piece.kind(), piece.thing(), piece.x(), piece.y(), piece.w(), piece.h(), piece.state(),
 				Written.line("The note about a thing on the map", piece.note()), piece.variant());
@@ -75,8 +80,17 @@ public record Fight(String name, String begin, String plan, String twist, List<E
 
 	private static Spot inside(BattleMap map, Spot spot, String what) {
 		if (!map.contains(spot)) {
-			throw new InvalidInputException(what + " stands outside the map.");
+			throw outside(map, "%s at %d, %d stands".formatted(what, spot.x(), spot.y()));
 		}
 		return spot;
+	}
+
+	private static InvalidInputException outside(BattleMap map, String what) {
+		return new InvalidInputException("%s outside the map, which is %d squares wide and %d high. The first square is 0, 0."
+				.formatted(what, map.width(), map.height()));
+	}
+
+	private static String noneOr(List<? extends Enum<?>> choices) {
+		return choices.isEmpty() ? "empty" : "empty or one of " + choices.stream().map(Enum::name).collect(Collectors.joining(", "));
 	}
 }

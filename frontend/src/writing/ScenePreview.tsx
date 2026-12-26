@@ -1,0 +1,104 @@
+import type { ReactNode } from 'react'
+import type { Id, SceneDraft, Secret } from '@/api/contract'
+import { Told } from '@/speech'
+import { EditableText, SceneArt } from '@/ui'
+import { replaceAt } from '@/ui/lists'
+import { FightPreview } from './FightPreview'
+import { listed } from './words'
+
+interface Props {
+  scene: SceneDraft
+  people: { id: Id; name: string }[]
+  secrets: Secret[]
+  /** Without it, everything is shown only. */
+  onChange?: (scene: SceneDraft) => void
+}
+
+const Part = ({ title, children }: { title: string; children: ReactNode }) => (
+  <section className="grid gap-3">
+    <h4 className="font-display text-heading">{title}</h4>
+    {children}
+  </section>
+)
+
+/** A whole scene that nobody has kept yet. */
+export function ScenePreview({ scene, onChange, ...known }: Props) {
+  const { name, place, mood, readAloud } = scene
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 wrap-anywhere">
+      <div className="relative h-48 overflow-hidden rounded-panel">
+        <SceneArt mood={mood} seed={name} />
+      </div>
+      <header>
+        <h3 className={onChange ? 'sr-only' : 'font-display text-title'}>{name || 'Untitled scene'}</h3>
+        {onChange && <EditableText singleLine label="Name of the scene" value={name} onChange={(next) => onChange({ ...scene, name: next })} className="font-display text-title" />}
+        {onChange
+          ? <EditableText singleLine label="Where it is" value={place} onChange={(next) => onChange({ ...scene, place: next })} className="text-mute" />
+          : <p className="text-mute">{place}</p>}
+      </header>
+      {readAloud.length > 0 && (
+        <div className="grid gap-4">
+          {readAloud.map((paragraph, index) => onChange
+            ? <EditableText key={index} label={`Paragraph ${index + 1} of ${name || 'this scene'}`} value={paragraph} onChange={(next) => onChange({ ...scene, readAloud: replaceAt(readAloud, index, next) })} className="text-read" />
+            : <Told key={index} text={paragraph} />)}
+        </div>
+      )}
+      <SceneDetails scene={scene} onChange={onChange} {...known} />
+    </div>
+  )
+}
+
+/** Everything in a scene apart from its name, its place and what is read aloud first. */
+export function SceneDetails({ scene, people, secrets, onChange }: Props) {
+  const { name, lookCloser, notes, moments, fight } = scene
+  const here = people.filter(({ id }) => scene.people.includes(id)).map(({ name }) => name || 'somebody')
+  const revealed = secrets.filter(({ id }) => scene.secrets.includes(id))
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 wrap-anywhere">
+      {here.length > 0 && <p className="text-lg">With {listed(here)}.</p>}
+      {lookCloser.length > 0 && (
+        <Part title="If they look closer">
+          <dl className="grid gap-3">
+            {lookCloser.map((detail, index) => (
+              <div key={index}>
+                <dt className="font-bold">{detail.what}</dt>
+                <dd>
+                  {onChange
+                    ? <EditableText label={`What they find: ${detail.what}`} value={detail.text} onChange={(text) => onChange({ ...scene, lookCloser: replaceAt(lookCloser, index, { ...detail, text }) })} />
+                    : <p className="whitespace-pre-line">{detail.text}</p>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Part>
+      )}
+      {notes.length > 0 && (
+        <Part title="Your notes">
+          <dl className="grid gap-3">
+            {notes.map(({ what, text }, index) => (
+              <div key={index}>
+                <dt className="font-bold">{what}</dt>
+                <dd className="whitespace-pre-line">{text}</dd>
+              </div>
+            ))}
+          </dl>
+        </Part>
+      )}
+      {moments.length > 0 && (
+        <Part title="To buy yourself time">
+          {moments.map((moment, index) => onChange
+            ? <EditableText key={index} label={`Moment ${index + 1} of ${name || 'this scene'}`} value={moment} onChange={(next) => onChange({ ...scene, moments: replaceAt(moments, index, next) })} />
+            : <p key={index} className="whitespace-pre-line">{moment}</p>)}
+        </Part>
+      )}
+      {revealed.length > 0 && (
+        <Part title="What can come out">
+          <ul className="grid list-disc gap-1 pl-5">
+            {revealed.map(({ id, text }) => <li key={id}>{text}</li>)}
+          </ul>
+        </Part>
+      )}
+      {fight && <FightPreview fight={fight} people={people} onChange={onChange && ((next) => onChange({ ...scene, fight: next }))} />}
+    </div>
+  )
+}

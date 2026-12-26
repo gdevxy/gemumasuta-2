@@ -7,12 +7,13 @@ Gemumasuta is one deployable Spring Boot application, split into bounded context
 | Context | Owns | May use |
 |---|---|---|
 | `shared` | The GM's identity type, common errors, JSON columns | nothing |
-| `identity` | Accounts and sign-in | `shared` |
+| `identity` | Accounts, sign-in and connections of assistants | `shared` |
 | `ruleset` | What a game is: sheet, damage, initiative, vocabulary, guidance | `shared` |
 | `world` | Campaigns, people, secrets, kept facts | `shared`, `ruleset` |
 | `script` | Sessions and scenes, as written | `shared`, `world`, `illustration` |
 | `play` | The evening as played, battles, the table view | `shared`, `ruleset`, `world`, `script`, `illustration` |
 | `assistant` | Drafts written by AI | `shared`, `ruleset`, `world`, `script`, `play` |
+| `suggestion` | What a GM's own assistant suggests, until the GM decides, and the tools it uses | `shared`, `ruleset`, `world`, `script`, `play` |
 | `illustration` | Portraits, pictures of places, and their files | `shared`, `ruleset`, `world` |
 | `samples` | Ready-made stories | `shared`, `ruleset`, `world`, `script` |
 
@@ -34,7 +35,7 @@ Everything outside the root package is invisible to other contexts, and package-
 ## Rules that hold everywhere
 
 - Every use case takes a `GmId`, and every query filters on it. Something that belongs to another GM is "not found".
-- The AI only drafts. Storing is always a separate decision by the GM.
+- The AI only drafts, and a connected assistant only suggests. Storing is always a separate decision by the GM.
 - The table view is built on the server from what players may see.
 - A game is described by data and one rules class. No other context branches on the game.
 - The HTTP contract is `frontend/src/api/contract.ts`.

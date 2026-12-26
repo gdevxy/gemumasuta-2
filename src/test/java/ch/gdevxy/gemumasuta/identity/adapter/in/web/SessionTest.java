@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import ch.gdevxy.gemumasuta.identity.IdentityTest;
 import ch.gdevxy.gemumasuta.identity.application.SignIn;
+import ch.gdevxy.gemumasuta.identity.domain.Connections;
 import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -42,6 +43,8 @@ class SessionTest {
 	FindByIndexNameSessionRepository<?> sessions;
 	@Autowired
 	SignIn signIn;
+	@Autowired
+	Connections connections;
 	@Autowired
 	JdbcClient jdbc;
 
@@ -157,7 +160,7 @@ class SessionTest {
 
 	private WithdrawnInvitations withdrawnInvitations(String invited) {
 		var nobody = new IdentitySettings.Client("", "");
-		return new WithdrawnInvitations(signIn, new GuestList(new IdentitySettings(nobody, nobody, "", Set.of(invited))), sessions);
+		return new WithdrawnInvitations(signIn, new GuestList(new IdentitySettings(nobody, nobody, "", Set.of(invited))), sessions, connections);
 	}
 
 	private Cookie signInLocally() throws Exception {

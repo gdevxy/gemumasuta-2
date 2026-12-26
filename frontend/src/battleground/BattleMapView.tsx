@@ -18,8 +18,8 @@ interface Props {
   tokens?: MapToken[]
   turnOf?: Id | null
   selectedId?: Id | null
-  /** `desk` keeps squares large enough to touch and scrolls when needed. `table` shows everything at once, with large names. */
-  fit?: 'desk' | 'table'
+  /** `desk` keeps squares large enough to touch and scrolls when needed. `build` fits the width. `table` shows everything at once, with large names. */
+  fit?: 'desk' | 'build' | 'table'
   onSelect?: (id: Id) => void
   /** Without it, tokens stay where they are. */
   onMove?: (id: Id, to: Spot) => void

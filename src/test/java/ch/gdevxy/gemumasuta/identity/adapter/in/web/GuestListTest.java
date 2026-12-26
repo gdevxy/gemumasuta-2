@@ -43,7 +43,7 @@ class GuestListTest {
 
 	private static GuestList inviting(String... emails) {
 		var nobody = new IdentitySettings.Client("", "");
-		return new GuestList(new IdentitySettings(nobody, nobody, "{baseUrl}", Set.of(emails)));
+		return new GuestList(new IdentitySettings(nobody, nobody, "http://localhost", Set.of(emails)));
 	}
 
 	private static OAuth2User someone(Map<String, Object> attributes) {

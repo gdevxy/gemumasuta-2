@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { waitingPerson, waitingScene, waitingSession, waitingStory } from '../src/test/data/suggestions'
 import { useFakeApi } from './fake'
 import { STORIES } from './helpers'
 
@@ -84,3 +85,20 @@ for (const story of STORIES) {
     await expectAccessible(page, 'next session')
   })
 }
+
+test('reading what waits', async ({ page }) => {
+  const server = await useFakeApi(page)
+  const all = [waitingStory(), waitingSession(), waitingScene(), waitingPerson()]
+  for (const suggestion of all) server.suggestions.set(suggestion.id, suggestion)
+  for (const path of ['/', '/sessions/berth-nine']) {
+    await page.goto(path)
+    await expect(page.getByRole('region', { name: 'Waiting for you' })).toBeVisible()
+    await expectAccessible(page, path)
+  }
+  for (const { id } of all) {
+    await page.goto(`/suggestions/${id}`)
+    await expect(page.getByRole('button', { name: 'Keep it' })).toBeVisible()
+    for (const summary of await page.locator('summary').all()) await summary.click()
+    await expectAccessible(page, id)
+  }
+})

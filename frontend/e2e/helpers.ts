@@ -35,3 +35,15 @@ export async function picture(page: Page, name: string, fullPage = true) {
   await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((image) => image.decode().catch(() => undefined))]))
   await page.screenshot({ path: `test-results/pictures/${name}.png`, fullPage, animations: 'disabled' })
 }
+
+/** Copies a ready-made story on the real backend, starting from the page with all stories. */
+export async function copySample(page: Page, title: string) {
+  const answer = page.waitForResponse((response) => /\/api\/samples\/.+/.test(response.url()))
+  await page.getByRole('button', { name: title }).click()
+  return (await (await answer).json()) as { campaignId: string; sessionId: string }
+}
+
+export const removeStory = (page: Page, campaignId: string) => page.evaluate(async (id) => {
+  const token = /XSRF-TOKEN=([^;]+)/.exec(document.cookie)?.[1] ?? ''
+  await fetch(`/api/campaigns/${id}`, { method: 'DELETE', headers: { 'X-XSRF-TOKEN': decodeURIComponent(token) } })
+}, campaignId)

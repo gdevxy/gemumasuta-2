@@ -22,6 +22,7 @@ import ch.gdevxy.gemumasuta.illustration.PictureUsers;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.script.application.ScriptService;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.CampaignRemoved;
@@ -359,6 +360,43 @@ class ScriptModuleTest {
 
 		assertThat(users.inUse(List.of(picture, UUID.randomUUID()))).containsExactly(picture);
 		assertThat(users.inUse(List.of())).isEmpty();
+	}
+
+	@Test
+	void a_scene_is_added_to_the_end_of_a_session() {
+		var session = session("Friday", "The booth").id();
+
+		var added = scripts.addScene(gm, session, draft("The dock"));
+
+		assertThat(scripts.view(gm, session).scenes()).extracting(SessionView.SceneView::name).containsExactly("The booth", "The dock");
+		assertThat(scripts.view(gm, session).scenes().getLast()).isEqualTo(added);
+		assertThat(scripts.cards(gm, campaign)).containsExactly(new SessionCard(session, 1, "Friday", 2));
+		assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> scripts.addScene(stranger, session, draft("Mine")));
+		assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> scripts.cards(stranger, campaign));
+	}
+
+	@Test
+	void a_scene_that_would_be_refused_is_refused_by_the_check() {
+		assertThatExceptionOfType(InvalidInputException.class)
+				.isThrownBy(() -> scripts.check(draft("The dock", new BattleMap(41, 8, Ground.TILE, List.of()))))
+				.withMessageContaining("41").withMessageContaining("40");
+		assertThatExceptionOfType(InvalidInputException.class)
+				.isThrownBy(() -> scripts.check(new Scripts.NewSession(campaign, " ", "", "", List.of(), List.of())))
+				.withMessageContaining("title");
+	}
+
+	@Test
+	void the_check_answers_what_would_be_kept() {
+		var fight = new SessionView.FightView(null, null, null, null, null, new BattleMap(10, 8, Ground.TILE, null), null, null);
+		var bare = new Scripts.NewScene(" The dock ", null, Mood.STREET, null, null, null, List.of(ann), null, null, fight);
+
+		var tidy = scripts.check(bare);
+
+		assertThat(tidy).hasNoNullFieldsOrProperties();
+		assertThat(tidy.name()).isEqualTo("The dock");
+		assertThat(tidy.people()).containsExactly(ann);
+		assertThat(tidy.fight()).hasNoNullFieldsOrProperties();
+		assertThat(tidy.fight().map().pieces()).isEmpty();
 	}
 
 	private void untilSomeoneWaitsForALock() {

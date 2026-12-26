@@ -1,6 +1,7 @@
 package ch.gdevxy.gemumasuta.script.application;
 
 import ch.gdevxy.gemumasuta.script.Scripts;
+import ch.gdevxy.gemumasuta.script.SessionCard;
 import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.script.SessionRemoved;
 import ch.gdevxy.gemumasuta.script.SessionView;
@@ -41,6 +42,7 @@ public class ScriptService implements Scripts {
 	private final Scenes scenes;
 	private final ApplicationEventPublisher events;
 
+	@Override
 	@Transactional(readOnly = true)
 	public List<SessionCard> cards(GmId gm, CampaignId campaign) {
 		cast(gm, campaign);
@@ -72,10 +74,10 @@ public class ScriptService implements Scripts {
 	public SessionView create(GmId gm, NewSession draft) {
 		sessions.reserve(draft.campaign());
 		var cast = cast(gm, draft.campaign());
-		var head = SessionHead.written(draft.title(), draft.recap(), draft.opening(), draft.timeline());
+		var head = headOf(draft);
 		var session = Session.begin(gm, draft.campaign(), sessions.nextNumber(draft.campaign()), head);
 		var written = new ArrayList<Scene>();
-		for (var sceneDraft : draft.scenes() == null ? List.<NewScene>of() : draft.scenes()) {
+		for (var sceneDraft : scenesOf(draft)) {
 			var scene = Scene.begin(session, cast.onlyKnown(textOf(sceneDraft)));
 			session = session.add(scene.id());
 			written.add(scene);
@@ -83,6 +85,26 @@ public class ScriptService implements Scripts {
 		sessions.add(session);
 		written.forEach(scenes::add);
 		return ScriptViews.of(session, written, cast);
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.SUPPORTS)
+	public NewSession check(NewSession draft) {
+		var head = headOf(draft);
+		return new NewSession(draft.campaign(), head.title(), head.recap(), head.opening(), head.timeline(),
+				scenesOf(draft).stream().map(this::check).toList());
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.SUPPORTS)
+	public NewScene check(NewScene draft) {
+		return ScriptViews.draftOf(textOf(draft));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public void checkRoomForScene(GmId gm, SessionId id) {
+		sessions.find(gm, id).orElseThrow(ScriptService::noSession).checkRoomForScene();
 	}
 
 	public SessionView rewrite(GmId gm, SessionId id, SessionHead head, List<UUID> sceneOrder, long readVersion) {
@@ -102,6 +124,7 @@ public class ScriptService implements Scripts {
 		sessions.removeAll(campaign).forEach(id -> events.publishEvent(new SessionRemoved(id)));
 	}
 
+	@Override
 	public SceneView addScene(GmId gm, SessionId id, NewScene draft) {
 		var session = lock(gm, id);
 		var cast = cast(gm, session.campaign());
@@ -137,6 +160,14 @@ public class ScriptService implements Scripts {
 		var world = worlds.view(gm, campaign);
 		return new Cast(world.people().stream().map(PersonView::id).collect(Collectors.toSet()),
 				world.secrets().stream().map(SecretView::id).collect(Collectors.toSet()));
+	}
+
+	private static SessionHead headOf(NewSession draft) {
+		return SessionHead.written(draft.title(), draft.recap(), draft.opening(), draft.timeline());
+	}
+
+	private static List<NewScene> scenesOf(NewSession draft) {
+		return draft.scenes() == null ? List.of() : draft.scenes();
 	}
 
 	private static SceneText textOf(NewScene draft) {

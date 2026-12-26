@@ -71,6 +71,14 @@ class SignInSettingsTest {
 						.isEqualTo("https://www.example.org/gemumasuta/login/oauth2/code/{registrationId}"));
 	}
 
+	@ParameterizedTest
+	@ValueSource(strings = {"https://www.example.org/", "https://www.example.org/app", "https://www.example.org?x", "www.example.org", "ftp://www.example.org", "https://", "not an address"})
+	void the_application_refuses_to_start_with_a_public_address_that_nothing_can_be_added_to(String address) {
+		application.withPropertyValues("gemumasuta.identity.public-address=" + address)
+				.run(context -> assertThat(context).getFailure().rootCause()
+						.hasMessageContaining("gemumasuta.identity.public-address").hasMessageContaining("without a slash at the end"));
+	}
+
 	@Configuration(proxyBeanMethods = false)
 	@EnableConfigurationProperties(IdentitySettings.class)
 	@Import({SignInProviders.class, LocalSignInController.class})

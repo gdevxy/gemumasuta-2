@@ -75,6 +75,12 @@ export const api = {
 
 export const hasStatus = (error: unknown, status: number) => error instanceof ApiError && error.status === status
 
+/** The frontend can be live before a backend that knows the address, and until then the list is empty. */
+export function noneWhenUnknown(error: unknown): never[] {
+  if (hasStatus(error, 404)) return []
+  throw error
+}
+
 export const isAbort = (error: unknown) => error instanceof DOMException && error.name === 'AbortError'
 
 export const explain = (error: unknown) => (error instanceof ApiError ? error.message : UNEXPECTED)

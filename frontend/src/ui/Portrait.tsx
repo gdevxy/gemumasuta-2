@@ -52,15 +52,16 @@ export function Portrait({ person, className }: { person: Sitter; className?: st
 
 function NightCard({ name }: { name: string }) {
   const { ground, letters, glow } = pick(NIGHT_LIGHTS, name)
+  const signs = initials(name)
   return (
     <span className="absolute inset-0 block" style={{ background: ground }}>
       <span className="absolute top-0 right-[14%] h-[46%] w-[9%] opacity-45 blur-[2cqw]" style={{ background: glow }} />
       <span className="absolute top-0 left-[10%] h-[30%] w-[6%] opacity-30 blur-[2cqw]" style={{ background: letters }} />
       <span
-        className="absolute inset-x-0 top-[12%] text-center font-display text-[min(78cqw,74cqh)]/[.86]"
+        className={`absolute inset-x-0 text-center font-display ${signs.length > 2 ? 'top-[18%] text-[min(54cqw,74cqh)]/[.86]' : 'top-[12%] text-[min(78cqw,74cqh)]/[.86]'}`}
         style={{ color: letters }}
       >
-        {initials(name)}
+        {signs}
       </span>
     </span>
   )
@@ -68,12 +69,13 @@ function NightCard({ name }: { name: string }) {
 
 function Badge({ name }: { name: string }) {
   const { band, onBand } = clearanceOf(name)
+  const signs = initials(name)
   return (
     <span className="absolute inset-0 block bg-[#fffefa]">
       <span className="absolute inset-[4%] block overflow-hidden rounded-[inherit]" style={{ background: band, color: onBand }}>
         <span className="absolute top-[5%] left-1/2 h-[4%] w-[26%] -translate-x-1/2 rounded-full bg-current opacity-80" />
         <span className="absolute inset-x-[-30%] top-[38%] aspect-square rounded-full bg-current opacity-12" />
-        <span className="absolute inset-x-0 top-[16%] text-center font-display text-[min(52cqw,60cqh)]/[1]">{initials(name)}</span>
+        <span className={`absolute inset-x-0 text-center font-display ${signs.length > 2 ? 'top-[22%] text-[min(38cqw,60cqh)]/[1]' : 'top-[16%] text-[min(52cqw,60cqh)]/[1]'}`}>{signs}</span>
     </span>
     </span>
   )

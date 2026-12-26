@@ -36,6 +36,7 @@
 
 @layer base {
   html {
+    --toast-bottom: 20px;
     background: var(--ground);
   }
   body,

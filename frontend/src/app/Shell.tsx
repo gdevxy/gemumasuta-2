@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import { Link, Navigate, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useMe } from '@/api/identity'
 import { SavingNote, SavingTrouble } from '@/editing'
+import { WaitingForStory } from '@/features/suggestion/WaitingForYou'
 import { classes } from '@/ui'
 import { Loading, Trouble } from './states'
 import { StoryProvider, useMaybeSession, useStory } from './story'
@@ -9,10 +10,10 @@ import { StoryProvider, useMaybeSession, useStory } from './story'
 /** Sends signed-out visitors to the sign-in screen and back again afterwards. */
 export function SignedIn() {
   const me = useMe()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   if (me.isError) return <Trouble error={me.error} onRetry={() => void me.refetch()} />
   if (me.isPending) return <Loading />
-  if (!me.data) return <Navigate to="/sign-in" replace state={{ from: pathname }} />
+  if (!me.data) return <Navigate to="/sign-in" replace state={{ from: pathname + search }} />
   return (
     <>
       <Outlet />
@@ -27,6 +28,7 @@ export function StoryShell() {
     <StoryProvider>
       <div className="relative isolate flex min-h-dvh flex-col">
         <StoryBar />
+        <WaitingForStory />
         <div className="relative isolate flex flex-1 flex-col">
           <Suspense fallback={<Loading />}>
             <Outlet />

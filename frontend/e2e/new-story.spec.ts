@@ -45,6 +45,7 @@ for (const { name: size, ...viewport } of SIZES) {
 
         const title = page.getByLabel('Title of the story')
         await expect(title).toHaveValue(game.title)
+        await page.getByRole('link', { name: 'Stories', exact: true }).click({ trial: true })
         await expectNoSidewaysScroll(page)
         await picture(page, `new-5-review-${game.key}-${size}`)
         await title.fill('My own title')

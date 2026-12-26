@@ -63,7 +63,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext value={show}>
       {children}
-      <div role="status" className="pointer-events-none fixed inset-x-3 bottom-5 z-60 flex justify-center">
+      <div role="status" className="pointer-events-none fixed inset-x-3 bottom-(--toast-bottom) z-60 flex justify-center">
         {message !== null && (
           <div
             onPointerEnter={wait}

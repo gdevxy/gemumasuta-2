@@ -11,6 +11,7 @@ server:
 
 gemumasuta:
   identity:
+    public-address: http://localhost:3000
     local-sign-in: true
     invited: "*"
   illustration.storage.directory: .local/pictures

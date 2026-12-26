@@ -14,7 +14,7 @@ import { Words } from '@/features/play/Words'
 import { changed, textsOfTrue, toWorldMoves, type WorldMove } from './worldMoves'
 import { Moves } from './Moves'
 import { NextSession } from './NextSession'
-import { useKeptInTab } from './useKeptInTab'
+import { useKeptInTab } from '@/ui/useKeptInTab'
 import '@/features/play/play.css'
 
 const WhatHappened = ({ log }: { log: string[] }) => (
@@ -124,7 +124,7 @@ const PlayedEvening = ({ evening: known }: { evening: Evening }) => {
   }
 
   if (draft) {
-    return <NextSession draft={draft} number={nextNumber} saving={createSession.isPending} onChange={setDraft}
+    return <NextSession draft={draft} world={world} number={nextNumber} saving={createSession.isPending} onChange={setDraft}
       onKeep={() => void keep(draft)} onThrowAway={() => setDraft(null)} />
   }
   return (

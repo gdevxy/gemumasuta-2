@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { copySample, removeStory } from './helpers'
 
 const STORIES = [
   { game: 'shadowrun', sample: 'Berth Nine', campaign: 'The Harmon Files', scene: 'The Wet Match', fight: 'The coast road', hidden: 'Maren', hurt: 'Joss' },
@@ -11,13 +12,8 @@ test.skip(!process.env.REAL_API, 'Set REAL_API=http://localhost:8080 to run agai
 test.describe.configure({ timeout: 60_000 })
 test.use({ actionTimeout: 10_000 })
 
-const removeCopy = (page: Page, campaignId: string) => page.evaluate(async (id) => {
-  const token = /XSRF-TOKEN=([^;]+)/.exec(document.cookie)?.[1] ?? ''
-  await fetch(`/api/campaigns/${id}`, { method: 'DELETE', headers: { 'X-XSRF-TOKEN': decodeURIComponent(token) } })
-}, campaignId)
-
 test.afterEach(async ({ page }) => {
-  if (copied) await removeCopy(page, copied)
+  if (copied) await removeStory(page, copied)
   copied = null
 })
 
@@ -42,9 +38,7 @@ for (const story of STORIES) {
   test(`an evening of ${story.game} on the real backend`, async ({ page }) => {
     await page.goto('/')
     await page.getByRole('button', { name: 'Go on without an account' }).click()
-    const answer = page.waitForResponse((response) => /\/api\/samples\/.+/.test(response.url()))
-    await page.getByRole('button', { name: story.sample }).click()
-    const { campaignId, sessionId } = (await (await answer).json()) as { campaignId: string; sessionId: string }
+    const { campaignId, sessionId } = await copySample(page, story.sample)
     copied = campaignId
     await expect(page).toHaveURL(new RegExp(sessionId))
 

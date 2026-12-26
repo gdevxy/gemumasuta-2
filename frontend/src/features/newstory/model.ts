@@ -1,5 +1,6 @@
 import type { Answer, Question } from '@/api/assistant'
 import type { GameKey, Id, NewCampaign, NewSession, Outline, PersonDraft, SceneDraft } from '@/api/contract'
+import { sceneWithoutPerson, sceneWithoutSecret } from '@/writing/scenes'
 
 export interface StoryPlan {
   game: GameKey | null
@@ -92,17 +93,10 @@ const mapScenes = (outline: Outline, change: (scene: SceneDraft) => SceneDraft):
 
 /** Also takes the person out of every scene and fight. */
 export const withoutPerson = (outline: Outline, id: Id): Outline =>
-  mapScenes({ ...outline, people: outline.people.filter((person) => person.id !== id) }, (scene) => ({
-    ...scene,
-    people: scene.people.filter((person) => person !== id),
-    fight: scene.fight && { ...scene.fight, foes: scene.fight.foes.filter(({ personId }) => personId !== id) },
-  }))
+  mapScenes({ ...outline, people: outline.people.filter((person) => person.id !== id) }, (scene) => sceneWithoutPerson(scene, id))
 
 export const withoutSecret = (outline: Outline, id: Id): Outline =>
-  mapScenes({ ...outline, secrets: outline.secrets.filter((secret) => secret.id !== id) }, (scene) => ({
-    ...scene,
-    secrets: scene.secrets.filter((secret) => secret !== id),
-  }))
+  mapScenes({ ...outline, secrets: outline.secrets.filter((secret) => secret.id !== id) }, (scene) => sceneWithoutSecret(scene, id))
 
 const writtenSecrets = ({ secrets }: Outline) => secrets.filter(({ text }) => text.trim())
 const writtenPeople = ({ people }: Outline) => people.filter(({ name, role }) => name.trim() || role.trim())

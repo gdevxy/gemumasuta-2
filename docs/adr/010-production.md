@@ -20,3 +20,4 @@ Version 1 already runs behind a Cloudflare Worker, with its backend on Railway, 
 - Live table updates and the limit on simultaneous requests assume a single instance, so there is only one, with a short interruption at each deployment.
 - Sessions are serialised Java objects. After an upgrade that cannot read them, people sign in again instead of seeing errors.
 - More than one instance would need a shared channel for table updates.
+- Assistants of invited people come in through the same front door, see [012](012-assistants-come-to-us.md).

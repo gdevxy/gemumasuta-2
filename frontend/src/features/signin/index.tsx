@@ -1,18 +1,21 @@
+import { useEffect, useRef } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import type { SignInOptions } from '@/api/contract'
 import { signInUrl, useLocalSignIn, useMe, useSignInOptions } from '@/api/identity'
 import { Loading } from '@/app/states'
+import { rememberWayBack } from '@/app/wayBack'
 import { Button, ErrorNote, GameFace, SceneArt } from '@/ui'
 
 const PROVIDERS: Record<SignInOptions['providers'][number], string> = { google: 'Google', github: 'GitHub' }
 
-const destination = (state: unknown) =>
-  typeof state === 'object' && state !== null && 'from' in state && typeof state.from === 'string' ? state.from : '/'
+const askedFor = (state: unknown) =>
+  typeof state === 'object' && state !== null && 'from' in state && typeof state.from === 'string' ? state.from : undefined
 
 export function SignInPage() {
   const me = useMe()
-  const { state } = useLocation()
-  if (me.data) return <Navigate to={destination(state)} replace />
+  const { state, search } = useLocation()
+  const connecting = search === '?connecting'
+  if (me.data) return connecting ? <BackToTheQuestion /> : <Navigate to={askedFor(state) ?? '/'} replace />
 
   return (
     <main className="relative isolate flex min-h-dvh items-end overflow-hidden">
@@ -20,12 +23,25 @@ export function SignInPage() {
       <div className="gutter w-full pt-40 pb-[max(6vh,28px)]">
         <h1 className="font-display text-[clamp(60px,10vw,140px)]">Gemumasuta</h1>
         <p className="mt-3 max-w-[560px] text-[clamp(20px,1.8vw,25px)] leading-snug">
-          Write your story, know it by heart, and have an answer ready when your players do something else entirely.
+          {connecting
+            ? 'Sign in to connect your assistant.'
+            : 'Write your story, know it by heart, and have an answer ready when your players do something else entirely.'}
         </p>
         <SignInChoices />
       </div>
     </main>
   )
+}
+
+/** A page load, because only the backend knows where the question was. */
+function BackToTheQuestion() {
+  const left = useRef(false)
+  useEffect(() => {
+    if (left.current) return
+    left.current = true
+    window.location.replace('/oauth2/continue')
+  }, [])
+  return <Loading />
 }
 
 const refusal = (search: string) => {
@@ -35,7 +51,8 @@ const refusal = (search: string) => {
 }
 
 function SignInChoices() {
-  const { search } = useLocation()
+  const { search, state } = useLocation()
+  const from = askedFor(state)
   const trouble = refusal(search)
   const options = useSignInOptions()
   const local = useLocalSignIn()
@@ -57,6 +74,7 @@ function SignInChoices() {
           <a
             key={provider}
             href={signInUrl(provider)}
+            onClick={() => from && rememberWayBack(from)}
             className={`inline-flex min-h-14 items-center px-7 text-lg font-bold transition-colors ${index === 0 ? 'bg-accent text-on-accent hover:bg-accent-strong' : 'bg-ink text-ground hover:bg-mute'}`}
           >
             Sign in with {PROVIDERS[provider]}

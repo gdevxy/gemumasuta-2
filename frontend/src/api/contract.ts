@@ -22,6 +22,15 @@ export type Id = string
 export interface Me { name: string; email: string | null }
 export interface SignInOptions { providers: ('google' | 'github')[]; local: boolean }
 
+/* Connections: assistants the GM lets into their stories.
+ * GET    /connections                               -> Connection[]     newest first
+ * GET    /connections/question?state=               -> ConnectionQuestion   404 when it is not yours or was answered
+ * DELETE /connections/{id}                          -> 204
+ * GET    /oauth2/continue            PUBLIC (not under /api) goes on where signing in interrupted a question, or to /
+ */
+export interface Connection { id: Id; assistant: string; host: string; since: string; lastUsed: string }
+export interface ConnectionQuestion { assistant: string; host: string; onThisComputer: boolean }
+
 /* Ruleset
  * GET    /games                                     -> Game[]
  * POST   /games/{key}/combat-profile  { sheet }     -> CombatProfile
@@ -206,6 +215,31 @@ export interface Outline {
   people: (PersonDraft & { id: Id })[]
   session: NewSession
 }
+
+/* Suggestions: what an assistant wrote, waiting for the GM to decide.
+ * GET    /suggestions                               -> SuggestionCard[]  newest first
+ * GET    /suggestions/{id}                          -> Suggestion
+ * POST   /suggestions/{id}/keep      SuggestedParts & { version } -> Kept   409 when something was added since it was read
+ * DELETE /suggestions/{id}                          -> 204
+ */
+export type SuggestionKind = 'STORY' | 'SESSION' | 'SCENE' | 'PERSON'
+export interface SuggestionCard {
+  id: Id; kind: SuggestionKind; from: string; at: string; game: GameKey; title: string
+  campaignId: Id | null; story: string | null; people: number; secrets: number; scenes: number
+}
+export interface SuggestedParts {
+  story: { title: string; premise: string; tone: string } | null
+  people: (PersonDraft & { id: Id })[]; secrets: Secret[]
+  session: { title: string; recap: string; opening: string; timeline: Hour[] } | null
+  scenes: SceneDraft[]
+}
+export interface Suggestion extends SuggestedParts {
+  id: Id; kind: SuggestionKind; from: string; at: string; game: GameKey; version: number
+  campaignId: Id | null; sessionId: Id | null
+  /** Somebody or something it refers to was removed meanwhile, and will be left out. */
+  incomplete: boolean
+}
+export interface Kept { campaignId: Id; sessionId: Id | null; personId: Id | null; sceneId: Id | null }
 
 /* Illustration
  * GET    /pictures/{id}              PUBLIC         -> image/webp, image/png or image/jpeg, cacheable for ever

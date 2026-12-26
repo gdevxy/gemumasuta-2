@@ -38,10 +38,14 @@ public record Session(SessionId id, GmId owner, CampaignId campaign, int number,
 		return new Session(id, owner, campaign, number, newHead, newOrder, version + 1);
 	}
 
-	public Session add(UUID scene) {
+	public void checkRoomForScene() {
 		if (sceneOrder.size() >= MOST_SCENES) {
 			throw new InvalidInputException("A session has at most %d scenes.".formatted(MOST_SCENES));
 		}
+	}
+
+	public Session add(UUID scene) {
+		checkRoomForScene();
 		return withOrder(Stream.concat(sceneOrder.stream(), Stream.of(scene)).toList());
 	}
 

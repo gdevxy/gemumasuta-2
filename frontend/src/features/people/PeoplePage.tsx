@@ -7,6 +7,7 @@ import { useStory } from '@/app/story'
 import { useCampaignEditor, useRemoval } from '@/editing'
 import { Backdrop, Button, Drawer, EditableText, ErrorNote, IconButton, PictureCard, Portrait, useToast } from '@/ui'
 import { removeAt, replaceAt } from '@/ui/lists'
+import { PersonPreview } from '@/writing/PersonPreview'
 import { WriteForMe } from '@/writing/WritingHelp'
 
 const NOBODY: PersonDraft = {
@@ -61,6 +62,7 @@ export function PeoplePage() {
 }
 
 function AddPerson({ campaignId, first }: { campaignId: Id; first: boolean }) {
+  const { game } = useStory()
   const addPerson = useAddPerson(campaignId)
   const drafting = usePersonDraft()
   const navigate = useNavigate()
@@ -88,7 +90,7 @@ function AddPerson({ campaignId, first }: { campaignId: Id; first: boolean }) {
         >
           {(person) => (
             <article className="grid gap-5">
-              <PersonPreview person={person} />
+              <PersonPreview person={person} game={game} />
               <div className="flex flex-wrap gap-2.5">
                 <Button look="go" onClick={() => add(person)} disabled={addPerson.isPending}>
                   Keep {person.name}
@@ -101,35 +103,6 @@ function AddPerson({ campaignId, first }: { campaignId: Id; first: boolean }) {
         </WriteForMe>
       </Drawer>
     </div>
-  )
-}
-
-function PersonPreview({ person }: { person: PersonDraft }) {
-  return (
-    <>
-      <header className="flex items-center gap-4">
-        <Portrait person={person} className="h-28 w-[84px] shrink-0" />
-        <div className="min-w-0">
-          <h3 className="font-display text-title">{person.name}</h3>
-          <p className="text-mute">{person.role}</p>
-        </div>
-      </header>
-      <p className="font-display text-quote">"{person.hello}"</p>
-      <p className="text-lg">{person.look}</p>
-      <dl className="grid gap-3">
-        {[
-          ['Wants', person.wants],
-          ['Fears', person.fears],
-          ['Never says', person.never],
-        ].map(([label, text]) => (
-          <div key={label}>
-            <dt className="text-mute">{label}</dt>
-            <dd>{text}</dd>
-          </div>
-        ))}
-      </dl>
-      {person.ask.length > 0 && <p className="text-mute">Has words ready about: {person.ask.map(({ topic }) => topic).join(', ')}.</p>}
-    </>
   )
 }
 

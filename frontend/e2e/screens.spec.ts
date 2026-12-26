@@ -45,5 +45,26 @@ for (const { name: size, ...viewport } of SIZES) {
         }
       })
     }
+
+    for (const story of STORIES) {
+      test(`three signs fit a portrait in ${story.game}`, async ({ page }) => {
+        const server = await useFakeApi(page)
+        const person = server.worlds.get(story.campaign)?.people.find(({ id }) => id === story.person)
+        if (!person) throw new Error('Nobody to rename')
+        person.name = 'Watch man 12'
+        for (const path of [`/sessions/${story.session}`, `/campaigns/${story.campaign}/people/${story.person}`]) {
+          await page.goto(path)
+          const signs = page.getByText('W12', { exact: true })
+          await expect(signs.first()).toBeAttached()
+          const cutOff = await signs.evaluateAll((all) => all.filter((sign) => {
+            const text = document.createRange()
+            text.selectNodeContents(sign)
+            return text.getBoundingClientRect().width > sign.getBoundingClientRect().width * 0.92
+          }).length)
+          expect(cutOff, `cut off on ${path}`).toBe(0)
+          await picture(page, `three-signs-${path.includes('people') ? 'person' : 'script'}-${story.game}-${size}`)
+        }
+      })
+    }
   })
 }

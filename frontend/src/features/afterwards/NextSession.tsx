@@ -1,5 +1,6 @@
-import type { NewSession, SceneDraft } from '@/api/contract'
+import type { NewSession, SceneDraft, World } from '@/api/contract'
 import { Button, Disclosure, EditableText, Icon } from '@/ui'
+import { ScenePreview } from '@/writing/ScenePreview'
 
 const Passage = ({ title, value, onChange }: { title: string; value: string; onChange: (value: string) => void }) => (
   <section className="rounded-panel bg-panel p-5 sm:p-6">
@@ -8,21 +9,16 @@ const Passage = ({ title, value, onChange }: { title: string; value: string; onC
   </section>
 )
 
-const SceneSketch = ({ scene, onChange, onRemove }: { scene: SceneDraft; onChange: (scene: SceneDraft) => void; onRemove: () => void }) => (
+const SceneSketch = ({ scene, world, onChange, onRemove }: { scene: SceneDraft; world: World; onChange: (scene: SceneDraft) => void; onRemove: () => void }) => (
   <Disclosure title={<>{scene.name}<span className="block text-base font-normal text-mute">{scene.place}</span></>}>
-    <EditableText singleLine className="font-display text-heading" label="Name of the scene" value={scene.name} onChange={(name) => onChange({ ...scene, name })} />
-    <div className="mt-3 grid gap-3 text-lg">
-      {scene.readAloud.map((text, index) => (
-        <EditableText key={index} label={`Paragraph ${index + 1} of ${scene.name}`} value={text}
-          onChange={(next) => onChange({ ...scene, readAloud: scene.readAloud.map((other, at) => (at === index ? next : other)) })} />
-      ))}
-    </div>
-    <Button className="mt-4" icon="remove" onClick={onRemove}>Leave this scene out</Button>
+    <ScenePreview scene={scene} people={world.people} secrets={world.secrets} onChange={onChange} />
+    <Button className="mt-6" icon="remove" onClick={onRemove}>Leave this scene out</Button>
   </Disclosure>
 )
 
 interface Props {
   draft: NewSession
+  world: World
   number: number
   saving: boolean
   onChange: (draft: NewSession) => void
@@ -31,7 +27,7 @@ interface Props {
 }
 
 /** The next session, to be read and changed before it exists. */
-export const NextSession = ({ draft, number, saving, onChange, onKeep, onThrowAway }: Props) => {
+export const NextSession = ({ draft, world, number, saving, onChange, onKeep, onThrowAway }: Props) => {
   const replaceScene = (at: number, scenes: SceneDraft[]) =>
     onChange({ ...draft, scenes: [...draft.scenes.slice(0, at), ...scenes, ...draft.scenes.slice(at + 1)] })
   return (
@@ -50,7 +46,7 @@ export const NextSession = ({ draft, number, saving, onChange, onKeep, onThrowAw
       )}
       <h3 className="near-title mt-5 mb-0!">Scenes</h3>
       {draft.scenes.map((scene, index) => (
-        <SceneSketch key={index} scene={scene} onChange={(next) => replaceScene(index, [next])} onRemove={() => replaceScene(index, [])} />
+        <SceneSketch key={index} scene={scene} world={world} onChange={(next) => replaceScene(index, [next])} onRemove={() => replaceScene(index, [])} />
       ))}
       <div className="mt-4 flex flex-wrap gap-2.5">
         <Button look="go" disabled={saving || draft.title.trim() === ''} onClick={onKeep}>Keep it and open the script<Icon name="forward" /></Button>

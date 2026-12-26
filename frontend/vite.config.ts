@@ -8,6 +8,17 @@ const backend = { target: process.env.REAL_API ?? 'http://localhost:8080', chang
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  server: { port: 3000, strictPort: true, proxy: { '/api': backend, '/oauth2': backend, '/gemumasuta': backend } },
+  server: {
+    port: 3000,
+    strictPort: true,
+    proxy: {
+      '/api': backend,
+      '/oauth2': backend,
+      '/gemumasuta': backend,
+      '/mcp': backend,
+      '/.well-known/oauth-protected-resource': backend,
+      '/.well-known/oauth-authorization-server': backend,
+    },
+  },
   test: { globals: true, environment: 'jsdom', setupFiles: './src/test/setup.ts', include: ['src/**/*.test.{ts,tsx}'] },
 })

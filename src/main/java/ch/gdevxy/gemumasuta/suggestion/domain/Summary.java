@@ -1,0 +1,16 @@
+package ch.gdevxy.gemumasuta.suggestion.domain;
+
+import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.world.CampaignId;
+import java.time.Instant;
+import java.util.List;
+
+/**
+ * What a list says about a suggestion, without the text it brings.
+ *
+ * @param campaign null for a new story
+ * @param names what the assistant calls the people and secrets brought along
+ */
+public record Summary(SuggestionId id, Kind kind, GameKey game, CampaignId campaign, String title, String from, Instant at,
+		List<String> names, int people, int secrets, int scenes) {
+}

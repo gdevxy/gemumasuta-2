@@ -5,11 +5,13 @@ import { createQueryClient } from '@/api/queryClient'
 import { Providers } from '@/app/Providers'
 import { reloadForNewVersions } from '@/app/newVersion'
 import { createAppRouter } from '@/app/router'
+import { goBackAfterSignIn } from '@/app/wayBack'
 import './styles/index.css'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('No root element')
 reloadForNewVersions()
+goBackAfterSignIn()
 createRoot(root).render(
   <StrictMode>
     <Providers client={createQueryClient()}>

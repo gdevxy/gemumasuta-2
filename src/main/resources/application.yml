@@ -8,6 +8,23 @@ spring:
       image:
         model: ${AI_IMAGE_MODEL:gemini-nano-banana-3}
         aspect-ratio: "3:4"
+    mcp.server:
+      name: Gemumasuta
+      protocol: STATELESS
+      type: SYNC
+      streamable-http.mcp-endpoint: /mcp
+      annotation-scanner.enabled: false
+      tool-callback-converter: false
+      capabilities:
+        resource: false
+        prompt: false
+        completion: false
+      instructions: >-
+        These are the stories of a game master who plays in person.
+        Call how_to_write before you write anything.
+        You can only suggest: everything waits in Gemumasuta until the game master keeps it there.
+        For a story or a session, suggest it first, then add its people and scenes one at a time with add_to_suggestion.
+        Always give the game master the link you get back.
   datasource:
     url: ${DATABASE_URL}
     username: ${DATABASE_USERNAME}
@@ -18,7 +35,10 @@ spring:
     events:
       jdbc.schema-initialization.enabled: false
       republish-outstanding-events-on-restart: true
-  mvc.problemdetails.enabled: true
+  mvc:
+    problemdetails.enabled: true
+    # It reads forms sent with PUT, PATCH and DELETE before anybody checked who sends them. Nothing here uses such forms.
+    formcontent.filter.enabled: false
   web.error.include-stacktrace: never
   session.jdbc:
     initialize-schema: never
@@ -53,3 +73,11 @@ gemumasuta:
     quick-timeout: 20s
     careful-timeout: 120s
     parallel-calls: 6
+
+logging.level:
+  # Their messages may quote what an assistant sent, which is story text. Failures.java logs what failed instead.
+  io.modelcontextprotocol.util.ToolInputValidator: "off"
+  io.modelcontextprotocol.server.DefaultMcpStatelessServerHandler: "off"
+  org.springframework.ai.mcp.server.webmvc.transport.WebMvcStatelessServerTransport: "off"
+  # Says at INFO what every assistant claims to be, and at WARN which protocol it asked for.
+  io.modelcontextprotocol.server.McpStatelessAsyncServer: error

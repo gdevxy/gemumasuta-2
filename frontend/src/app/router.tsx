@@ -36,7 +36,9 @@ export const routes: RouteObject[] = [
         Component: SignedIn,
         children: [
           { path: '/', Component: LibraryPage },
+          { path: '/connect', lazy: async () => ({ Component: (await import('@/features/connect')).Connect }) },
           { path: '/new', lazy: async () => ({ Component: (await import('@/features/newstory')).NewStoryPage }) },
+          { path: '/suggestions/:suggestionId', lazy: async () => ({ Component: (await import('@/features/suggestion')).SuggestionPage }) },
           { Component: StoryShell, children: storyRoutes },
         ],
       },

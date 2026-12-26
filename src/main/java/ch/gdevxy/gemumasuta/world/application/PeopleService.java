@@ -1,5 +1,6 @@
 package ch.gdevxy.gemumasuta.world.application;
 
+import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
@@ -29,14 +30,18 @@ public class PeopleService {
 	private final ApplicationEventPublisher events;
 
 	public PersonView add(GmId gm, CampaignId id, Profile profile) {
+		return add(gm, id, UUID.randomUUID(), profile);
+	}
+
+	PersonView add(GmId gm, CampaignId id, UUID person, Profile profile) {
 		var campaign = finder.toChange(gm, id);
 		campaign.checkRoomForPeople(people.all(campaign).size() + 1);
-		return Views.of(add(campaign, UUID.randomUUID(), profile));
+		return Views.of(add(campaign, person, profile));
 	}
 
 	public PersonView revise(GmId gm, CampaignId id, UUID person, Profile profile, long readVersion) {
 		var campaign = finder.toChange(gm, id);
-		return change(campaign, person, found -> found.revise(withCheckedSheet(campaign, profile), readVersion));
+		return change(campaign, person, found -> found.revise(withCheckedSheet(campaign.game(), profile), readVersion));
 	}
 
 	public void remove(GmId gm, CampaignId id, UUID person) {
@@ -54,7 +59,7 @@ public class PeopleService {
 	}
 
 	Person add(Campaign campaign, UUID id, Profile profile) {
-		var person = Person.meet(id, withCheckedSheet(campaign, profile));
+		var person = Person.meet(id, withCheckedSheet(campaign.game(), profile));
 		people.add(campaign, person);
 		return person;
 	}
@@ -69,8 +74,8 @@ public class PeopleService {
 		return people.find(campaign, id).orElseThrow(PeopleService::notFound);
 	}
 
-	private Profile withCheckedSheet(Campaign campaign, Profile profile) {
-		return profile.withSheet(rulesets.check(campaign.game(), profile.sheet()));
+	Profile withCheckedSheet(GameKey game, Profile profile) {
+		return profile.withSheet(rulesets.check(game, profile.sheet()));
 	}
 
 	private static NotFoundException notFound() {

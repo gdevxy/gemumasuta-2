@@ -1,5 +1,6 @@
-import type { CombatProfile, Game, Person } from '@/api/contract'
+import type { CombatProfile, Game, Person, PersonDraft } from '@/api/contract'
 import { useCombatProfile } from '@/api/ruleset'
+import { classes } from '@/ui'
 
 export const Facts = ({ facts }: { facts: { label: string; value: string }[] }) => facts.length === 0 ? null : (
   <dl className="mt-3 grid">
@@ -27,14 +28,16 @@ export const factsOfProfile = ({ tracks, initiative, numbers }: CombatProfile) =
 
 export const factsOfAttacks = (attacks: Person['attacks']) => attacks.map(({ name, effect }) => ({ label: name, value: effect }))
 
-const Section = ({ section, sheet }: { section: Game['sheet'][number]; sheet: Person['sheet'] }) => {
+interface Levels { Title: 'h3' | 'h4'; Part: 'h4' | 'h5' }
+
+const Section = ({ section, sheet, Part }: { section: Game['sheet'][number]; sheet: Person['sheet'] } & Pick<Levels, 'Part'>) => {
   const filled = section.fields.filter(({ key }) => sheet[key]?.trim())
   const numbers = filled.filter(({ kind }) => kind === 'NUMBER')
   const words = filled.filter(({ kind }) => kind !== 'NUMBER')
   if (filled.length === 0) return null
   return (
     <section className="mt-5">
-      <h4 className="mb-2 font-bold text-mute">{section.label}</h4>
+      <Part className="mb-2 font-bold text-mute">{section.label}</Part>
       {numbers.length > 0 && (
         <dl className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-1">
           {numbers.map(({ key, label }) => (
@@ -50,23 +53,25 @@ const Section = ({ section, sheet }: { section: Game['sheet'][number]; sheet: Pe
   )
 }
 
-export const Sheet = ({ game, person }: { game: Game; person: Person }) => {
+/** `level` is where its titles stand among the headings around it. */
+export const Sheet = ({ game, person, level = 3 }: { game: Game; person: PersonDraft; level?: 3 | 4 }) => {
+  const { Title, Part }: Levels = level === 3 ? { Title: 'h3', Part: 'h4' } : { Title: 'h4', Part: 'h5' }
   const profile = useCombatProfile(game.key, person.sheet)
   return (
     <section>
-      <h3 className="mt-8 font-display text-heading">In a fight</h3>
+      <Title className={classes(level === 3 && 'mt-8', 'font-display text-heading')}>In a fight</Title>
       <Facts facts={[...(profile.data ? factsOfProfile(profile.data) : []), ...factsOfAttacks(person.attacks)]} />
-      <h3 className="mt-8 font-display text-heading">Sheet</h3>
-      {game.sheet.map((section) => <Section key={section.label} section={section} sheet={person.sheet} />)}
+      <Title className="mt-8 font-display text-heading">Sheet</Title>
+      {game.sheet.map((section) => <Section key={section.label} section={section} sheet={person.sheet} Part={Part} />)}
       {person.skills.length > 0 && (
         <section className="mt-5">
-          <h4 className="font-bold text-mute">Skills</h4>
+          <Part className="font-bold text-mute">Skills</Part>
           <Facts facts={person.skills.map(({ name, level }) => ({ label: name, value: level }))} />
         </section>
       )}
       {person.gear && (
         <section className="mt-5">
-          <h4 className="font-bold text-mute">Carries</h4>
+          <Part className="font-bold text-mute">Carries</Part>
           <p className="mt-2 whitespace-pre-line">{person.gear}</p>
         </section>
       )}

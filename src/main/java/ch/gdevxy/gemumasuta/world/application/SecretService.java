@@ -20,9 +20,13 @@ public class SecretService {
 	private final CampaignFinder finder;
 
 	public SecretView add(GmId gm, CampaignId id, String text) {
+		return add(gm, id, UUID.randomUUID(), text);
+	}
+
+	SecretView add(GmId gm, CampaignId id, UUID given, String text) {
 		var campaign = finder.toChange(gm, id);
 		campaign.checkRoomForSecrets(secrets.all(campaign).size() + 1);
-		var secret = Secret.written(UUID.randomUUID(), text);
+		var secret = Secret.written(given, text);
 		secrets.add(campaign, secret);
 		return Views.of(secret);
 	}

@@ -15,6 +15,7 @@ import ch.gdevxy.gemumasuta.world.WorldView.SecretView;
 import ch.gdevxy.gemumasuta.world.WorldView.Skill;
 import ch.gdevxy.gemumasuta.world.Worlds.NewPerson;
 import ch.gdevxy.gemumasuta.world.Worlds.NewWorld;
+import ch.gdevxy.gemumasuta.world.Worlds.StoryCard;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -120,6 +121,69 @@ class WorldsTest {
 		var kept = worlds.view(gm, campaign).people().getFirst().portraitId();
 		assertThat(replaced).doesNotContain(kept).hasSize(7).doesNotHaveDuplicates();
 		assertThat(pictures).containsAll(replaced).contains(kept);
+	}
+
+	@Test
+	void stories_are_listed_for_their_owner_only() {
+		var writer = new GmId(UUID.randomUUID());
+		var first = worlds.create(writer, world(List.of(), List.of()));
+		var second = worlds.create(writer, world(List.of(), List.of()));
+
+		assertThat(worlds.stories(writer)).containsExactly(
+				new StoryCard(second, GameKey.SHADOWRUN, "Wet Neon", "A quiet job"),
+				new StoryCard(first, GameKey.SHADOWRUN, "Wet Neon", "A quiet job"));
+		assertThat(worlds.stories(new GmId(UUID.randomUUID()))).isEmpty();
+	}
+
+	@Test
+	void a_person_and_a_secret_are_added_under_the_id_they_were_given() {
+		var campaign = worlds.create(gm, world(List.of(), List.of()));
+		var marta = person(UUID.randomUUID(), Map.of("body", "4"));
+		var secret = new SecretView(UUID.randomUUID(), "The well is dry.");
+
+		assertThat(worlds.add(gm, campaign, marta)).usingRecursiveComparison().ignoringFields("portraitId", "version").isEqualTo(marta);
+		assertThat(worlds.add(gm, campaign, secret)).isEqualTo(secret);
+
+		var world = worlds.view(gm, campaign);
+		assertThat(world.people()).extracting(PersonView::id).containsExactly(marta.id());
+		assertThat(world.secrets()).containsExactly(secret);
+	}
+
+	@Test
+	void adding_to_somebody_elses_story_is_not_found() {
+		var campaign = worlds.create(gm, world(List.of(), List.of()));
+
+		assertNotFound(() -> worlds.add(stranger, campaign, person(UUID.randomUUID(), Map.of())));
+		assertNotFound(() -> worlds.add(stranger, campaign, new SecretView(UUID.randomUUID(), "Mine now.")));
+
+		assertThat(worlds.view(gm, campaign).people()).isEmpty();
+		assertThat(worlds.view(gm, campaign).secrets()).isEmpty();
+	}
+
+	@Test
+	void a_person_who_would_be_refused_is_refused_by_the_check() {
+		assertThatExceptionOfType(InvalidInputException.class)
+				.isThrownBy(() -> worlds.check(GameKey.SHADOWRUN, person(UUID.randomUUID(), Map.of("sanity", "5"))))
+				.withMessageContaining("sanity");
+		assertThatExceptionOfType(InvalidInputException.class)
+				.isThrownBy(() -> worlds.check(GameKey.SHADOWRUN, person(null, Map.of())));
+		assertThatExceptionOfType(InvalidInputException.class)
+				.isThrownBy(() -> worlds.check(new SecretView(UUID.randomUUID(), " ")));
+		assertThatExceptionOfType(InvalidInputException.class)
+				.isThrownBy(() -> worlds.check(new NewWorld(GameKey.SHADOWRUN, " ", "", "", List.of(), List.of(), List.of())))
+				.withMessageContaining("title");
+	}
+
+	@Test
+	void the_check_answers_what_would_be_kept() {
+		var bare = new NewPerson(UUID.randomUUID(), " Marta ", null, false, null, null, null, null, null, null, null, null,
+				Map.of("metatype", "ork"), null, null, null);
+
+		var tidy = worlds.check(GameKey.SHADOWRUN, bare);
+
+		assertThat(tidy).hasNoNullFieldsOrProperties();
+		assertThat(tidy.name()).isEqualTo("Marta");
+		assertThat(tidy.sheet()).containsEntry("metatype", "Ork");
 	}
 
 	@Test

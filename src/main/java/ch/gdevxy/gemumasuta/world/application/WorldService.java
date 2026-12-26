@@ -8,6 +8,7 @@ import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.WorldView;
 import ch.gdevxy.gemumasuta.world.WorldView.Origin;
+import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
 import ch.gdevxy.gemumasuta.world.WorldView.SecretView;
 import ch.gdevxy.gemumasuta.world.Worlds;
 import ch.gdevxy.gemumasuta.world.domain.Campaign;
@@ -23,6 +24,7 @@ import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -36,8 +38,17 @@ class WorldService implements Worlds {
 	private final Facts facts;
 	private final CampaignFinder finder;
 	private final PeopleService peopleService;
+	private final SecretService secretService;
 	private final FactService factService;
 	private final Rulesets rulesets;
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<StoryCard> stories(GmId gm) {
+		return campaigns.cards(gm).stream()
+				.map(card -> new StoryCard(card.id(), card.game(), card.title(), card.premise()))
+				.toList();
+	}
 
 	@Override
 	@Transactional(readOnly = true)
@@ -51,13 +62,60 @@ class WorldService implements Worlds {
 
 	@Override
 	public CampaignId create(GmId gm, NewWorld world) {
-		Campaign.checkRoomForAnother(campaigns.count(gm));
-		var campaign = Campaign.begin(gm, supported(world.game()),
-				CampaignDetails.written(world.title(), world.premise(), world.tone(), world.players()));
+		checkRoomForAnother(gm);
+		var campaign = Campaign.begin(gm, supported(world.game()), details(world));
 		campaigns.add(campaign);
-		addPeople(campaign, Inputs.list("People", world.people(), Campaign.MOST_PEOPLE));
-		addSecrets(campaign, Inputs.list("Secrets", world.secrets(), Campaign.MOST_SECRETS));
+		addPeople(campaign, people(world));
+		addSecrets(campaign, secrets(world));
 		return campaign.id();
+	}
+
+	@Override
+	public PersonView add(GmId gm, CampaignId campaign, NewPerson person) {
+		return peopleService.add(gm, campaign, given(person.id()), profile(person));
+	}
+
+	@Override
+	public SecretView add(GmId gm, CampaignId campaign, SecretView secret) {
+		return secretService.add(gm, campaign, given(secret.id()), secret.text());
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.SUPPORTS)
+	public NewWorld check(NewWorld world) {
+		var game = supported(world.game());
+		var details = details(world);
+		return new NewWorld(game, details.title(), details.premise(), details.tone(), details.players(),
+				people(world).stream().map(person -> check(game, person)).toList(),
+				secrets(world).stream().map(this::check).toList());
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.SUPPORTS)
+	public NewPerson check(GameKey game, NewPerson person) {
+		var tidy = peopleService.withCheckedSheet(supported(game), profile(person));
+		return new NewPerson(given(person.id()), tidy.name(), tidy.role(), tidy.group(), tidy.wants(), tidy.fears(), tidy.look(),
+				tidy.voice(), tidy.hello(), tidy.ask(), tidy.push(), tidy.never(), tidy.sheet(), tidy.skills(), tidy.attacks(), tidy.gear());
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.SUPPORTS)
+	public SecretView check(SecretView secret) {
+		return Views.of(Secret.written(given(secret.id()), secret.text()));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public void checkRoomForAnother(GmId gm) {
+		Campaign.checkRoomForAnother(campaigns.count(gm));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public void checkRoom(GmId gm, CampaignId id, int morePeople, int moreSecrets) {
+		var campaign = finder.toRead(gm, id);
+		campaign.checkRoomForPeople(people.all(campaign).size() + morePeople);
+		campaign.checkRoomForSecrets(secrets.all(campaign).size() + moreSecrets);
 	}
 
 	@Override
@@ -68,6 +126,18 @@ class WorldService implements Worlds {
 	@Override
 	public Optional<UUID> givePortrait(GmId gm, CampaignId campaign, UUID person, UUID picture) {
 		return peopleService.givePortrait(gm, campaign, person, picture);
+	}
+
+	private static CampaignDetails details(NewWorld world) {
+		return CampaignDetails.written(world.title(), world.premise(), world.tone(), world.players());
+	}
+
+	private static List<NewPerson> people(NewWorld world) {
+		return Inputs.list("People", world.people(), Campaign.MOST_PEOPLE);
+	}
+
+	private static List<SecretView> secrets(NewWorld world) {
+		return Inputs.list("Secrets", world.secrets(), Campaign.MOST_SECRETS);
 	}
 
 	private GameKey supported(GameKey game) {
@@ -87,7 +157,7 @@ class WorldService implements Worlds {
 
 	private static UUID given(UUID id) {
 		if (id == null) {
-			throw new InvalidInputException("Every person and secret of a new campaign needs an id");
+			throw new InvalidInputException("Every person and secret needs an id");
 		}
 		return id;
 	}

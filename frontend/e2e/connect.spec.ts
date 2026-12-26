@@ -1,0 +1,221 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+import type { Connection } from '../src/api/contract'
+import { useFakeApi } from './fake'
+import { expectComfortableTargets, expectNoSidewaysScroll, picture, SIZES } from './helpers'
+
+const QUESTION = '/connect?client_id=assistant-1&scope=stories&state=abc123'
+const WARNING = 'This goes to a program on your own computer. Only allow it if you started this yourself just now.'
+
+const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString()
+
+const CONNECTIONS: Connection[] = [
+  { id: 'connection-2', assistant: 'OpenCode', host: '127.0.0.1', since: daysAgo(1), lastUsed: daysAgo(0) },
+  { id: 'connection-1', assistant: 'Claude', host: 'claude.ai', since: '2026-03-05T12:00:00Z', lastUsed: daysAgo(1) },
+]
+
+const expectWellMade = async (page: Page) => {
+  await expectNoSidewaysScroll(page)
+  await expectComfortableTargets(page)
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target.join(' ')).join(', ')}`)).toEqual([])
+}
+
+async function answer(page: Page, button: string) {
+  await page.route('**/oauth2/authorize', (route) => route.fulfill({ contentType: 'text/html', body: '<title>Sent</title>' }))
+  await page.goto(QUESTION)
+  const sent = page.waitForRequest('**/oauth2/authorize')
+  await page.getByRole('button', { name: button }).click()
+  const request = await sent
+  await expect(page).toHaveTitle('Sent')
+  return { method: request.method(), form: Object.fromEntries(new URLSearchParams(request.postData() ?? '')) }
+}
+
+for (const { name: size, ...viewport } of SIZES) {
+  test.describe(size, () => {
+    test.use({ viewport, contextOptions: { reducedMotion: 'reduce' } })
+
+    test.beforeEach(({ page }) => {
+      page.on('pageerror', (error) => {
+        throw error
+      })
+    })
+
+    test('the address can be copied', async ({ page, context, baseURL }) => {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+      await useFakeApi(page)
+      await page.goto('/')
+      await page.getByRole('link', { name: 'Connect your assistant' }).click()
+      await expect(page.getByRole('heading', { level: 1, name: 'Connect your assistant' })).toBeVisible()
+      await expect(page.getByText(`${baseURL}/mcp`)).toBeVisible()
+      await expect(page.getByText('Nothing is connected yet.')).toBeVisible()
+      await expectWellMade(page)
+      await picture(page, `connect-empty-${size}`)
+      await page.getByRole('button', { name: 'Copy the address' }).click()
+      await expect(page.getByText('Address copied')).toBeVisible()
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${baseURL}/mcp`)
+    })
+
+    test('connections are listed and can be removed', async ({ page }) => {
+      const server = await useFakeApi(page)
+      server.connecting.connections = [...CONNECTIONS]
+      await page.goto('/connect')
+      const connections = page.getByRole('list', { name: 'Your connections' }).getByRole('listitem')
+      await expect(connections).toHaveCount(2)
+      await expect(connections.first()).toContainText('OpenCode')
+      await expect(connections.first()).toContainText('Connected yesterday, last used today')
+      await expect(connections.last()).toContainText('Connected 5 March 2026, last used yesterday')
+      await expectWellMade(page)
+      await picture(page, `connect-${size}`)
+
+      await page.getByRole('button', { name: 'Remove Claude' }).click()
+      const question = page.getByRole('dialog', { name: 'Remove Claude?' })
+      await expect(question).toBeVisible()
+      await picture(page, `connect-remove-${size}`, false)
+      await question.getByRole('button', { name: 'Keep it' }).click()
+      await expect(connections).toHaveCount(2)
+
+      await page.getByRole('button', { name: 'Remove Claude' }).click()
+      await question.getByRole('button', { name: 'Remove it' }).click()
+      await expect(connections).toHaveCount(1)
+      await expect(page.getByText('Claude is no longer connected')).toBeVisible()
+      expect(server.requests).toContainEqual({ method: 'DELETE', path: '/connections/connection-1', body: undefined })
+    })
+
+    test('the question says who asks, what they may do and where access goes', async ({ page }) => {
+      await useFakeApi(page)
+      await page.goto(QUESTION)
+      await expect(page.getByRole('heading', { level: 1, name: 'Allow Claude into your stories?' })).toBeVisible()
+      const main = page.getByRole('main')
+      for (const text of [
+        'Signed in as Robin',
+        'Claude can',
+        'read all your stories, with their secrets and what happened in play',
+        'suggest new stories, sessions, scenes and people',
+        "Claude can't",
+        'change or remove anything',
+        'add anything until you keep it here',
+        'Access goes to claude.ai',
+      ]) {
+        await expect(main).toContainText(text)
+      }
+      await expect(page.getByText(WARNING)).toHaveCount(0)
+      await expectWellMade(page)
+      await picture(page, `allow-${size}`)
+    })
+
+    test('only for claude.ai is Anthropic named', async ({ page }) => {
+      const server = await useFakeApi(page)
+      await page.goto(QUESTION)
+      await expect(page.getByText('What Claude reads is sent to Anthropic, under your own agreement with them.')).toBeVisible()
+      server.connecting.question = { assistant: 'Claude', host: 'claude.ai.example.org', onThisComputer: false }
+      await page.reload()
+      await expect(page.getByText('What Claude reads is sent to whoever runs its AI, under your own agreement with them.')).toBeVisible()
+      await expect(page.getByRole('main')).not.toContainText('Anthropic')
+    })
+
+    test('an assistant on this computer comes with a warning', async ({ page }) => {
+      const server = await useFakeApi(page)
+      server.connecting.question = { assistant: 'OpenCode', host: '127.0.0.1', onThisComputer: true }
+      await page.goto(QUESTION)
+      await expect(page.getByText(WARNING)).toBeVisible()
+      await expect(page.getByText('Access goes to 127.0.0.1')).toBeVisible()
+      await expect(page.getByRole('main')).not.toContainText('Anthropic')
+      await expectWellMade(page)
+      await picture(page, `allow-this-computer-${size}`)
+
+      server.connecting.question = { assistant: `An${'extraordinarily'.repeat(8)} assistant`, host: 'localhost', onThisComputer: true }
+      await page.reload()
+      await expect(page.getByRole('button', { name: 'Allow' })).toBeVisible()
+      await expectNoSidewaysScroll(page)
+      await picture(page, `allow-long-name-${size}`)
+    })
+
+    test('"Allow" and "Not now" send the answer', async ({ page }) => {
+      await useFakeApi(page)
+      expect(await answer(page, 'Allow')).toEqual({ method: 'POST', form: { client_id: 'assistant-1', state: 'abc123', scope: 'stories' } })
+      expect(await answer(page, 'Not now')).toEqual({ method: 'POST', form: { client_id: 'assistant-1', state: 'abc123' } })
+    })
+
+    test('a question that was answered already says so', async ({ page }) => {
+      const server = await useFakeApi(page)
+      server.connecting.question = null
+      await page.goto(QUESTION)
+      await expect(page.getByText('This question was already answered')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Allow' })).toHaveCount(0)
+      await expectWellMade(page)
+      await picture(page, `allow-answered-${size}`)
+    })
+
+    test('a connection that could not start says what to do', async ({ page }) => {
+      await useFakeApi(page)
+      await page.goto('/connect?failed')
+      await expect(page.getByText("This connection couldn't start")).toBeVisible()
+      await expect(page.getByText('Remove Gemumasuta from your assistant, add it again, and try once more.')).toBeVisible()
+      await expectWellMade(page)
+      await picture(page, `connect-failed-${size}`)
+      await page.getByRole('link', { name: 'To your stories' }).click()
+      await expect(page).toHaveURL('/')
+    })
+
+    test('signing in halfway goes on with the question', async ({ page }) => {
+      await useFakeApi(page, { signedIn: false })
+      await page.route('**/oauth2/continue', (route) => route.fulfill({ contentType: 'text/html', body: '<title>Back at the question</title>' }))
+      await page.goto('/sign-in?connecting')
+      await expect(page.getByText('Sign in to connect your assistant.')).toBeVisible()
+      await expectWellMade(page)
+      await picture(page, `signin-connecting-${size}`)
+      await page.getByRole('button', { name: 'Go on without an account' }).click()
+      await expect(page).toHaveTitle('Back at the question')
+
+      await page.goto('/sign-in?connecting')
+      await expect(page).toHaveTitle('Back at the question')
+    })
+
+    test('signing in from the question keeps it', async ({ page }) => {
+      await useFakeApi(page, { signedIn: false })
+      await page.goto(QUESTION)
+      await page.getByRole('button', { name: 'Go on without an account' }).click()
+      await expect(page.getByRole('heading', { name: 'Allow Claude into your stories?' })).toBeVisible()
+      await expect(page).toHaveURL(QUESTION)
+    })
+  })
+}
+
+test('an impatient double click answers once, and coming back allows another answer', async ({ page }) => {
+  await useFakeApi(page)
+  const answers: (string | null)[] = []
+  await page.route('**/oauth2/authorize', (route) => {
+    answers.push(route.request().postData())
+    return route.fulfill({ status: 204 })
+  })
+  await page.goto(QUESTION)
+  const allow = page.getByRole('button', { name: 'Allow' })
+  await allow.dblclick()
+  await allow.click()
+  await expect.poll(() => answers).toEqual(['client_id=assistant-1&state=abc123&scope=stories'])
+
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
+  await allow.click()
+  await expect.poll(() => answers).toHaveLength(2)
+})
+
+test('a connection that is already gone leaves the list', async ({ page }) => {
+  const server = await useFakeApi(page)
+  server.connecting.connections = [...CONNECTIONS]
+  await page.goto('/connect')
+  await page.getByRole('button', { name: 'Remove Claude' }).click()
+  server.connecting.connections = CONNECTIONS.slice(0, 1)
+  server.fail('DELETE', /connections/, 404)
+  await page.getByRole('button', { name: 'Remove it' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('list', { name: 'Your connections' }).getByRole('listitem')).toHaveCount(1)
+})
+
+test('before the server knows about connections, nothing is connected', async ({ page }) => {
+  const server = await useFakeApi(page)
+  server.fail('GET', /connections/, 404, { times: 100 })
+  await page.goto('/connect')
+  await expect(page.getByText('Nothing is connected yet.')).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})

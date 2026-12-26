@@ -5,6 +5,7 @@ import { useMe, useSignOut } from '@/api/identity'
 import { useCopySample, useSamples } from '@/api/samples'
 import { useCampaigns, useRemoveCampaign } from '@/api/world'
 import { useSavers } from '@/editing'
+import { WaitingForYou } from '@/features/suggestion/WaitingForYou'
 import { Backdrop, Button, ButtonLink, classes, Dialog, ErrorNote, GameFace, IconButton, PictureCard, pick, SceneArt, useToast } from '@/ui'
 
 const COVERS: readonly [Mood, ...Mood[]] = ['SKYLINE', 'STREET', 'INTERIOR', 'INDUSTRIAL', 'OPEN_ROAD']
@@ -26,6 +27,7 @@ export function LibraryPage() {
             </ButtonLink>
           )}
         </div>
+        <WaitingForYou />
         {campaigns.isError && <ErrorNote error={campaigns.error} title="Your stories didn't load" onRetry={() => void campaigns.refetch()} />}
         {campaigns.isPending && <p role="status" className="text-lg text-mute">Fetching your stories</p>}
         {campaigns.data?.length === 0 && <FirstStory />}
@@ -46,9 +48,12 @@ function LibraryBar() {
     signOut.mutate()
   }
   return (
-    <header className="gutter flex min-h-[66px] items-center gap-4">
+    <header className="gutter flex min-h-[66px] flex-wrap items-center gap-x-4 max-sm:pt-2.5 sm:gap-x-6">
       <span className="flex-1 font-display text-[27px]">Gemumasuta</span>
-      <span className="truncate text-mute">{me?.name}</span>
+      <ButtonLink to="/connect" look="quiet" className="px-0! max-sm:order-last max-sm:w-full max-sm:justify-start">
+        Connect your assistant
+      </ButtonLink>
+      <span className="truncate text-mute max-sm:max-w-[40%]">{me?.name}</span>
       <Button look="quiet" className="px-0!" onClick={() => void leave()} disabled={signOut.isPending}>
         Sign out
       </Button>

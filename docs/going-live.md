@@ -1,7 +1,7 @@
 # Going live
 
-The browser talks to `www.gemumasuta.com`, a Cloudflare Worker that serves the frontend and passes `/api`, `/oauth2` and `/gemumasuta` on to the backend on Railway.
-The reasons are in [decision 010](adr/010-production.md).
+The browser talks to `www.gemumasuta.com`, a Cloudflare Worker that serves the frontend and passes `/api`, `/oauth2`, `/gemumasuta`, `/mcp` and the two `/.well-known/oauth-*` addresses on to the backend on Railway.
+The reasons are in [decision 010](adr/010-production.md), and for assistants in [decision 012](adr/012-assistants-come-to-us.md).
 
 ## The first time
 
@@ -31,7 +31,7 @@ Google and GitHub need no change: the addresses they send people back to are the
 | `DATABASE_URL` | `jdbc:postgresql://<host>:<port>/<database>`. Railway's own `DATABASE_URL` lacks `jdbc:` and contains the password, so build it from the parts |
 | `DATABASE_USERNAME`, `DATABASE_PASSWORD` | |
 | `R2_ACCESS_KEY`, `R2_SECRET_KEY` | The keys to the private bucket for pictures. The application refuses to start without them |
-| `INVITED_EMAILS` | Who may sign in, separated by commas. Nobody when it is missing, everybody with `*`. Whoever is removed is signed out |
+| `INVITED_EMAILS` | Who may sign in, separated by commas. Nobody when it is missing, everybody with `*`. Whoever is removed is signed out, and their assistants lose access |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | The same as version 1. A provider without an id is not offered |
 | `GEMINI_API_KEY` | Writing help and portraits. Everything else works without it |
 | `AI_DAILY_CALLS_TOGETHER`, `PAINTINGS_PER_DAY_TOGETHER` | Optional. What everybody together may use in a day, 1000 and 100 by default |
@@ -46,7 +46,21 @@ A push to `main` is tested by GitHub.
 Railway then deploys the backend when it changed, and the last job of "Frontend CI" the frontend.
 Railway waits for all of them, so a failed deployment of the frontend, for example with an expired Cloudflare token, holds back the backend too.
 Each deployment of the backend interrupts it for some seconds, so avoid the evening of a game. The players' screen reconnects by itself.
-A change that needs both sides must keep working while only one of them is live, because they do not arrive at the same moment.
+The frontend arrives first, and the backend some minutes later.
+A change that needs both sides must keep working in between. The new frontend must cope with an old backend that answers 404 to what it does not know yet.
+
+## Trying the connector
+
+Cloudflare's bot protection must not challenge `/mcp`, `/oauth2/*` and `/.well-known/*`, because an assistant cannot solve a challenge.
+Exempt these paths from it before trying.
+
+1. Run `curl -i -X POST https://www.gemumasuta.com/mcp`. It must answer `401`, with `resource_metadata="https://www.gemumasuta.com/.well-known/oauth-protected-resource/mcp"` in `WWW-Authenticate`. If another address stands there, `PUBLIC_ADDRESS` is wrong. If a page of HTML comes back, Cloudflare answered instead of the backend.
+2. In Gemumasuta, open "Connect your assistant" and follow its steps in Claude.
+3. Ask Claude for a scene for one of your stories. Open the link it answers with, and keep the scene.
+4. Remove the connection in Gemumasuta. Claude must then ask to connect again.
+
+To try the same locally, start the backend with the profile `local` and run `REAL_API=http://localhost:8080 E2E_PORT=3000 pnpm e2e real-connect` in `frontend/`.
+The port has to be the one in `gemumasuta.identity.public-address`.
 
 ## Still open
 

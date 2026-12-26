@@ -6,11 +6,14 @@ import type {
   CampaignCard,
   Combatant,
   Condition,
+  Connection,
+  ConnectionQuestion,
   CueDraft,
   Evening,
   Fact,
   GameKey,
   Id,
+  Kept,
   Me,
   NewCampaign,
   NewSession,
@@ -24,6 +27,9 @@ import type {
   SessionCard,
   SessionHead,
   SignInOptions,
+  SuggestedParts,
+  Suggestion,
+  SuggestionCard,
   TableView,
   World,
 } from '../api/contract'
@@ -131,6 +137,7 @@ export function createFakeServer({
   const sessions = new Map<Id, Session>(stories ? [berthNine, perfectDay].map((session) => [session.id, copy(session)]) : [])
   const evenings = new Map<Id, Evening>()
   const battles = new Map<Id, Battle>()
+  const suggestions = new Map<Id, Suggestion>()
   const acted = new Map<Id, Set<Id>>()
   const turnsShown = new Map<Id, Id>()
   const failures: { method: Method; path: RegExp; status: number; detail: string; times: number }[] = []
@@ -138,6 +145,12 @@ export function createFakeServer({
   const requests: { method: Method; path: string; body: unknown }[] = []
 
   const newId = (kind: string) => `${kind}-new-${nextId++}`
+
+  /** `question` is what is waiting for an answer, or null once it has one. */
+  const connecting: { connections: Connection[]; question: ConnectionQuestion | null } = {
+    connections: [],
+    question: { assistant: 'Claude', host: 'claude.ai', onThisComputer: false },
+  }
 
   function known<T>(items: Map<Id, T>, id: Id | undefined): T {
     const item = items.get(id ?? '')
@@ -175,6 +188,34 @@ export function createFakeServer({
     const session: Session = { ...copy(head), id: newId('session'), campaignId, number, scenes: scenes.map(written), version: 1 }
     sessions.set(session.id, session)
     return session
+  }
+
+  const cardOf = ({ id, kind, from, at, game, campaignId, story, session, people, secrets, scenes }: Suggestion): SuggestionCard => ({
+    id, kind, from, at, game, campaignId,
+    title: { STORY: story?.title, SESSION: session?.title, SCENE: scenes[0]?.name, PERSON: people[0]?.name }[kind] ?? '',
+    story: worlds.get(campaignId ?? '')?.campaign.title ?? null,
+    people: people.length, secrets: secrets.length, scenes: scenes.length,
+  })
+
+  function keep(id: Id | undefined, sent: SuggestedParts & { version: number }): Kept {
+    const { kind, game, sessionId, version, ...suggestion } = known(suggestions, id)
+    current({ version }, sent)
+    const world = suggestion.campaignId === null
+      ? addWorld({ game, title: '', premise: '', tone: '', ...sent.story, players: [], people: [], secrets: [] })
+      : known(worlds, suggestion.campaignId)
+    world.people.push(...sent.people.map((person) => ({ ...copy(person), portraitId: null, version: 1 })))
+    world.secrets.push(...sent.secrets)
+    const campaignId = world.campaign.id
+    const kept: Kept = { campaignId, sessionId, personId: kind === 'PERSON' ? sent.people[0]?.id ?? null : null, sceneId: null }
+    if (kind === 'SCENE') {
+      const scenes = sent.scenes.map(written)
+      known(sessions, sessionId ?? undefined).scenes.push(...scenes)
+      kept.sceneId = scenes[0]?.id ?? null
+    } else if (sent.session) {
+      kept.sessionId = addSession(campaignId, { ...sent.session, scenes: sent.scenes }).id
+    }
+    suggestions.delete(suggestion.id)
+    return kept
   }
 
   function draft(game: GameKey) {
@@ -323,6 +364,7 @@ export function createFakeServer({
     }],
     ['DELETE', '/campaigns/:id', ({ id }) => {
       worlds.delete(known(worlds, id).campaign.id)
+      for (const { id: waiting, campaignId } of [...suggestions.values()]) if (campaignId === id) suggestions.delete(waiting)
       for (const session of [...sessions.values()]) if (session.campaignId === id) sessions.delete(session.id)
     }],
     ['POST', '/campaigns/:id/people', ({ id }, sent: PersonDraft) => {
@@ -372,7 +414,10 @@ export function createFakeServer({
       const missing = session.scenes.filter((scene) => !ordered.includes(scene))
       return change(session, { ...head, scenes: [...ordered, ...missing], version: head.version + 1 })
     }],
-    ['DELETE', '/sessions/:id', ({ id }) => void sessions.delete(known(sessions, id).id)],
+    ['DELETE', '/sessions/:id', ({ id }) => {
+      sessions.delete(known(sessions, id).id)
+      for (const { id: waiting, sessionId } of [...suggestions.values()]) if (sessionId === id) suggestions.delete(waiting)
+    }],
     ['POST', '/sessions/:id/scenes', ({ id }, sent: SceneDraft) => {
       const scene = written(sent)
       known(sessions, id).scenes.push(scene)
@@ -477,6 +522,15 @@ export function createFakeServer({
     ['GET', '/table/:code', ({ code }) => table(code)],
     ['GET', '/table/:code/stream', ({ code }) => new Raw('text/event-stream', `retry: 300\nevent: table\ndata: ${JSON.stringify(table(code))}\n\n`)],
 
+    ['GET', '/connections', () => connecting.connections],
+    ['GET', '/connections/question', () => {
+      if (!connecting.question) throw new Refusal(404, 'Unknown')
+      return connecting.question
+    }],
+    ['DELETE', '/connections/:id', ({ id }) => {
+      connecting.connections = connecting.connections.filter((connection) => connection.id !== id)
+    }],
+
     ['GET', '/assistant', () => ({ available: assistant, leftToday })],
     ['POST', '/assistant/questions', (_, { game }: { game: GameKey }) => ({ questions: draft(game).questions })],
     ['POST', '/assistant/outline', (_, { game }: { game: GameKey }): Outline => {
@@ -506,6 +560,11 @@ export function createFakeServer({
     ['POST', '/assistant/gaps', (_, { sessionId }: { sessionId: Id }) => ({ gaps: draft(gameOf(sessionId)).gaps })],
     ['POST', '/assistant/aftermath', (_, { sessionId }: { sessionId: Id }) => ({ moves: draft(gameOf(sessionId)).moves })],
     ['POST', '/assistant/next-session', (_, { sessionId }: { sessionId: Id }) => draft(gameOf(sessionId)).next],
+
+    ['GET', '/suggestions', () => [...suggestions.values()].map(cardOf).sort((one, other) => other.at.localeCompare(one.at))],
+    ['GET', '/suggestions/:id', ({ id }) => known(suggestions, id)],
+    ['POST', '/suggestions/:id/keep', ({ id }, sent: SuggestedParts & { version: number }) => keep(id, sent)],
+    ['DELETE', '/suggestions/:id', ({ id }) => void suggestions.delete(known(suggestions, id).id)],
 
     ['POST', '/campaigns/:id/pictures', () => ({ id: newId('picture') })],
     ['GET', '/table/:code/picture', () => new Raw('image/svg+xml', PAINTED)],
@@ -568,6 +627,8 @@ export function createFakeServer({
     sessions,
     evenings,
     battles,
+    connecting,
+    suggestions,
     /** The next matching requests are refused. */
     fail(method: Method, path: RegExp, status: number, { times = 1, detail = 'Refused' } = {}) {
       failures.push({ method, path, status, detail, times })

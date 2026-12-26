@@ -14,3 +14,4 @@ The provider sits behind a port. The first adapter is Google Gemini through Spri
 ## Consequences
 - Without a key, everything but drafting still works.
 - Automated tests use a fake, so prompt quality needs checking with real calls.
+- What a GM's own assistant suggests follows the same rule, see [012](012-assistants-come-to-us.md).

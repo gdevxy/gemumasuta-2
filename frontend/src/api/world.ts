@@ -47,7 +47,7 @@ export function useRemoveCampaign() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (campaignId: Id) => api.delete(`/campaigns/${campaignId}`),
-    onSuccess: () => client.invalidateQueries({ queryKey: keys.campaigns }),
+    onSuccess: () => Promise.all([keys.campaigns, keys.suggestions].map((queryKey) => client.invalidateQueries({ queryKey }))),
   })
 }
 

@@ -28,6 +28,11 @@ describe("edge worker", () => {
     "/api/table/abc/stream",
     "/oauth2/authorization/google",
     "/gemumasuta/login/oauth2/code/github",
+    "/mcp",
+    "/.well-known/oauth-protected-resource/mcp",
+    "/.well-known/oauth-authorization-server",
+    "/oauth2/token",
+    "/oauth2/continue",
   ])("proxies %s to the backend, preserving path and query", async (path) => {
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("api"));
 
@@ -99,6 +104,34 @@ describe("edge worker", () => {
     fetchSpy.mockRestore();
   });
 
+  it("keeps_the_challenge", async () => {
+    const challenge = 'Bearer resource_metadata="https://www.gemumasuta.com/.well-known/oauth-protected-resource/mcp"';
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response(null, { status: 401, headers: { "WWW-Authenticate": challenge } }));
+
+    const response = await worker.fetch(new Request("https://www.gemumasuta.com/mcp", { method: "POST" }), env);
+
+    expect(response.status).toBe(401);
+    expect(response.headers.get("WWW-Authenticate")).toBe(challenge);
+    fetchSpy.mockRestore();
+  });
+
+  it("leaves a redirect to the GM's own computer untouched", async () => {
+    const callback = "http://localhost:3118/callback?code=c";
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response(null, { status: 302, headers: { Location: callback } }));
+
+    const response = await worker.fetch(
+      new Request("https://www.gemumasuta.com/oauth2/authorize", { method: "POST" }),
+      env,
+    );
+
+    expect(response.headers.get("Location")).toBe(callback);
+    fetchSpy.mockRestore();
+  });
+
   it("hands backend redirects to the browser instead of following them", async () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
@@ -117,7 +150,7 @@ describe("edge worker", () => {
     fetchSpy.mockRestore();
   });
 
-  it.each(["/", "/campaigns/1", "/table/abc", "/sign-in?failed", "/actuator/health"])("serves the SPA for %s", async (path) => {
+  it.each(["/", "/campaigns/1", "/table/abc", "/sign-in?failed", "/actuator/health", "/.well-known/security.txt"])("serves the SPA for %s", async (path) => {
     const response = await worker.fetch(new Request(`https://www.gemumasuta.com${path}`), env);
     expect(await response.text()).toBe("spa");
   });

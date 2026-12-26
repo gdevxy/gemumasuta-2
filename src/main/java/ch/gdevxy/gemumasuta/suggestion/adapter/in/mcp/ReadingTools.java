@@ -1,0 +1,157 @@
+package ch.gdevxy.gemumasuta.suggestion.adapter.in.mcp;
+
+import ch.gdevxy.gemumasuta.play.EveningView;
+import ch.gdevxy.gemumasuta.play.EveningView.Cue;
+import ch.gdevxy.gemumasuta.play.Evenings;
+import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameSystem;
+import ch.gdevxy.gemumasuta.ruleset.GameSystem.SheetSection;
+import ch.gdevxy.gemumasuta.ruleset.HouseStyle;
+import ch.gdevxy.gemumasuta.script.BattleMap;
+import ch.gdevxy.gemumasuta.script.PieceKind;
+import ch.gdevxy.gemumasuta.script.PieceState;
+import ch.gdevxy.gemumasuta.script.Scripts;
+import ch.gdevxy.gemumasuta.script.SessionCard;
+import ch.gdevxy.gemumasuta.script.SessionView;
+import ch.gdevxy.gemumasuta.script.Thing;
+import ch.gdevxy.gemumasuta.suggestion.application.Inbox;
+import ch.gdevxy.gemumasuta.suggestion.application.Inbox.Card;
+import ch.gdevxy.gemumasuta.suggestion.domain.Kind;
+import ch.gdevxy.gemumasuta.suggestion.domain.Summary;
+import ch.gdevxy.gemumasuta.world.CampaignId;
+import ch.gdevxy.gemumasuta.world.WorldView.FactView;
+import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
+import ch.gdevxy.gemumasuta.world.Worlds;
+import io.modelcontextprotocol.server.McpStatelessServerFeatures.SyncToolSpecification;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Stream;
+import lombok.RequiredArgsConstructor;
+import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.stereotype.Component;
+
+@Component
+@RequiredArgsConstructor
+class ReadingTools {
+
+	private final Answers answers;
+	private final Worlds worlds;
+	private final Scripts scripts;
+	private final Evenings evenings;
+	private final Inbox inbox;
+	private final Games games;
+	private final Links links;
+
+	List<SyncToolSpecification> all() {
+		return List.of(
+				answers.reading("list_stories", "List stories",
+						"All stories of the game master, newest first, with their game, premise and sessions. Start here to find ids.",
+						Nothing.class, (caller, _) -> stories(caller)),
+				answers.reading("read_story", "Read a story",
+						"Everything true in one story: its people with their sheets, its secrets and whether the players know them, the facts established so far, and its sessions.",
+						StoryInput.class, this::story),
+				answers.reading("read_session", "Read a session",
+						"One session as written, with all its scenes, and what happened when it was played. \"played\" is null when it was not played yet.",
+						SessionInput.class, this::session),
+				answers.reading("how_to_write", "How to write for a game",
+						"How texts must sound, the fields of a person's sheet, and what a map can hold. Read it before you suggest anything.",
+						GameInput.class, (_, input) -> Guide.of(games.called(input.game()))),
+				answers.reading("list_waiting_suggestions", "List waiting suggestions",
+						"What was suggested before and still waits for the game master to decide. Look here so that you do not suggest the same twice. "
+								+ "\"names\" are the people and secrets a suggestion brings, which you can refer to when you add to it.",
+						Nothing.class, (caller, _) -> waiting(caller)));
+	}
+
+	private Stories stories(Caller caller) {
+		return new Stories(worlds.stories(caller.gm()).stream()
+				.map(story -> new StoryLine(story.id(), story.title(), story.game(), story.premise(), scripts.cards(caller.gm(), story.id())))
+				.toList());
+	}
+
+	private Story story(Caller caller, StoryInput input) {
+		var id = Ids.story(input.storyId());
+		var world = worlds.view(caller.gm(), id);
+		var known = evenings.learned(caller.gm(), id);
+		var campaign = world.campaign();
+		return new Story(id, campaign.game(), campaign.title(), campaign.premise(), campaign.tone(), campaign.players(), world.people(),
+				world.secrets().stream().map(secret -> new Secret(secret.id(), secret.text(), known.contains(secret.id()))).toList(),
+				world.facts(), scripts.cards(caller.gm(), id));
+	}
+
+	private Session session(Caller caller, SessionInput input) {
+		var id = Ids.session(input.sessionId());
+		return new Session(scripts.view(caller.gm(), id), evenings.of(caller.gm(), id).map(Played::of).orElse(null));
+	}
+
+	private Waiting waiting(Caller caller) {
+		return new Waiting(inbox.cards(caller.gm()).stream().map(Card::summary).map(this::line).toList());
+	}
+
+	private WaitingLine line(Summary summary) {
+		return new WaitingLine(summary.id().value(), summary.kind(), summary.title(), summary.game(), summary.campaign(), summary.from(),
+				summary.at(), summary.names(), summary.scenes(), links.to(summary.id()));
+	}
+
+	record Nothing() {
+	}
+
+	record StoryInput(@ToolParam(description = "The id of the story, from list_stories") String storyId) {
+	}
+
+	record SessionInput(@ToolParam(description = "The id of the session, from list_stories or read_story") String sessionId) {
+	}
+
+	record GameInput(@ToolParam(description = "The game of the story as list_stories names it, such as shadowrun-6e or paranoia-perfect") String game) {
+	}
+
+	record Stories(List<StoryLine> stories) {
+	}
+
+	record StoryLine(CampaignId id, String title, GameKey game, String premise, List<SessionCard> sessions) {
+	}
+
+	record Story(CampaignId id, GameKey game, String title, String premise, String tone, List<String> players, List<PersonView> people,
+			List<Secret> secrets, List<FactView> facts, List<SessionCard> sessions) {
+	}
+
+	record Secret(UUID id, String text, boolean playersKnow) {
+	}
+
+	record Session(SessionView session, Played played) {
+	}
+
+	/** Without what was improvised but not kept, because that never happened. */
+	record Played(List<UUID> scenesVisited, List<UUID> secretsPlayersKnow, List<String> log, List<Cue> improvised) {
+
+		static Played of(EveningView evening) {
+			return new Played(evening.visited(), evening.learned(), evening.log(), evening.cues().stream().filter(Cue::kept).toList());
+		}
+	}
+
+	record Waiting(List<WaitingLine> suggestions) {
+	}
+
+	record WaitingLine(UUID suggestionId, Kind kind, String title, GameKey game, CampaignId storyId, String from, Instant at,
+			List<String> names, int scenes, String link) {
+	}
+
+	record Guide(GameKey game, String name, String style, List<SheetSection> sheet, MapGuide map) {
+
+		static Guide of(GameSystem game) {
+			return new Guide(game.key(), game.name(), HouseStyle.of(game), game.sheet(), MapGuide.ALL);
+		}
+	}
+
+	record MapGuide(String about, List<ThingGuide> things) {
+
+		static final MapGuide ALL = new MapGuide(
+				("One square is one metre. A map is at most %d squares wide and %d high. The first square, at the top left, is 0, 0. "
+						+ "Everything has to lie on the map. People stand on free squares, not inside things. Leave out the look or the state for a plain one.")
+						.formatted(BattleMap.WIDEST, BattleMap.HIGHEST),
+				Stream.of(PieceKind.values()).map(kind -> new ThingGuide(kind, Thing.of(kind), kind.states())).toList());
+	}
+
+	record ThingGuide(PieceKind kind, List<Thing> looks, List<PieceState> states) {
+	}
+}

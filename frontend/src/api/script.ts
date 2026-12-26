@@ -50,7 +50,7 @@ export function useRemoveSession(campaignId: Id) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (sessionId: Id) => api.delete(`/sessions/${sessionId}`),
-    onSuccess: () => client.invalidateQueries({ queryKey: keys.sessions(campaignId) }),
+    onSuccess: () => Promise.all([keys.sessions(campaignId), keys.suggestions].map((queryKey) => client.invalidateQueries({ queryKey }))),
   })
 }
 

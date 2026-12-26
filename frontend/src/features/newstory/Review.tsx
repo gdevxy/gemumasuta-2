@@ -1,10 +1,13 @@
 import { useNavigate } from 'react-router'
 import { hasStatus } from '@/api/client'
-import type { Outline } from '@/api/contract'
+import type { Game, Outline, SceneDraft } from '@/api/contract'
+import { useGames } from '@/api/ruleset'
 import { useCreateSession } from '@/api/script'
 import { useCreateCampaign } from '@/api/world'
-import { Button, Disclosure, EditableText, EntryList, ErrorNote, IconButton, Portrait, SceneArt, useToast } from '@/ui'
+import { Button, Disclosure, EditableText, EntryList, ErrorNote, IconButton, KeepBar, Portrait, SceneArt, useToast } from '@/ui'
 import { removeAt, replaceAt } from '@/ui/lists'
+import { PersonDetails } from '@/writing/PersonPreview'
+import { SceneDetails } from '@/writing/ScenePreview'
 import { blankPerson, blankScene, campaignOf, sessionOf, type StoryPlan, withoutPerson, withoutSecret } from './model'
 
 export function Review({
@@ -19,6 +22,7 @@ export function Review({
   onDone: () => void
 }) {
   const toast = useToast()
+  const game = useGames().data?.find(({ key }) => key === plan.game)
   const edit = (patch: Partial<Outline>) => onChange({ outline: { ...outline, ...patch } })
   const removeWithUndo = (next: Outline, message: string) => {
     onChange({ outline: next })
@@ -44,7 +48,7 @@ export function Review({
             <EditableText label="What it is about" value={outline.premise} onChange={(premise) => edit({ premise })} className="mt-3 text-read" />
             <EditableText label="How it should feel" value={outline.tone} onChange={(tone) => edit({ tone })} className="mt-2 text-lg text-mute" />
           </div>
-          <People outline={outline} onChange={edit} onRemove={(id) => removeWithUndo(withoutPerson(outline, id), 'Person removed')} />
+          <People outline={outline} game={game} onChange={edit} onRemove={(id) => removeWithUndo(withoutPerson(outline, id), 'Person removed')} />
           <Secrets outline={outline} onChange={edit} onRemove={(id) => removeWithUndo(withoutSecret(outline, id), 'Secret removed')} />
         </fieldset>
         <FirstSession outline={outline} onChange={edit} />
@@ -59,7 +63,7 @@ interface PartProps {
   onChange: (patch: Partial<Outline>) => void
 }
 
-function People({ outline, onChange, onRemove }: PartProps & { onRemove: (id: string) => void }) {
+function People({ outline, game, onChange, onRemove }: PartProps & { game: Game | undefined; onRemove: (id: string) => void }) {
   const { people } = outline
   return (
     <section className="mt-12">
@@ -68,15 +72,24 @@ function People({ outline, onChange, onRemove }: PartProps & { onRemove: (id: st
         {people.map((person, index) => {
           const edit = (patch: Partial<typeof person>) => onChange({ people: replaceAt(people, index, { ...person, ...patch }) })
           return (
-            <li key={person.id} className="flex items-start gap-4 overflow-hidden rounded-panel bg-panel pr-1.5">
-              <Portrait person={person} className="h-full min-h-44 w-[clamp(84px,10vw,130px)] shrink-0 rounded-none!" />
-              <div className="grid min-w-0 flex-1 gap-1 py-4">
-                <EditableText singleLine label="Name" value={person.name} onChange={(name) => edit({ name })} className="font-display text-[clamp(23px,2.2vw,31px)]" />
-                <EditableText singleLine label="Role" placeholder="Who are they in this story?" value={person.role} onChange={(role) => edit({ role })} className="text-mute" />
-                <EditableText label="What they want" value={person.wants} onChange={(wants) => edit({ wants })} className="mt-1.5" />
-                <EditableText label="What they never say" value={person.never} onChange={(never) => edit({ never })} className="text-warn" />
+            <li key={person.id} className="flex flex-col overflow-hidden rounded-panel bg-panel">
+              <div className="flex flex-1 items-start gap-4 pr-1.5">
+                <div className="relative min-h-44 w-[clamp(84px,10vw,130px)] shrink-0 self-stretch">
+                  <Portrait person={person} className="absolute! inset-0 rounded-none!" />
+                </div>
+                <div className="grid min-w-0 flex-1 gap-1 py-4">
+                  <EditableText singleLine label="Name" value={person.name} onChange={(name) => edit({ name })} className="font-display text-[clamp(23px,2.2vw,31px)]" />
+                  <EditableText singleLine label="Role" placeholder="Who are they in this story?" value={person.role} onChange={(role) => edit({ role })} className="text-mute" />
+                  <EditableText label="What they want" value={person.wants} onChange={(wants) => edit({ wants })} className="mt-1.5" />
+                  <EditableText label="What they never say" value={person.never} onChange={(never) => edit({ never })} className="text-warn" />
+                </div>
+                <IconButton icon="remove" label={`Remove ${person.name || 'this person'}`} className="mt-2" onClick={() => onRemove(person.id)} />
               </div>
-              <IconButton icon="remove" label={`Remove ${person.name || 'this person'}`} className="mt-2" onClick={() => onRemove(person.id)} />
+              {game && (
+                <Disclosure title="Everything about them" className="bg-transparent">
+                  <PersonDetails person={person} game={game} onChange={edit} />
+                </Disclosure>
+              )}
             </li>
           )
         })}
@@ -113,6 +126,9 @@ function Secrets({ outline, onChange, onRemove }: PartProps & { onRemove: (id: s
     </section>
   )
 }
+
+const hasDetails = ({ lookCloser, notes, moments, people, secrets, fight }: SceneDraft) =>
+  fight !== null || [lookCloser, notes, moments, people, secrets].some((part) => part.length > 0)
 
 function FirstSession({ outline, onChange }: PartProps) {
   const { session } = outline
@@ -153,6 +169,11 @@ function FirstSession({ outline, onChange }: PartProps) {
                   {(paragraph, editParagraph) => <EditableText label="Paragraph" value={paragraph} onChange={editParagraph} className="text-lg" />}
                 </EntryList>
               </Disclosure>
+              {hasDetails(scene) && (
+                <Disclosure title="Everything else in it" className="bg-transparent">
+                  <SceneDetails scene={scene} people={outline.people} secrets={outline.secrets} onChange={change} />
+                </Disclosure>
+              )}
             </li>
           )
         })}
@@ -189,7 +210,7 @@ function Keep({ plan, outline, onChange, onDone }: Parameters<typeof Review>[0])
   }
 
   return (
-    <div className="gutter sticky bottom-0 z-10 grid gap-3 bg-sheet py-3.5">
+    <KeepBar>
       {error && !keeping && (
         <ErrorNote
           error={error}
@@ -203,6 +224,6 @@ function Keep({ plan, outline, onChange, onDone }: Parameters<typeof Review>[0])
         </Button>
         <p className="text-mute max-sm:hidden">You can change everything later, too.</p>
       </div>
-    </div>
+    </KeepBar>
   )
 }

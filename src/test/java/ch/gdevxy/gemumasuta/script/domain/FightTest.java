@@ -85,6 +85,19 @@ class FightTest {
 		refused(() -> fight(new BattleMap(10, 8, Ground.TILE, List.of(), List.of(new Room("", 0, 0, 3, 1, null, false, false)), null), List.of(), List.of()));
 	}
 
+	@Test
+	void a_refusal_says_what_would_be_right() {
+		assertThatExceptionOfType(InvalidInputException.class)
+				.isThrownBy(() -> fight(map(10, 8, new Piece(PieceKind.LIGHT, 1, 1, 1, 1).in(PieceState.BURNING)), List.of(), List.of()))
+				.withMessageContainingAll("LIGHT", "NEON, FIRE", "OFF, BROKEN");
+		assertThatExceptionOfType(InvalidInputException.class)
+				.isThrownBy(() -> fight(map(10, 8, new Piece(PieceKind.WALL, 9, 0, 2, 1)), List.of(), List.of()))
+				.withMessageContainingAll("WALL at 9, 0", "10 squares wide and 8 high");
+		assertThatExceptionOfType(InvalidInputException.class)
+				.isThrownBy(() -> fight(map(10, 8), List.of(), List.of(new Spot(10, 0))))
+				.withMessageContainingAll("at 10, 0", "10 squares wide and 8 high");
+	}
+
 	private static BattleMap map(int width, int height, Piece... pieces) {
 		return new BattleMap(width, height, Ground.CONCRETE, List.of(pieces));
 	}
