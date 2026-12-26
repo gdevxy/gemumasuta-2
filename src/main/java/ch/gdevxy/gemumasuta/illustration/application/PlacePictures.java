@@ -53,7 +53,14 @@ public class PlacePictures implements MapPictures {
 
 	@Override
 	public byte[] darkened(GmId owner, UUID picture, List<Area> dark) {
-		return oneAtATime(() -> recent.computeIfAbsent(new Darkened(owner, picture, dark), _ -> editor.darken(gallery.show(owner, picture).content(), dark)));
+		var wanted = new Darkened(owner, picture, dark);
+		var known = oneAtATime(() -> recent.get(wanted));
+		return known != null ? known : darkened(wanted, gallery.show(owner, picture).content());
+	}
+
+	/** Fetching the content stays outside, because it can take long and must not hold up other tables. */
+	private byte[] darkened(Darkened wanted, byte[] content) {
+		return oneAtATime(() -> recent.computeIfAbsent(wanted, _ -> editor.darken(content, wanted.dark())));
 	}
 
 	/** An open picture takes a lot of memory, and everyone at a table asks for the same one at the same time. */

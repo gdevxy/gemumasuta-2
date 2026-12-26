@@ -1,13 +1,18 @@
 package ch.gdevxy.gemumasuta.illustration.adapter.out.files;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import ch.gdevxy.gemumasuta.illustration.adapter.out.files.PictureStorageSettings.Bucket;
 import ch.gdevxy.gemumasuta.illustration.domain.PictureFiles;
+import com.sun.net.httpserver.Headers;
+import com.sun.net.httpserver.HttpServer;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.URI;
 import java.time.Duration;
@@ -91,6 +96,29 @@ class BucketPictureFilesTest extends PictureFilesContract {
 			assertTimeoutPreemptively(Duration.ofSeconds(5), () ->
 					assertThatThrownBy(() -> waiting.read(UUID.randomUUID())).isInstanceOf(ApiCallTimeoutException.class));
 		}
+	}
+
+	/** R2 refuses the chunked uploads and checksum trailers this client sends by default, and the store above does not. */
+	@Test
+	void a_picture_is_sent_exactly_as_it_is() throws IOException {
+		var headers = new Headers();
+		var body = new ByteArrayOutputStream();
+		var store = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+		store.createContext("/", exchange -> {
+			headers.putAll(exchange.getRequestHeaders());
+			exchange.getRequestBody().transferTo(body);
+			exchange.sendResponseHeaders(200, -1);
+			exchange.close();
+		});
+		store.start();
+		try (var bucket = files(URI.create("http://127.0.0.1:" + store.getAddress().getPort()), BUCKET, SECRET_KEY, Duration.ofSeconds(20))) {
+			bucket.write(UUID.randomUUID(), new byte[] {1, 2, 3});
+		} finally {
+			store.stop(0);
+		}
+
+		assertThat(body.toByteArray()).containsExactly(1, 2, 3);
+		assertThat(headers).doesNotContainKeys("Content-encoding", "X-amz-trailer", "X-amz-checksum-crc32");
 	}
 
 	private static BucketPictureFiles files(URI endpoint, String bucket, String secretKey, Duration timeout) {
