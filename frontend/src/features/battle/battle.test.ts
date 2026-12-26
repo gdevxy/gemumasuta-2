@@ -1,5 +1,5 @@
 import type { Battle, Combatant } from '@/api/contract'
-import { damaging, halfOf, hurting, inSquads, levelAfterPress, nameOfSquad, nextInOrder } from './battle'
+import { damaging, halfOf, hurting, inSquads, levelAfterPress, nameOfNewcomer, nameOfSquad, nextInOrder } from './battle'
 
 const fighter = (id: string, out = false): Combatant => ({
   id, name: id, personId: null, x: 0, y: 0, hidden: false, initiative: null, profile: null, attacks: [], damage: {}, out, condition: 'UNHURT', space: 1, marks: [], hadTheirTurn: false,
@@ -43,4 +43,11 @@ it('never counts damage beyond the end, nor healing beyond the start', () => {
   expect(hurt?.damage).toEqual({ stamina: 4 })
   expect(whole?.damage).toEqual({ stamina: 0 })
   expect(halfOf(7)).toBe(3)
+})
+
+it('never gives a newcomer a name that is in use', () => {
+  const ghoul = { id: 'ghoul', name: 'Ghoul', group: true }
+  const left = [2, 3].map((number) => ({ ...fighter(`g${number}`), personId: 'ghoul', name: `Ghoul ${number}` }))
+  expect(nameOfNewcomer(ghoul, left)).toBe('Ghoul 4')
+  expect(nameOfNewcomer({ ...ghoul, group: false }, [])).toBe('Ghoul')
 })

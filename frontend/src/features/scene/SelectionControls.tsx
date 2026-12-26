@@ -1,7 +1,7 @@
 import type { Fight, Ground, Piece, PieceState, Room } from '@/api/contract'
 import { beginningsOf, modelOf } from '@/battleground'
 import { Button, CheckRow, EditableText, IconButton, Select } from '@/ui'
-import { changePiece, changeRoom, GROUNDS, growBy, type Item, moveBy, turn, withCurrent } from './map'
+import { changePiece, changeRoom, GROUNDS, growBy, type Item, moveBy, type SpaceOf, turn, withCurrent } from './map'
 import { Stepper } from './Stepper'
 
 const AS_BUILT = 'AS_BUILT'
@@ -40,11 +40,11 @@ const RoomDetails = ({ grounds, room, onChange }: { grounds: Ground[]; room: Roo
   </div>
 )
 
-export function SelectionControls({ grounds, fight, item, onChange, onRemove }: { grounds: Ground[]; fight: Fight; item: Item; onChange: (fight: Fight) => void; onRemove: () => void }) {
+export function SelectionControls({ spaceOf, grounds, fight, item, onChange, onRemove }: { spaceOf: SpaceOf; grounds: Ground[]; fight: Fight; item: Item; onChange: (fight: Fight) => void; onRemove: () => void }) {
   const piece = item.type === 'piece' ? fight.map.pieces[item.index] : undefined
   const room = item.type === 'room' ? fight.map.rooms[item.index] : undefined
   const block = piece ?? room
-  const shift = (dx: number, dy: number) => () => onChange(moveBy(fight, item, dx, dy))
+  const shift = (dx: number, dy: number) => () => onChange(moveBy(fight, item, dx, dy, spaceOf))
   const grow = (dw: number, dh: number) => () => onChange(growBy(fight, item, dw, dh))
   return (
     <>

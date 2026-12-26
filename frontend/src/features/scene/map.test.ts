@@ -70,3 +70,7 @@ test('a tap puts a thing down in its usual size, a drag decides', () => {
   expect(draw(fight(), car, { x: 8, y: 3, w: 1, h: 1 }).map.pieces.at(-1)).toMatchObject({ thing: 'CAR', x: 6, y: 3, w: 4, h: 2 })
   expect(draw(fight(), car, { x: 1, y: 3, w: 2, h: 5 }).map.pieces.at(-1)).toMatchObject({ x: 1, y: 3, w: 2, h: 5 })
 })
+
+it('keeps all of a large creature on the map', () => {
+  expect(moveBy(fight(), { type: 'foe', index: 0 }, 50, 50, () => 2).foes[0]).toMatchObject({ x: fight().map.width - 2, y: fight().map.height - 2 })
+})

@@ -58,9 +58,42 @@ test('malice is counted, and somebody new joins unseen', async ({ page }) => {
   await malice.getByRole('button', { name: 'One more Malice' }).click()
   await expect(malice.getByRole('status')).toHaveText('1')
 
-  await page.getByRole('combobox', { name: 'Somebody joins the fight' }).selectOption('The Sleeper')
+  await page.getByText('Somebody joins the fight').click()
+  await page.getByRole('listitem').getByRole('button', { name: 'The Sleeper', exact: true }).click()
   await expect(page.getByRole('button', { name: /^The Sleeper, opponent, .*hidden from the table/ })).toBeVisible()
   await page.getByRole('region', { name: 'The Sleeper' }).getByRole('button', { name: 'Take off the map' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Take them off' }).click()
   await expect(page.getByRole('button', { name: /^The Sleeper, opponent/ })).toBeHidden()
+})
+
+test('whoever is touched on the map shows their details at once', async ({ page }) => {
+  await startFight(page, 'nine-saints-1', 'Nine feet wide')
+  await page.getByRole('button', { name: /^Kettrick Vane/ }).first().click()
+  const vane = page.getByRole('region', { name: 'Kettrick Vane' })
+  await expect(vane.getByRole('button', { name: 'Hit', exact: true })).toBeInViewport()
+  await vane.getByRole('button', { name: 'Back to the turns' }).click()
+  await expect(page.getByRole('heading', { name: 'Round 1' })).toBeInViewport()
+})
+
+test('the game master is told how much malice a round brings', async ({ page }) => {
+  await startFight(page, 'nine-saints-1', 'Nine feet wide')
+  const malice = page.getByRole('region', { name: 'Malice' })
+  const offer = malice.getByRole('button', { name: /^Add \d+ for round 1$/ })
+  const amount = /\d+/.exec(await offer.innerText())?.[0] ?? ''
+  await offer.click()
+  await expect(malice.getByRole('status')).toHaveText(amount)
+})
+
+test('a blow that is not saved can be sent again', async ({ page }) => {
+  await startFight(page, 'nine-saints-1', 'Nine feet wide')
+  await page.route('**/hurt', (route) => route.abort(), { times: 1 })
+  await page.getByRole('button', { name: /^Kettrick Vane/ }).first().click()
+  const vane = page.getByRole('region', { name: 'Kettrick Vane' })
+  const amount = vane.getByRole('textbox', { name: 'How much' })
+  await amount.fill('28')
+  await vane.getByRole('button', { name: 'Hit', exact: true }).click()
+  await expect(amount).toHaveValue('28')
+  await vane.getByRole('button', { name: 'Hit', exact: true }).click()
+  await expect(vane.getByText('52', { exact: true })).toBeVisible()
+  await expect(amount).toHaveValue('')
 })

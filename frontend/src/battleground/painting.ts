@@ -15,4 +15,7 @@ const hasAFastSurface = () => {
 /** Whether this computer can paint a map in a moment. Asked once. */
 export const canPaint = () => (able ??= hasAFastSurface())
 
+/** This computer will not do better a second time. */
+export class CannotPaint extends Error {}
+
 export const giveUpPainting = () => { able = false }

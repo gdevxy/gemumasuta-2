@@ -1,9 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
 import { copySample, removeStory } from './helpers'
 
-const STORIES = [
+const STORIES: { game: string; sample: string; campaign: string; scene: string; fight: string; hidden: string; hurt: string; damage?: string }[] = [
   { game: 'shadowrun', sample: 'Berth Nine', campaign: 'The Harmon Files', scene: 'The Wet Match', fight: 'The coast road', hidden: 'Maren', hurt: 'Joss' },
   { game: 'paranoia', sample: 'The Missing Minute', campaign: 'The Happiest Sector', scene: 'Briefing Room Six', fight: 'Timekeeping', hidden: 'Left', hurt: 'Spare' },
+  { game: 'fifth-edition', sample: 'Everybody has bread', campaign: 'The Night Mill', scene: 'The Ladle', fight: 'Nine stones', hidden: 'The baker', hurt: 'The singer', damage: '7' },
+  { game: 'draw-steel', sample: 'Until the last cart', campaign: 'The Bridge of Nine Saints', scene: 'Take that end', fight: 'Nine feet wide', hidden: 'Shieldbearer 1', hurt: 'Kettrick Vane', damage: '45' },
 ]
 
 let copied: string | null = null
@@ -82,8 +84,10 @@ for (const story of STORIES) {
     const messages = (await heard()).length
     await turns.getByRole('button', { name: /^(First turn|Go now)/ }).first().click()
     await turns.getByRole('button', { name: new RegExp(`^${story.hurt}`) }).click()
-    await page.getByRole('region', { name: story.hurt, exact: true }).getByRole('group').first().getByRole('button').first().click()
-    await expect(table.locator(`[aria-label^="${story.hurt},"]`)).toHaveAttribute('aria-label', /, hurt/)
+    const details = page.getByRole('region', { name: story.hurt, exact: true })
+    if (story.damage) await details.getByRole('textbox', { name: 'How much' }).fill(story.damage)
+    await details.getByRole('group').first().getByRole('button').first().click()
+    await expect(table.locator(`[aria-label^="${story.hurt},"]`)).toHaveAttribute('aria-label', /, (hurt|bloodied|winded)/)
     const everything = await heard()
     expect(everything.length).toBeGreaterThan(messages)
     expect(hiddenId).toBeTruthy()

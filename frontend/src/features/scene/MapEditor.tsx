@@ -5,7 +5,7 @@ import { useSpaces } from '@/api/ruleset'
 import { useStory } from '@/app/story'
 import { useRemoval } from '@/editing'
 import { Button, classes, EditableText, IconButton, Portrait, Select, useToast } from '@/ui'
-import { draw, freeCell, GROUNDS, type Item, LARGEST, lastDrawn, removeItem, resizeMap, SMALLEST, type Tool, withCurrent } from './map'
+import { draw, freeCell, GROUNDS, type Item, LARGEST, lastDrawn, removeItem, resizeMap, SMALLEST, type SpaceOf, type Tool, withCurrent } from './map'
 import { MapBoard } from './MapBoard'
 import { Palette } from './Palette'
 import { PlacePicture } from './PlacePicture'
@@ -34,6 +34,8 @@ export function MapEditor({ fight, suggested, onChange, onPicture }: { fight: Fi
     setSelected(null)
   }
 
+  const spaceOf = (personId: Id) => spaces.get(personId) ?? 1
+
   return (
     <div className="grid items-start gap-2.5 xl:grid-cols-[minmax(0,1fr)_340px]">
       <div className="min-w-0 rounded-panel bg-panel p-3">
@@ -41,7 +43,7 @@ export function MapEditor({ fight, suggested, onChange, onPicture }: { fight: Fi
         <MapBoard
           fight={fight}
           players={world.campaign.players}
-          spaceOf={(personId) => spaces.get(personId) ?? 1}
+          spaceOf={spaceOf}
           portraitOf={(personId) => world.people.find(({ id }) => id === personId)?.portraitId ?? null}
           picture={fight.map.pictureId && pictureUrl(fight.map.pictureId)}
           tool={tool}
@@ -53,7 +55,7 @@ export function MapEditor({ fight, suggested, onChange, onPicture }: { fight: Fi
         />
         <div className="sticky bottom-0 z-10 -mx-3 -mb-3 flex min-h-17 flex-wrap items-center gap-1.5 rounded-b-panel bg-sheet p-3">
           {selected ? (
-            <SelectionControls grounds={grounds} fight={fight} item={selected} onChange={onChange} onRemove={() => remove(selected)} />
+            <SelectionControls spaceOf={spaceOf} grounds={grounds} fight={fight} item={selected} onChange={onChange} onRemove={() => remove(selected)} />
           ) : tool === 'MOVE' ? (
             <p className="text-mute">Drag anything to move it, or choose something to put on the map.</p>
           ) : (
@@ -68,7 +70,7 @@ export function MapEditor({ fight, suggested, onChange, onPicture }: { fight: Fi
       </div>
       <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-1">
         <Foes fight={fight} suggested={suggested} onChange={onChange} onSelect={setSelected} onRemove={(index) => remove({ type: 'foe', index })} />
-        <MapSettings grounds={grounds} fight={fight} onChange={onChange} onPicture={onPicture} onSelect={setSelected} />
+        <MapSettings spaceOf={spaceOf} grounds={grounds} fight={fight} onChange={onChange} onPicture={onPicture} onSelect={setSelected} />
       </div>
     </div>
   )
@@ -146,12 +148,12 @@ function Foes({
   )
 }
 
-function MapSettings({ grounds, fight, onChange, onPicture, onSelect }: { grounds: Ground[]; fight: Fight; onChange: (fight: Fight) => void; onPicture: (picture: Id | null) => void; onSelect: (item: Item | null) => void }) {
+function MapSettings({ spaceOf, grounds, fight, onChange, onPicture, onSelect }: { spaceOf: SpaceOf; grounds: Ground[]; fight: Fight; onChange: (fight: Fight) => void; onPicture: (picture: Id | null) => void; onSelect: (item: Item | null) => void }) {
   const { map } = fight
   const [smallest, largest] = map.pictureId ? [map, map] : [SMALLEST, LARGEST]
   const resize = (size: Partial<Pick<BattleMap, 'width' | 'height'>>) => {
     onSelect(null)
-    onChange(resizeMap(fight, { ...map, ...size }))
+    onChange(resizeMap(fight, { ...map, ...size }, spaceOf))
   }
   const addSpot = () => {
     onChange({ ...fight, playerSpots: [...fight.playerSpots, freeCell(fight)] })

@@ -68,6 +68,29 @@ class MusterTest {
 	}
 
 	@Test
+	void a_latecomer_acts_with_its_kind() {
+		var twenty = new CombatProfile(Stage.PROFILE.tracks(), new Initiative(2, 1, 20, true), List.of(), 1, false);
+		var rolls = new ArrayDeque<>(List.of(17, 4, 9));
+		var story = Stage.story("Ana");
+		var muster = new Muster(Stage.game(TurnOrder.INITIATIVE), _ -> twenty, sides -> sides == 20 ? rolls.pop() : 0);
+		var battle = muster.begin(evening(story), story.scene(DOCK), story);
+
+		var guard = muster.latecomer(story.findPerson(Stage.GUARD).orElseThrow(), "Third guard", battle);
+
+		assertThat(guard.initiative()).isEqualTo(19);
+	}
+
+	@Test
+	void a_latecomer_cannot_have_an_endless_name() {
+		var story = Stage.story("Ana");
+		var muster = new Muster(Stage.game(TurnOrder.INITIATIVE), _ -> Stage.PROFILE, _ -> 1);
+		var battle = muster.begin(evening(story), story.scene(DOCK), story);
+		var guard = story.findPerson(Stage.GUARD).orElseThrow();
+
+		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(() -> muster.latecomer(guard, "x".repeat(301), battle));
+	}
+
+	@Test
 	void nobody_rolls_when_the_game_master_calls_the_turns() {
 		assertThat(begin(TurnOrder.CALLED, Stage.ambush(), "Ana").combatants()).extracting(Combatant::initiative).containsOnlyNulls();
 	}

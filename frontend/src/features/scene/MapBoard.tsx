@@ -1,7 +1,7 @@
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useMemo, useRef, useState } from 'react'
 import type { Fight, Id } from '@/api/contract'
 import { centreOf, conditionOf, labelSizeForDesk, type MapToken, modelOf, placeLabels, Scenery, SQUARE, Token } from '@/battleground'
-import { between, type Cell, draw, growBy, insideMap, type Item, moveBy, type Tool } from './map'
+import { between, type Cell, draw, growBy, insideMap, type Item, moveBy, type SpaceOf, type Tool } from './map'
 
 type Drag = { from: Cell; to: Cell } & ({ mode: 'draw'; tool: Exclude<Tool, 'MOVE'> } | { mode: 'move' | 'grow'; item: Item })
 
@@ -9,11 +9,11 @@ const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRigh
 
 const isSame = (one: Item | null, other: Item) => one?.type === other.type && one.index === other.index
 
-function applyDrag(fight: Fight, drag: Drag): Fight {
+function applyDrag(fight: Fight, drag: Drag, spaceOf: SpaceOf): Fight {
   const { from, to } = drag
   if (drag.mode === 'draw') return draw(fight, drag.tool, between(from, to))
   if (drag.mode === 'grow') return growBy(fight, drag.item, to.x - from.x, to.y - from.y)
-  return moveBy(fight, drag.item, to.x - from.x, to.y - from.y)
+  return moveBy(fight, drag.item, to.x - from.x, to.y - from.y, spaceOf)
 }
 
 export function MapBoard({
@@ -32,7 +32,7 @@ export function MapBoard({
   fight: Fight
   players: string[]
   portraitOf: (personId: Id) => Id | null
-  spaceOf: (personId: Id) => number
+  spaceOf: SpaceOf
   picture: string | null
   tool: Tool
   selected: Item | null
@@ -43,7 +43,7 @@ export function MapBoard({
 }) {
   const board = useRef<SVGSVGElement>(null)
   const [drag, setDrag] = useState<Drag | null>(null)
-  const fight = drag ? applyDrag(stored, drag) : stored
+  const fight = drag ? applyDrag(stored, drag, spaceOf) : stored
   const { map, foes, playerSpots } = fight
 
   const cellAt = (event: PointerEvent): Cell => {
@@ -76,7 +76,7 @@ export function MapBoard({
   const drop = (event: PointerEvent) => {
     if (!drag) return
     const to = cellAt(event)
-    const dropped = applyDrag(stored, { ...drag, to })
+    const dropped = applyDrag(stored, { ...drag, to }, spaceOf)
     setDrag(null)
     if (drag.mode === 'draw') return onDraw(dropped)
     if (drag.from.x !== to.x || drag.from.y !== to.y) onChange(dropped)
@@ -87,7 +87,7 @@ export function MapBoard({
     if (arrow) {
       event.preventDefault()
       const [x, y] = arrow
-      onChange(event.shiftKey && (item.type === 'piece' || item.type === 'room') ? growBy(stored, item, x, y) : moveBy(stored, item, x, y))
+      onChange(event.shiftKey && (item.type === 'piece' || item.type === 'room') ? growBy(stored, item, x, y) : moveBy(stored, item, x, y, spaceOf))
     }
     if (event.key === 'Delete' || event.key === 'Backspace') {
       event.preventDefault()

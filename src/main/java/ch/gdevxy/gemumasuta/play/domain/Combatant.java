@@ -118,6 +118,10 @@ public record Combatant(UUID id, String name, UUID personId, UUID portraitId, in
 		return Math.max(0, damageOn(track(trackKey)) + amount - track(trackKey).outAt());
 	}
 
+	boolean canTakeMore(String trackKey) {
+		return damageOn(track(trackKey)) < track(trackKey).outAt();
+	}
+
 	int distanceTo(Combatant other) {
 		return Math.max(Math.abs(x - other.x), Math.abs(y - other.y));
 	}

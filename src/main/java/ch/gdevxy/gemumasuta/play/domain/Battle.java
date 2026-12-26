@@ -152,11 +152,11 @@ public final class Battle {
 		}
 	}
 
-	/** In a squad, what is left of a blow hits whoever stands nearest. */
+	/** In a squad, what is left of a blow hits whoever stands nearest and can still take some. */
 	private Map<UUID, Integer> blowBeyond(String track, Map.Entry<UUID, Integer> blow) {
 		var target = find(blow.getKey());
 		int left = target.tooMuch(track, blow.getValue());
-		return left == 0 ? Map.of() : squadOf(target).filter(mate -> !mate.out())
+		return left == 0 ? Map.of() : squadOf(target).filter(mate -> !mate.out() && mate.canTakeMore(track))
 				.min(Comparator.comparingInt(target::distanceTo)).map(mate -> Map.of(mate.id(), left)).orElse(Map.of());
 	}
 

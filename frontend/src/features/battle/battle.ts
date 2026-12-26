@@ -1,4 +1,11 @@
-import type { Battle, Blow, Combatant, Id, PieceState } from '@/api/contract'
+import type { Battle, Blow, Combatant, Id, Person, PieceState } from '@/api/contract'
+
+/** A number nobody of the same kind has had in this fight. */
+export const nameOfNewcomer = ({ id, name, group }: Pick<Person, 'id' | 'name' | 'group'>, combatants: Combatant[]) => {
+  const twins = combatants.filter(({ personId }) => personId === id)
+  const highest = Math.max(twins.length, ...twins.map((twin) => Number(/\d+$/.exec(twin.name)?.[0] ?? 0)))
+  return group || twins.length > 0 ? `${name} ${highest + 1}` : name
+}
 
 export const isPlayer = ({ personId }: Combatant) => personId === null
 

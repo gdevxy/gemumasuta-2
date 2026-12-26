@@ -35,11 +35,11 @@ const pushedInside = (text: string, at: Spot, size: number, width: number): Spot
   return { x: Math.max(half, Math.min(width - half, at.x)), y: at.y }
 }
 
-const NUMBERED = /\s\d{1,2}$/
+const NUMBERED = /\s\d{1,2}(, out)?$/
 
 /**
  * Puts each name next to its token where it covers the least: below, above, then one line further.
- * A numbered one is left out where it would cover something, because its token carries the number as well.
+ * A numbered one is left out where it would cover something, because its token carries the number, or a cross, as well.
  */
 export const placeLabels = (
   named: (Standing & { id: string; text: string })[], size: number, map: { width: number; height: number },

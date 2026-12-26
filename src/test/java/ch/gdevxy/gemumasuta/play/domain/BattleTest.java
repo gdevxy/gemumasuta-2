@@ -410,6 +410,18 @@ class BattleTest {
 	}
 
 	@Test
+	void a_blow_ends_with_a_squad_that_cannot_take_any_more() {
+		var battle = squadOf(2);
+		battle.hurt("stamina", Map.of(id(battle, "Reaver 1"), 8));
+		battle.setOut(id(battle, "Reaver 1"), false);
+		battle.setOut(id(battle, "Reaver 2"), false);
+
+		battle.hurt("stamina", Map.of(id(battle, "Reaver 1"), 9));
+
+		assertThat(find(battle, "Reaver 2").damage()).containsEntry("stamina", 4);
+	}
+
+	@Test
 	void a_blow_on_several_of_a_squad_stays_with_them() {
 		var battle = squadOf(3);
 		battle.hurt("stamina", Map.of(id(battle, "Reaver 1"), 9, id(battle, "Reaver 2"), 9));

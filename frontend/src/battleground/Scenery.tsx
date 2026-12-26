@@ -1,9 +1,9 @@
-import { type CSSProperties, memo, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { type CSSProperties, memo, type RefObject, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { BattleMap, Piece, Thing } from '@/api/contract'
 import { useWorld } from '@/ui'
 import { Effects, isBurning, keyOf, useBlasts } from './Effects'
 import { chance, drawnBox, Region, SQUARE, type Standing } from './geometry'
-import { canPaint, giveUpPainting } from './painting'
+import { CannotPaint, canPaint, giveUpPainting } from './painting'
 import { Darkness, RoomNames } from './Rooms'
 import { FRAMES } from './stage/frames'
 import type { Era, Moving } from './stage/stage'
@@ -32,7 +32,7 @@ const Place = ({ map, picture = null, players = false }: Omit<Props, 'crowd'>) =
   const { maps } = useWorld()
   const [able, setAble] = useState(canPaint)
   if (maps === 'drawn' || !able) return <><Terrain map={map} picture={picture} players={players} /><Effects map={map} /></>
-  return <Painted map={map} picture={picture} players={players} era={maps} onUnable={() => { giveUpPainting(); setAble(false) }} />
+  return <Painted map={map} picture={picture} players={players} era={maps} onUnable={(trouble) => { if (trouble instanceof CannotPaint) giveUpPainting(); setAble(false) }} />
 }
 
 const load = () => import('./stage/stage')
@@ -45,10 +45,34 @@ const visible = ({ width, height, ground, pieces, rooms }: BattleMap) => JSON.st
 })
 
 const FADE = 420
+/** A connection that drops for a moment, or a screen that wakes up, deserves another try. */
+const TRY_AGAIN = [1_000, 4_000]
+const GROWN = 1.2
+
+/** How wide the map is on the screen, in dots. A little more or less is not worth painting again. */
+const useDots = (sheet: RefObject<HTMLElement | null>) => {
+  const [dots, setDots] = useState<number | null>(null)
+  useEffect(() => {
+    let later: ReturnType<typeof setTimeout> | undefined
+    const measure = () => {
+      const now = (sheet.current?.clientWidth ?? 0) * window.devicePixelRatio
+      setDots((before) => (before === null || now > before * GROWN ? now : before))
+    }
+    const settle = () => {
+      clearTimeout(later)
+      later = setTimeout(measure, 250)
+    }
+    const watch = new ResizeObserver(settle)
+    if (sheet.current) watch.observe(sheet.current)
+    measure()
+    return () => { clearTimeout(later); watch.disconnect() }
+  }, [sheet])
+  return dots
+}
 
 /** Lays a new picture over the old one, which leaves once it is covered. */
 const lay = (layer: HTMLElement | null, picture: ImageBitmap | null) => {
-  if (!layer) return
+  if (!layer) return picture?.close()
   const before = [...layer.children]
   if (picture) {
     const canvas = document.createElement('canvas')
@@ -60,24 +84,33 @@ const lay = (layer: HTMLElement | null, picture: ImageBitmap | null) => {
   setTimeout(() => before.forEach((old) => old.remove()), FADE)
 }
 
-const Painted = ({ map, picture, players, era, onUnable }: Required<Omit<Props, 'crowd'>> & { era: Era; onUnable: () => void }) => {
+const Painted = ({ map, picture, players, era, onUnable }: Required<Omit<Props, 'crowd'>> & { era: Era; onUnable: (trouble: unknown) => void }) => {
   const sheet = useRef<HTMLDivElement>(null)
   const still = useRef<HTMLDivElement>(null)
   const embers = useRef<HTMLDivElement>(null)
   const unable = useRef(onUnable)
   useEffect(() => { unable.current = onUnable })
   const seen = visible(map)
+  const dots = useDots(sheet)
 
   useEffect(() => {
+    if (dots === null) return
     const left = new AbortController()
+    let again: ReturnType<typeof setTimeout> | undefined
     const wanted = JSON.parse(seen) as BattleMap
-    const detail = Math.max(40, Math.min(110, ((sheet.current?.clientWidth ?? 0) / wanted.width) * window.devicePixelRatio))
-    load().then(({ paint }) => paint({
+    const detail = Math.max(40, Math.min(110, dots / wanted.width))
+    const attempt = (failed: number) => void load().then(({ paint }) => paint({
       map: wanted, era, picture, detail, signal: left.signal,
       onPicture: (painted) => { lay(still.current, painted.still); lay(embers.current, painted.embers) },
-    })).catch(() => { if (!left.signal.aborted) unable.current() })
-    return () => left.abort()
-  }, [seen, era, picture])
+    })).catch((trouble: unknown) => {
+      if (left.signal.aborted) return
+      const pause = TRY_AGAIN[failed]
+      if (trouble instanceof CannotPaint || pause === undefined) unable.current(trouble)
+      else again = setTimeout(() => attempt(failed + 1), pause)
+    })
+    attempt(0)
+    return () => { clearTimeout(again); left.abort() }
+  }, [seen, era, picture, dots])
 
   return <>
     <div ref={sheet} className="map-layer map-painting" aria-hidden="true">

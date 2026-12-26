@@ -32,10 +32,10 @@ const SceneEntry = ({ scene, current, visited, onOpen }: { scene: Scene; current
 const HourEntry = ({ hour, index, now, onSet }: { hour: Hour; index: number; now: number; onSet: () => void }) => (
   <li className="max-[74rem]:shrink-0">
     <button type="button" onClick={onSet} aria-current={index === now ? 'time' : undefined}
-      className={classes(ITEM, 'min-h-11 max-[74rem]:h-full max-[74rem]:w-64 rounded-[min(var(--round-panel),10px)] px-2 py-1.5 text-[15px]',
+      className={classes(ITEM, 'min-h-11 max-[74rem]:h-full max-[74rem]:w-64 rounded-[min(var(--round-panel),10px)] px-2 py-1.5 text-[15px] flex-wrap gap-y-0.5',
         index === now ? 'bg-accent text-on-accent' : 'hover:bg-soft', index < now && 'text-known')}>
       <b className="min-w-12 shrink-0 font-display text-[21px]">{hour.at}</b>
-      <span className="min-w-0">{hour.what}</span>
+      <span className="min-w-0 flex-1 basis-28">{hour.what}</span>
       {index < now && <span className="sr-only">, over</span>}
     </button>
   </li>

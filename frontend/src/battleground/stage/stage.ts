@@ -11,6 +11,7 @@ import { isLit, type Lamp, lights } from './lights'
 import { structure } from './structure'
 import { type Moving, paintMoving } from './moving'
 import { createMaterial } from './surfaces'
+import { CannotPaint } from '../painting'
 import { BUILDS, type Era, wreck } from './things'
 
 export type { Era } from './things'
@@ -89,6 +90,21 @@ void main() {
 }`,
 })
 
+const nextMoment = () => new Promise((resolve) => setTimeout(resolve))
+
+/** Browsers slow down what nobody sees, so the rest of the picture waits. */
+const untilSeen = (signal: AbortSignal) => new Promise<void>((resolve) => {
+  if (!document.hidden || signal.aborted) return resolve()
+  const go = () => {
+    if (document.hidden && !signal.aborted) return
+    document.removeEventListener('visibilitychange', go)
+    signal.removeEventListener('abort', go)
+    resolve()
+  }
+  document.addEventListener('visibilitychange', go)
+  signal.addEventListener('abort', go)
+})
+
 /** Spreads samples evenly, whatever their number. */
 const spread = (index: number, base: number) => {
   let [value, part, left] = [0, 1 / base, index + 1]
@@ -104,6 +120,8 @@ class Stage {
   private readonly canvas = document.createElement('canvas')
   private readonly renderer: WebGLRenderer
   private readonly quad = new FullScreenQuad()
+  private readonly surface = createMaterial()
+  private readonly depth = new MeshDepthMaterial({ depthPacking: RGBADepthPacking })
 
   constructor() {
     this.renderer = new WebGLRenderer({ canvas: this.canvas, antialias: false, alpha: true, premultipliedAlpha: true, failIfMajorPerformanceCaveat: true, powerPreference: 'high-performance' })
@@ -118,26 +136,42 @@ class Stage {
 
   paintMoving() { return (this.moving ??= paintMoving(this.renderer)) }
 
-  async paint({ map, era, picture, detail, signal, onPicture }: Order) {
-    const underneath = picture ? await new TextureLoader().loadAsync(picture) : null
-    if (signal.aborted) return
+  /** Orders are only taken down at first. This is when they are done. */
+  private async caughtUp() {
+    const gl = this.renderer.getContext() as WebGL2RenderingContext
+    const mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+    gl.flush()
+    do await nextMoment(); while (mark && !gl.isContextLost() && gl.getSyncParameter(mark, gl.SYNC_STATUS) === gl.UNSIGNALED)
+    gl.deleteSync(mark)
+  }
+
+  dispose() {
+    this.surface.material.dispose()
+    this.depth.dispose()
+    this.renderer.dispose()
+    this.renderer.forceContextLoss()
+  }
+
+  async paint({ map, era, detail, signal, onPicture }: Order, underneath: Texture | null) {
     const dots = Math.min(detail, Math.sqrt(MOST_DOTS / (map.width * map.height)), this.renderer.capabilities.maxTextureSize / Math.max(map.width, map.height))
     const size = new Vector2(Math.round(map.width * dots), Math.round(map.height * dots))
-    const show = new Showing(this.renderer, this.quad, size, map, era, underneath)
+    const show = new Showing(this.renderer, this.quad, this.surface, this.depth, size, map, era, underneath)
     try {
-      const started = performance.now()
+      let spent = 0
       for (let sample = 0; sample < SAMPLES; sample++) {
+        const started = performance.now()
         show.expose(sample)
-        if (sample < FIRST_LOOK && performance.now() - started > HOPELESS) throw new Error('This computer is too slow to paint')
-        const last = sample === SAMPLES - 1 || (sample >= FIRST_LOOK && performance.now() - started > LONGEST)
+        if (sample % 2) await this.caughtUp()
+        spent += performance.now() - started
+        if (sample < FIRST_LOOK && spent > HOPELESS) throw new CannotPaint('This computer is too slow to paint')
+        const last = sample === SAMPLES - 1 || (sample >= FIRST_LOOK && spent > LONGEST)
         if (sample === FIRST_LOOK || last) onPicture(await show.develop(sample + 1))
         if (last) break
-        if (sample % 2) await new Promise((resolve) => setTimeout(resolve))
-        if (signal.aborted && sample > FIRST_LOOK) return
+        await untilSeen(signal)
+        if (signal.aborted && (sample > FIRST_LOOK || document.hidden)) return
       }
     } finally {
       show.dispose()
-      underneath?.dispose()
     }
   }
 }
@@ -150,26 +184,26 @@ class Showing {
   private readonly bulbs = Array.from({ length: AT_ONCE }, () => new PointLight())
   private readonly mesh: Mesh
   private readonly fittings: Mesh | null
-  private readonly shine: { value: number }
   private readonly frame: WebGLRenderTarget
   private readonly sums: Record<'day' | 'lamps' | 'embers', WebGLRenderTarget>
   private readonly still: Lamp[]
   private readonly alive: Lamp[]
   private readonly night: boolean
 
-  constructor(private readonly renderer: WebGLRenderer, private readonly quad: FullScreenQuad, private readonly size: Vector2, private readonly map: BattleMap, era: Era, picture: Texture | null) {
+  constructor(private readonly renderer: WebGLRenderer, private readonly quad: FullScreenQuad, private readonly surface: ReturnType<typeof createMaterial>, depth: MeshDepthMaterial, private readonly size: Vector2, private readonly map: BattleMap, era: Era, picture: Texture | null) {
     if (picture) picture.colorSpace = SRGBColorSpace
     const { shape, fittings, lamps } = build(map, era, picture !== null)
     this.night = map.pieces.some((piece) => piece.kind === 'LIGHT' || isLit(piece))
     this.still = lamps.filter(({ alive }) => !alive)
     this.alive = lamps.filter(({ alive }) => alive)
-    const { material, shine } = createMaterial({ size: new Vector2(map.width, map.height), picture })
-    this.shine = shine
+    const { material } = surface
+    surface.size.value.set(map.width, map.height)
+    surface.picture.value = picture
     this.mesh = new Mesh(shape ?? undefined, material)
     this.mesh.castShadow = true
     this.mesh.receiveShadow = true
     this.mesh.frustumCulled = false
-    this.mesh.customDepthMaterial = new MeshDepthMaterial({ depthPacking: RGBADepthPacking })
+    this.mesh.customDepthMaterial = depth
     this.scene.add(this.mesh)
     // A light would throw the shadow of its own stand all around itself.
     this.fittings = fittings && new Mesh(fittings, material)
@@ -259,7 +293,7 @@ class Showing {
   }
 
   private add(sum: 'day' | 'lamps' | 'embers') {
-    this.shine.value = sum === 'day' ? 1 : 0
+    this.surface.shine.value = sum === 'day' ? 1 : 0
     this.renderer.setRenderTarget(this.frame)
     this.renderer.render(this.scene, this.camera)
     adding.uniforms['from'] = { value: this.frame.texture }
@@ -300,8 +334,7 @@ class Showing {
   dispose() {
     this.mesh.geometry.dispose()
     this.fittings?.geometry.dispose()
-    if (!Array.isArray(this.mesh.material)) this.mesh.material.dispose()
-    this.mesh.customDepthMaterial?.dispose()
+    this.surface.picture.value = null
     for (const light of [this.sun, this.sky, ...this.bulbs]) light.dispose()
     for (const target of [this.frame, ...Object.values(this.sums)]) target.dispose()
   }
@@ -310,13 +343,31 @@ class Showing {
 let stage: Stage | null = null
 let queue: Promise<unknown> = Promise.resolve()
 
+const setUp = () => {
+  try {
+    return new Stage()
+  } catch {
+    throw new CannotPaint('There is no drawing surface')
+  }
+}
+
 /** One after the other, because they share one drawing surface. Fails where the computer cannot do it well. */
 const inTurn = <T,>(work: (stage: Stage) => Promise<T>): Promise<T> => {
-  const done = queue.then(() => work((stage ??= new Stage())))
-  queue = done.catch(() => { stage = null })
+  const done = queue.then(() => work((stage ??= setUp())))
+  queue = done.catch(() => {
+    stage?.dispose()
+    stage = null
+  })
   return done
 }
 
-export const paint = (order: Order): Promise<void> => inTurn(async (stage) => { if (!order.signal.aborted) await stage.paint(order) })
+export const paint = async (order: Order): Promise<void> => {
+  const underneath = order.picture ? await new TextureLoader().loadAsync(order.picture) : null
+  try {
+    await inTurn(async (stage) => { if (!order.signal.aborted) await stage.paint(order, underneath) })
+  } finally {
+    underneath?.dispose()
+  }
+}
 
 export const movingPictures = (): Promise<Moving> => inTurn((stage) => stage.paintMoving())

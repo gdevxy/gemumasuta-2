@@ -88,7 +88,7 @@
       "effect": "+4, 1d6 + 2 bludgeoning"
      }
     ],
-    "gear": "A ring of keys, a heel of bread, one small blue shoe"
+    "gear": "A ring of keys, a heel of bread"
    },
    {
     "id": "aldith",
@@ -479,7 +479,7 @@
     "attacks": [
      {
       "name": "Long fingers, twice a turn",
-      "effect": "+6, 2d8 + 3 slashing"
+      "effect": "+6, 2d8 + 4 slashing"
      },
      {
       "name": "Undertow",
@@ -620,6 +620,10 @@
      {
       "what": "Names instead of swords",
       "text": "Anybody who has the slates can use an action to call one of the dead by name. Roll a Wisdom check of 10. On a success that one lies down for good."
+     },
+     {
+      "what": "The ox waits",
+      "text": "It stands in the dark corner by the long grave. The table screen does not show it until it walks out, so skip its turn until the third round."
      }
     ],
     "people": [
@@ -923,7 +927,7 @@
         "w": 2,
         "h": 1,
         "state": null,
-        "note": "What is left of three gravestones. The names were chiselled off.",
+        "note": "A piece of the churchyard wall, pushed over from the inside.",
         "variant": 23
        },
        {
@@ -934,7 +938,7 @@
         "w": 6,
         "h": 2,
         "state": null,
-        "note": "A grave as long as six. Something large climbed out of it.",
+        "note": "A grave as long as six. Something large is still in it.",
         "variant": 24
        },
        {
@@ -979,6 +983,16 @@
         "h": 2,
         "ground": "DIRT",
         "unexplored": false,
+        "raised": false
+       },
+       {
+        "name": "The long grave",
+        "x": 16,
+        "y": 10,
+        "w": 6,
+        "h": 4,
+        "ground": "GRASS",
+        "unexplored": true,
         "raised": false
        }
       ],
@@ -1481,7 +1495,7 @@
         "w": 7,
         "h": 10,
         "ground": "FLAGSTONE",
-        "unexplored": true,
+        "unexplored": false,
         "raised": false
        },
        {

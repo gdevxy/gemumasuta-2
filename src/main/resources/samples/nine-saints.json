@@ -1,10 +1,10 @@
 {
  "key": "nine-saints",
  "game": "draw-steel",
- "line": "Hold the bridge until the last cart is across.",
+ "line": "Hold the bridge until the last cart is away.",
  "campaign": {
   "title": "The Bridge of Nine Saints",
-  "premise": "A warlord is coming down from the Red Pass, and a whole town is leaving over one narrow bridge. The heroes only have to hold it until sunset. But nobody burns the back of a man who is attacking, and the town has just taken down the one bell it should never have touched.",
+  "premise": "A warlord is coming down from the Red Pass, and one narrow bridge stands between him and a town that is packing. The heroes only have to hold it until the last cart is away. But nobody burns the back of a man who is attacking, and the town has just taken down the one bell it should never have touched.",
   "tone": "Big, warm and loud, with a lump in the throat. Terrible things arrive, and decent people get in their way. For heroes of first level.",
   "players": [
    "Aurel",
@@ -19,8 +19,8 @@
     "name": "Ysolde Brandt",
     "role": "Marshal of Highmarrow",
     "group": false,
-    "wants": "Eleven hundred people on the far side of the bridge by morning",
-    "fears": "That she gave the wrong order this afternoon",
+    "wants": "Eleven hundred people a day down the valley road by morning",
+    "fears": "That she gave a wrong order four days ago",
     "look": "Fifty, one arm in a sling, boots that do not match because there was no time. Her helmet is holding her papers down.",
     "voice": "Short sentences. She thanks people while she is already looking at the next one.",
     "hello": "You are the ones with the swords? Good. You are also the ones with the backs. Take that end.",
@@ -32,7 +32,7 @@
      },
      {
       "topic": "The plan",
-      "say": "The bridge. It is nine feet wide, and he cannot bring four hundred onto nine feet. You stand there until the last cart is across. Then you run, and I drop it.",
+      "say": "The bridge. It is the only way from the pass into this valley. The gate on it is nine feet wide, and he cannot bring four hundred through nine feet. You stand there until the last cart is away. Then you run, and I drop it.",
       "how": ""
      },
      {
@@ -42,8 +42,8 @@
      },
      {
       "topic": "The empty tower",
-      "say": "The bell? On the last cart. We are not leaving him our bell. It is the only thing in this town that is older than the taxes.",
-      "how": "This is the order she will regret."
+      "say": "The bell? I had it taken down four days ago. The beam up there is rotten, and I was not going to let it fall on somebody. Now it is on the last cart. We are not leaving him our bell. It is the only thing in this town that is older than the taxes.",
+      "how": "Taking it down is the order she will regret."
      }
     ],
     "push": [
@@ -96,7 +96,7 @@
     "name": "Pim Orrery",
     "role": "Driver of the last cart",
     "group": false,
-    "wants": "To get the bell across without a scratch",
+    "wants": "To get the bell away without a scratch",
     "fears": "His own two mules",
     "look": "Twenty, long as a ladder, a wheelwright's apron and somebody else's hat.",
     "voice": "Talks to the mules, the wheel, the bell and you, in that order, and does not always say whom he means.",
@@ -109,7 +109,7 @@
      },
      {
       "topic": "The bell",
-      "say": "It hums. Put your hand on it. Since we took it down it has been humming, and it goes up a bit every hour.",
+      "say": "It hums. Put your hand on it. Since we took it down it has been humming, and it goes up a bit every day.",
       "how": "Let somebody put a hand on it."
      },
      {
@@ -431,7 +431,7 @@
       "how": ""
      }
     ],
-    "never": "That they are only a day old.",
+    "never": "That they are only three days old.",
     "sheet": {
      "size": "1S",
      "organization": "Minion",
@@ -465,7 +465,7 @@
    },
    {
     "id": "bell",
-    "text": "The bell of Highmarrow kept a giant asleep. Taking it down woke him."
+    "text": "The bell of Highmarrow kept a giant asleep. It was taken down four days ago, and a day later he woke."
    },
    {
     "id": "keystone",
@@ -488,7 +488,7 @@
   "timeline": [
    {
     "at": "Four o'clock",
-    "what": "The column begins to cross the bridge."
+    "what": "The column starts down the valley road."
    },
    {
     "at": "Sunset",
@@ -500,7 +500,7 @@
    },
    {
     "at": "Midnight",
-    "what": "It leans on the wall of Highmarrow."
+    "what": "It has climbed through the gorge, bridge or no bridge, and leans on the wall of Highmarrow."
    },
    {
     "at": "Dawn",
@@ -525,7 +525,7 @@
      },
      {
       "what": "The bare tower",
-      "text": "High above the yard, a window with clean new scratches. Something very heavy went out of it this morning."
+      "text": "High above the yard, a window with clean new scratches. Something very heavy went out of it this week."
      },
      {
       "what": "The cups",
@@ -535,7 +535,7 @@
     "notes": [
      {
       "what": "Hurry them",
-      "text": "Every time they take a rest or go looking for something, tick off fifty names. That is how far the column has come."
+      "text": "Every time they take a rest or go looking for something, tick off fifty names. That is how many have left."
      }
     ],
     "people": [
@@ -556,11 +556,11 @@
    },
    {
     "name": "Nine feet wide",
-    "place": "The Bridge of Nine Saints, at sunset",
+    "place": "The Bridge of Nine Saints, between the pass and the town, at sunset",
     "mood": "MOUNTAINS",
     "readAloud": [
      "The bridge crosses the gorge in one long stride. Nine stone saints used to guard it. By now there are two, and some feet.",
-     "On this side stands one cart, with a broken wheel, two mules and a bell the size of a bedroom. A long young man is lying underneath it and swearing very politely.",
+     "On this side the road from the town comes down to the gorge and turns off into the valley. In the bend stands one cart, with a broken wheel, two mules and a bell the size of a bedroom. A long young man is lying underneath it and swearing very politely.",
      "On the other side the road comes out of the pass. First there is only snow in the air. Then there are red scarves in it, a great many of them, and they are running."
     ],
     "lookCloser": [
@@ -580,7 +580,7 @@
     "notes": [
      {
       "what": "What it is about",
-      "text": "Not killing them. Four rounds until the cart moves, then everybody off the bridge. Reavers who reach the cart do not touch it. They run past."
+      "text": "Not killing them. Four rounds until the cart is on its way down the valley, then everybody off the bridge. Reavers who reach the cart do not touch it. They run past."
      }
     ],
     "people": [
@@ -616,7 +616,7 @@
       },
       {
        "when": "The ring is pulled",
-       "text": "One breath. Two. On the third the saints let go of each other and the whole long bridge sits down into the dark. On the far side nobody curses you. They only turn round, all together, to look at what is coming."
+       "text": "One breath. Two. On the third the saints let go of each other and the whole long bridge sits down into the dark, and you are standing on the last stone of the near side. On the far side nobody curses you. They only turn round, all together, to look at what is coming."
       },
       {
        "when": "The heroes fall back",
@@ -1155,7 +1155,7 @@
       },
       {
        "when": "The heroes fall back",
-       "text": "From the far side of the bridge you see the lamps go out, street by street. It is not rage. It is lifting the roofs off, one after another, and looking under each of them for the voice."
+       "text": "From the valley road you see the lamps go out, street by street. It is not rage. It is lifting the roofs off, one after another, and looking under each of them for the voice."
       }
      ],
      "map": {

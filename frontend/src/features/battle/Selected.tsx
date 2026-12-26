@@ -37,9 +37,9 @@ const Track = ({ track, level, onSet }: { track: CombatProfile['tracks'][number]
   )
 }
 
-interface Props { combatant: Combatant; battlefield: Battlefield; actions: BattleActions; onTalk: (personId: Id) => void }
+interface Props { combatant: Combatant; battlefield: Battlefield; actions: BattleActions; onTalk: (personId: Id) => void; onBack: () => void }
 
-export const Selected = ({ combatant, battlefield, actions, onTalk }: Props) => {
+export const Selected = ({ combatant, battlefield, actions, onTalk, onBack }: Props) => {
   const [leaving, setLeaving] = useState(false)
   const { id, name, personId, profile, damage, attacks, hidden, out } = combatant
   const facts = [
@@ -49,7 +49,10 @@ export const Selected = ({ combatant, battlefield, actions, onTalk }: Props) => 
   ]
   return (
     <section aria-label={name} className="rounded-panel bg-panel px-4.5 py-4">
-      <h3 className="font-display text-heading">{name}</h3>
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="min-w-0 font-display text-heading">{name}</h3>
+        <Button look="quiet" className="shrink-0 px-0!" onClick={onBack}>Back to the turns</Button>
+      </div>
       {isPlayer(combatant) && <p className="mt-1 text-mute">The player keeps their own sheet.</p>}
       {profile?.tracks.map((track) => isPool(track) ? <Points key={track.key} track={track} combatant={combatant} actions={actions} /> : (
         <Track key={track.key} track={track} level={damage[track.key] ?? 0} onSet={(level) => void actions.setDamage(id, track.key, level)} />

@@ -8,12 +8,14 @@ import ch.gdevxy.gemumasuta.script.Foe;
 import ch.gdevxy.gemumasuta.script.SessionView.FightView;
 import ch.gdevxy.gemumasuta.script.SessionView.SceneView;
 import ch.gdevxy.gemumasuta.script.Spot;
+import ch.gdevxy.gemumasuta.shared.Inputs;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -22,6 +24,8 @@ import java.util.stream.Stream;
 
 /** Brings the opponents of a scene and the players of the campaign together on the battleground. */
 public record Muster(GameSystem game, Function<PersonView, CombatProfile> rules, Dice dice) {
+
+	private static final int LONGEST_NAME = 300;
 
 	public Battle begin(Evening evening, SceneView scene, Story story) {
 		var fight = scene.fight();
@@ -39,7 +43,12 @@ public record Muster(GameSystem game, Function<PersonView, CombatProfile> rules,
 		var profile = rules.apply(person);
 		var floor = new Floor(battle.map(), battle.combatants().stream().flatMap(Combatant::squares));
 		var middle = new Spot(battle.map().width() / 2, battle.map().height() / 2);
-		return combatant(person, name, floor.take(middle, profile.space()), profile, initiative(profile)).withHidden(true);
+		return combatant(person, Inputs.text("The name", name, LONGEST_NAME), floor.take(middle, profile.space()), profile, scoreOfKind(person, profile, battle)).withHidden(true);
+	}
+
+	private Integer scoreOfKind(PersonView person, CombatProfile profile, Battle battle) {
+		return battle.combatants().stream().filter(one -> rollsTogether(profile) && person.id().equals(one.personId()))
+				.map(Combatant::initiative).filter(Objects::nonNull).findFirst().orElseGet(() -> initiative(profile));
 	}
 
 	private List<Combatant> foes(FightView fight, Story story, Floor floor) {

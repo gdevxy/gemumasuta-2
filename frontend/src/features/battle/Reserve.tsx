@@ -1,10 +1,12 @@
 import type { Battlefield } from '@/api/contract'
-import { IconButton } from '@/ui'
+import { Button, IconButton } from '@/ui'
+import { isPlayer } from './battle'
 import type { BattleActions } from './useBattleActions'
 
 /** What the game master has left to spend, such as Malice. */
 export const Reserve = ({ pool, actions }: { pool: NonNullable<Battlefield['pool']>; actions: BattleActions }) => {
-  const left = actions.battle.pool
+  const { pool: left, round, combatants } = actions.battle
+  const gain = pool.perPlayer * combatants.filter((one) => isPlayer(one) && !one.out).length + pool.perRound * round
   return (
     <section aria-label={pool.name} className="rounded-panel bg-panel px-4 py-3">
       <div className="flex items-center gap-3">
@@ -14,6 +16,7 @@ export const Reserve = ({ pool, actions }: { pool: NonNullable<Battlefield['pool
         <IconButton filled icon="add" label={`One more ${pool.name}`} onClick={() => void actions.setPool(left + 1)} />
       </div>
       <p className="mt-1 text-[15px] leading-snug text-mute">{pool.rule}.</p>
+      {gain > 0 && <Button className="mt-2.5" onClick={() => void actions.setPool(left + gain)}>Add {gain} for round {round}</Button>}
     </section>
   )
 }

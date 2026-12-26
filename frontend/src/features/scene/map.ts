@@ -1,4 +1,4 @@
-import type { BattleMap, Fight, Ground, Piece, PieceKind, Room } from '@/api/contract'
+import type { BattleMap, Fight, Ground, Id, Piece, PieceKind, Room } from '@/api/contract'
 import { covers, type Model, pieceOf } from '@/battleground'
 
 export interface Cell { x: number; y: number }
@@ -37,9 +37,12 @@ export const between = (from: Cell, to: Cell) => ({
   h: Math.abs(from.y - to.y) + 1,
 })
 
-export const insideMap = ({ width, height }: Pick<BattleMap, 'width' | 'height'>, { x, y }: Cell): Cell => ({
-  x: clamp(x, 0, width - 1),
-  y: clamp(y, 0, height - 1),
+/** How many squares somebody is wide, by the id of the person. */
+export type SpaceOf = (personId: Id) => number
+
+export const insideMap = ({ width, height }: Pick<BattleMap, 'width' | 'height'>, { x, y }: Cell, space = 1): Cell => ({
+  x: clamp(x, 0, width - space),
+  y: clamp(y, 0, height - space),
 })
 
 function fit<T extends Block>(map: Pick<BattleMap, 'width' | 'height'>, block: T): T {
@@ -92,11 +95,11 @@ export const changeRoom = (fight: Fight, index: number, change: Partial<Room>) =
 const reshape = (fight: Fight, { type, index }: Item, change: <T extends Block>(block: T) => T): Fight =>
   type === 'room' ? withRooms(fight, at(fight.map.rooms, index, change)) : withPieces(fight, at(fight.map.pieces, index, change))
 
-export function moveBy(fight: Fight, { type, index }: Item, dx: number, dy: number): Fight {
+export function moveBy(fight: Fight, { type, index }: Item, dx: number, dy: number, spaceOf: SpaceOf = () => 1): Fight {
   const { map } = fight
-  const shift = <T extends Cell>(cell: T): T => ({ ...cell, ...insideMap(map, { x: cell.x + dx, y: cell.y + dy }) })
-  if (type === 'foe') return { ...fight, foes: at(fight.foes, index, shift) }
-  if (type === 'spot') return { ...fight, playerSpots: at(fight.playerSpots, index, shift) }
+  const shifted = (cell: Cell, space?: number) => insideMap(map, { x: cell.x + dx, y: cell.y + dy }, space)
+  if (type === 'foe') return { ...fight, foes: at(fight.foes, index, (foe) => ({ ...foe, ...shifted(foe, spaceOf(foe.personId)) })) }
+  if (type === 'spot') return { ...fight, playerSpots: at(fight.playerSpots, index, (spot) => ({ ...spot, ...shifted(spot) })) }
   return reshape(fight, { type, index }, (block) => fit(map, { ...block, x: block.x + dx, y: block.y + dy }))
 }
 
@@ -120,13 +123,12 @@ export function removeItem(fight: Fight, { type, index }: Item): Fight {
 }
 
 /** Pieces beyond the new edge are cut off, people step back onto the map. */
-export function resizeMap(fight: Fight, size: Pick<BattleMap, 'width' | 'height'>): Fight {
+export function resizeMap(fight: Fight, size: Pick<BattleMap, 'width' | 'height'>, spaceOf: SpaceOf = () => 1): Fight {
   const width = clamp(size.width, SMALLEST.width, LARGEST.width)
   const height = clamp(size.height, SMALLEST.height, LARGEST.height)
   const cut = <T extends Block>(blocks: T[]) => blocks
     .filter(({ x, y }) => x < width && y < height)
     .map((block) => ({ ...block, w: Math.min(block.w, width - block.x), h: Math.min(block.h, height - block.y) }))
-  const stepBack = <T extends Cell>(cell: T): T => ({ ...cell, ...insideMap({ width, height }, cell) })
   return {
     ...fight,
     map: {
@@ -136,8 +138,8 @@ export function resizeMap(fight: Fight, size: Pick<BattleMap, 'width' | 'height'
       pieces: cut(fight.map.pieces),
       rooms: cut(fight.map.rooms),
     },
-    foes: fight.foes.map(stepBack),
-    playerSpots: fight.playerSpots.map(stepBack),
+    foes: fight.foes.map((foe) => ({ ...foe, ...insideMap({ width, height }, foe, spaceOf(foe.personId)) })),
+    playerSpots: fight.playerSpots.map((spot) => ({ ...spot, ...insideMap({ width, height }, spot) })),
   }
 }
 

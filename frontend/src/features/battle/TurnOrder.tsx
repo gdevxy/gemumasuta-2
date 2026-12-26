@@ -1,20 +1,20 @@
 import { useState } from 'react'
 import type { Combatant, Game } from '@/api/contract'
 import { Button, classes, Icon, initials, useToast, useWorld } from '@/ui'
-import { inSquads, isPlayer, isPool, nameOfSquad } from './battle'
 import { conditionWord } from '@/battleground'
+import { inSquads, isPlayer, isPool, nameOfSquad } from './battle'
 import type { BattleActions } from './useBattleActions'
 
 const Score = ({ combatant, onSet }: { combatant: Combatant; onSet: (score: number) => void }) => {
   const known = combatant.initiative === null ? '' : String(combatant.initiative)
   const [typed, setTyped] = useState<string | null>(null)
   const commit = () => {
-    if (typed !== null && typed !== '' && typed !== known) onSet(Number(typed))
+    if (typed !== null && typed !== '' && typed !== '-' && typed !== known) onSet(Number(typed))
     setTyped(null)
   }
   return (
     <input type="text" inputMode="numeric" placeholder="?" maxLength={3} aria-label={`Initiative of ${combatant.name}`}
-      value={typed ?? known} onChange={(event) => setTyped(event.target.value.replace(/\D/g, ''))} onBlur={commit}
+      value={typed ?? known} onChange={(event) => setTyped(event.target.value.replace(/(?!^-)\D/g, ''))} onBlur={commit}
       onFocus={(event) => event.target.select()} onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
       className="h-full min-h-12 w-13 shrink-0 bg-transparent text-center font-display text-[25px] placeholder:text-current placeholder:opacity-60" />
   )
@@ -26,7 +26,7 @@ const leftOf = ({ profile, damage, condition }: Combatant) => {
   return pool && condition !== 'OUT' && `${pool.outAt - (damage[pool.key] ?? 0)} left`
 }
 
-const stateOf = (combatant: Combatant, askForScore: boolean, badlyHurt: string) => {
+export const stateOf = (combatant: Combatant, askForScore: boolean, badlyHurt: string) => {
   if (askForScore) return 'Ask for initiative'
   const condition = combatant.out ? 'out' : conditionWord(combatant.condition, badlyHurt)
   const words = [isPlayer(combatant) && !combatant.out ? 'player' : condition, !combatant.out && leftOf(combatant), ...combatant.marks.map((mark) => mark.toLowerCase()), combatant.hidden && 'hidden'].filter(Boolean).join(', ')

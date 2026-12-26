@@ -171,15 +171,15 @@ Made madeOf(int kind, vec3 base, vec3 at, vec3 world) {
 }
 `
 
-export interface Setting { size: Vector2; picture: Texture | null }
-
-/** One material for the whole map, so that everything on it is drawn at once. */
-export const createMaterial = ({ size, picture }: Setting) => {
+/** One material for everything on every map, because each new one takes long to prepare. */
+export const createMaterial = () => {
+  const size = { value: new Vector2() }
+  const picture: { value: Texture | null } = { value: null }
   const shine = { value: 1 }
   const material = new MeshStandardMaterial({ vertexColors: true, color: new Color(1, 1, 1) })
   material.onBeforeCompile = (shader) => {
-    shader.uniforms['uSize'] = { value: size }
-    shader.uniforms['uPicture'] = { value: picture }
+    shader.uniforms['uSize'] = size
+    shader.uniforms['uPicture'] = picture
     shader.uniforms['uShine'] = shine
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
@@ -200,5 +200,5 @@ diffuseColor.rgb = made.color * (1. - vMade.z * .88);`)
       .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance += vColor.rgb * vMade.y * uShine;
 if (int(vMade.x + .5) == 11) totalEmissiveRadiance += made.color * made.color * vec3(2.6, 1.5, 1.) * uShine;`)
   }
-  return { material, shine }
+  return { material, size, picture, shine }
 }

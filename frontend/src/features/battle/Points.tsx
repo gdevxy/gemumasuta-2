@@ -17,13 +17,15 @@ export const Points = ({ track, combatant, actions }: { track: Track; combatant:
   const amount = Number(typed)
   const near = actions.battle.combatants.filter((one) => one.id !== combatant.id && !isPlayer(one) && !one.out && one.profile?.tracks.some(({ key }) => key === track.key))
 
-  const send = (direction: 1 | -1) => {
+  const send = async (direction: 1 | -1) => {
     if (amount === 0) return
     const shares: [Id, Share][] = [[combatant.id, 'whole'], ...others]
     const blows: Blow[] = shares.map(([combatantId, share]) => ({ combatantId, amount: direction * (share === 'half' ? halfOf(amount) : amount) }))
-    void actions.hurt(track.key, blows.filter((blow) => blow.amount !== 0))
     setTyped('')
     setOthers(new Map())
+    if (await actions.hurt(track.key, blows.filter((blow) => blow.amount !== 0))) return
+    setTyped((since) => since || typed)
+    setOthers((since) => (since.size > 0 ? since : others))
   }
   const choose = (id: Id, share: Share) => setOthers((current) => {
     const next = new Map(current)
@@ -33,7 +35,7 @@ export const Points = ({ track, combatant, actions }: { track: Track; combatant:
   })
 
   return (
-    <form className="mt-3" role="group" aria-label={track.label} onSubmit={(event) => { event.preventDefault(); send(1) }}>
+    <form className="mt-3" role="group" aria-label={track.label} onSubmit={(event) => { event.preventDefault(); void send(1) }}>
       <p className="flex items-baseline gap-2">
         <span className="font-display text-[46px]">{left}</span>
         <span className="text-mute">of {track.outAt}</span> <b>{track.label}</b>
@@ -45,7 +47,7 @@ export const Points = ({ track, combatant, actions }: { track: Track; combatant:
         <input inputMode="numeric" maxLength={3} autoComplete="off" placeholder="0" aria-label="How much" value={typed} onChange={(event) => setTyped(event.target.value.replace(/\D/g, ''))}
           className="min-h-11 w-18 min-w-0 rounded-control bg-field text-center font-display text-[27px]" />
         <Button type="submit" look={amount > 0 ? 'go' : 'plain'} className="flex-1 px-3!">{others.size > 0 ? `Hit ${others.size + 1}` : 'Hit'}</Button>
-        <Button className="flex-1 px-3!" onClick={() => send(-1)}>Heal</Button>
+        <Button className="flex-1 px-3!" onClick={() => void send(-1)}>Heal</Button>
       </div>
       {near.length > 0 && (
         <Disclosure title={others.size > 0 ? `With ${others.size} more` : 'Others as well'} className="mt-1.5 bg-soft!">
