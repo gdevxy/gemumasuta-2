@@ -17,7 +17,6 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
@@ -133,11 +132,11 @@ class GeminiPortraitPainterTest {
 	}
 
 	private static void paintWith(ImageModel model, Duration timeout) {
-		new GeminiPortraitPainter(model, new IllustrationSettings(Path.of("unused"), 1, 1, timeout), "key").paint("a tired foreman");
+		new GeminiPortraitPainter(model, new IllustrationSettings(1, 1, timeout), "key").paint("a tired foreman");
 	}
 
 	private static GeminiPortraitPainter painter(ImageModel model, String key) {
-		return new GeminiPortraitPainter(model, new IllustrationSettings(Path.of("unused"), 1, 1, Duration.ofSeconds(20)), key);
+		return new GeminiPortraitPainter(model, new IllustrationSettings(1, 1, Duration.ofSeconds(20)), key);
 	}
 
 	private static ImageModel answering(String content) {

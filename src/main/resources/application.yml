@@ -44,7 +44,6 @@ gemumasuta:
       client-id: ${GITHUB_CLIENT_ID:}
       client-secret: ${GITHUB_CLIENT_SECRET:}
   illustration:
-    directory: ${PICTURES_DIRECTORY}
     paintings-per-day: ${PAINTINGS_PER_DAY:40}
     paintings-per-day-together: ${PAINTINGS_PER_DAY_TOGETHER:100}
     painting-timeout: ${PAINTING_TIMEOUT:90s}

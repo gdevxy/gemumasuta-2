@@ -1,6 +1,5 @@
 package ch.gdevxy.gemumasuta.illustration.adapter.out.files;
 
-import ch.gdevxy.gemumasuta.illustration.application.IllustrationSettings;
 import ch.gdevxy.gemumasuta.illustration.domain.PictureFiles;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -9,16 +8,14 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.UUID;
-import org.springframework.stereotype.Component;
 
 /** File names are made from the id alone, so nothing a visitor sends can reach another path. */
-@Component
 class DiskPictureFiles implements PictureFiles {
 
 	private final Path directory;
 
-	DiskPictureFiles(IllustrationSettings settings) {
-		this.directory = settings.directory().toAbsolutePath().normalize();
+	DiskPictureFiles(Path directory) {
+		this.directory = directory.toAbsolutePath().normalize();
 	}
 
 	@Override

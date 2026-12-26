@@ -9,4 +9,4 @@ gemumasuta:
   identity:
     local-sign-in: true
     invited: "*"
-  illustration.directory: target/pictures
+  illustration.storage.directory: target/pictures

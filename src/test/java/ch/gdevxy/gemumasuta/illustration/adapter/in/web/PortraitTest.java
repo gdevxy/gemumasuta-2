@@ -23,7 +23,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import ch.gdevxy.gemumasuta.illustration.IllustrationTest;
 import ch.gdevxy.gemumasuta.illustration.People;
 import ch.gdevxy.gemumasuta.illustration.application.Gallery;
-import ch.gdevxy.gemumasuta.illustration.application.IllustrationSettings;
 import ch.gdevxy.gemumasuta.illustration.domain.ImageFormat;
 import ch.gdevxy.gemumasuta.illustration.domain.PaintingFailedException;
 import ch.gdevxy.gemumasuta.illustration.domain.PortraitPainter;
@@ -49,6 +48,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.modulith.test.Scenario;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -63,8 +63,8 @@ class PortraitTest {
 
 	@Autowired
 	MockMvc http;
-	@Autowired
-	IllustrationSettings settings;
+	@Value("${gemumasuta.illustration.storage.directory}")
+	Path directory;
 	@Autowired
 	Gallery gallery;
 	@MockitoBean
@@ -299,12 +299,12 @@ class PortraitTest {
 	}
 
 	private Path fileOf(UUID picture) {
-		return settings.directory().resolve(picture.toString());
+		return directory.resolve(picture.toString());
 	}
 
 	private long countFiles() throws Exception {
-		Files.createDirectories(settings.directory());
-		try (var files = Files.list(settings.directory())) {
+		Files.createDirectories(directory);
+		try (var files = Files.list(directory)) {
 			return files.count();
 		}
 	}

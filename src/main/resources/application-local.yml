@@ -13,4 +13,4 @@ gemumasuta:
   identity:
     local-sign-in: true
     invited: "*"
-  illustration.directory: .local/pictures
+  illustration.storage.directory: .local/pictures
