@@ -160,7 +160,7 @@ class FromBooksApiTest {
 		when(writers.of(any())).thenReturn(Optional.empty());
 
 		lookUp(stranger, "whistling", "\"campaignId\":null").andExpect(status().isOk()).andExpect(jsonPath("$.answer").value("")).andExpect(jsonPath("$.pages").isEmpty());
-		lookUp(gm, "whistling", CAMPAIGN).andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.detail").value(containsString("My AI")));
+		lookUp(gm, "whistling", CAMPAIGN).andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.detail").value(containsString("AI key")));
 		verify(writer, never()).write(any());
 	}
 

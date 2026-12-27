@@ -38,7 +38,7 @@ Google and GitHub need no change: the addresses they send people back to are the
 | `PUBLIC_ADDRESS` | Optional. `https://www.gemumasuta.com` by default |
 | `OTEL_JAVAAGENT_ENABLED` | Optional. `true`, together with the `OTEL_EXPORTER_OTLP_*` variables, sends telemetry to Grafana |
 
-Nobody's writing help or portraits are paid for by the platform: each game master adds their own key for Gemini or OpenAI under "My AI" in the menu.
+Nobody's writing help or portraits are paid for by the platform: each game master adds their own key for Gemini or OpenAI under "AI" in the menu.
 When `AI_KEYS_SECRET` is lost or changed, no stored key can be opened any more, and everybody has to add theirs again.
 Nothing else is lost, and the application still starts.
 
@@ -50,7 +50,7 @@ For an installation that still has `GEMINI_API_KEY`, in this order:
 
 1. **Set `AI_KEYS_SECRET` on Railway, before anything is pushed.** The version that is running ignores it, and the new one refuses to start without it.
 2. **Deploy**: push `main`, and wait until both the frontend and the backend have arrived.
-3. **Check** that `https://<the backend's domain>/actuator/health` answers `UP`. Then sign in, add a key under "My AI", paint a portrait and have something written.
+3. **Check** that `https://<the backend's domain>/actuator/health` answers `UP`. Then sign in, add a key under "AI", paint a portrait and have something written.
 4. **Only then remove** `GEMINI_API_KEY`, `AI_DAILY_CALLS_TOGETHER` and `PAINTINGS_PER_DAY_TOGETHER` from Railway. The new version ignores them, but the one before needs `GEMINI_API_KEY` if you have to go back to it.
 
 Tell the invited game masters: until they add a key of their own, they have no writing help and nothing is painted for them.
@@ -95,7 +95,7 @@ Cloudflare's bot protection must not challenge `/mcp`, `/oauth2/*` and `/.well-k
 Exempt these paths from it before trying.
 
 1. Run `curl -i -X POST https://www.gemumasuta.com/mcp`. It must answer `401`, with `resource_metadata="https://www.gemumasuta.com/.well-known/oauth-protected-resource/mcp"` in `WWW-Authenticate`. If another address stands there, `PUBLIC_ADDRESS` is wrong. If a page of HTML comes back, Cloudflare answered instead of the backend.
-2. In Gemumasuta, open "My AI" and follow the steps under "In your own assistant" in Claude. Do the same in ChatGPT and in Claude Code.
+2. In Gemumasuta, open "AI" and follow the steps under "In your own assistant" in Claude. Do the same in ChatGPT and in Claude Code.
 3. Ask Claude for a scene for one of your stories. Open the link it answers with, and keep the scene.
 4. Remove the connection in Gemumasuta. Claude must then ask to connect again.
 

@@ -182,7 +182,7 @@ export default function Answers({ game, campaignId, typed, onType, onHurry, take
           })}
         </div>
         {hints && (
-          <p className="flex gap-2.5 px-5 pt-1 pb-5 text-[16px] text-pretty text-mute"><Icon name="companion" size={19} /><span>Your books can also answer in a few words. <KeysLink>Add a key in My AI</KeysLink> for that.</span></p>
+          <p className="flex gap-2.5 px-5 pt-1 pb-5 text-[16px] text-pretty text-mute"><Icon name="companion" size={19} /><span>Your books can also answer in a few words. <KeysLink>Add an AI key</KeysLink> for that.</span></p>
         )}
       </div>
 

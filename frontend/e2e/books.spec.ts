@@ -29,13 +29,13 @@ async function addFiles(page: Page, files: ReturnType<typeof pdf>[]) {
   await page.getByRole('button', { name: /^Put (it|them) on the shelf$/ }).click()
 }
 
-test.describe('my books', () => {
+test.describe('sourcebooks', () => {
   test('several books find their place on the shelf', async ({ page }) => {
     const server = await useFakeApi(page, { books: 'none' })
     server.library.pace.pages = 0
     await page.goto('/')
     await page.getByRole('button', { name: /^Your menu/ }).click()
-    await page.getByRole('menuitem', { name: 'My books' }).click()
+    await page.getByRole('menuitem', { name: 'Sourcebooks' }).click()
     await expect(page.getByRole('heading', { name: 'Never leaf through a rulebook again' })).toBeVisible()
 
     await page.locator('input[type=file]').setInputFiles([
@@ -65,10 +65,21 @@ test.describe('my books', () => {
     await expect(shelf.getByText(/^Reading/)).toHaveCount(0)
   })
 
+  test('the page of all stories leaves books to the menu', async ({ page }) => {
+    await useFakeApi(page)
+    const shelf = page.waitForResponse('**/api/books')
+    await page.goto('/')
+    await expect(page.getByRole('heading', { name: 'Ready to play tonight' })).toBeVisible()
+    await expect(page.getByRole('main').getByRole('link', { name: /shelf|books|credits/i })).toHaveCount(0)
+    await page.getByRole('button', { name: /^Your menu/ }).click()
+    await shelf
+    await expect(page.getByRole('menuitem', { name: 'Sourcebooks' })).toBeVisible()
+  })
+
   test('a file can be dropped anywhere', async ({ page }) => {
     await useFakeApi(page)
     await page.goto('/books')
-    await expect(page.getByRole('heading', { level: 1, name: 'My books' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Sourcebooks' })).toBeVisible()
     const files = await page.evaluateHandle((bytes) => {
       const transfer = new DataTransfer()
       transfer.items.add(new File([new Uint8Array(bytes)], 'Tides.pdf', { type: 'application/pdf' }))
@@ -226,10 +237,10 @@ test.describe('my books', () => {
     await useFakeApi(page, { books: 'unknown' })
     await page.goto('/books')
     await expect(page.getByRole('heading', { name: 'Your stories' })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'My books' })).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: 'Sourcebooks' })).toHaveCount(0)
     await page.getByRole('button', { name: /^Your menu/ }).click()
     await expect(page.getByRole('menuitem', { name: 'Credits' })).toBeVisible()
-    await expect(page.getByRole('menuitem', { name: 'My books' })).toHaveCount(0)
+    await expect(page.getByRole('menuitem', { name: 'Sourcebooks' })).toHaveCount(0)
     await page.goto(SCENE)
     await expect(page.getByRole('heading', { level: 1 })).toBeAttached()
     await expect(page.getByRole('button', { name: 'Look it up' })).toHaveCount(0)
@@ -644,7 +655,7 @@ for (const { name, ...size } of [...SIZES, { name: 'small phone', width: 340, he
     server.library.readUpTo('fifth-edition', 4)
     const fits = async () => { await expectNoSidewaysScroll(page); await expectComfortableTargets(page) }
     await page.goto('/books')
-    await expect(page.getByRole('heading', { level: 1, name: 'My books' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Sourcebooks' })).toBeVisible()
     await fits()
     await page.locator('input[type=file]').first().setInputFiles([pdf('Tides and Everything That Comes With Them Every Evening'), pdf('Ropes')])
     const dialog = page.getByRole('dialog')

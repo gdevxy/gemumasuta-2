@@ -273,8 +273,8 @@ class ToolsTest {
 		worlds.create(gm, new NewWorld(GameKey.SHADOWRUN, null, "Steam", "", "", List.of(), List.of(), List.of()));
 		var page = Map.<String, Object>of("game", "shadowrun-6e", "bookId", kettles, "page", 1);
 
-		assertThat(refusal(claude, "search_books", Map.of("game", "shadowrun-6e", "words", "whistling"))).contains("My AI").doesNotContain("kettles", "2d6");
-		assertThat(refusal(claude, "read_book_page", page)).contains("My AI").doesNotContain("kettles", "2d6");
+		assertThat(refusal(claude, "search_books", Map.of("game", "shadowrun-6e", "words", "whistling"))).contains("\"AI\"").doesNotContain("kettles", "2d6");
+		assertThat(refusal(claude, "read_book_page", page)).contains("\"AI\"").doesNotContain("kettles", "2d6");
 		assertThat(refusal(claude, "read_book_page", with(page, "bookId", UUID.randomUUID().toString()))).isEqualTo(refusal(claude, "read_book_page", page));
 	}
 

@@ -104,7 +104,7 @@ class ClientPainterTest {
 
 	@Test
 	void a_refused_key_is_named() {
-		assertThat(failureWith(Trouble.KEY_REFUSED)).hasMessage("OpenAI no longer accepts your key. Replace it in My AI.");
+		assertThat(failureWith(Trouble.KEY_REFUSED)).hasMessage("OpenAI no longer accepts your key. Replace it under \"AI\" in the menu.");
 	}
 
 	@Test

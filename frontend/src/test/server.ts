@@ -333,7 +333,7 @@ export function createFakeServer({
   }
 
   function draft(game: GameKey) {
-    if (!ai.sources.writing) throw new Refusal(503, 'Add a key in My AI to have things written for you. Everything else works without it.')
+    if (!ai.sources.writing) throw new Refusal(503, 'Add an AI key to have things written for you. Everything else works without it.')
     if (leftToday === 0) throw new Refusal(429, 'This takes more help than the assistant has left for you today. It starts fresh tomorrow.')
     leftToday -= 1
     return copy(draftsOf(game))
@@ -572,7 +572,7 @@ export function createFakeServer({
     }],
     ['DELETE', '/campaigns/:id/people/:person', ({ id, person }) => void dropFrom(known(worlds, id).people, person)],
     ['POST', '/campaigns/:id/people/:person/portrait', ({ id, person }) => {
-      if (!ai.sources.painting) throw new Refusal(503, 'Add a key in My AI to have portraits painted, or upload a picture you already have.')
+      if (!ai.sources.painting) throw new Refusal(503, 'Add an AI key to have portraits painted, or upload a picture you already have.')
       const stored = among(known(worlds, id).people, person)
       return change(stored, { portraitId: newId('picture'), version: stored.version + 1 })
     }],

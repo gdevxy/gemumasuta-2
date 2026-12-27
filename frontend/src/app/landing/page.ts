@@ -45,7 +45,8 @@ export const landingPage = `<div id="landing">
 <div class="glow fire"></div><div class="glow signal"></div>
 <div class="mark" aria-hidden="true">${FULL}${SMALL}<div class="embers">${Array.from({ length: EMBERS }, ember).join('')}</div></div>
 <svg class="name" viewBox="${NAME_FIELD}" fill="none" stroke-linejoin="bevel" aria-hidden="true">${NAME.map((sign, index) => `<g ${later(index, 1)}><path d="${sign}" stroke-width="11.4"/>${index === 0 ? `<path d="${NAME_VOICING}" stroke-width="6.5"/>` : ''}</g>`).join('')}</svg>
-<p class="late">This takes longer than it should. <a href="">Load it again</a></p>
+<p class="loading" role="status">Loading<span aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p>
+<p class="late">Gemumasuta didn't load. <a href="">Load it again</a></p>
 <noscript><p class="late now">Gemumasuta needs JavaScript. Turn it on for this page, then <a href="">load it again</a>.</p></noscript>
 </div>`
 

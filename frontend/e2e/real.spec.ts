@@ -50,6 +50,12 @@ for (const story of STORIES) {
     await page.reload()
     await expect(page.getByLabel('Paragraph 1', { exact: true })).toHaveValue('It snows tonight.')
 
+    await page.goto(`/sessions/${sessionId}`)
+    await page.getByRole('button', { name: 'Empty scene' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Untitled scene' })).toBeAttached()
+    await page.getByLabel('Paragraph 1', { exact: true }).fill('A corner nobody thought of.')
+    await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible()
+
     await page.getByRole('link', { name: 'Play', exact: true }).click()
     await page.getByRole('button', { name: 'Start the evening' }).click()
     const scenes = page.getByRole('navigation', { name: 'Scenes' })
@@ -129,7 +135,7 @@ test('a chosen name, vignette and language outlast signing out on the real backe
   const signIn = async () => {
     await page.getByRole('button', { name: 'Go on without an account' }).click()
     await page.getByRole('button', { name: /^Your menu/ }).click()
-    await page.getByRole('menuitem', { name: /^My profile/ }).click()
+    await page.getByRole('menuitem', { name: /^Profile/ }).click()
   }
   const saved = () => page.waitForResponse((answer) => answer.url().endsWith('/api/me') && answer.request().method() === 'PUT' && answer.ok())
   await page.goto('/')
@@ -143,7 +149,7 @@ test('a chosen name, vignette and language outlast signing out on the real backe
 
     await Promise.all([saved(), page.getByText('Português').click()])
     await page.getByRole('button', { name: 'Your menu, Vader' }).click()
-    await expect(page.getByRole('menuitem', { name: 'My profile, you play in Português' })).toBeVisible()
+    await expect(page.getByRole('menuitem', { name: 'Profile, you play in Português' })).toBeVisible()
     const signedOut = page.waitForResponse((answer) => answer.url().endsWith('/api/sign-out') && answer.ok())
     await page.getByRole('menuitem', { name: 'Sign out' }).click()
     await signedOut

@@ -27,7 +27,7 @@ const Entry = ({ to, icon, label, end, children }: { to: string; icon: IconName;
 const BRANDS: Record<AiProvider, Brand> = { GEMINI: 'gemini', OPENAI: 'openai' }
 
 /** Its two lines keep their place while nothing is known yet, so the menu never jumps. */
-const MyAi = () => {
+const Ai = () => {
   const { data: sources } = useAiSources()
   const { data: connections } = useConnections()
   return (
@@ -35,7 +35,7 @@ const MyAi = () => {
       <Link to="/ai" className={classes(MENU_ITEM, 'items-start! py-2.5')}>
         <span className="mt-0.5 grid w-6 place-items-center text-mute"><Icon name="companion" /></span>
         <span className="min-w-0 flex-1">
-          <span className="block">My AI</span>
+          <span className="block">AI</span>
           <span className="mt-1 block text-[15px] leading-6 font-semibold tracking-[-0.01em] in-data-[game=paranoia-perfect]:text-[14px]">
             <span className="block min-h-6">{sources && <><span className="sr-only">{whoWorks(sources)}. </span><Workers sources={sources} /></>}</span>
             <span className="block min-h-6">{connections && <><span className="sr-only">{whoIsConnected(connections)}</span><Connected connections={connections} /></>}</span>
@@ -46,7 +46,8 @@ const MyAi = () => {
   )
 }
 
-const MyBooks = () => useShelf().data && <Entry to="/books" icon="books">My books</Entry>
+/** Has its place before the shelf is known, so that nothing below it moves. */
+const Sourcebooks = () => useShelf().data !== null && <Entry to="/books" icon="books">Sourcebooks</Entry>
 
 const LINE = 'flex h-6 items-center gap-1.5'
 
@@ -116,9 +117,9 @@ export const ProfileMenu = ({ className }: { className?: string }) => {
         <Menu.Content align="end" sideOffset={10} collisionPadding={12} loop className={classes(MENU, 'w-[min(344px,calc(100vw-24px))]')}>
           <Card me={me} />
           <Menu.Group className="mt-1.5">
-            <Entry to="/profile" icon="person" label={`My profile, you play in ${nameOf(language)}`} end={<Flag of={language} className="h-5! w-7.5!" />}>My profile</Entry>
-            <MyAi />
-            <MyBooks />
+            <Entry to="/profile" icon="person" label={`Profile, you play in ${nameOf(language)}`} end={<Flag of={language} className="h-5! w-7.5!" />}>Profile</Entry>
+            <Sourcebooks />
+            <Ai />
           </Menu.Group>
           <Menu.Separator className="mx-1.5 my-1.5 h-px bg-line" />
           <Entry to="/credits" icon="scroll">Credits</Entry>

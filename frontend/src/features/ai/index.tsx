@@ -16,7 +16,7 @@ export function MyAiPage() {
       <PageBar />
       <main className="gutter pb-20">
         <div className="mx-auto max-w-[1080px]">
-          <h1 className="pt-[clamp(8px,3vh,32px)] font-display text-hero">My AI</h1>
+          <h1 className="pt-[clamp(8px,3vh,32px)] font-display text-hero">AI</h1>
           <p className="mt-3 text-read text-pretty text-mute">Two ways to bring your own AI. Use one, both or neither.</p>
           <Section id="keys" title="In Gemumasuta" settled={settled}
             line="Your own key paints portraits and writes texts here, and Google or OpenAI bills you for each use, apart from any subscription.">

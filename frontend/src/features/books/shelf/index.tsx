@@ -74,8 +74,8 @@ function MyBooks({ shelf: { books, most }, games }: { shelf: Shelf; games: Game[
         <div className="mx-auto max-w-[1280px]">
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 pt-[clamp(8px,3vh,32px)] pb-8">
             <div>
-              <h1 className="font-display text-hero">My books</h1>
-              {!isEmpty && <p className="mt-1 text-mute">{books.length} of {most}. Nobody but you sees them.</p>}
+              <h1 className="font-display text-hero">Sourcebooks</h1>
+              {!isEmpty && <p className="mt-1 text-mute">{books.length} of {most}. Visible only to this account.</p>}
             </div>
             {!isEmpty && <ChooseFiles look="go" onFiles={(files) => void take(files)} className="mb-2 px-7 text-lg">Add books</ChooseFiles>}
           </div>
@@ -115,18 +115,18 @@ function MyBooks({ shelf: { books, most }, games }: { shelf: Shelf; games: Game[
 }
 
 const PROMISES: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'look', title: 'Found while you type', text: 'Any rule, table or creature, with its page, in the middle of an evening.' },
-  { icon: 'book', title: 'The real page', text: 'Open beside your scene or your fight, right where the words are.' },
-  { icon: 'lock', title: 'Yours alone', text: 'Nobody else sees your books, not even that you have them.' },
+  { icon: 'look', title: 'Full-text search', text: 'Finds rules, tables and creatures as you type, with their page numbers.' },
+  { icon: 'book', title: 'Original pages', text: 'Opens the PDF at the matching page, next to the scene or the fight.' },
+  { icon: 'lock', title: 'Privacy', text: 'Files and titles are visible only to the account that added them.' },
 ]
 
 const FirstBook = ({ onFiles }: { onFiles: (files: File[]) => void }) => (
   <section className="rounded-panel bg-panel p-6 sm:p-10">
     <h2 className="font-display text-[clamp(34px,4vw,60px)] text-balance">Never leaf through a rulebook again</h2>
-    <p className="mt-3 max-w-[640px] text-read text-pretty text-mute">Bring the PDFs you own. From then on, the right page is a few letters away while your players wait.</p>
+    <p className="mt-3 max-w-[640px] text-read text-pretty text-mute">Add rulebooks as PDF files to search them and open their pages during a game.</p>
     <div className="mt-7 grid justify-items-center gap-3 rounded-panel border-2 border-dashed border-line px-5 py-10 text-center">
       <span className="text-mute"><Icon name="books" size={52} /></span>
-      <ChooseFiles look="go" onFiles={onFiles} className="px-7 text-lg">Choose your books</ChooseFiles>
+      <ChooseFiles look="go" onFiles={onFiles} className="px-7 text-lg">Choose PDF files</ChooseFiles>
       <p className="text-mute pointer-coarse:hidden">or drop them anywhere on this page</p>
     </div>
     <ul className="mt-8 grid gap-x-8 gap-y-6 md:grid-cols-3">

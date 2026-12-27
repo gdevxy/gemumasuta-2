@@ -274,7 +274,7 @@ class PortraitTest {
 
 		for (int asked = 0; asked < 4; asked++) {
 			paint().andExpect(status().isServiceUnavailable())
-					.andExpect(jsonPath("$.detail").value("Add a key in My AI to have portraits painted, or upload a picture you already have."));
+					.andExpect(jsonPath("$.detail").value("Add an AI key to have portraits painted, or upload a picture you already have."));
 		}
 	}
 
@@ -284,7 +284,7 @@ class PortraitTest {
 
 		for (int refused = 0; refused < 4; refused++) {
 			paint().andExpect(status().isServiceUnavailable())
-					.andExpect(jsonPath("$.detail").value("Gemini no longer accepts your key. Replace it in My AI."));
+					.andExpect(jsonPath("$.detail").value("Gemini no longer accepts your key. Replace it under \"AI\" in the menu."));
 		}
 		verify(painter, times(4)).paint(any());
 		verify(painter, times(4)).close();

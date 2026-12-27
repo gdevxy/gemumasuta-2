@@ -16,11 +16,11 @@ public class WriterUnavailableException extends RuntimeException {
 	}
 
 	public static WriterUnavailableException withoutKey() {
-		return new WriterUnavailableException("Add a key in My AI to have things written for you. Everything else works without it.", false, false, null);
+		return new WriterUnavailableException("Add an AI key to have things written for you. Everything else works without it.", false, false, null);
 	}
 
 	public static WriterUnavailableException keyRefused(AiProvider provider, Throwable cause) {
-		return new WriterUnavailableException("%s no longer accepts your key. Replace it in My AI.".formatted(provider.title()), false, false, cause);
+		return new WriterUnavailableException("%s no longer accepts your key. Replace it under \"AI\" in the menu.".formatted(provider.title()), false, false, cause);
 	}
 
 	public static WriterUnavailableException noCredit(AiProvider provider, Throwable cause) {

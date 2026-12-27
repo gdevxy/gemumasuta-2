@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { useShelf } from '@/api/books'
+import { useNavigate } from 'react-router'
 import type { CampaignCard, Sample } from '@/api/contract'
 import { useCopySample, useSamples } from '@/api/samples'
 import { useCampaigns, useRemoveCampaign } from '@/api/world'
@@ -8,7 +7,7 @@ import { useLandingHold } from '@/app/landing/leaving'
 import { PageBar } from '@/app/PageBar'
 import { LanguageMark } from '@/language'
 import { WaitingForYou } from '@/features/suggestion/WaitingForYou'
-import { Backdrop, Button, ButtonLink, classes, Dialog, ErrorNote, GameFace, Icon, IconButton, PictureCard, pick, SceneArt, SectionTitle, StoryLanguage, StoryText, useToast, worldOf } from '@/ui'
+import { Backdrop, Button, ButtonLink, classes, Dialog, ErrorNote, GameFace, Icon, IconButton, PictureCard, pick, SceneArt, StoryLanguage, StoryText, useToast, worldOf } from '@/ui'
 
 export function LibraryPage() {
   const campaigns = useCampaigns()
@@ -34,8 +33,6 @@ export function LibraryPage() {
         {campaigns.data?.length === 0 && <FirstStory />}
         {campaigns.data && campaigns.data.length > 0 && <Shelf campaigns={campaigns.data} onRemove={setRemoving} />}
         <Samples />
-        <YourBooks />
-        <p className="mt-14"><Link to="/credits" className="inline-flex min-h-11 items-center text-mute underline underline-offset-4 hover:text-ink">Credits</Link></p>
       </main>
       <RemoveStory campaign={removing} onClose={() => setRemoving(null)} />
     </div>
@@ -120,21 +117,6 @@ function Samples() {
           )
         })}
       </div>
-    </section>
-  )
-}
-
-function YourBooks() {
-  const shelf = useShelf().data
-  if (!shelf) return null
-  const count = shelf.books.length
-  return (
-    <section className="mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-5 rounded-panel bg-panel p-6 sm:p-8">
-      <div className="min-w-0 flex-1 basis-72">
-        <SectionTitle icon="books">My books</SectionTitle>
-        <p className="mt-1 max-w-[620px] text-pretty text-mute">{count === 0 ? 'Bring the rulebooks you own, and find any page of them in the middle of an evening.' : `${count === 1 ? '1 book is' : `${count} books are`} within reach in your stories.`}</p>
-      </div>
-      <ButtonLink to="/books" icon={count === 0 ? 'add' : undefined}>{count === 0 ? 'Add your books' : 'Open the shelf'}</ButtonLink>
     </section>
   )
 }

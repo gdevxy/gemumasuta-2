@@ -3,7 +3,8 @@ import { useFakeApi } from './fake'
 import { SIZES, STORIES } from './helpers'
 
 const landing = (page: Page) => page.locator('#landing')
-const late = (page: Page) => page.getByText('This takes longer than it should.')
+const loading = (page: Page) => landing(page).getByText('Loading')
+const trouble = (page: Page) => page.getByText("Gemumasuta didn't load.")
 
 for (const { name: size, ...viewport } of SIZES) {
   test.describe(size, () => {
@@ -14,6 +15,7 @@ for (const { name: size, ...viewport } of SIZES) {
       server.slowDown(/^\/campaigns$/, 1200)
       await page.goto('/')
       await expect(landing(page).locator('.full')).toBeVisible()
+      await expect(loading(page)).toBeInViewport()
       await expect(page.getByText('Fetching your stories')).toBeAttached()
       await expect(landing(page)).toBeAttached()
       await expect(page.getByRole('link', { name: 'The Harmon Files' })).toBeVisible()
@@ -22,6 +24,24 @@ for (const { name: size, ...viewport } of SIZES) {
     })
   })
 }
+
+test('however long it takes, loading is not called trouble', async ({ page }) => {
+  await useFakeApi(page)
+  let answer = () => {}
+  const held = new Promise<void>((resolve) => { answer = resolve })
+  await page.route('**/api/campaigns', async (route) => {
+    await held
+    await route.fallback()
+  })
+  await page.goto('/')
+  await expect(page.getByText('Fetching your stories')).toBeAttached()
+  await landing(page).evaluate((screen) => screen.getAnimations({ subtree: true }).forEach((animation) => { animation.currentTime = 60_000 }))
+  await expect(loading(page)).toBeVisible()
+  await expect(landing(page).getByRole('link')).toHaveCount(0)
+  answer()
+  await expect(page.getByRole('link', { name: 'The Harmon Files' })).toBeVisible()
+  await expect(landing(page)).toHaveCount(0)
+})
 
 test('a page that is ready is not kept waiting', async ({ page }) => {
   await useFakeApi(page)
@@ -46,7 +66,8 @@ test('going from page to page does not bring it back', async ({ page }) => {
   await useFakeApi(page)
   await page.goto('/')
   await expect(landing(page)).toHaveCount(0)
-  await page.getByRole('link', { name: 'Credits' }).click()
+  await page.getByRole('button', { name: /^Your menu/ }).click()
+  await page.getByRole('menuitem', { name: 'Credits' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Credits' })).toBeVisible()
   await expect(landing(page)).toHaveCount(0)
   await page.getByRole('link', { name: 'Stories' }).click()
@@ -72,7 +93,8 @@ test('an application that cannot be fetched says so, and can be loaded again', a
   await useFakeApi(page)
   await page.route('**/assets/index-*.js', (route) => route.abort())
   await page.goto('/')
-  await expect(late(page)).toBeVisible()
+  await expect(trouble(page)).toBeVisible()
+  await expect(loading(page)).toBeHidden()
   await page.unroute('**/assets/index-*.js')
   await page.getByRole('link', { name: 'Load it again' }).click()
   await expect(page.getByRole('heading', { name: 'Your stories' })).toBeVisible()
@@ -85,6 +107,7 @@ test.describe('without JavaScript', () => {
     await page.goto('/')
     await expect(page.locator('#landing .now')).toHaveText(/^Gemumasuta needs JavaScript\./)
     await expect(page.locator('#landing .now')).toBeVisible()
+    await expect(loading(page)).toBeHidden()
   })
 })
 

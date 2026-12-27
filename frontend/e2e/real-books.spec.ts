@@ -158,7 +158,7 @@ test('a book is sent, read, looked things up in, kept at hand, corrected and rem
     await field(page).fill(CREATURE)
     await page.getByRole('option', { name: `Bring into the story: ${CREATURE}` }).click()
     const dialog = page.getByRole('dialog', { name: 'Bring into the story' })
-    await expect(dialog.getByRole('link', { name: 'Add a key in My AI' })).toBeVisible()
+    await expect(dialog.getByRole('link', { name: 'Add an AI key' })).toBeVisible()
     await dialog.getByRole('button', { name: 'Fill them in myself' }).click()
     await dialog.getByRole('button', { name: `Keep ${CREATURE}` }).click()
     await page.getByRole('link', { name: `Open ${CREATURE}` }).click()

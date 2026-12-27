@@ -14,7 +14,7 @@ export function BookPage() {
   if (book) return <GamePage game={book.game}><OnePage key={book.id} book={book} /></GamePage>
   if (shelf.data) {
     return (
-      <main className="gutter grid min-h-dvh content-center"><EmptyState as="h1" title="This book isn't on your shelf" action={<ButtonLink to="/books">To my books</ButtonLink>}>It may have been removed.</EmptyState></main>
+      <main className="gutter grid min-h-dvh content-center"><EmptyState as="h1" title="This book isn't on your shelf" action={<ButtonLink to="/books">To the sourcebooks</ButtonLink>}>It may have been removed.</EmptyState></main>
     )
   }
   if (shelf.isError) return <Trouble error={shelf.error} onRetry={() => void shelf.refetch()} />
@@ -38,7 +38,7 @@ function OnePage({ book }: { book: Book }) {
   return (
     <main data-book-covers className="fixed inset-0">
       <Reader book={book} start={start} onPage={follow} heading="h1" takesFocus
-        lead={<Link to="/books" aria-label="My books" title="My books" className="-ml-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-control font-bold hover:bg-soft sm:mr-2 sm:pr-3 sm:pl-1.5"><Icon name="back" /><span className="max-sm:hidden">My books</span></Link>} />
+        lead={<Link to="/books" aria-label="Sourcebooks" title="Sourcebooks" className="-ml-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-control font-bold hover:bg-soft sm:mr-2 sm:pr-3 sm:pl-1.5"><Icon name="back" /><span className="max-sm:hidden">Sourcebooks</span></Link>} />
     </main>
   )
 }

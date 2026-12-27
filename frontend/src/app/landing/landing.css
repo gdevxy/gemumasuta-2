@@ -121,6 +121,29 @@
 #landing .name g {
   animation: landing-sign 0.5s calc(0.5s + var(--i) * 0.05s) cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
+#landing .loading {
+  position: relative;
+  margin: 0;
+  font: 500 clamp(17px, 2.6vmin, 22px) / 1.2 system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  color: #a9bdb5;
+  animation: landing-appear 0.4s 0.9s both;
+}
+#landing .loading i {
+  display: inline-block;
+  font-style: normal;
+  animation: landing-dot 1.4s ease-in-out infinite;
+}
+#landing .loading i:nth-child(2) {
+  animation-delay: 0.18s;
+}
+#landing .loading i:nth-child(3) {
+  animation-delay: 0.36s;
+}
+#landing.stuck .loading,
+#landing:has(.now) .loading {
+  visibility: hidden;
+}
 #landing .late {
   position: absolute;
   inset: auto 0 max(5vh, 24px);
@@ -129,7 +152,6 @@
   font: 500 17px / 1.5 system-ui, sans-serif;
   text-align: center;
   visibility: hidden;
-  animation: landing-late 0.5s 9s forwards;
 }
 #landing .late a {
   display: inline-block;
@@ -142,7 +164,6 @@
 #landing .late.now,
 #landing.stuck .late {
   visibility: visible;
-  animation: none;
 }
 #landing.stuck :is(.lights path, .embers i, .nodes circle, .coals, .glow) {
   animation-iteration-count: 1;
@@ -217,12 +238,13 @@
 @keyframes landing-sign {
   0% { opacity: 0; transform: translateY(14px); }
 }
-@keyframes landing-late {
-  to { visibility: visible; }
+@keyframes landing-dot {
+  0%, 80%, 100% { opacity: 0.4; transform: none; }
+  40% { opacity: 1; color: #c9f7e6; transform: translateY(-0.24em); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #landing :is(path, circle, g, i, .glow) {
+  #landing :is(path, circle, g, i, .glow, .loading) {
     animation: none !important;
   }
   #landing .glow {

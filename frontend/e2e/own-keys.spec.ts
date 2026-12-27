@@ -162,12 +162,12 @@ for (const { name: size, ...viewport } of SIZES) {
       for (const [name, path] of [['script', '/sessions/berth-nine'], ['people', '/campaigns/harmon/people']] as const) {
         await page.goto(path)
         if (name === 'people') await page.getByRole('button', { name: 'Write me someone' }).click()
-        const text = page.getByText('Add a key in My AI to have things written for you. Everything can be written by hand.').first()
+        const text = page.getByText('Add an AI key to have things written for you. Everything can be written by hand.').first()
         await expect(text).toBeVisible()
         await expectNoSidewaysScroll(page)
         await expectComfortableTargets(page)
         await picture(page, `keyless-${name}-${size}`, name === 'script')
-        await text.getByRole('link', { name: 'Add a key in My AI' }).click()
+        await text.getByRole('link', { name: 'Add an AI key' }).click()
         const heading = page.getByRole('heading', { name: 'In Gemumasuta' })
         await expect(heading).toBeInViewport()
         await expect(heading).toBeFocused()
@@ -180,7 +180,7 @@ for (const { name: size, ...viewport } of SIZES) {
       await page.getByRole('button', { name: 'Start the evening' }).click()
       await expect(page.getByRole('navigation', { name: 'Scenes' })).toBeVisible()
       await page.goto('/sessions/berth-nine/afterwards')
-      await expect(page.getByRole('main').getByRole('link', { name: 'Add a key in My AI' })).toHaveAttribute('href', '/ai#keys')
+      await expect(page.getByRole('main').getByRole('link', { name: 'Add an AI key' })).toHaveAttribute('href', '/ai#keys')
       await expect(page.getByRole('button', { name: 'Write it down' })).toBeVisible()
       await expectWellMade(page)
       await picture(page, `keyless-afterwards-${size}`)
@@ -200,10 +200,10 @@ test('what is no picture, and one the server refuses, are explained', async ({ p
 
 test('a key that worked and was revoked is named, and the reason is shown', async ({ page }) => {
   const server = await useFakeApi(page)
-  server.fail('POST', /portrait/, 503, { detail: 'Gemini no longer accepts your key. Replace it in My AI.' })
+  server.fail('POST', /portrait/, 503, { detail: 'Gemini no longer accepts your key. Replace it under "AI" in the menu.' })
   await page.goto(INES)
   await page.getByRole('button', { name: 'Paint a portrait' }).click()
-  await expect(page.getByRole('alert')).toContainText('Gemini no longer accepts your key. Replace it in My AI.')
+  await expect(page.getByRole('alert')).toContainText('Gemini no longer accepts your key. Replace it under "AI" in the menu.')
 })
 
 test('with one key too, a portrait is painted at once', async ({ page }) => {
@@ -287,7 +287,7 @@ test('an idea is still there after a look at the keys', async ({ page }) => {
   await page.getByLabel('What is it about?').fill('A truck nobody opens')
   await expectWellMade(page)
   await picture(page, 'keyless-idea')
-  await page.getByRole('link', { name: 'Add a key in My AI' }).click()
+  await page.getByRole('link', { name: 'Add an AI key' }).click()
   await expect(page.getByRole('heading', { name: 'In Gemumasuta' })).toBeInViewport()
   await page.goBack()
   await expect(page.getByLabel('What is it about?')).toHaveValue('A truck nobody opens')

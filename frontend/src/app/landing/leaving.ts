@@ -59,7 +59,7 @@ const goGracefully = async (screen: HTMLElement, place?: SVGElement) => {
     await fade(screen, 0, { duration: FADE })
   } else {
     hurry(screen)
-    screen.querySelectorAll('.glow, .name, .late').forEach((part) => void fade(part, 0, { duration: FADE }))
+    screen.querySelectorAll('.glow, .name, .loading').forEach((part) => void fade(part, 0, { duration: FADE }))
     void fade(screen.querySelector('.ground'), 0, { duration: FLIGHT * 0.9 })
     await (place ? flyTo(screen, place) : dissolve(screen))
   }

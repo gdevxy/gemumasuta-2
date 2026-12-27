@@ -159,14 +159,14 @@ class ConnectedAssistantTest {
 		var connection = "/connections/" + api("GET", "/connections", null).get(0).get("id").asString();
 		var question = Map.<String, Object>of("game", "shadowrun-6e", "words", "whistling");
 		try (var claude = client(tokens)) {
-			assertThatThrownBy(() -> call(claude, "search_books", question)).hasMessageContaining("My AI");
+			assertThatThrownBy(() -> call(claude, "search_books", question)).hasMessageContaining("\"AI\"");
 
 			api("PUT", connection, Map.of("books", true));
 			assertThat(JsonPath.<List<String>>read(call(claude, "search_books", question), "$.passages[*].text")).containsExactly("Roll 2d6.");
 			assertThat(call(claude, "read_book_page", Map.of("game", "shadowrun-6e", "bookId", kettles.toString(), "page", 1))).contains("Roll 2d6.");
 
 			api("PUT", connection, Map.of("books", false));
-			assertThatThrownBy(() -> call(claude, "search_books", question)).hasMessageContaining("My AI");
+			assertThatThrownBy(() -> call(claude, "search_books", question)).hasMessageContaining("\"AI\"");
 		} finally {
 			books.remove(kettles);
 		}

@@ -91,7 +91,7 @@ function FillIn({ somebody, onClose, onKept }: { somebody: Somebody; onClose: ()
     return (
       <div className="grid justify-items-start gap-5">
         <p className="max-w-[52ch] text-lg text-pretty">
-          {withoutKey ? <>With a key of your own, somebody from a book is filled in for you, numbers and all. <KeysLink>Add a key in My AI</KeysLink>, or fill them in yourself with the page at hand.</> : reason}
+          {withoutKey ? <>With a key of your own, somebody from a book is filled in for you, numbers and all. <KeysLink>Add an AI key</KeysLink>, or fill them in yourself with the page at hand.</> : reason}
         </p>
         {reason && <Button look="go" icon="pen" onClick={byHand}>Fill them in myself</Button>}
       </div>

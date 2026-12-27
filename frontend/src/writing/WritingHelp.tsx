@@ -4,7 +4,7 @@ import { explain } from '@/api/client'
 import { KeysLink } from '@/app/KeysLink'
 import { Busy, Button, ErrorNote, TextArea } from '@/ui'
 
-export const KeyNeeded = () => <><KeysLink>Add a key in My AI</KeysLink> to have things written for you. Everything can be written by hand.</>
+export const KeyNeeded = () => <><KeysLink>Add an AI key</KeysLink> to have things written for you. Everything can be written by hand.</>
 
 /** Whether anything can be written for the GM right now, and if not, why. */
 export function useWritingHelp(): { available: boolean; reason: ReactNode } {

@@ -338,7 +338,7 @@ test.describe('somebody from a book', () => {
   test('says kindly what it takes when there is no key', async ({ page }) => {
     const server = await useFakeApi(page, { keys: {} })
     const dialog = await bring(page, 'Lamp eater')
-    await expect(dialog.getByRole('link', { name: 'Add a key in My AI' })).toBeVisible()
+    await expect(dialog.getByRole('link', { name: 'Add an AI key' })).toBeVisible()
     await dialog.getByRole('button', { name: 'Fill them in myself' }).click()
     await expect(dialog.getByLabel('Name', { exact: true })).toHaveValue('Lamp eater')
     expect(asked(server, '/assistant/from-book')).toHaveLength(0)

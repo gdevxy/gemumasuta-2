@@ -31,7 +31,7 @@ for (const { name: size, ...viewport } of SCREENS) {
         const server = await useFakeApi(page)
         await page.goto(`/sessions/${session}`)
         const menu = await openMenu(page)
-        const entry = menu.getByRole('menuitem', { name: 'My profile, you play in English' })
+        const entry = menu.getByRole('menuitem', { name: 'Profile, you play in English' })
         await expect(entry.locator('[data-flag=en]')).toBeInViewport()
         await expect(menu).toHaveCSS('transform', 'none')
         await expectComfortableTargets(page)
@@ -46,7 +46,7 @@ for (const { name: size, ...viewport } of SCREENS) {
         await expect(languages.getByRole('radio', { name: 'English' })).toBeChecked()
         await languages.getByText('Português').click()
         await expect(languages.getByRole('radio', { name: 'Português' })).toBeChecked()
-        await expect((await openMenu(page)).getByRole('menuitem', { name: 'My profile, you play in Português' })).toBeVisible()
+        await expect((await openMenu(page)).getByRole('menuitem', { name: 'Profile, you play in Português' })).toBeVisible()
         await expect.poll(() => server.requests.filter(({ method }) => method === 'PUT').map(({ body }) => body)).toEqual([{ name: 'Robin', vignette: null, language: 'pt' }])
       })
     }
@@ -155,7 +155,7 @@ test.describe('a browser that asks for French', () => {
     const server = await useFakeApi(page)
     await page.goto('/profile')
     await expect(page.getByRole('radio', { name: 'Français' })).toBeChecked()
-    await expect((await openMenu(page)).getByRole('menuitem', { name: 'My profile, you play in Français' })).toBeVisible()
+    await expect((await openMenu(page)).getByRole('menuitem', { name: 'Profile, you play in Français' })).toBeVisible()
     expect(server.requests.filter(({ method }) => method === 'PUT')).toEqual([])
   })
 })
@@ -207,7 +207,7 @@ test('two quick choices end with the last one, everywhere', async ({ page }) => 
   const sent = () => server.requests.filter(({ method }) => method === 'PUT').map(({ body }) => body)
   await expect.poll(sent).toHaveLength(3)
   expect(sent().at(-1)).toEqual({ name: 'Robin', vignette: 'DUNGEON', language: 'de' })
-  await expect((await openMenu(page)).getByRole('menuitem', { name: 'My profile, you play in Deutsch' })).toBeVisible()
+  await expect((await openMenu(page)).getByRole('menuitem', { name: 'Profile, you play in Deutsch' })).toBeVisible()
 })
 
 const languagesSent = (requests: { method: string; path: string; body: unknown }[], path: RegExp) =>
