@@ -6,7 +6,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -20,13 +22,14 @@ import ch.gdevxy.gemumasuta.TestDatabase;
 import ch.gdevxy.gemumasuta.assistant.BerthNine;
 import ch.gdevxy.gemumasuta.assistant.Games;
 import ch.gdevxy.gemumasuta.assistant.Written;
-import ch.gdevxy.gemumasuta.assistant.domain.DailyLimit;
 import ch.gdevxy.gemumasuta.assistant.domain.Assignment;
 import ch.gdevxy.gemumasuta.assistant.domain.UsageLedger;
 import ch.gdevxy.gemumasuta.assistant.domain.Writer;
 import ch.gdevxy.gemumasuta.assistant.domain.WriterUnavailableException;
+import ch.gdevxy.gemumasuta.assistant.domain.Writers;
 import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers;
 import ch.gdevxy.gemumasuta.play.Evenings;
+import ch.gdevxy.gemumasuta.provider.AiProvider;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
 import ch.gdevxy.gemumasuta.script.Scripts;
 import ch.gdevxy.gemumasuta.shared.GmId;
@@ -66,8 +69,6 @@ import org.springframework.test.web.servlet.ResultActions;
 @TestPropertySource(properties = "gemumasuta.assistant.daily-calls=40")
 class AssistantApiTest {
 
-	private static final int PLENTY = 1_000_000;
-
 	private static final String SESSION = "\"sessionId\":\"" + BerthNine.SESSION.value() + "\"";
 	private static final Map<Class<?>, Object> ANSWERS = Map.of(
 			Answers.Questions.class, new Answers.Questions(List.of(new Answers.Question("Who is lying?", List.of("Ada", "Bo")))),
@@ -82,17 +83,19 @@ class AssistantApiTest {
 
 	@Autowired MockMvc mvc;
 	@Autowired UsageLedger ledger;
-	@MockitoBean Writer writer;
+	@MockitoBean Writers writers;
 	@MockitoBean Rulesets rulesets;
 	@MockitoBean Worlds worlds;
 	@MockitoBean Scripts scripts;
 	@MockitoBean Evenings evenings;
 
+	private final Writer writer = mock();
 	private GmId gm;
 
 	@BeforeEach
 	void a_story_of_this_game_master() {
 		gm = new GmId(UUID.randomUUID());
+		reset(writer);
 		Games games = new Games();
 		when(rulesets.get(any())).thenAnswer(call -> games.get(call.getArgument(0)));
 		when(rulesets.check(any(), any())).thenAnswer(call -> games.check(call.getArgument(0), call.getArgument(1)));
@@ -102,7 +105,9 @@ class AssistantApiTest {
 		doReturn(BerthNine.SCRIPT).when(scripts).view(gm, BerthNine.SESSION);
 		when(evenings.of(gm, BerthNine.SESSION)).thenReturn(Optional.of(BerthNine.EVENING));
 		when(evenings.learned(gm, BerthNine.CAMPAIGN)).thenReturn(Set.copyOf(BerthNine.EVENING.learned()));
-		when(writer.available()).thenReturn(true);
+		when(writers.available(gm)).thenReturn(true);
+		when(writers.of(any())).thenReturn(Optional.empty());
+		doReturn(Optional.of(writer)).when(writers).of(gm);
 		when(writer.write(any())).thenAnswer(call -> Objects.requireNonNull(ANSWERS.get(call.<Assignment<?>>getArgument(0).answer())));
 	}
 
@@ -189,18 +194,18 @@ class AssistantApiTest {
 
 	@Test
 	void the_daily_limit_ends_the_help_until_tomorrow() throws Exception {
-		ledger.take(gm, 38, new DailyLimit(40, PLENTY));
+		ledger.take(gm, 38, 40);
 		reply(BerthNine.INES).andExpect(status().isOk());
 
 		reply(BerthNine.INES).andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.detail").value(containsString("tomorrow")));
-		mvc.perform(get("/api/assistant").with(user(gm.value().toString()))).andExpect(jsonPath("$.available").value(true))
+		helpFor(gm).andExpect(jsonPath("$.available").value(true))
 				.andExpect(jsonPath("$.leftToday").value(0));
 	}
 
 	@Test
 	void only_a_refused_call_is_free() throws Exception {
-		doThrow(WriterUnavailableException.refused(null)).when(writer).write(any());
-		reply(BerthNine.INES).andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.detail").value(containsString("try again")));
+		doThrow(WriterUnavailableException.refused(AiProvider.GEMINI, null)).when(writer).write(any());
+		reply(BerthNine.INES).andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.detail").value("Gemini turned this down. Put it differently, or write with another key."));
 		assertThat(ledger.usedToday(gm)).isZero();
 
 		doThrow(WriterUnavailableException.tooSlow(null)).when(writer).write(any());
@@ -241,31 +246,50 @@ class AssistantApiTest {
 	}
 
 	@Test
-	void without_a_writer_the_game_master_is_told_plainly() throws Exception {
-		when(writer.available()).thenReturn(false);
+	void without_a_key_of_their_own_nobody_can_ask() throws Exception {
+		when(writers.available(gm)).thenReturn(false);
+		doReturn(Optional.empty()).when(writers).of(gm);
 
-		reply(BerthNine.INES).andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.detail").value(containsString("not set up")));
-		mvc.perform(get("/api/assistant").with(user(gm.value().toString()))).andExpect(jsonPath("$.available").value(false))
-				.andExpect(jsonPath("$.leftToday").value(39));
+		reply(BerthNine.INES).andExpect(status().isServiceUnavailable())
+				.andExpect(jsonPath("$.detail").value("Add a key in your profile to have things written for you. Everything else works without it."));
+		helpFor(gm).andExpect(jsonPath("$.available").value(false)).andExpect(jsonPath("$.leftToday").value(39));
+	}
+
+	@Test
+	void one_game_masters_key_is_not_used_for_another() throws Exception {
+		var other = new GmId(UUID.randomUUID());
+
+		helpFor(other).andExpect(jsonPath("$.available").value(false));
+		ask(other, "questions", "{\"game\":\"shadowrun-6e\",\"idea\":\"A fish truck\"}").andExpect(status().isServiceUnavailable());
+
+		verify(writers, never()).of(gm);
+		verify(writer, never()).write(any());
+	}
+
+	@Test
+	void a_refused_key_is_named_and_does_not_count_for_the_day() throws Exception {
+		doThrow(WriterUnavailableException.keyRefused(AiProvider.OPENAI, null)).when(writer).write(any());
+
+		reply(BerthNine.INES).andExpect(status().isServiceUnavailable())
+				.andExpect(jsonPath("$.detail").value("OpenAI no longer accepts your key. Replace it in your profile."));
+
+		assertThat(ledger.usedToday(gm)).isZero();
+		verify(writer).write(any());
+		verify(writer).close();
 	}
 
 	@Test
 	void many_requests_at_once_cannot_pass_the_limit() {
-		long granted = IntStream.range(0, 40).parallel().filter(i -> ledger.take(gm, 3, new DailyLimit(25, PLENTY)).isPresent()).count();
+		long granted = IntStream.range(0, 40).parallel().filter(i -> ledger.take(gm, 3, 25).isPresent()).count();
 
 		assertThat(granted).isEqualTo(8);
 		assertThat(ledger.usedToday(gm)).isEqualTo(24);
 		assertThat(ledger.usedToday(new GmId(UUID.randomUUID()))).isZero();
-		assertThat(ledger.take(new GmId(UUID.randomUUID()), 3, new DailyLimit(2, PLENTY))).isEmpty();
+		assertThat(ledger.take(new GmId(UUID.randomUUID()), 3, 2)).isEmpty();
 	}
 
-	@Test
-	void everybody_together_cannot_pass_the_shared_limit() {
-		var shared = new DailyLimit(PLENTY, ledger.usedTodayByEverybody() + 10);
-
-		long granted = IntStream.range(0, 40).parallel().filter(_ -> ledger.take(new GmId(UUID.randomUUID()), 3, shared).isPresent()).count();
-
-		assertThat(granted).isEqualTo(3);
+	private ResultActions helpFor(GmId who) throws Exception {
+		return mvc.perform(get("/api/assistant").with(user(who.value().toString())));
 	}
 
 	private ResultActions reply(UUID person) throws Exception {

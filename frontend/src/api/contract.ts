@@ -3,8 +3,8 @@
  *
  * All paths start with /api, need a session cookie unless marked PUBLIC, and answer JSON.
  * Writes send the X-XSRF-TOKEN header with the value of the XSRF-TOKEN cookie.
- * Errors are RFC 9457 problems: 401 signed out, 404 unknown or not yours, 409 stale version, 422 broken rule
- * (`detail` can be shown to the GM), 429 daily AI limit reached, 503 the AI is not configured or did not answer.
+ * Errors are RFC 9457 problems: 401 signed out, 404 unknown or not yours, 409 stale version, 422 broken rule,
+ * 429 daily AI limit reached, 503 no key for the AI, or it did not answer. `detail` of the last three can be shown to the GM.
  * PUT replaces the whole resource, carries the `version` that was read, and answers the new state.
  * Secrets are one line each and have no version: the last write wins.
  * Unknown people, secrets and scenes in a PUT are dropped, never refused.
@@ -32,6 +32,19 @@ export interface SignInOptions { providers: ('google' | 'github')[]; local: bool
  */
 export interface Connection { id: Id; assistant: string; host: string; since: string; lastUsed: string }
 export interface ConnectionQuestion { assistant: string; host: string; onThisComputer: boolean }
+
+/* Your own AI: the keys a GM brings, and which one paints and which one writes. A key itself is never answered.
+ * GET    /ai                                        -> AiSources
+ * PUT    /ai/keys/{provider}         { key }        -> AiSources        422 when the provider refuses it or doesn't let it be used here, 503 when it cannot check it
+ * DELETE /ai/keys/{provider}                        -> AiSources        its work goes to the other one, if there is one
+ * PUT    /ai/choice                  { painting, writing } -> AiSources 422 for one without a key
+ */
+export type AiProvider = 'GEMINI' | 'OPENAI'
+export interface AiSources {
+  providers: { provider: AiProvider; name: string; keyEnding: string | null }[]
+  painting: AiProvider | null /* null without a key */
+  writing: AiProvider | null
+}
 
 /* Ruleset
  * GET    /games                                     -> Game[]
@@ -240,7 +253,7 @@ export interface TableView {
 }
 
 /* Assistant. Everything it answers is a draft: nothing is stored until the GM keeps it through the endpoints above.
- * GET    /assistant                                 -> { available: boolean; leftToday: number }
+ * GET    /assistant                                 -> { available: boolean; leftToday: number }   not available without a key
  * POST   /assistant/questions        { game, idea } -> { questions: { question, suggestions: string[] }[] }  five of them
  * POST   /assistant/outline          { game, idea, answers: { question, answer }[] } -> Outline   a whole story, sketched
  * POST   /assistant/person           { campaignId, brief } -> PersonDraft
@@ -285,9 +298,12 @@ export interface Kept { campaignId: Id; sessionId: Id | null; personId: Id | nul
 
 /* Illustration
  * GET    /pictures/{id}              PUBLIC         -> image/webp, image/png or image/jpeg, cacheable for ever
- * POST   /campaigns/{id}/people/{id}/portrait       -> Person           paints one and gives it to the person
+ * POST   /campaigns/{id}/people/{id}/portrait?with= -> Person           paints one and gives it to the person. `with` is an AiProvider, or left out for the GM's choice.
+ *                                                                       503 with what the GM can do about it, 429 once the day is used up
+ * PUT    /campaigns/{id}/people/{id}/portrait   JPEG or PNG -> Person   a portrait made elsewhere, at most 8 MB. 422 once the story has 500 of people
+ * GET    /campaigns/{id}/people/{id}/portrait/description -> { text }   what the painter is told about the person
  * DELETE /campaigns/{id}/people/{id}/portrait       -> Person
- * POST   /campaigns/{id}/pictures    JPEG or PNG    -> { id }           a picture of a place, at most 8 MB
+ * POST   /campaigns/{id}/pictures    JPEG or PNG    -> { id }           a picture of a place, at most 8 MB. 422 once the story has 200 of places
  */
 
 /* Samples

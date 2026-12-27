@@ -1,24 +1,25 @@
-import { type FormEvent, useState } from 'react'
+import type { FormEvent } from 'react'
 import type { Drafting } from '@/api/assistant'
 import type { GameKey } from '@/api/contract'
-import { Busy, Button, ErrorNote, TextArea, worldOf } from '@/ui'
+import { Busy, Button, classes, ErrorNote, TextArea, worldOf } from '@/ui'
 import { useWritingHelp } from '@/writing/WritingHelp'
 
 export function Idea({
   game,
-  idea,
+  idea: text,
   asking,
+  onType,
   onAsk,
   onByHand,
 }: {
   game: GameKey
   idea: string
   asking: Pick<Drafting<never, unknown>, 'startedAt' | 'error' | 'stop'>
+  onType: (idea: string) => void
   onAsk: (idea: string) => void
   onByHand: (idea: string) => void
 }) {
   const { available, reason } = useWritingHelp()
-  const [text, setText] = useState(idea)
   const { startedAt, error, stop } = asking
   const running = startedAt !== null
 
@@ -35,7 +36,7 @@ export function Idea({
           label="What is it about?"
           placeholder="A sentence, a picture in your head, something you overheard"
           value={text}
-          onChange={setText}
+          onChange={onType}
           disabled={running}
           rows={3}
           className="mt-7 text-read [&_label]:text-lg"
@@ -44,7 +45,7 @@ export function Idea({
           <ul className="mt-3 grid gap-1.5" aria-label="Examples">
             {worldOf(game).examples.map((example) => (
               <li key={example}>
-                <button type="button" onClick={() => setText(example)} className="min-h-11 rounded-panel bg-panel px-4 py-2 text-left hover:bg-sheet">
+                <button type="button" onClick={() => onType(example)} className="min-h-11 rounded-panel bg-panel px-4 py-2 text-left hover:bg-sheet">
                   {example}
                 </button>
               </li>
@@ -61,12 +62,12 @@ export function Idea({
                   Ask me five questions
                 </Button>
               )}
-              <Button className="min-h-14 bg-panel! px-7 text-lg hover:bg-sheet!" look={available ? 'plain' : 'go'} onClick={() => onByHand(text.trim())}>
+              <Button className={classes('min-h-14 px-7 text-lg', available && 'bg-panel! hover:bg-sheet!')} look={available ? 'plain' : 'go'} onClick={() => onByHand(text.trim())}>
                 Write it by hand
               </Button>
             </div>
           )}
-          {reason && <p className="max-w-[560px] rounded-panel bg-panel p-4">{reason}</p>}
+          {reason && <p className="max-w-[560px] rounded-panel bg-panel p-4 text-pretty">{reason}</p>}
         </div>
       </form>
     </main>

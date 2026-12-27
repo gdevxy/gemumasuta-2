@@ -81,7 +81,7 @@ test('text is edited where it stands', async ({ page }) => {
 })
 
 test('without writing help the evening still works', async ({ page }) => {
-  const server = await useFakeApi(page, { assistant: false })
+  const server = await useFakeApi(page, { keys: {} })
   await enterFirstScene(page)
   await expect(page.getByRole('button', { name: 'Help me' })).toHaveCount(0)
   await page.getByLabel('What happened', { exact: true }).fill('They bought a boat')

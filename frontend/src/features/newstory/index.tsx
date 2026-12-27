@@ -74,6 +74,7 @@ export function NewStoryPage() {
         game={game}
         idea={plan.idea}
         asking={questions}
+        onType={(idea) => update({ idea })}
         onAsk={(idea) => void askQuestions(idea)}
         onByHand={(idea) => update({ idea, outline: outlineByHand(idea, worldOf(game).front) })}
       />

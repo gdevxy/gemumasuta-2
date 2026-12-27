@@ -6,13 +6,12 @@ import type { Me } from '@/api/contract'
 import { useMe, useSignOut } from '@/api/identity'
 import { useSavers } from '@/editing'
 import { ButtonLink, classes, Icon, type IconName, useToast, Vignette, VignetteArt } from '@/ui'
-
-const ITEM = 'flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-[min(var(--round-panel),12px)] px-3 text-left font-semibold outline-none data-highlighted:bg-soft-strong data-disabled:opacity-55'
+import { MENU, MENU_ITEM } from '@/ui/menu'
 
 /** One more entry of the menu is one more line here. */
 const Entry = ({ to, icon, note, children }: { to: string; icon: IconName; note?: ReactNode; children: ReactNode }) => (
   <Menu.Item asChild>
-    <Link to={to} className={ITEM}>
+    <Link to={to} className={MENU_ITEM}>
       <span className="text-mute"><Icon name={icon} /></span>
       <span className="flex-1">{children}</span>
       {note}
@@ -62,7 +61,7 @@ export const ProfileMenu = ({ className }: { className?: string }) => {
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Content align="end" sideOffset={10} collisionPadding={12} loop
-          className="profile-menu z-40 w-[min(330px,calc(100vw-24px))] rounded-[min(var(--round-panel),20px)] border border-line bg-sheet p-1.5 text-ink outline-none">
+          className={classes(MENU, 'w-[min(330px,calc(100vw-24px))]')}>
           <Card me={me} />
           <Menu.Group className="mt-1.5">
             <Entry to="/profile" icon="person">My profile</Entry>
@@ -71,7 +70,7 @@ export const ProfileMenu = ({ className }: { className?: string }) => {
           <Menu.Separator className="mx-1.5 my-1.5 h-px bg-line" />
           <Entry to="/credits" icon="scroll">Credits</Entry>
           <Menu.Separator className="mx-1.5 my-1.5 h-px bg-line" />
-          <Menu.Item className={classes(ITEM, 'text-warn')} disabled={signOut.isPending} onSelect={() => void leave()}>
+          <Menu.Item className={classes(MENU_ITEM, 'text-warn')} disabled={signOut.isPending} onSelect={() => void leave()}>
             <Icon name="leave" />Sign out
           </Menu.Item>
         </Menu.Content>

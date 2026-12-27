@@ -4,13 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ch.gdevxy.gemumasuta.assistant.domain.Assignment;
-import ch.gdevxy.gemumasuta.assistant.domain.DailyLimit;
 import ch.gdevxy.gemumasuta.assistant.domain.DailyLimitReachedException;
 import ch.gdevxy.gemumasuta.assistant.domain.Effort;
 import ch.gdevxy.gemumasuta.assistant.domain.TooMuchAtOnceException;
 import ch.gdevxy.gemumasuta.assistant.domain.UsageLedger;
 import ch.gdevxy.gemumasuta.assistant.domain.Writer;
 import ch.gdevxy.gemumasuta.assistant.domain.WriterUnavailableException;
+import ch.gdevxy.gemumasuta.assistant.domain.Writers;
+import ch.gdevxy.gemumasuta.provider.AiProvider;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -29,11 +30,10 @@ class AllowanceTest {
 
 	private static final GmId GM = new GmId(UUID.randomUUID());
 	private static final int DAILY = 10;
-	private static final int TOGETHER = 100;
 
 	private final Purse ledger = new Purse();
 	private final Script writer = new Script();
-	private final Allowance allowance = new Allowance(writer, ledger, new AssistantSettings(DAILY, TOGETHER, Duration.ZERO, Duration.ZERO, 2));
+	private final Allowance allowance = new Allowance(writer, ledger, new AssistantSettings(DAILY, Duration.ZERO, Duration.ZERO, 2));
 
 	@Test
 	void an_answer_costs_one_call_and_the_rest_of_the_reservation_comes_back() {
@@ -79,7 +79,7 @@ class AllowanceTest {
 
 	@Test
 	void a_refusal_is_free_and_not_repeated() {
-		writer.answers(WriterUnavailableException.refused(null), "never");
+		writer.answers(WriterUnavailableException.refused(AiProvider.GEMINI, null), "never");
 
 		assertThatThrownBy(() -> ask(1)).isInstanceOf(WriterUnavailableException.class);
 		assertThat(ledger.used).isZero();
@@ -121,19 +121,50 @@ class AllowanceTest {
 	}
 
 	@Test
-	void nobody_is_helped_once_everybody_together_used_the_budget() {
-		ledger.usedByOthers = TOGETHER - 3;
-		assertThat(allowance.leftToday(GM)).isEqualTo(2);
+	void one_client_serves_the_whole_piece_of_work_and_is_closed() {
+		writer.answers("a", WriterUnavailableException.unusable(), "b", "c");
 
-		ledger.usedByOthers = TOGETHER - 1;
-		assertThat(allowance.leftToday(GM)).isZero();
+		assertThat(ask(3)).isEqualTo("c");
+
+		assertThat(writer.opened).isEqualTo(1);
+		assertThat(writer.closed).isEqualTo(1);
+	}
+
+	@ParameterizedTest
+	@MethodSource("endings")
+	void it_is_closed_when_the_work_fails(Supplier<RuntimeException> ending) {
+		assertThatThrownBy(() -> allowance.spend(GM, 1, pen -> {
+			assertThat(writer.closed).isZero();
+			throw ending.get();
+		})).isInstanceOf(RuntimeException.class);
+
+		assertThat(writer.closed).isEqualTo(1);
+	}
+
+	@Test
+	void it_is_closed_when_the_day_is_used_up() {
+		ledger.used = DAILY;
+
 		assertThatThrownBy(() -> ask(1)).isInstanceOf(DailyLimitReachedException.class);
+
+		assertThat(writer.closed).isEqualTo(writer.opened);
+	}
+
+	@Test
+	void without_a_key_nothing_is_counted() {
+		writer.missing = true;
+
+		for (int i = 0; i < 3; i++) {
+			assertThatThrownBy(() -> ask(1)).hasMessage("Add a key in your profile to have things written for you. Everything else works without it.");
+		}
+		assertThat(ledger.used).isZero();
 	}
 
 	@Test
 	void a_third_request_at_the_same_time_has_to_wait() {
 		allowance.spend(GM, 1, first -> allowance.spend(GM, 1, second -> {
 			assertThatThrownBy(() -> ask(1)).isInstanceOf(TooMuchAtOnceException.class);
+			assertThat(writer.opened).isEqualTo(2);
 			writer.answers("somebody else");
 			assertThat(allowance.<String>spend(new GmId(UUID.randomUUID()), 1, pen -> pen.write(assignment(), answer -> answer))).isEqualTo("somebody else");
 			return null;
@@ -141,7 +172,7 @@ class AllowanceTest {
 	}
 
 	static List<Supplier<RuntimeException>> endings() {
-		return List.of(WriterUnavailableException::unusable, () -> WriterUnavailableException.refused(null),
+		return List.of(WriterUnavailableException::unusable, () -> WriterUnavailableException.refused(AiProvider.GEMINI, null),
 				() -> WriterUnavailableException.tooSlow(null), () -> new IllegalStateException("bug"));
 	}
 
@@ -182,8 +213,11 @@ class AllowanceTest {
 		return new Assignment<>(String.class, Effort.QUICK, 100, "", "");
 	}
 
-	private static class Script implements Writer {
+	private static class Script implements Writers, Writer {
 
+		private int opened;
+		private int closed;
+		private boolean missing;
 		private final Deque<Object> answers = new ArrayDeque<>();
 
 		void answers(Object... next) {
@@ -191,8 +225,22 @@ class AllowanceTest {
 		}
 
 		@Override
-		public boolean available() {
-			return true;
+		public boolean available(GmId gm) {
+			return !missing;
+		}
+
+		@Override
+		public Optional<Writer> of(GmId gm) {
+			if (missing) {
+				return Optional.empty();
+			}
+			opened++;
+			return Optional.of(this);
+		}
+
+		@Override
+		public void close() {
+			closed++;
 		}
 
 		@Override
@@ -208,7 +256,6 @@ class AllowanceTest {
 	private static class Purse implements UsageLedger {
 
 		private int used;
-		private int usedByOthers;
 		private boolean broken;
 
 		@Override
@@ -217,16 +264,11 @@ class AllowanceTest {
 		}
 
 		@Override
-		public int usedTodayByEverybody() {
-			return used + usedByOthers;
-		}
-
-		@Override
-		public Optional<LocalDate> take(GmId gm, int calls, DailyLimit limit) {
+		public Optional<LocalDate> take(GmId gm, int calls, int limit) {
 			if (broken) {
 				throw new IllegalStateException("no database");
 			}
-			if (used + calls > limit.each() || usedTodayByEverybody() + calls > limit.together()) {
+			if (used + calls > limit) {
 				return Optional.empty();
 			}
 			used += calls;

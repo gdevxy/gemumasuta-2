@@ -11,6 +11,7 @@ import { useCurrentSession, useStory } from '@/app/story'
 import { Backdrop, Busy, Button, ButtonLink, EmptyState, ErrorNote, TextArea, useToast } from '@/ui'
 import { useEveningActions } from '@/features/play/useEveningActions'
 import { Words } from '@/features/play/Words'
+import { KeyNeeded } from '@/writing/WritingHelp'
 import { changed, textsOfTrue, toWorldMoves, type WorldMove } from './worldMoves'
 import { Moves } from './Moves'
 import { NextSession } from './NextSession'
@@ -156,8 +157,8 @@ const PlayedEvening = ({ evening: known }: { evening: Evening }) => {
       <section className="mt-11">
         <h2 className="near-title">Meanwhile, the world moves</h2>
         <div className="grid gap-1.5">
-          <p className="rounded-panel bg-panel px-4.5 py-3 text-mute">
-            {helpless ? 'The writing help is not set up, so write the next session yourself in the script.' : 'Nothing here is true until you say so.'}
+          <p className="rounded-panel bg-panel px-4.5 py-3 text-pretty text-mute">
+            {helpless ? <KeyNeeded /> : 'Nothing here is true until you say so.'}
           </p>
           {aftermath.startedAt !== null && <Busy what="Asking who would act on this" startedAt={aftermath.startedAt} onStop={aftermath.stop} />}
           {aftermath.startedAt === null && aftermath.error !== null && <ErrorNote error={aftermath.error} title="The world did not move" onRetry={() => void moveTheWorld()} />}

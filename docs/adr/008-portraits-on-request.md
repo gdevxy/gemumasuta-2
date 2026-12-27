@@ -12,4 +12,5 @@ Files sit behind a storage port, on disk for now.
 
 ## Consequences
 - Portraits of one game share a look without copying anyone's art.
+- Whose key pays for a picture, and how to get a portrait without one, is decided in [016](016-game-masters-bring-their-own-ai.md).
 - Where files live in production is decided in [011](011-pictures-in-a-private-bucket.md).

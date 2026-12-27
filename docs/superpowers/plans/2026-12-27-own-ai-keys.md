@@ -159,7 +159,7 @@ public interface AiClient extends AutoCloseable {
 }
 
 /** Why a provider did not answer. Only UNKNOWN may have cost something. */
-public enum Trouble { KEY_REFUSED, NO_CREDIT, BUSY, TURNED_DOWN, UNREACHABLE, UNKNOWN }
+public enum Trouble { KEY_REFUSED, NOT_ALLOWED, NO_BILLING, NO_CREDIT, DAY_USED_UP, BUSY, TURNED_DOWN, UNREACHABLE, UNKNOWN }
 
 interface ClientFactory {                       // provider.application, public for the adapters
 	AiProvider provider();
@@ -189,18 +189,29 @@ export interface AiSources {
 
 | Trouble | Gemini | OpenAI |
 |---|---|---|
-| `KEY_REFUSED` | 401, 403, or 400 whose message contains `API key` | 401, 403 |
-| `NO_CREDIT` | 402, or 429 whose message contains `billing` or `credit` | 402, or 429 with code `insufficient_quota` |
+| `KEY_REFUSED` | 401, 400 whose message contains `API key`, or 403 whose message says that the API key is leaked, blocked, expired or invalid | 401 that is not about permissions |
+| `NOT_ALLOWED` | other 403 | 400 to 404 with code `missing_scope`, or whose message contains `must be verified`, `insufficient permissions` or `member of an organization`, 401 whose message is about the `IP`, 403 with any code but `misalignment_policy_violation`, or 404 `model_not_found` |
+| `NO_BILLING` | 429 whose message contains `limit: 0`, or 400 `FAILED_PRECONDITION` whose message contains `billing` | - |
+| `NO_CREDIT` | 402, or 429 whose message contains `credits are depleted` or `spending cap` | 402, or 429 with code `insufficient_quota`, `credit_balance_exhausted`, `organization_spend_limit_exceeded`, `project_spend_limit_exceeded`, `api_key_spend_limit_exceeded` or `organization_usage_limit_exceeded` |
+| `DAY_USED_UP` | 429 whose message contains `per_day` or `per day` | 429 whose message contains `per day` |
 | `BUSY` | other 429, 503 | other 429, 503 |
 | `TURNED_DOWN` | other 4xx | other 4xx |
 | `UNREACHABLE` | `ConnectException`, `UnknownHostException` | the same as the cause of `OpenAIIoException` |
 | `UNKNOWN` | everything else | everything else |
 
-The Gemini texts for credit are an assumption. Confirm them in Google's error reference before relying on them, and correct the table if they differ.
+The table was checked on 2026-12-27.
+Google's reference documents 402 for a used up balance.
+The 429 texts for a used up balance and for a spending cap come from reports in Google's own forum.
+`billing` alone does not mean missing credit: Google's ordinary 429 says "please check your plan and billing details".
+OpenAI's reference lists the codes for missing credit, and 403 `misalignment_policy_violation` for a request against its rules.
+It does not list `missing_scope` or the 403 "Your organization must be verified to use the model", which has no code. Both come from reports in OpenAI's own forum.
+Google's guide on troubleshooting gives 403 for a project that is restricted, has to be verified or has a problem with billing, and says that a new key does not help there.
+`limit: 0` for a key without billing comes from reports in Google's forum. Some paid accounts get it too, so the text does not claim that billing is off.
+Google's free limit for a day cannot be told from its limit for a minute, because its library passes on only the message. Such a key hears that the painter is busy.
 
 - [ ] **Step 2: Write the failing `KeyApiTest`**
 
-It replaces both `ClientFactory` beans with mocks: `a_key_is_kept_and_only_its_ending_comes_back` (the body does not contain the key), `a_key_the_provider_refuses_is_not_kept` (422, "Gemini doesn't accept this key. Check that you copied all of it and that it may be used."), `when_the_provider_cannot_be_asked_the_earlier_key_stays` (503, "Gemini could not be reached, so the key was not kept. Try again in a moment."), `a_key_without_credit_is_kept`, `the_choice_needs_a_key` (422), `removing_twice_is_fine`, `nobody_sees_the_sources_of_somebody_else`, `an_assistant_cannot_reach_the_keys` (a token of an assistant gets 401), `a_key_never_reaches_the_log` (`OutputCaptureExtension`).
+It replaces both `ClientFactory` beans with mocks: `a_key_is_kept_and_only_its_ending_comes_back` (the body does not contain the key), `a_key_the_provider_refuses_is_not_kept` (422, "Gemini doesn't accept this key. Check that you copied all of it and that it may be used."), `when_the_provider_cannot_be_asked_the_earlier_key_stays` (503, "Gemini could not check your key just now, so it was not kept. Try again in a moment."), `a_key_without_credit_is_kept`, `the_choice_needs_a_key` (422), `removing_twice_is_fine`, `nobody_sees_the_sources_of_somebody_else`, `an_assistant_cannot_reach_the_keys` (a token of an assistant gets 401), `a_key_never_reaches_the_log` (`OutputCaptureExtension`).
 
 - [ ] **Step 3: Run both.** Expected: compilation fails.
 
@@ -211,7 +222,8 @@ It replaces both `ClientFactory` beans with mocks: `a_key_is_kept_and_only_its_e
 - OpenAI: one `OpenAIClient` with `maxRetries(0)`, given to `OpenAiChatModel.builder().openAiClient(...)` and `OpenAiImageModel.builder().openAiClient(...)`. `Thinking` becomes `reasoningEffort`, the longest answer `maxCompletionTokens`.
 - `close()` closes the SDK client. A client lives for one piece of work, so no key stays in memory.
 - Settings `gemumasuta.provider.gemini` and `.openai`, each with `base-url`, `text-model` and `image-model`. `AI_TEXT_MODEL` and `AI_IMAGE_MODEL` keep working for Gemini.
-- `check` is limited to 10 seconds. Only `KEY_REFUSED` refuses a key. `NO_CREDIT` and `BUSY` prove that the key is known, so it is kept.
+- `check` is limited to 10 seconds. `KEY_REFUSED` and `NOT_ALLOWED` refuse a key, each with its own text. `NO_BILLING`, `NO_CREDIT`, `DAY_USED_UP` and `BUSY` prove that the key is known, so it is kept.
+- OpenAI gets each schema without `$schema` and without formats that its guide does not list, such as `int32`, because one of them can make it refuse the whole request. `AnswerSchemaTest` checks every answer against that guide.
 
 - [ ] **Step 5: Run both and `ArchitectureTest`.** Expected: PASS
 - [ ] **Step 6: Commit** `Let game masters bring a key for Gemini or OpenAI`
@@ -318,6 +330,7 @@ Exact words:
 | Heading in the profile, with the id `sources` | Your picture and writing sources |
 | Beneath it | Portraits are painted and texts are written with your own key. Whoever made the key bills you for each use, apart from any subscription you have there. |
 | Links | Make a key at Google AI Studio (`https://aistudio.google.com/apikey`), Make a key at OpenAI (`https://platform.openai.com/api-keys`) |
+| Note for Gemini | Google may ask you to turn on billing before it paints. |
 | Note for OpenAI | OpenAI may ask you to verify your organisation before it paints. |
 | Without a key, at a portrait | Paint it with your own key, or have it made in the Gemini app or ChatGPT and upload it here. |
 | Without a key, at writing help | Add a key in your profile to have things written for you. Everything can be written by hand. |

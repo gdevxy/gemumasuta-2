@@ -23,11 +23,17 @@ test('an empty answer is undefined', async () => {
   await expect(api.delete('/campaigns/1')).resolves.toBeUndefined()
 })
 
-test('a broken rule is explained in the words of the server', async () => {
-  vi.stubGlobal('fetch', answer(422, { detail: 'A map is at most 40 wide.' }))
+test.each([422, 429, 503])('an answer %i is explained in the words of the server', async (status) => {
+  vi.stubGlobal('fetch', answer(status, { detail: 'A map is at most 40 wide.' }))
   const error = await api.put('/x', {}).catch((reason: unknown) => reason)
   expect(error).toBeInstanceOf(ApiError)
   expect(explain(error)).toBe('A map is at most 40 wide.')
+})
+
+test('without words of the server there are our own', async () => {
+  vi.stubGlobal('fetch', answer(503))
+  const error = await api.get('/x').catch((reason: unknown) => reason)
+  expect(explain(error)).toContain('not answering')
 })
 
 test('other details of the server stay hidden', async () => {

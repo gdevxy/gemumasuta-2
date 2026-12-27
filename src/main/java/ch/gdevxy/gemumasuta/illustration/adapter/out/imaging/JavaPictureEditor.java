@@ -69,8 +69,12 @@ class JavaPictureEditor implements PictureEditor {
 
 	private static BufferedImage paint(byte[] content) throws IOException {
 		var original = ImageIO.read(new ByteArrayInputStream(content));
-		var picture = new BufferedImage(original.getWidth(), original.getHeight(), BufferedImage.TYPE_INT_RGB);
+		var turn = Turn.of(content);
+		int width = turn.isSideways() ? original.getHeight() : original.getWidth();
+		int height = turn.isSideways() ? original.getWidth() : original.getHeight();
+		var picture = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
 		var brush = picture.createGraphics();
+		brush.transform(turn.upright(width, height));
 		brush.drawImage(original, 0, 0, Color.BLACK, null);
 		brush.dispose();
 		return picture;

@@ -1,4 +1,6 @@
 import type {
+  AiProvider,
+  AiSources,
   Area,
   PieceState,
   Battle,
@@ -45,7 +47,8 @@ import { berthNine, buyTheCompany, harmonFiles, morningAfter, theNinthFloor, tol
 export interface FakeServerOptions {
   signedIn?: boolean
   signInOptions?: SignInOptions
-  assistant?: boolean
+  /** The ending of each key that is kept. */
+  keys?: Partial<Record<AiProvider, string>>
   /** Starts with the Shadowrun and the Paranoia story, or with nothing. */
   stories?: boolean
 }
@@ -63,7 +66,7 @@ type Handler = (params: Params, body: never) => unknown
 class Refusal extends Error {
   readonly status: number
 
-  constructor(status: number, detail: string) {
+  constructor(status: number, detail?: string) {
     super(detail)
     this.status = status
   }
@@ -134,11 +137,42 @@ const asSentence = (text: string) => (/[.!?"]$/.test(text) ? text : `${text}.`)
 
 const copy = <T>(value: T): T => structuredClone(value)
 
+const NAMES: Record<AiProvider, string> = { GEMINI: 'Gemini', OPENAI: 'OpenAI' }
+
+/** Any key is accepted, apart from one that says it is wrong. */
+function aiSources(keys: Partial<Record<AiProvider, string>>) {
+  const providers = (['GEMINI', 'OPENAI'] as const).map((provider) => ({ provider, name: NAMES[provider], keyEnding: keys[provider] ?? null }))
+  const connected = () => providers.filter(({ keyEnding }) => keyEnding !== null).map(({ provider }) => provider)
+  const [first = null] = connected()
+  const sources: AiSources = { providers, painting: first, writing: first }
+
+  const setEnding = (provider: AiProvider, keyEnding: string | null) => {
+    for (const one of providers) if (one.provider === provider) one.keyEnding = keyEnding
+    const open = connected()
+    const stillOpen = (chosen: AiProvider | null) => (chosen && open.includes(chosen) ? chosen : (open[0] ?? null))
+    return Object.assign(sources, { painting: stillOpen(sources.painting), writing: stillOpen(sources.writing) })
+  }
+  return {
+    sources,
+    canPaint: (wanted?: string) => (wanted ? connected().some((provider) => provider === wanted) : sources.painting !== null),
+    keep(provider: AiProvider, key: string) {
+      if (key.includes('wrong')) throw new Refusal(422, `${NAMES[provider]} doesn't accept this key. Check that you copied all of it and that it may be used.`)
+      return setEnding(provider, key.slice(-4))
+    },
+    remove: (provider: AiProvider) => setEnding(provider, null),
+    choose(choice: Pick<AiSources, 'painting' | 'writing'>) {
+      const open = connected()
+      if ([choice.painting, choice.writing].some((chosen) => !chosen || !open.includes(chosen))) throw new Refusal(422, 'Add a key for it first.')
+      return Object.assign(sources, choice)
+    },
+  }
+}
+
 /** A small in-memory stand-in for the backend that follows contract.ts. */
 export function createFakeServer({
   signedIn = true,
   signInOptions = { providers: ['google', 'github'], local: true },
-  assistant = true,
+  keys = { GEMINI: '4f2a' },
   stories = true,
 }: FakeServerOptions = {}) {
   let me: Me | null = signedIn ? { name: 'Robin', email: 'robin@example.org', vignette: null } : null
@@ -153,9 +187,14 @@ export function createFakeServer({
   const turnsShown = new Map<Id, Id>()
   const firstSides = new Map<Id, Side>()
   const steps = new Map<Id, { battle: Battle; done: Set<Id> }[]>()
-  const failures: { method: Method; path: RegExp; status: number; detail: string; times: number }[] = []
+  const failures: { method: Method; path: RegExp; status: number; detail?: string; times: number }[] = []
   const delays: { path: RegExp; milliseconds: number }[] = []
   const requests: { method: Method; path: string; body: unknown }[] = []
+
+  /** Pictures that were sent, by their id. */
+  const pictures = new Map<Id, Uint8Array<ArrayBuffer>>()
+
+  const ai = aiSources(keys)
 
   const newId = (kind: string) => `${kind}-new-${nextId++}`
 
@@ -232,8 +271,8 @@ export function createFakeServer({
   }
 
   function draft(game: GameKey) {
-    if (!assistant) throw new Refusal(503, 'Not configured')
-    if (leftToday === 0) throw new Refusal(429, 'Limit reached')
+    if (!ai.sources.writing) throw new Refusal(503, 'Add a key in your profile to have things written for you. Everything else works without it.')
+    if (leftToday === 0) throw new Refusal(429, 'This takes more help than the assistant has left for you today. It starts fresh tomorrow.')
     leftToday -= 1
     return copy(draftsOf(game))
   }
@@ -397,6 +436,11 @@ export function createFakeServer({
     }
   }
 
+  const hang = (picture: Uint8Array<ArrayBuffer> | undefined) => {
+    const id = newId('picture')
+    if (picture) pictures.set(id, picture)
+    return id
+  }
   const change = <T extends object>(target: T, patch: Partial<T>) => Object.assign(target, patch)
   const dropFrom = <T extends { id: Id }>(items: T[], id: Id | undefined) => items.splice(items.indexOf(among(items, id)), 1)
 
@@ -437,10 +481,18 @@ export function createFakeServer({
       return change(stored, { ...sent, version: sent.version + 1 })
     }],
     ['DELETE', '/campaigns/:id/people/:person', ({ id, person }) => void dropFrom(known(worlds, id).people, person)],
-    ['POST', '/campaigns/:id/people/:person/portrait', ({ id, person }) => {
-      if (!assistant) throw new Refusal(503, 'Not configured')
+    ['POST', '/campaigns/:id/people/:person/portrait', ({ id, person, with: wanted }) => {
+      if (!ai.canPaint(wanted)) throw new Refusal(503, 'Add a key in your profile to have portraits painted, or upload a picture you already have.')
       const stored = among(known(worlds, id).people, person)
       return change(stored, { portraitId: newId('picture'), version: stored.version + 1 })
+    }],
+    ['PUT', '/campaigns/:id/people/:person/portrait', ({ id, person }, picture: Uint8Array<ArrayBuffer>) => {
+      const stored = among(known(worlds, id).people, person)
+      return change(stored, { portraitId: hang(picture), version: stored.version + 1 })
+    }],
+    ['GET', '/campaigns/:id/people/:person/portrait/description', ({ id, person }) => {
+      const { look, role } = among(known(worlds, id).people, person)
+      return { text: `Paint one character portrait for a tabletop roleplaying game.\n\nLook: ${look}\nRole: ${role}` }
     }],
     ['DELETE', '/campaigns/:id/people/:person/portrait', ({ id, person }) => {
       const stored = among(known(worlds, id).people, person)
@@ -615,7 +667,12 @@ export function createFakeServer({
       connecting.connections = connecting.connections.filter((connection) => connection.id !== id)
     }],
 
-    ['GET', '/assistant', () => ({ available: assistant, leftToday })],
+    ['GET', '/ai', () => ai.sources],
+    ['PUT', '/ai/keys/:provider', ({ provider }, { key }: { key: string }) => ai.keep(provider as AiProvider, key.trim())],
+    ['DELETE', '/ai/keys/:provider', ({ provider }) => ai.remove(provider as AiProvider)],
+    ['PUT', '/ai/choice', (_, choice: Pick<AiSources, 'painting' | 'writing'>) => ai.choose(choice)],
+
+    ['GET', '/assistant', () => ({ available: ai.sources.writing !== null, leftToday })],
     ['POST', '/assistant/questions', (_, { game }: { game: GameKey }) => ({ questions: draft(game).questions })],
     ['POST', '/assistant/outline', (_, { game }: { game: GameKey }): Outline => {
       const { world, session } = draft(game)
@@ -650,7 +707,7 @@ export function createFakeServer({
     ['POST', '/suggestions/:id/keep', ({ id }, sent: SuggestedParts & { version: number }) => keep(id, sent)],
     ['DELETE', '/suggestions/:id', ({ id }) => void suggestions.delete(known(suggestions, id).id)],
 
-    ['POST', '/campaigns/:id/pictures', () => ({ id: newId('picture') })],
+    ['POST', '/campaigns/:id/pictures', (_, picture: Uint8Array<ArrayBuffer>) => ({ id: hang(picture) })],
     ['GET', '/table/:code/picture', () => new Raw('image/svg+xml', PAINTED)],
     ['GET', '/pictures/:id', () => new Raw('image/svg+xml', PAINTED)],
 
@@ -670,7 +727,7 @@ export function createFakeServer({
     pattern: new RegExp(`^${path.replace(/:(\w+)/g, '(?<$1>[^/]+)')}$`),
   }))
 
-  function answer(method: Method, path: string, body: unknown): unknown {
+  function answer(method: Method, path: string, query: Params, body: unknown): unknown {
     const failure = failures.find((candidate) => candidate.times > 0 && candidate.method === method && candidate.path.test(path))
     if (failure) {
       failure.times -= 1
@@ -679,25 +736,26 @@ export function createFakeServer({
     if (!me && !PUBLIC.some((start) => path.startsWith(start))) throw new Refusal(401, 'Signed out')
     for (const { method: expected, pattern, handler } of matchers) {
       const match = expected === method && pattern.exec(path)
-      if (match) return handler({ ...match.groups }, body as never)
+      if (match) return handler({ ...query, ...match.groups }, body as never)
     }
     throw new Refusal(404, 'No such endpoint')
   }
 
-  /** `path` starts after /api. */
-  async function handle(method: string, path: string, body?: unknown): Promise<FakeResponse> {
+  /** `address` starts after /api and may end with a query. */
+  async function handle(method: string, address: string, body?: unknown): Promise<FakeResponse> {
     const verb = method as Method
-    requests.push({ method: verb, path, body })
+    const [path = '', query] = address.split('?')
+    requests.push({ method: verb, path: address, body })
     const wait = delays.find((delay) => delay.path.test(path))
     if (wait) await new Promise((resolve) => setTimeout(resolve, wait.milliseconds))
     try {
-      const result = answer(verb, path, body === undefined ? undefined : copy(body))
+      const result = answer(verb, path, Object.fromEntries(new URLSearchParams(query)), body === undefined ? undefined : copy(body))
       if (result instanceof Raw) return { status: 200, contentType: result.contentType, body: result.body }
       if (result === undefined) return { status: 204, contentType: 'application/json', body: '' }
       return { status: 200, contentType: 'application/json', body: JSON.stringify(result) }
     } catch (error) {
       if (!(error instanceof Refusal)) throw error
-      const problem = { type: 'about:blank', status: error.status, detail: error.message }
+      const problem = { type: 'about:blank', status: error.status, ...(error.message && { detail: error.message }) }
       return { status: error.status, contentType: 'application/problem+json', body: JSON.stringify(problem) }
     }
   }
@@ -713,8 +771,10 @@ export function createFakeServer({
     battles,
     connecting,
     suggestions,
+    ai,
+    pictures,
     /** The next matching requests are refused. */
-    fail(method: Method, path: RegExp, status: number, { times = 1, detail = 'Refused' } = {}) {
+    fail(method: Method, path: RegExp, status: number, { times = 1, detail }: { times?: number; detail?: string } = {}) {
       failures.push({ method, path, status, detail, times })
     },
     slowDown(path: RegExp, milliseconds: number) {

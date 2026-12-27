@@ -18,8 +18,8 @@ import ch.gdevxy.gemumasuta.illustration.MapPictures.Area;
 import ch.gdevxy.gemumasuta.illustration.People;
 import ch.gdevxy.gemumasuta.illustration.PictureUsers;
 import ch.gdevxy.gemumasuta.illustration.application.Gallery;
-import ch.gdevxy.gemumasuta.illustration.application.PlacePictures;
-import ch.gdevxy.gemumasuta.illustration.domain.PortraitPainter;
+import ch.gdevxy.gemumasuta.illustration.application.UploadedPictures;
+import ch.gdevxy.gemumasuta.illustration.domain.PortraitPainters;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
@@ -62,7 +62,7 @@ class PlacePictureTest {
 	@MockitoBean
 	Rulesets rulesets;
 	@MockitoBean
-	PortraitPainter painter;
+	PortraitPainters painters;
 
 	private final GmId gm = new GmId(UUID.randomUUID());
 	private final CampaignId campaign = CampaignId.random();
@@ -96,7 +96,7 @@ class PlacePictureTest {
 		upload(gm, "<svg/>".getBytes()).andExpect(status().isUnprocessableContent());
 		upload(gm, new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 0}).andExpect(status().isUnprocessableContent());
 		upload(gm, white(4001, 4000)).andExpect(status().isUnprocessableContent());
-		upload(gm, new byte[PlacePictures.LARGEST + 1]).andExpect(status().isUnprocessableContent());
+		upload(gm, new byte[UploadedPictures.LARGEST + 1]).andExpect(status().isUnprocessableContent());
 	}
 
 	@Test

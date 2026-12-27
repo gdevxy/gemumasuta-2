@@ -80,7 +80,7 @@ class AssistantController {
 
 	@GetMapping
 	Status status(GmId gm) {
-		return new Status(availability.available(), availability.leftToday(gm));
+		return new Status(availability.available(gm), availability.leftToday(gm));
 	}
 
 	@PostMapping("/questions")

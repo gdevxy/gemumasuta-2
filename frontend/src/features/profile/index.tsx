@@ -4,6 +4,7 @@ import { explain } from '@/api/client'
 import { useChangeLook, useMe } from '@/api/identity'
 import { PageBar } from '@/app/PageBar'
 import { Backdrop, classes, TextField, useToast, Vignette, VignetteArt, VIGNETTES, vignetteOf } from '@/ui'
+import { Sources } from './Sources'
 
 const LONGEST_NAME = 60
 
@@ -59,6 +60,7 @@ const Profile = ({ me }: { me: Me }) => {
           onBlur={saveName} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur() }} />
       </div>
       <Places me={me} onChoose={(vignette) => save({ name, vignette })} />
+      <Sources />
     </>
   )
 }

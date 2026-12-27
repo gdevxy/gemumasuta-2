@@ -45,7 +45,7 @@ function PersonEditor({ campaignId, person: stored }: { campaignId: Id; person: 
     <main className="gutter flex-1 pt-6 pb-20">
       <Backdrop tone="quiet" />
       <div className="grid items-start gap-x-[4vw] gap-y-8 lg:grid-cols-[minmax(280px,400px)_minmax(0,1fr)]">
-        <PortraitStudio campaignId={campaignId} person={person} beforePainting={flush} />
+        <PortraitStudio campaignId={campaignId} person={person} save={flush} />
         <div className="grid min-w-0 gap-10">
           <header>
             <h1 className="sr-only">{person.name || 'Somebody'}</h1>

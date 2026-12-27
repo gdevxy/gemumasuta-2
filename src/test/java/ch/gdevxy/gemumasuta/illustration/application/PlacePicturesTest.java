@@ -29,7 +29,7 @@ class PlacePicturesTest {
 	private final Pictures pictures = mock(Pictures.class);
 	private final PictureFiles files = mock(PictureFiles.class);
 	private final PictureEditor editor = mock(PictureEditor.class);
-	private final PlacePictures places = new PlacePictures(mock(Worlds.class), new Gallery(pictures, files, List.of()), editor);
+	private final PlacePictures places = new PlacePictures(mock(Worlds.class), new Gallery(pictures, files, List.of()), new UploadedPictures(editor), editor);
 
 	@Test
 	void a_picture_that_is_slow_to_arrive_does_not_hold_up_the_others() throws Exception {

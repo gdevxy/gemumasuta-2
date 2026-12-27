@@ -38,6 +38,21 @@ export async function picture(page: Page, name: string, fullPage = true) {
   await page.screenshot({ path: `test-results/pictures/${name}.png`, fullPage, animations: 'disabled' })
 }
 
+/** Four stripes, so that a picture that was cut or stretched can be told apart. */
+export const striped = (page: Page, width: number, height: number) => page.evaluate(async ([w, h]) => {
+  const canvas = new OffscreenCanvas(w, h)
+  const brush = canvas.getContext('2d')
+  const colors = ['#c0392b', '#2980b9', '#27ae60', '#f1c40f']
+  colors.forEach((color, index) => {
+    if (!brush) return
+    brush.fillStyle = color
+    if (w > h) brush.fillRect((index * w) / 4, 0, w / 4, h)
+    else brush.fillRect(0, (index * h) / 4, w, h / 4)
+  })
+  const bytes = new Uint8Array(await (await canvas.convertToBlob({ type: 'image/png' })).arrayBuffer())
+  return [...bytes]
+}, [width, height] as const).then((bytes) => ({ name: 'portrait.png', mimeType: 'image/png', buffer: Buffer.from(bytes) }))
+
 /** Copies a ready-made story on the real backend, starting from the page with all stories. */
 export async function copySample(page: Page, title: string) {
   const answer = page.waitForResponse((response) => /\/api\/samples\/.+/.test(response.url()))

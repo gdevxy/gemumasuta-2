@@ -10,9 +10,10 @@ import ch.gdevxy.gemumasuta.assistant.application.AtTheTable;
 import ch.gdevxy.gemumasuta.assistant.application.Preparation;
 import ch.gdevxy.gemumasuta.assistant.domain.Drafts.Answer;
 import ch.gdevxy.gemumasuta.assistant.domain.Drafts.Outline;
-import ch.gdevxy.gemumasuta.assistant.domain.Writer;
 import ch.gdevxy.gemumasuta.play.EveningView;
 import ch.gdevxy.gemumasuta.play.Evenings;
+import ch.gdevxy.gemumasuta.provider.AiProvider;
+import ch.gdevxy.gemumasuta.provider.application.KeyCabinet;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
 import ch.gdevxy.gemumasuta.script.Scripts;
@@ -42,24 +43,26 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.modulith.test.ApplicationModuleTest;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Asks the real provider for everything and keeps the answers for a game master to judge. Costs money, so it only runs when asked:
  * {@code ./mvnw test -Dtest=LiveDraftsTest -Dassistant.answers=/some/directory}, with GEMINI_API_KEY set.
+ * With {@code -Dassistant.provider=OPENAI} it asks OpenAI instead, with OPENAI_API_KEY set.
  */
 @EnabledIfSystemProperty(named = "assistant.answers", matches = ".+")
-@ApplicationModuleTest(extraIncludes = "shared")
+@ApplicationModuleTest(extraIncludes = {"shared", "provider"})
 @Import(TestDatabase.class)
 @ActiveProfiles("test")
-@TestPropertySource(properties = "spring.ai.google.genai.api-key=${GEMINI_API_KEY:not-configured}")
 class LiveDraftsTest {
 
 	private static final GmId GM = new GmId(UUID.randomUUID());
 
-	@Autowired Writer writer;
+	private static final AiProvider PROVIDER = AiProvider.valueOf(System.getProperty("assistant.provider", "GEMINI"));
+	private static final String VARIABLE = PROVIDER + "_API_KEY";
+
+	@Autowired KeyCabinet keys;
 	@Autowired Preparation preparation;
 	@Autowired AtTheTable atTheTable;
 	@Autowired Afterwards afterwards;
@@ -71,7 +74,8 @@ class LiveDraftsTest {
 
 	@BeforeEach
 	void supported_games() {
-		assertThat(writer.available()).as("GEMINI_API_KEY is set").isTrue();
+		assertThat(System.getenv(VARIABLE)).as(VARIABLE).isNotBlank();
+		keys.add(GM, PROVIDER, System.getenv(VARIABLE));
 		Games games = new Games();
 		when(rulesets.get(any())).thenAnswer(call -> games.get(call.getArgument(0)));
 		when(rulesets.check(any(), any())).thenAnswer(call -> games.check(call.getArgument(0), call.getArgument(1)));

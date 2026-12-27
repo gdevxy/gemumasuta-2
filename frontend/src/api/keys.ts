@@ -6,6 +6,7 @@ export const keys = {
   games: ['games'] as const,
   samples: ['samples'] as const,
   assistant: ['assistant'] as const,
+  ai: ['ai'] as const,
   connections: ['connections'] as const,
   connectionQuestion: (state: string) => ['connection-question', state] as const,
   campaigns: ['campaigns'] as const,

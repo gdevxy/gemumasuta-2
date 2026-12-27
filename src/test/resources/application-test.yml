@@ -1,6 +1,3 @@
-spring:
-  ai.google.genai.api-key: not-configured
-
 server:
   address: 127.0.0.1
   servlet.session.cookie.secure: false
@@ -11,3 +8,4 @@ gemumasuta:
     local-sign-in: true
     invited: "*"
   illustration.storage.directory: target/pictures
+  provider.secret: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=

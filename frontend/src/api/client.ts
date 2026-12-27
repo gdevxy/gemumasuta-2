@@ -24,6 +24,8 @@ const EXPLANATIONS: Record<number, string> = {
   429: "You've used up today's writing help. It starts fresh tomorrow.",
   503: 'The writing help is not answering right now. Everything else still works.',
 }
+/** Answers whose `detail` is written for the GM. */
+const EXPLAINED_BY_SERVER = [422, 429, 503]
 const UNEXPECTED = 'Something went wrong on our side. Try again in a moment.'
 
 const KEEPALIVE_LIMIT = 60_000
@@ -37,7 +39,7 @@ function csrfToken(): string | undefined {
 
 async function toError(response: Response): Promise<ApiError> {
   const problem = (await response.json().catch(() => null)) as { detail?: unknown } | null
-  const detail = response.status === 422 && typeof problem?.detail === 'string' ? problem.detail : undefined
+  const detail = EXPLAINED_BY_SERVER.includes(response.status) && typeof problem?.detail === 'string' ? problem.detail : undefined
   return new ApiError(response.status, detail ?? EXPLANATIONS[response.status] ?? UNEXPECTED)
 }
 

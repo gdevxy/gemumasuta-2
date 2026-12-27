@@ -23,7 +23,7 @@ export function Gaps({ sessionId, campaignId }: { sessionId: Id; campaignId: Id 
   return (
     <div>
       <h2 className="font-display text-title">What could catch you out</h2>
-      <p className="mt-2 text-mute">
+      <p className="mt-2 text-pretty text-mute">
         {available || startedAt || draft
           ? 'Your story gets read from start to finish, looking for questions it has no answer to.'
           : (reason ?? 'Questions your story has no answer to yet.')}

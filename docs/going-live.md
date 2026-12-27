@@ -33,12 +33,29 @@ Google and GitHub need no change: the addresses they send people back to are the
 | `R2_ACCESS_KEY`, `R2_SECRET_KEY` | The keys to the private bucket for pictures. The application refuses to start without them |
 | `INVITED_EMAILS` | Who may sign in, separated by commas. Nobody when it is missing, everybody with `*`. Whoever is removed is signed out, and their assistants lose access |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | The same as version 1. A provider without an id is not offered |
-| `GEMINI_API_KEY` | Writing help and portraits. Everything else works without it |
-| `AI_DAILY_CALLS_TOGETHER`, `PAINTINGS_PER_DAY_TOGETHER` | Optional. What everybody together may use in a day, 1000 and 100 by default |
+| `AI_KEYS_SECRET` | Encrypts the AI keys that game masters add. Make it with `openssl rand -base64 32`, and keep a copy in a safe place outside Railway. The application refuses to start without it |
+| `AI_DAILY_CALLS`, `PAINTINGS_PER_DAY` | Optional. What one game master may use in a day, 240 and 40 by default |
 | `PUBLIC_ADDRESS` | Optional. `https://www.gemumasuta.com` by default |
 | `OTEL_JAVAAGENT_ENABLED` | Optional. `true`, together with the `OTEL_EXPORTER_OTLP_*` variables, sends telemetry to Grafana |
 
+Nobody's writing help or portraits are paid for by the platform: each game master adds their own key for Gemini or OpenAI in their profile.
+When `AI_KEYS_SECRET` is lost or changed, no stored key can be opened any more, and everybody has to add theirs again.
+Nothing else is lost, and the application still starts.
+
 Somebody who signs in with GitHub is recognised only when their email address is public on their profile.
+
+## Changing to keys that game masters bring
+
+For an installation that still has `GEMINI_API_KEY`, in this order:
+
+1. **Set `AI_KEYS_SECRET` on Railway, before anything is pushed.** The version that is running ignores it, and the new one refuses to start without it.
+2. **Deploy**: push `main`, and wait until both the frontend and the backend have arrived.
+3. **Check** that `https://<the backend's domain>/actuator/health` answers `UP`. Then sign in, add a key in your profile, paint a portrait and have something written.
+4. **Only then remove** `GEMINI_API_KEY`, `AI_DAILY_CALLS_TOGETHER` and `PAINTINGS_PER_DAY_TOGETHER` from Railway. The new version ignores them, but the one before needs `GEMINI_API_KEY` if you have to go back to it.
+
+Tell the invited game masters: until they add a key of their own, they have no writing help and nothing is painted for them.
+Google may ask for billing before a Gemini key paints, and OpenAI may ask for a verified organisation.
+Their stories and portraits stay.
 
 ## Every time after that
 

@@ -2,12 +2,6 @@ spring:
   application.name: gemumasuta
   threads.virtual.enabled: true
   ai:
-    google.genai:
-      api-key: ${GEMINI_API_KEY:not-configured}
-      chat.model: ${AI_TEXT_MODEL:gemini-helium}
-      image:
-        model: ${AI_IMAGE_MODEL:gemini-nano-banana-3}
-        aspect-ratio: "3:4"
     mcp.server:
       name: Gemumasuta
       protocol: STATELESS
@@ -70,11 +64,20 @@ gemumasuta:
       - https://chatgpt.com/oauth/client.json
   illustration:
     paintings-per-day: ${PAINTINGS_PER_DAY:40}
-    paintings-per-day-together: ${PAINTINGS_PER_DAY_TOGETHER:100}
     painting-timeout: ${PAINTING_TIMEOUT:90s}
+  provider:
+    # Encrypts the keys that game masters bring. Without it nothing starts.
+    secret: ${AI_KEYS_SECRET:}
+    gemini:
+      base-url: https://generativelanguage.googleapis.com
+      text-model: ${AI_TEXT_MODEL:gemini-helium}
+      image-model: ${AI_IMAGE_MODEL:gemini-nano-banana-3}
+    openai:
+      base-url: https://api.openai.com/v1
+      text-model: gpt-6.2-sol
+      image-model: gpt-image-2.6-flare
   assistant:
     daily-calls: ${AI_DAILY_CALLS:240}
-    daily-calls-together: ${AI_DAILY_CALLS_TOGETHER:1000}
     quick-timeout: 20s
     careful-timeout: 120s
     parallel-calls: 6

@@ -15,7 +15,7 @@ class ArchitectureTest {
 
 	@ArchTest
 	static final ArchRule the_domain_knows_no_framework = noClasses().that().resideInAPackage("..domain..")
-			.should().dependOnClassesThat().resideInAnyPackage("org.springframework..", "tools.jackson..", "jakarta..", "java.sql..", "com.google..", "software.amazon..")
+			.should().dependOnClassesThat().resideInAnyPackage("org.springframework..", "tools.jackson..", "jakarta..", "java.sql..", "com.google..", "com.openai..", "software.amazon..")
 			.allowEmptyShould(true);
 
 	@ArchTest

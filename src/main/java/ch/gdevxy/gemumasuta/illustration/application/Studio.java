@@ -5,6 +5,8 @@ import ch.gdevxy.gemumasuta.illustration.domain.PaintingFailedException;
 import ch.gdevxy.gemumasuta.illustration.domain.PaintingLimitReachedException;
 import ch.gdevxy.gemumasuta.illustration.domain.PortraitPainter;
 import ch.gdevxy.gemumasuta.illustration.domain.PortraitPainter.Painting;
+import ch.gdevxy.gemumasuta.illustration.domain.PortraitPainters;
+import ch.gdevxy.gemumasuta.provider.AiProvider;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -20,21 +22,23 @@ class Studio {
 
 	private static final int AT_ONCE = 2;
 
-	private final PortraitPainter painter;
+	private final PortraitPainters painters;
 	private final PaintingAllowance allowance;
 	private final IllustrationSettings settings;
 	private final Map<GmId, Integer> beingPainted = new ConcurrentHashMap<>();
 
-	Painting paint(GmId gm, String description) {
-		if (!painter.isAvailable()) {
-			throw PaintingFailedException.notConfigured();
-		}
+	/** @param wanted who paints, or null for the game master's own choice */
+	Painting paint(GmId gm, AiProvider wanted, String description) {
 		beingPainted.compute(gm, (_, running) -> oneMore(running));
-		try {
-			return paintWithinAllowance(gm, description);
+		try (var painter = painters.of(gm, wanted).orElseThrow(() -> withoutKey(wanted))) {
+			return paintWithinAllowance(gm, painter, description);
 		} finally {
 			beingPainted.computeIfPresent(gm, (_, running) -> running == 1 ? null : running - 1);
 		}
+	}
+
+	private static PaintingFailedException withoutKey(AiProvider wanted) {
+		return wanted == null ? PaintingFailedException.withoutKey() : PaintingFailedException.withoutKeyFor(wanted);
 	}
 
 	private static int oneMore(Integer running) {
@@ -47,9 +51,9 @@ class Studio {
 		return running + 1;
 	}
 
-	private Painting paintWithinAllowance(GmId gm, String description) {
+	private Painting paintWithinAllowance(GmId gm, PortraitPainter painter, String description) {
 		var today = LocalDate.now(ZoneOffset.UTC);
-		if (!allowance.take(gm, today, settings.paintingsPerDay(), settings.paintingsPerDayTogether())) {
+		if (!allowance.take(gm, today, settings.paintingsPerDay())) {
 			throw PaintingLimitReachedException.today(settings.paintingsPerDay());
 		}
 		try {

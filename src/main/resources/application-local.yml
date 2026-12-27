@@ -21,3 +21,4 @@ gemumasuta:
       - https://chatgpt.com/oauth/client.json
       - http://localhost:3199/assistant.json
   illustration.storage.directory: .local/pictures
+  provider.secret: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=

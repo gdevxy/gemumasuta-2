@@ -13,15 +13,15 @@ cd frontend && pnpm install && pnpm dev
 
 Open http://localhost:3000 and sign in locally.
 PostgreSQL starts by itself on port 5433, and pictures are kept in `.local/`.
+For writing help and painted portraits, add your own key for Gemini or OpenAI in your profile. Everything else works without one.
 
 ## Settings
 
 | Variable | For |
 |---|---|
-| `GEMINI_API_KEY` | Writing help and portraits. Everything else works without it. Get one from Google AI Studio |
+| `AI_KEYS_SECRET` | Encrypts the keys that game masters add. Make it with `openssl rand -base64 32`. The application refuses to start without it, and the profile `local` has one of its own |
 | `AI_TEXT_MODEL`, `AI_IMAGE_MODEL` | Other Gemini models |
 | `AI_DAILY_CALLS`, `PAINTINGS_PER_DAY` | How much writing and painting one game master may ask for in a day |
-| `AI_DAILY_CALLS_TOGETHER`, `PAINTINGS_PER_DAY_TOGETHER` | The same for everybody together |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Google and GitHub sign-in |
 
 ## Read more

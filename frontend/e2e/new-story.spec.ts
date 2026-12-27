@@ -98,10 +98,10 @@ test('writing can be stopped without losing the answers', async ({ page }) => {
 })
 
 test('without writing help a story starts by hand', async ({ page }) => {
-  await useFakeApi(page, { assistant: false, stories: false })
+  await useFakeApi(page, { keys: {}, stories: false })
   await page.goto('/new')
   await page.getByRole('button', { name: 'Shadowrun, Sixth World' }).click()
-  await expect(page.getByText("Writing help isn't switched on here")).toBeVisible()
+  await expect(page.getByText('Add a key in your profile to have things written for you. Everything can be written by hand.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Ask me five questions' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Write it by hand' }).click()
   await page.getByRole('button', { name: 'Keep this story' }).click()

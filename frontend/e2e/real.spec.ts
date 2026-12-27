@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { copySample, removeStory } from './helpers'
+import { copySample, picture, removeStory, striped } from './helpers'
 
 const STORIES: { game: string; sample: string; campaign: string; scene: string; fight: string; hidden: string; hurt: string; damage?: string }[] = [
   { game: 'shadowrun', sample: 'Berth Nine', campaign: 'The Harmon Files', scene: 'The Wet Match', fight: 'The coast road', hidden: 'Maren', hurt: 'Joss' },
@@ -153,4 +153,66 @@ test('a chosen name and vignette outlast signing out on the real backend', async
       await fetch('/api/me', { method: 'PUT', body: JSON.stringify(look), headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': decodeURIComponent(token) } })
     }, before)
   }
+})
+
+const localGameMaster = async (page: Page) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Go on without an account' }).click()
+  await expect(page.getByRole('button', { name: /^Your menu/ })).toBeVisible()
+  const { providers } = await page.evaluate(async () => (await fetch('/api/ai')).json() as Promise<{ providers: { keyEnding: string | null }[] }>)
+  test.skip(providers.some(({ keyEnding }) => keyEnding), 'The local game master has keys of their own, which are left alone')
+}
+
+const canReachGoogle = () => fetch('https://generativelanguage.googleapis.com/', { signal: AbortSignal.timeout(5000) }).then(() => true, () => false)
+
+test.describe('without a key on the real backend', () => {
+  test('the sources start empty', async ({ page }) => {
+    await localGameMaster(page)
+    await page.goto('/profile#sources')
+    const sources = page.getByRole('region', { name: 'Your picture and writing sources' })
+    await expect(sources.getByRole('listitem')).toHaveText([/Gemini.*Not connected/s, /OpenAI.*Not connected/s])
+    await expect(sources.getByRole('radio')).toHaveCount(0)
+    await picture(page, 'real-sources-empty')
+  })
+
+  test('Google refuses a made-up key, and it is not kept', async ({ page }) => {
+    test.skip(!(await canReachGoogle()), 'Google cannot be reached from here')
+    await localGameMaster(page)
+    await page.goto('/profile#sources')
+    await page.getByRole('button', { name: 'Add a key for Gemini' }).click()
+    const field = page.getByLabel('Your Gemini key')
+    await field.fill('an-invented-key-that-opens-nothing')
+    await page.getByRole('button', { name: 'Keep this key' }).click()
+    await expect(field).toHaveAccessibleDescription("Gemini doesn't accept this key. Check that you copied all of it and that it may be used.", { timeout: 20_000 })
+    await picture(page, 'real-key-refused')
+    await page.reload()
+    await expect(page.getByRole('listitem').filter({ hasText: 'Gemini' })).toContainText('Not connected')
+  })
+
+  test('a person gets a portrait that was made elsewhere', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await localGameMaster(page)
+    copied = (await copySample(page, 'Berth Nine')).campaignId
+    await page.goto(`/campaigns/${copied}/people`)
+    await page.getByRole('main').locator(`a[href^="/campaigns/${copied}/people/"]`).first().click()
+    const main = page.getByRole('main')
+    await expect(main.getByRole('link', { name: 'Paint it with your own key' })).toBeVisible()
+    await expect(main.getByRole('button', { name: /^Paint/ })).toHaveCount(0)
+
+    await main.getByLabel('What they look like').fill('Tall, in a wet coat')
+    await main.getByRole('button', { name: 'Copy the description' }).click()
+    await expect(page.getByText('Description copied')).toBeVisible()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('Look: Tall, in a wet coat')
+
+    await main.getByLabel('Upload a picture').setInputFiles(await striped(page, 600, 800))
+    const portrait = main.locator('img[src^="/api/pictures/"]:last-child')
+    const size = () => portrait.evaluate((image: HTMLImageElement) => [image.naturalWidth, image.naturalHeight])
+    await expect.poll(size).toEqual([600, 800])
+    const address = await portrait.getAttribute('src')
+    await page.reload()
+    await expect(portrait).toHaveAttribute('src', address ?? '')
+    await expect.poll(size).toEqual([600, 800])
+    await expect(main.getByRole('button', { name: /^Paint/ })).toHaveCount(0)
+    await picture(page, 'real-uploaded')
+  })
 })

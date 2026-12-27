@@ -1,5 +1,5 @@
 import * as Radix from '@radix-ui/react-dialog'
-import type { ReactNode } from 'react'
+import { type ReactNode, useRef } from 'react'
 import { classes } from './classes'
 import { IconButton } from './Button'
 
@@ -12,15 +12,31 @@ interface OverlayProps {
 
 const VEIL = 'fixed inset-0 z-40 bg-veil animate-[fade_.2s]'
 
+/** Radix gives the focus back only to a trigger of its own, and here anything can open an overlay. */
+function useFocusBack() {
+  const opener = useRef<Element | null>(null)
+  return {
+    onOpenAutoFocus: () => {
+      opener.current = document.activeElement
+    },
+    onCloseAutoFocus: (event: Event) => {
+      event.preventDefault()
+      if (opener.current instanceof HTMLElement) opener.current.focus()
+    },
+  }
+}
+
 /** A question that needs an answer before going on. */
 export function Dialog({ open, onClose, title, children, actions }: OverlayProps & { actions?: ReactNode }) {
+  const focusBack = useFocusBack()
   return (
     <Radix.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Radix.Portal>
         <Radix.Overlay className={VEIL} />
         <Radix.Content
           aria-describedby={undefined}
-          className="fixed top-1/2 left-1/2 z-50 max-h-[92dvh] w-[min(560px,calc(100vw-24px))] -translate-x-1/2 -translate-y-1/2 animate-[fade_.2s] overflow-y-auto rounded-panel bg-sheet p-6 outline-none sm:p-8"
+          {...focusBack}
+          className="fixed inset-0 z-50 m-auto h-fit max-h-[92dvh] w-[min(560px,calc(100vw-24px))] animate-[fade_.2s] overflow-y-auto rounded-panel bg-sheet p-6 outline-none sm:p-8"
         >
           <Radix.Title className="font-display text-title">{title}</Radix.Title>
           <div className="mt-3">{children}</div>
@@ -33,12 +49,14 @@ export function Dialog({ open, onClose, title, children, actions }: OverlayProps
 
 /** Something to look at or work on beside the page. `cover` fills the top edge to edge. The title stays in sight, beside the button that closes it. */
 export function Drawer({ open, onClose, title, children, cover }: OverlayProps & { cover?: ReactNode }) {
+  const focusBack = useFocusBack()
   return (
     <Radix.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Radix.Portal>
         <Radix.Overlay className={VEIL} />
         <Radix.Content
           aria-describedby={undefined}
+          {...focusBack}
           className="fixed inset-y-0 right-0 z-50 w-[min(660px,100vw)] animate-[slide-in_.3s_cubic-bezier(.2,.8,.2,1)] overflow-y-auto overscroll-contain bg-sheet outline-none"
         >
           <Radix.Close asChild>

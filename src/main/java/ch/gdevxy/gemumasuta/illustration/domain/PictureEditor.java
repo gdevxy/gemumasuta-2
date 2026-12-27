@@ -6,7 +6,7 @@ import java.util.Optional;
 
 public interface PictureEditor {
 
-	/** @return the same picture as a clean JPEG, or nothing when it cannot be opened or is enormous */
+	/** @return the same picture as a clean JPEG the right way up, or nothing when it cannot be opened or is enormous */
 	Optional<byte[]> redraw(byte[] content);
 
 	byte[] darken(byte[] content, List<Area> areas);

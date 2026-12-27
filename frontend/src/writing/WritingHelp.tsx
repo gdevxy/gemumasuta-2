@@ -1,12 +1,17 @@
 import { type FormEvent, type ReactNode, useState } from 'react'
 import { type Drafting, useAssistant } from '@/api/assistant'
+import { explain } from '@/api/client'
+import { SourcesLink } from '@/app/SourcesLink'
 import { Busy, Button, ErrorNote, TextArea } from '@/ui'
 
+export const KeyNeeded = () => <><SourcesLink>Add a key in your profile</SourcesLink> to have things written for you. Everything can be written by hand.</>
+
 /** Whether anything can be written for the GM right now, and if not, why. */
-export function useWritingHelp(): { available: boolean; reason: string | null } {
-  const { data, isPending } = useAssistant()
+export function useWritingHelp(): { available: boolean; reason: ReactNode } {
+  const { data, error, isPending } = useAssistant()
   if (isPending) return { available: false, reason: null }
-  if (!data?.available) return { available: false, reason: "Writing help isn't switched on here. Everything can be written by hand." }
+  if (!data) return { available: false, reason: explain(error) }
+  if (!data.available) return { available: false, reason: <KeyNeeded /> }
   if (data.leftToday <= 0) return { available: false, reason: "You've used up today's writing help. It starts fresh tomorrow." }
   return { available: true, reason: null }
 }
@@ -31,7 +36,7 @@ export function WriteForMe<Draft>({
   const [brief, setBrief] = useState('')
   const { draft, error, startedAt, ask, stop } = drafting
 
-  if (!available && !startedAt && !draft) return reason && <p className="text-mute">{reason}</p>
+  if (!available && !startedAt && !draft) return reason && <p className="text-pretty text-mute">{reason}</p>
 
   const submit = (event?: FormEvent) => {
     event?.preventDefault()
