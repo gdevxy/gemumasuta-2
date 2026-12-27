@@ -14,7 +14,7 @@ export interface BackdropProps {
 
 const VEIL = {
   scene:
-    'bg-[linear-gradient(0deg,rgb(var(--shade)/.97)_8%,rgb(var(--shade)/.8)_48%,rgb(var(--shade)/.12)_82%,rgb(var(--shade)/.62))] max-md:bg-[linear-gradient(0deg,rgb(var(--shade)/.95),rgb(var(--shade)/.5))]',
+    'bg-[linear-gradient(0deg,rgb(var(--shade)/.97)_8%,rgb(var(--shade)/.83)_44%,rgb(var(--shade)/.75)_52%,rgb(var(--shade)/.43)_68%,rgb(var(--shade)/.21)_80%,rgb(var(--shade)/.2)_84%,rgb(var(--shade)/.3)_88%,rgb(var(--shade)/.62))] max-md:bg-[linear-gradient(0deg,rgb(var(--shade)/.95),rgb(var(--shade)/.58))]',
   quiet: 'bg-[rgb(var(--shade)/.86)]',
 }
 
@@ -25,15 +25,16 @@ export function Backdrop({ tone = 'scene', mood, ...rest }: BackdropProps) {
   if (world.pictures === 'posters') return tone === 'scene' ? <Billboard {...art} /> : <Rings />
   return (
     <div aria-hidden="true" className="fixed inset-0 -z-10 overflow-hidden bg-ground">
-      <SceneArt key={`${art.mood}${art.seed}`} {...art} className="animate-[fade_1.1s]" />
-      <div className={classes('absolute inset-0', VEIL[tone])} />
+      <SceneArt key={`${art.mood}${art.seed}`} {...art} alive={tone} className="animate-[fade_1.1s]" />
+      <div className="grade" />
+      <div className={classes('grain absolute inset-0', VEIL[tone])} />
     </div>
   )
 }
 
 function Billboard(art: SceneArtProps) {
   return (
-    <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden bg-ground">
+    <div aria-hidden="true" className="watching absolute inset-0 -z-10 overflow-hidden bg-ground">
       <div className="absolute inset-x-0 top-0 h-(--billboard) overflow-hidden rounded-b-[clamp(22px,4vw,56px)]">
         <SceneArt key={`${art.mood}${art.seed}`} {...art} className="animate-[fade_.4s]" />
       </div>

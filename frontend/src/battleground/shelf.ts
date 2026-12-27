@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { BattleMap, Ground } from '@/api/contract'
 import { useWorld } from '@/ui'
+import { calm } from './air/weather'
 import { type Model, pieceOf } from './models'
 import { canPaint } from './painting'
 import type { Era } from './stage/stage'
@@ -42,7 +43,7 @@ const paintShelf = async (models: Model[], ground: Ground, era: Era, signal: Abo
   const { spots, width, height } = arrange(models)
   const map: BattleMap = { width, height, ground, rooms: [], pictureId: null, pieces: spots.map(({ model, x, y }, index) => pieceOf(model, { x, y, w: model.w, h: model.h }, index)) }
   const pictures = new Map<string, string>()
-  await paint({ map, era, picture: null, detail: DOTS, signal, onPicture: ({ still, embers }) => {
+  await paint({ map, era, air: calm(map.pieces, 'works'), picture: null, detail: DOTS, signal, onPicture: ({ still, embers }) => {
     for (const spot of spots) pictures.set(spot.model.name, cut(still, spot, still.width / width))
     still.close()
     embers?.close()

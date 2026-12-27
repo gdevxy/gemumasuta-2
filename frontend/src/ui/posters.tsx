@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import type { Mood } from '@/api/contract'
 import { pick } from './hash'
 
@@ -33,9 +33,13 @@ function Computer({ x, y, size, look }: { x: number; y: number; size: number; lo
       <rect x="-70" y="108" width="140" height="20" rx="10" fill={INK} />
       <rect x="-112" y="-92" width="224" height="180" rx="44" fill={INK} />
       <rect x="-94" y="-74" width="188" height="144" rx="30" fill={WHITE} />
-      <circle cy="-16" r="42" fill={iris} />
-      <circle cx={gaze} cy="-16" r="19" fill={INK} />
-      <circle cx={gaze + 9} cy="-25" r="7" fill={WHITE} />
+      <g className="poster-eye">
+        <circle cy="-16" r="42" fill={iris} />
+        <g className="poster-gaze" style={{ '--aside': `${gaze === 0 ? 16 : gaze * -1.7}px` } as CSSProperties}>
+          <circle cx={gaze} cy="-16" r="19" fill={INK} />
+          <circle cx={gaze + 9} cy="-25" r="7" fill={WHITE} />
+        </g>
+      </g>
       <path d={mouth} fill="none" stroke={INK} strokeWidth="9" strokeLinecap="round" />
     </g>
   )

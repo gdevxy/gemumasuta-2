@@ -2,7 +2,6 @@ import { FRAMES } from './frames'
 import { type IUniform, NoBlending, ShaderMaterial, type WebGLRenderer } from 'three'
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 
-const FLAME = 128
 const BLAST = 256
 const RIPPLES = 512
 
@@ -10,19 +9,6 @@ const HEAD = /* glsl */ `varying vec2 at; uniform float frames;
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 float fbm(vec2 p) { float s = 0., w = .5; for (int i = 0; i < 5; i++) { s += w * noise(p); p = p * 2.03 + 17.1; w *= .5; } return s; }`
-
-const FIRE = `${HEAD}
-float burn(vec2 p, float t) {
-  float warp = fbm(p * vec2(3.2, 2.1) - vec2(0., t * 3.4)) - .5; p.x += warp * .62 * (.25 + p.y);
-  float body = 1. - length(vec2(p.x * (2.3 + p.y * 1.5), (p.y - .3) * 1.55)); return body * .95 + (fbm(p * vec2(4.6, 2.6) - vec2(3., t * 4.6)) - .46) * 1.25 * (.35 + p.y);
-}
-void main() {
-  float x = at.x * frames, i = floor(x); vec2 p = vec2(fract(x) * 2. - 1., at.y * 1.25 - .08); float t = i / frames;
-  float heat = mix(burn(p, t * 1.4 + 1.4), burn(p, t * 1.4), t); heat = clamp(heat * 1.7, 0., 1.4);
-  float edge = smoothstep(1., .72, abs(p.x)) * smoothstep(1.17, .85, p.y) * smoothstep(-.08, .06, p.y); float a = smoothstep(.12, .75, heat) * edge;
-  vec3 c = mix(vec3(.75, .09, .01), vec3(1., .38, .04), smoothstep(.15, .55, heat)); c = mix(c, vec3(1., .8, .3), smoothstep(.5, .95, heat)); c = mix(c, vec3(1., .97, .8), smoothstep(.95, 1.3, heat));
-  gl_FragColor = vec4(c * a, a);
-}`
 
 const EXPLOSION = `${HEAD}
 void main() {
@@ -61,11 +47,10 @@ const strip = (renderer: WebGLRenderer, wide: number, high: number, fragmentShad
   return new Promise<string>((resolve, reject) => still.toBlob((blob) => (blob ? resolve(URL.createObjectURL(blob)) : reject(new Error('Nothing was painted')))))
 }
 
-/** Addresses of pictures that are moved by the page itself: a strip of flames, one of an explosion, and light on water. */
-export interface Moving { flames: string; blast: string; ripples: string }
+/** Addresses of pictures that are moved by the page itself: a strip of an explosion, and light on water. */
+export interface Moving { blast: string; ripples: string }
 
 export const paintMoving = async (renderer: WebGLRenderer): Promise<Moving> => {
-  const flames = await strip(renderer, FLAME * FRAMES, FLAME, FIRE, { frames: { value: FRAMES } })
   const blast = await strip(renderer, BLAST * FRAMES, BLAST, EXPLOSION, { frames: { value: FRAMES } })
-  return { flames, blast, ripples: await strip(renderer, RIPPLES, RIPPLES, RIPPLE, { frames: { value: 1 } }) }
+  return { blast, ripples: await strip(renderer, RIPPLES, RIPPLES, RIPPLE, { frames: { value: 1 } }) }
 }

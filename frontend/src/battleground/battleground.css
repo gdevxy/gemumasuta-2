@@ -104,10 +104,11 @@
 
 .map-painting { overflow: hidden; background: #0c0e10; }
 .map-painting canvas { position: absolute; inset: 0; width: 100%; height: 100%; animation: fade 0.4s both; }
+.map-air { pointer-events: none; }
+.map-air canvas { animation-duration: 1.4s; }
 .map-firelight { mix-blend-mode: plus-lighter; opacity: 0.22; animation: map-firelight 2.3s ease-in-out infinite; }
 .map-strip { position: absolute; aspect-ratio: 1; overflow: hidden; pointer-events: none; }
 .map-strip img { position: absolute; inset: 0 auto 0 0; max-width: none; height: 100%; will-change: transform; }
-.map-fire img { animation: map-strip var(--pace) steps(24) var(--beat) infinite; }
 .map-explosion img { animation: map-strip 1.25s steps(24) both; }
 .map-explosion { animation: map-gone 0s 1.25s both; }
 .map-ripples { mix-blend-mode: screen; opacity: 0.13; }
@@ -362,7 +363,7 @@
   .map-turn-ring, .map-flame, .map-area-shape { animation: none !important; }
   .map-leaf { transition: none; }
   .map-blast, .map-explosion { display: none; }
-  .map-fire img, .map-ripples rect, .map-firelight { animation: none !important; }
+  .map-ripples rect, .map-firelight { animation: none !important; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

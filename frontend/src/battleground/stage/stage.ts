@@ -1,16 +1,22 @@
 import {
-  Color, CustomBlending, DirectionalLight, HalfFloatType, Mesh, MeshDepthMaterial, OneFactor, OrthographicCamera, PCFShadowMap, PointLight, RGBADepthPacking, Scene,
+  Color, CustomBlending, DirectionalLight, HalfFloatType, Mesh, MeshDepthMaterial, OneFactor, OrthographicCamera, PCFShadowMap, PlaneGeometry, type BufferGeometry, PointLight, RGBADepthPacking, Scene,
   ShaderMaterial, SRGBColorSpace, type Texture, TextureLoader, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from 'three'
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { BattleMap, Piece } from '@/api/contract'
+import { type Air, airOf } from '../air/weather'
 import { modelOf } from '../models'
 import { headingOf, seedOf } from '../Things'
+import { Darkroom } from './develop'
 import { chanceOf, Kit, type Part } from './kit'
-import { isLit, type Lamp, lights } from './lights'
+import { type Lamp, lights } from './lights'
+import { Mirror } from './mirror'
+import { squaresOf } from './squares'
 import { structure } from './structure'
 import { type Moving, paintMoving } from './moving'
-import { createMaterial } from './surfaces'
+import { AIR, createMaterial } from './surfaces'
+import { surroundingsOf } from './surroundings'
 import { CannotPaint } from '../painting'
 import { BUILDS, type Era, wreck } from './things'
 
@@ -20,6 +26,7 @@ export type { Moving } from './moving'
 export interface Order {
   map: BattleMap
   era: Era
+  air: Air
   /** The address of a picture that takes the place of the floors. */
   picture: string | null
   /** How many dots a square should be wide, if there is room for them. */
@@ -30,7 +37,7 @@ export interface Order {
 }
 
 const MOST_DOTS = matchMedia('(pointer: coarse)').matches ? 2_500_000 : 5_500_000
-const SAMPLES = 56
+const SAMPLES = 44
 const FIRST_LOOK = 8
 /** Slow computers stop here, with a little more noise in the shadows. */
 const LONGEST = 2_600
@@ -67,8 +74,9 @@ const build = (map: BattleMap, era: Era, picture: boolean) => {
   for (const { x, y, w, h } of holes) kit.within(x + w / 2, y + h / 2, w >= h ? 0 : 90, () => wreck(kit, { long: Math.max(w, h), wide: Math.min(w, h), chance: chanceOf(x + y) }, { color: '#8f8a80', of: 'stone' }))
   for (const piece of map.pieces) if (piece.kind === 'COVER' || piece.kind === 'VEHICLE') standing(kit, piece, map, era)
   const fittings = new Kit()
-  const lamps = lights(fittings, map)
-  return { shape: kit.build(), fittings: fittings.build(), lamps }
+  const beams: BufferGeometry[] = []
+  const lamps = lights(fittings, map, beams)
+  return { shape: kit.build(), fittings: fittings.build(), beams: beams.length > 0 ? mergeGeometries(beams) : null, lamps }
 }
 
 const COPY = 'varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0., 1.); }'
@@ -77,17 +85,6 @@ const adding = new ShaderMaterial({
   uniforms: { from: { value: null }, share: { value: 1 } }, vertexShader: COPY, depthTest: false, depthWrite: false, transparent: true,
   blending: CustomBlending, blendSrc: OneFactor, blendDst: OneFactor,
   fragmentShader: 'varying vec2 at; uniform sampler2D from; uniform float share; void main() { gl_FragColor = vec4(min(texture2D(from, at).rgb, vec3(12.)) * share, share); }',
-})
-
-const developing = new ShaderMaterial({
-  uniforms: { day: { value: null }, lamps: { value: null }, embers: { value: null }, only: { value: 0 }, tint: { value: new Color(1, 1, 1) } }, vertexShader: COPY, depthTest: false, depthWrite: false,
-  fragmentShader: `varying vec2 at; uniform sampler2D day, lamps, embers; uniform float only; uniform vec3 tint;
-vec3 film(vec3 x) { return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
-void main() {
-  vec3 fire = texture2D(embers, at).rgb, light = only > .5 ? fire * .5 : texture2D(day, at).rgb + texture2D(lamps, at).rgb + fire;
-  vec3 seen = film(light * tint); float grey = dot(seen, vec3(.3, .6, .1)); seen = mix(vec3(grey), seen, 1.12);
-  gl_FragColor = vec4(pow(clamp(seen, 0., 1.), vec3(1. / 2.2)), 1.);
-}`,
 })
 
 const nextMoment = () => new Promise((resolve) => setTimeout(resolve))
@@ -121,6 +118,7 @@ class Stage {
   private readonly renderer: WebGLRenderer
   private readonly quad = new FullScreenQuad()
   private readonly surface = createMaterial()
+  private readonly mirror = new Mirror()
   private readonly depth = new MeshDepthMaterial({ depthPacking: RGBADepthPacking })
 
   constructor() {
@@ -130,6 +128,8 @@ class Stage {
     this.renderer.setPixelRatio(1)
     this.renderer.autoClear = true
     this.renderer.setClearColor(0x000000, 1)
+    // Asking for mistakes would make the page wait until everything is prepared.
+    this.renderer.debug.checkShaderErrors = false
   }
 
   private moving: Promise<Moving> | null = null
@@ -146,25 +146,29 @@ class Stage {
   }
 
   dispose() {
-    this.surface.material.dispose()
+    this.surface.solid.dispose()
+    this.surface.air.dispose()
+    this.mirror.dispose()
     this.depth.dispose()
     this.renderer.dispose()
     this.renderer.forceContextLoss()
   }
 
-  async paint({ map, era, detail, signal, onPicture }: Order, underneath: Texture | null) {
+  async paint({ map, era, air, detail, signal, onPicture }: Order, underneath: Texture | null) {
     const dots = Math.min(detail, Math.sqrt(MOST_DOTS / (map.width * map.height)), this.renderer.capabilities.maxTextureSize / Math.max(map.width, map.height))
     const size = new Vector2(Math.round(map.width * dots), Math.round(map.height * dots))
-    const show = new Showing(this.renderer, this.quad, this.surface, this.depth, size, map, era, underneath)
+    const show = new Showing({ renderer: this.renderer, quad: this.quad, surface: this.surface, mirror: this.mirror, depth: this.depth }, size, { map, era, air }, underneath)
     try {
-      let spent = 0
+      let [spent, prepared] = [0, 0]
       for (let sample = 0; sample < SAMPLES; sample++) {
         const started = performance.now()
         show.expose(sample)
         if (sample % 2) await this.caughtUp()
         spent += performance.now() - started
+        // The first ones also wait for the graphics chip to get ready, which says nothing about how fast it is.
+        if (sample === 1) prepared = spent
         if (sample < FIRST_LOOK && spent > HOPELESS) throw new CannotPaint('This computer is too slow to paint')
-        const last = sample === SAMPLES - 1 || (sample >= FIRST_LOOK && spent > LONGEST)
+        const last = sample === SAMPLES - 1 || (sample >= FIRST_LOOK && spent - prepared > LONGEST)
         if (sample === FIRST_LOOK || last) onPicture(await show.develop(sample + 1))
         if (last) break
         await untilSeen(signal)
@@ -176,6 +180,22 @@ class Stage {
   }
 }
 
+interface Tools { renderer: WebGLRenderer; quad: FullScreenQuad; surface: ReturnType<typeof createMaterial>; mirror: Mirror; depth: MeshDepthMaterial }
+
+const SUNLIGHT: Record<Air['hour'] | 'rain', { sun: string; sunny: number; sky: string; bright: number; through: number }> = {
+  day: { sun: '#fff0d8', sunny: 3.6, sky: '#c4daf8', bright: 1.6, through: 0.12 },
+  dusk: { sun: '#f0b48c', sunny: 0.9, sky: '#7f92c4', bright: 1.35, through: 0.08 },
+  night: { sun: '#8fb0e0', sunny: 1.5, sky: '#8aa0c6', bright: 1.72, through: 0.03 },
+  rain: { sun: '#92a6c4', sunny: 0.8, sky: '#8395aa', bright: 1.3, through: 0.02 },
+}
+/** Below a roof the moon has little to say. Stone stays cool, wood does not. */
+const INDOORS: Record<Air['look'], string> = { city: '#fffaf0', works: '#e8e0d4', hearth: '#f0dcc4', dungeon: '#ece4d8', cave: '#ece4d8', meadow: '#ffecd8', frost: '#f4dcc8', desert: '#d8c4a8' }
+/** Snow and sand throw so much light back that a fire needs less of it. */
+const DAZZLING: Partial<Record<Air['look'], number>> = { frost: 0.42, desert: 0.7 }
+/** How high light still hangs in the air. */
+const CEILING = 1.7
+const HAZE = 0.026
+
 class Showing {
   private readonly scene = new Scene()
   private readonly camera: OrthographicCamera
@@ -184,33 +204,48 @@ class Showing {
   private readonly bulbs = Array.from({ length: AT_ONCE }, () => new PointLight())
   private readonly mesh: Mesh
   private readonly fittings: Mesh | null
+  private readonly beams: Mesh | null
+  private readonly slice: Mesh
+  private readonly squares: Texture
   private readonly frame: WebGLRenderTarget
   private readonly sums: Record<'day' | 'lamps' | 'embers', WebGLRenderTarget>
+  private readonly darkroom: Darkroom
   private readonly still: Lamp[]
   private readonly alive: Lamp[]
-  private readonly night: boolean
+  private readonly renderer: WebGLRenderer
+  private readonly quad: FullScreenQuad
+  private readonly surface: Tools['surface']
+  private readonly map: BattleMap
+  private readonly air: Air
 
-  constructor(private readonly renderer: WebGLRenderer, private readonly quad: FullScreenQuad, private readonly surface: ReturnType<typeof createMaterial>, depth: MeshDepthMaterial, private readonly size: Vector2, private readonly map: BattleMap, era: Era, picture: Texture | null) {
+  constructor({ renderer, quad, surface, mirror, depth }: Tools, private readonly size: Vector2, { map, era, air }: Pick<Order, 'map' | 'era' | 'air'>, picture: Texture | null) {
+    this.renderer = renderer
+    this.quad = quad
+    this.surface = surface
+    this.map = map
+    this.air = air
     if (picture) picture.colorSpace = SRGBColorSpace
-    const { shape, fittings, lamps } = build(map, era, picture !== null)
-    this.night = map.pieces.some((piece) => piece.kind === 'LIGHT' || isLit(piece))
+    const { shape, fittings, beams, lamps } = build(map, era, picture !== null)
     this.still = lamps.filter(({ alive }) => !alive)
     this.alive = lamps.filter(({ alive }) => alive)
-    const { material } = surface
-    surface.size.value.set(map.width, map.height)
-    surface.picture.value = picture
-    this.mesh = new Mesh(shape ?? undefined, material)
+    this.squares = squaresOf(map, air)
+    this.mesh = new Mesh(shape ?? undefined, surface.solid)
     this.mesh.castShadow = true
     this.mesh.receiveShadow = true
-    this.mesh.frustumCulled = false
     this.mesh.customDepthMaterial = depth
-    this.scene.add(this.mesh)
     // A light would throw the shadow of its own stand all around itself.
-    this.fittings = fittings && new Mesh(fittings, material)
-    if (this.fittings) this.scene.add(this.fittings)
+    this.fittings = fittings && new Mesh(fittings, surface.solid)
+    this.beams = beams && Object.assign(new Mesh(beams, surface.air), { renderOrder: 2 })
+    this.slice = this.sliceOfAir()
+    for (const mesh of [this.mesh, this.fittings, this.beams, this.slice]) {
+      if (!mesh) continue
+      mesh.frustumCulled = false
+      this.scene.add(mesh)
+    }
     const target = () => new WebGLRenderTarget(size.x, size.y, { type: HalfFloatType, depthBuffer: false })
     this.frame = new WebGLRenderTarget(size.x, size.y, { type: HalfFloatType })
     this.sums = { day: target(), lamps: target(), embers: target() }
+    this.darkroom = new Darkroom(renderer, quad, size, air)
     this.camera = new OrthographicCamera(-map.width / 2, map.width / 2, map.height / 2, -map.height / 2, 1, 80)
     const reach = Math.hypot(map.width, map.height) / 2 + 2
     for (const light of [this.sun, this.sky]) {
@@ -231,10 +266,38 @@ class Showing {
       this.scene.add(bulb)
     }
     for (const sum of Object.values(this.sums)) this.clear(sum)
+    const { bright, sky } = SUNLIGHT[air.hour]
+    mirror.paint(renderer, [shape, fittings].filter((one) => one !== null), lamps, { squares: new Vector2(map.width, map.height), dots: size, sky: new Color(sky).multiplyScalar(bright * 0.16), isWet: air.falling === 'rain' })
+    this.prepare(mirror.texture, picture)
+  }
+
+  private sliceOfAir() {
+    const { width, height } = this.map
+    const kit = new Kit()
+    kit.put(new PlaneGeometry(width + 1, height + 1).rotateX(-Math.PI / 2), AIR, { at: [width / 2, 0, height / 2], color: '#ffffff' })
+    const slice = new Mesh(kit.build() ?? undefined, this.surface.air)
+    slice.receiveShadow = true
+    slice.renderOrder = 1
+    return slice
+  }
+
+  private prepare(mirror: Texture | null, picture: Texture | null) {
+    const { air, surface: { uniforms } } = this
+    const { above, far, sun, signs, ceiling, corner, panels } = surroundingsOf(air)
+    const { through, sun: sunlight } = SUNLIGHT[air.hour]
+    const now = {
+      uSize: new Vector2(this.map.width, this.map.height), uPicture: picture, uSquares: this.squares, uMirror: mirror,
+      uDay: air.hour === 'day' ? 1 : 0, uRain: air.falling === 'rain' ? 1 : 0, uSnow: air.falling === 'snow' ? 1 : 0, uUnder: air.hour === 'day' ? new Color(1, 1, 1) : new Color(INDOORS[air.look]), uThrough: new Color(sunlight).multiplyScalar(through),
+      uAbove: above, uFar: far, uGleam: sun, uCeiling: ceiling, uCorner: corner, uSigns: signs, uPanels: panels,
+    }
+    for (const [name, value] of Object.entries(now)) uniforms[name as keyof typeof now].value = value
   }
 
   expose(sample: number) {
     this.aim(sample)
+    this.surface.uniforms.uTurn.value.set(spread(sample, 2), spread(sample, 3))
+    this.slice.position.y = 0.04 + CEILING * spread(sample, 11)
+    this.slice.visible = this.air.mist > 0
     this.daylight(sample)
     this.bulbs.forEach((bulb) => { bulb.visible = false })
     this.add('day')
@@ -264,25 +327,30 @@ class Showing {
     const middle = new Vector3(this.map.width / 2, 0, this.map.height / 2)
     const [turn, out] = [spread(sample, 2) * Math.PI * 2, Math.sqrt(spread(sample, 3)) * 0.12]
     this.sun.position.copy(middle).add(new Vector3(-0.62 + Math.cos(turn) * out, 1, -0.7 + Math.sin(turn) * out).normalize().multiplyScalar(60))
-    this.sun.color.set(this.night ? '#8fb0e0' : '#fff0d8')
-    this.sun.intensity = this.night ? 1.5 : 3
+    const { sun, sunny, sky, bright } = SUNLIGHT[this.air.falling === 'rain' ? 'rain' : this.air.hour]
+    this.sun.color.set(sun)
+    this.sun.intensity = sunny
     const [angle, height] = [spread(sample, 5) * Math.PI * 2, Math.sqrt(1 - spread(sample, 7) * 0.96)]
     const low = Math.sqrt(1 - height * height)
     this.sky.position.copy(middle).add(new Vector3(Math.cos(angle) * low, height, Math.sin(angle) * low).multiplyScalar(60))
-    this.sky.color.set(this.night ? '#8fa6c8' : '#c9dcf5')
-    this.sky.intensity = this.night ? 1.85 : 1.8
+    this.sky.color.set(sky)
+    this.sky.intensity = bright
   }
 
   private lamplight(sum: 'lamps' | 'embers', lamps: Lamp[], sample: number) {
     for (let from = 0; from < lamps.length; from += AT_ONCE) {
       this.bulbs.forEach((bulb, index) => {
         const lamp = lamps[from + index]
-        bulb.intensity = lamp?.power ?? 0
+        bulb.intensity = (lamp?.power ?? 0) * (DAZZLING[this.air.look] ?? 1)
         bulb.castShadow = true
         if (!lamp) return
         const [angle, up] = [spread(sample * 3 + index, 2) * Math.PI * 2, spread(sample * 3 + index, 3) - 0.5]
-        const loose = lamp.alive ? 0.15 : 0.08
-        bulb.position.set(lamp.x + Math.cos(angle) * loose, lamp.y + up * loose, lamp.z + Math.sin(angle) * loose)
+        const loose = lamp.alive ? 0.15 : lamp.span ? 0.2 : 0.08
+        const [across, down] = lamp.span ?? [0, 0]
+        const [along, aside] = [spread(sample * 3 + index, 5) * 2 - 1, spread(sample * 3 + index, 7) * 2 - 1]
+        // A line is walked along once, an area in both directions.
+        const isLine = Math.abs(across * down) < 1e-6 || !lamp.alive
+        bulb.position.set(lamp.x + across * along + Math.cos(angle) * loose, lamp.y + up * loose, lamp.z + down * (isLine ? along : aside) + Math.sin(angle) * loose)
         bulb.color.set(lamp.color)
         bulb.distance = lamp.reach
         bulb.decay = 1.7
@@ -293,7 +361,8 @@ class Showing {
   }
 
   private add(sum: 'day' | 'lamps' | 'embers') {
-    this.surface.shine.value = sum === 'day' ? 1 : 0
+    this.surface.uniforms.uShine.value = sum === 'day' ? 1 : 0
+    this.surface.uniforms.uAir.value = sum === 'day' ? 0 : this.air.mist * HAZE
     this.renderer.setRenderTarget(this.frame)
     this.renderer.render(this.scene, this.camera)
     adding.uniforms['from'] = { value: this.frame.texture }
@@ -314,27 +383,26 @@ class Showing {
 
   async develop(samples: number) {
     const bright = SAMPLES / samples
-    const still = await this.print(0, bright)
-    return { still, embers: this.alive.length > 0 ? await this.print(1, bright) : null }
+    const still = await this.print('all', bright)
+    return { still, embers: this.alive.length > 0 ? await this.print('embers', bright) : null }
   }
 
-  private print(only: number, bright: number) {
-    const { canvas } = this.renderer.getContext()
-    if (this.renderer.getContext().isContextLost()) throw new Error('The drawing surface was taken away')
-    this.renderer.setSize(this.size.x, this.size.y, false)
-    this.renderer.setRenderTarget(null)
-    for (const name of ['day', 'lamps', 'embers'] as const) developing.uniforms[name] = { value: this.sums[name].texture }
-    developing.uniforms['only'] = { value: only }
-    developing.uniforms['tint'] = { value: new Color(bright, bright, bright) }
-    this.quad.material = developing
-    this.quad.render(this.renderer)
-    return createImageBitmap(canvas)
+  private print(only: 'all' | 'embers', bright: number) {
+    const gl = this.renderer.getContext()
+    if (gl.isContextLost()) throw new Error('The drawing surface was taken away')
+    const { day, lamps, embers } = this.sums
+    this.darkroom.print({ day: day.texture, lamps: lamps.texture, embers: embers.texture }, { only, bright })
+    return createImageBitmap(gl.canvas)
   }
 
   dispose() {
     this.mesh.geometry.dispose()
     this.fittings?.geometry.dispose()
-    this.surface.picture.value = null
+    this.beams?.geometry.dispose()
+    this.slice.geometry.dispose()
+    this.squares.dispose()
+    this.darkroom.dispose()
+    Object.assign(this.surface.uniforms.uPicture, { value: null })
     for (const light of [this.sun, this.sky, ...this.bulbs]) light.dispose()
     for (const target of [this.frame, ...Object.values(this.sums)]) target.dispose()
   }
@@ -368,6 +436,23 @@ export const paint = async (order: Order): Promise<void> => {
   } finally {
     underneath?.dispose()
   }
+}
+
+/** The smallest place that needs everything: daylight, lamps and fire. */
+const SAMPLE_PLACE: BattleMap = { width: 2, height: 1, ground: 'ASPHALT', pictureId: null, rooms: [], pieces: [
+  { kind: 'LIGHT', thing: null, x: 0, y: 0, w: 1, h: 1, state: null, variant: null, note: '' },
+  { kind: 'LIGHT', thing: 'FIRE', x: 1, y: 0, w: 1, h: 1, state: null, variant: null, note: '' },
+] }
+
+let ready: Promise<void> | null = null
+
+/** Gets the graphics chip ready before there is a map to paint, which takes seconds on a first visit. */
+export const getReady = () => {
+  const enough = new AbortController()
+  return (ready ??= paint({
+    map: SAMPLE_PLACE, era: 'modern', air: airOf(SAMPLE_PLACE, 'modern'), picture: null, detail: 8, signal: enough.signal,
+    onPicture: ({ still, embers }) => { still.close(); embers?.close(); enough.abort() },
+  }).catch(() => undefined))
 }
 
 export const movingPictures = (): Promise<Moving> => inTurn((stage) => stage.paintMoving())

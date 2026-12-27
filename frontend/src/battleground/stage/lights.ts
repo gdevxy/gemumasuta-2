@@ -1,13 +1,20 @@
+import { type BufferGeometry, Color, Float32BufferAttribute, PlaneGeometry } from 'three'
 import type { BattleMap, Piece } from '@/api/contract'
 import { headingOf } from '../Things'
+import { colorOf, isLit } from '../glow'
 import { chanceOf, type Kit } from './kit'
+import { BEAM } from './surfaces'
 
-export interface Lamp { x: number; y: number; z: number; color: string; power: number; reach: number; /** How much of it dances. */ alive: boolean }
+export interface Lamp {
+  x: number; y: number; z: number; color: string; power: number; reach: number
+  /** How much of it dances. */
+  alive: boolean
+  /** How far it stretches to both sides of its middle, along x and z. Nothing shines from a single point. */
+  span?: readonly [number, number]
+}
 
-const FLAME = '#ff8a3a'
+const FLAME = '#ff8c38'
 const IRON = '#3c3e41'
-
-export const isLit = ({ kind, state }: Piece) => (kind === 'LIGHT' ? state === null : state === 'BURNING')
 
 const middleOf = ({ x, y, w, h }: Piece) => ({ x: x + w / 2, z: y + h / 2 })
 
@@ -21,12 +28,12 @@ const lamp = (kit: Kit, piece: Piece, lit: boolean): Lamp | null => {
   switch (piece.thing) {
     case 'NEON': {
       const long = Math.max(piece.w, piece.h) - 0.3
-      const color = ['#ff3d8b', '#35d6ff', '#a56bff'][(piece.variant ?? piece.x + piece.y) % 3] ?? '#ff3d8b'
+      const color = colorOf(piece)
       kit.within(x, z, piece.w >= piece.h ? 0 : 90, () => {
         kit.box(long + 0.12, 0.1, 0.24, { at: [0, 0.9, 0], color: '#22282b', of: 'metal' })
         kit.rod(0.045, long, { at: [0, 0.98, 0], turn: [0, 0, Math.PI / 2], color: lit ? color : '#6b6f72', glow }, { sides: 10 })
       })
-      return { x, z, y: 1.15, color, power: 9, reach: 9, alive: false }
+      return { x, z, y: 1.12, color, power: 10, reach: 9, alive: false, span: piece.w >= piece.h ? [long / 2, 0] : [0, long / 2] }
     }
     case 'FIRE': {
       for (let stone = 0; stone < 9; stone++) {
@@ -58,13 +65,16 @@ const lamp = (kit: Kit, piece: Piece, lit: boolean): Lamp | null => {
       }
       return { x, z, y: 0.75, color: '#ffa54d', power: 7, reach: 8, alive: true }
     case 'CRYSTAL': {
-      const color = ['#58d7ff', '#b07bff', '#6dffb8'][(piece.variant ?? piece.x + piece.y) % 3] ?? '#58d7ff'
-      for (let index = 0; index < 7; index++) {
-        const [size, angle] = [index === 0 ? 0.17 : chance(0.06, 0.12), index * 1.05]
-        const out = index === 0 ? 0 : 0.24
-        kit.rod(size, size * 4, { at: [x + Math.cos(angle) * out, size * 1.8, z + Math.sin(angle) * out], turn: [Math.sin(angle) * out * 2, 0, -Math.cos(angle) * out * 2], color, of: 'crystal', glow: lit ? 0.75 : 0 }, { top: size * 0.2, sides: 6 })
+      const color = colorOf(piece)
+      for (let index = 0; index < 14; index++) {
+        const [size, long, lean] = index < 3 ? [chance(0.075, 0.095), chance(0.6, 0.85), chance(0.4, 0.8)] : [chance(0.035, 0.06), chance(0.3, 0.6), chance(0.8, 1.3)]
+        kit.within(x, z, index * 137.5 + chance(-14, 14), () => {
+          const along = (far: number): readonly [number, number, number] => [Math.sin(lean) * far + 0.05, Math.cos(lean) * far, 0]
+          kit.rod(size * 1.15, long, { at: along(long / 2), turn: [0, 0, -lean], color, of: 'crystal', glow: lit ? 0.8 : 0 }, { top: size, sides: 6 })
+          kit.rod(size, size * 2.6, { at: along(long + size * 1.3), turn: [0, 0, -lean], color, of: 'crystal', glow: lit ? 1 : 0 }, { top: size * 0.08, sides: 6 })
+        })
       }
-      return { x, z, y: 0.9, color, power: 9, reach: 9, alive: false }
+      return { x, z, y: 0.9, color, power: 8, reach: 9, alive: false }
     }
     default:
       kit.rod(0.2, 0.08, { at: [x, 0.04, z], color: '#2a3033', of: 'metal' }, { sides: 20 })
@@ -75,28 +85,67 @@ const lamp = (kit: Kit, piece: Piece, lit: boolean): Lamp | null => {
   }
 }
 
-const beams = (piece: Piece, map: BattleMap): Lamp => {
-  const heading = (headingOf(piece, map) * Math.PI) / 180
+const BEAM_LONG = 5
+const LAMPLIGHT = '#ffe0b0'
+
+/** How far a car can see before there is a wall. */
+const clearAhead = (map: BattleMap, x: number, z: number, dx: number, dz: number) => {
+  const walls = map.pieces.filter(({ kind, thing, state }) => (kind === 'WALL' && thing === null && state !== 'BROKEN') || (kind === 'DOOR' && state !== 'OPEN' && state !== 'BROKEN'))
+  for (let far = 0; far < BEAM_LONG; far += 0.25) {
+    const [at, down] = [x + dx * far, z + dz * far]
+    if (at < 0 || down < 0 || at > map.width || down > map.height || walls.some((wall) => at >= wall.x && at < wall.x + wall.w && down >= wall.y && down < wall.y + wall.h)) return far
+  }
+  return BEAM_LONG
+}
+
+/** A cone of light that lies in the air, brightest at the lamp and gone where it ends. */
+const cone = (x: number, z: number, turn: number, long: number) => {
+  const shape = new PlaneGeometry(1, 1, 16, 10).toNonIndexed()
+  const at = shape.getAttribute('position')
+  const [colors, { r, g, b }] = [new Float32Array(at.count * 3), new Color(LAMPLIGHT)]
+  for (let index = 0; index < at.count; index++) {
+    const [along, aside] = [at.getX(index) + 0.5, at.getY(index) * 2]
+    const [ahead, across] = [along * long, aside * (0.12 + along * long * 0.24)]
+    const bright = 0.62 * (1 - aside * aside) ** 1.5 * (1 - along) ** 1.4 / (0.35 + along * 1.6)
+    at.setXYZ(index, x + Math.cos(turn) * ahead - Math.sin(turn) * across, 0.42, z + Math.sin(turn) * ahead + Math.cos(turn) * across)
+    colors.set([r * bright, g * bright, b * bright], index * 3)
+  }
+  shape.deleteAttribute('uv')
+  shape.setAttribute('normal', new Float32BufferAttribute(Array.from({ length: at.count }, () => [0, 1, 0]).flat(), 3))
+  shape.setAttribute('color', new Float32BufferAttribute(colors, 3))
+  shape.setAttribute('made', new Float32BufferAttribute(Array.from({ length: at.count }, () => [BEAM, 0, 0]).flat(), 3))
+  shape.setAttribute('local', new Float32BufferAttribute(new Float32Array(at.count * 3), 3))
+  return shape
+}
+
+const headlights = (piece: Piece, map: BattleMap, cones: BufferGeometry[]): Lamp[] => {
+  const turn = (headingOf(piece, map) * Math.PI) / 180
   const { x, z } = middleOf(piece)
-  const ahead = Math.max(piece.w, piece.h) / 2 + 0.7
-  return { x: x + Math.cos(heading) * ahead, z: z + Math.sin(heading) * ahead, y: 0.55, color: '#ffe0b0', power: 4, reach: 6, alive: false }
+  const [dx, dz] = [Math.cos(turn), Math.sin(turn)]
+  const bumper = Math.max(piece.w, piece.h) / 2
+  const long = clearAhead(map, x + dx * (bumper + 0.1), z + dz * (bumper + 0.1), dx, dz)
+  if (long < 0.75) return [{ x: x + dx * (bumper + 0.2), z: z + dz * (bumper + 0.2), y: 0.5, color: LAMPLIGHT, power: 2, reach: 3, alive: false }]
+  const apart = Math.min(piece.w, piece.h) * 0.3
+  for (const side of [-apart, apart]) cones.push(cone(x + dx * bumper - dz * side, z + dz * bumper + dx * side, turn, long))
+  const [middle, reach] = [bumper + 0.5 + long * 0.28, long * 0.24]
+  return [{ x: x + dx * middle, z: z + dz * middle, y: 0.6, color: LAMPLIGHT, power: 8, reach: 6, alive: false, span: [dx * reach, dz * reach] }]
 }
 
 const HOTTEST = 5
 
-export const lights = (kit: Kit, map: BattleMap): Lamp[] => map.pieces.flatMap((piece) => {
+export const lights = (kit: Kit, map: BattleMap, cones: BufferGeometry[]): Lamp[] => map.pieces.flatMap((piece) => {
   const lit = isLit(piece)
   if (piece.kind === 'LIGHT') {
     const light = lamp(kit, piece, lit)
     return lit && light ? [light] : []
   }
-  if (lit) return [flame(piece, 1.7, 22, 13)]
-  if (piece.kind === 'VEHICLE' && piece.state === null && ['CAR', 'VAN', 'TRUCK'].includes(piece.thing ?? 'CAR')) return [beams(piece, map)]
+  if (lit) return [{ ...flame(piece, 1.6, 22, 13), span: [piece.w * 0.1, piece.h * 0.1] }]
+  if (piece.kind === 'VEHICLE' && piece.state === null && ['CAR', 'VAN', 'TRUCK'].includes(piece.thing ?? 'CAR')) return headlights(piece, map, cones)
   if (piece.thing === 'LAVA') {
     const [across, down] = [Math.ceil(piece.w / HOTTEST), Math.ceil(piece.h / HOTTEST)]
     return Array.from({ length: across * down }, (_, index) => ({
       x: piece.x + ((index % across) + 0.5) * (piece.w / across), z: piece.y + (Math.floor(index / across) + 0.5) * (piece.h / down), y: 0.7,
-      color: '#ff4a12', power: 13, reach: 9, alive: true,
+      color: '#ff6a18', power: 13, reach: 9, alive: true, span: [piece.w / across / 2.2, piece.h / down / 2.2] as const,
     }))
   }
   return []
