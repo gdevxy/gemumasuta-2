@@ -47,7 +47,7 @@ public class Keeping {
 		return switch (suggestion.kind()) {
 			case STORY -> {
 				var story = contents.story();
-				var campaign = worlds.create(gm, new NewWorld(suggestion.game(), story.title(), story.premise(), story.tone(), List.of(),
+				var campaign = worlds.create(gm, new NewWorld(suggestion.game(), suggestion.language(), story.title(), story.premise(), story.tone(), List.of(),
 						contents.people(), contents.secrets()));
 				yield new Kept(campaign, contents.session() == null ? null : addSession(gm, campaign, contents), null, null);
 			}

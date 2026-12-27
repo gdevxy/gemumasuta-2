@@ -1,10 +1,14 @@
 import type { Answer, Question } from '@/api/assistant'
-import type { GameKey, Id, Mood, NewCampaign, NewSession, Outline, PersonDraft, SceneDraft } from '@/api/contract'
+import type { GameKey, Id, Language, Mood, NewCampaign, NewSession, Outline, PersonDraft, SceneDraft } from '@/api/contract'
 import { sceneWithoutPerson, sceneWithoutSecret } from '@/writing/scenes'
 
 export interface StoryPlan {
   game: GameKey | null
   idea: string
+  /** null is the GM's usual one, until they choose another or something is written. */
+  language: Language | null
+  /** What the questions were asked in, null when nobody noted it. */
+  askedIn: Language | null
   questions: Question[]
   /** One per question, empty until it is answered. */
   answers: string[]
@@ -13,7 +17,7 @@ export interface StoryPlan {
   campaignId: Id | null
 }
 
-export const EMPTY_PLAN: StoryPlan = { game: null, idea: '', questions: [], answers: [], outline: null, campaignId: null }
+export const EMPTY_PLAN: StoryPlan = { game: null, idea: '', language: null, askedIn: null, questions: [], answers: [], outline: null, campaignId: null }
 
 const STORAGE_KEY = 'gemumasuta-new-story'
 
@@ -101,13 +105,14 @@ export const withoutSecret = (outline: Outline, id: Id): Outline =>
 const writtenSecrets = ({ secrets }: Outline) => secrets.filter(({ text }) => text.trim())
 const writtenPeople = ({ people }: Outline) => people.filter(({ name, role }) => name.trim() || role.trim())
 
-export function campaignOf(game: GameKey, outline: Outline): NewCampaign {
+export function campaignOf(game: GameKey, language: Language, outline: Outline): NewCampaign {
   const { title, premise, tone } = outline
   return {
     game,
     title: title.trim() || 'Untitled story',
     premise,
     tone,
+    language,
     players: [],
     people: writtenPeople(outline),
     secrets: writtenSecrets(outline),

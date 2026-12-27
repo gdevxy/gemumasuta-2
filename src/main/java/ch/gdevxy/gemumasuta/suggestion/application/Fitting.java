@@ -43,7 +43,7 @@ class Fitting {
 
 	private StoryHead fit(GameKey game, StoryHead story) {
 		return part("The story", () -> {
-			var tidy = worlds.check(new NewWorld(game, story.title(), story.premise(), story.tone(), List.of(), List.of(), List.of()));
+			var tidy = worlds.check(new NewWorld(game, null, story.title(), story.premise(), story.tone(), List.of(), List.of(), List.of()));
 			return new StoryHead(tidy.title(), tidy.premise(), tidy.tone());
 		});
 	}

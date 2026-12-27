@@ -19,6 +19,7 @@ import type {
   GameKey,
   Id,
   Kept,
+  Language,
   Me,
   NewCampaign,
   NewSession,
@@ -174,7 +175,7 @@ export function createFakeServer({
   keys = { GEMINI: '4f2a' },
   stories = true,
 }: FakeServerOptions = {}) {
-  let me: Me | null = signedIn ? { name: 'Robin', email: 'robin@example.org', vignette: null } : null
+  let me: Me | null = signedIn ? { name: 'Robin', email: 'robin@example.org', vignette: null, language: null } : null
   let nextId = 1
   let leftToday = 40
   const worlds = new Map<Id, World>(stories ? [harmonFiles, smileQuota, ...fantasyStories.map(({ world }) => world)].map((world) => [world.campaign.id, copy(world)]) : [])
@@ -241,18 +242,18 @@ export function createFakeServer({
     return session
   }
 
-  const cardOf = ({ id, kind, from, at, game, campaignId, story, session, people, secrets, scenes }: Suggestion): SuggestionCard => ({
-    id, kind, from, at, game, campaignId,
+  const cardOf = ({ id, kind, from, at, game, campaignId, language, story, session, people, secrets, scenes }: Suggestion): SuggestionCard => ({
+    id, kind, from, at, game, campaignId, language,
     title: { STORY: story?.title, SESSION: session?.title, SCENE: scenes[0]?.name, PERSON: people[0]?.name }[kind] ?? '',
     story: worlds.get(campaignId ?? '')?.campaign.title ?? null,
     people: people.length, secrets: secrets.length, scenes: scenes.length,
   })
 
   function keep(id: Id | undefined, sent: SuggestedParts & { version: number }): Kept {
-    const { kind, game, sessionId, version, ...suggestion } = known(suggestions, id)
+    const { kind, game, sessionId, version, language, ...suggestion } = known(suggestions, id)
     current({ version }, sent)
     const world = suggestion.campaignId === null
-      ? addWorld({ game, title: '', premise: '', tone: '', ...sent.story, players: [], people: [], secrets: [] })
+      ? addWorld({ game, title: '', premise: '', tone: '', ...sent.story, language, players: [], people: [], secrets: [] })
       : known(worlds, suggestion.campaignId)
     world.people.push(...sent.people.map((person) => ({ ...copy(person), portraitId: null, version: 1 })))
     world.secrets.push(...sent.secrets)
@@ -445,24 +446,24 @@ export function createFakeServer({
 
   const routes: [Method, string, Handler][] = [
     ['GET', '/me', () => me],
-    ['PUT', '/me', (_, { name, vignette }: { name: string; vignette: Mood | null }) => {
+    ['PUT', '/me', (_, { name, vignette, language }: { name: string; vignette: Mood | null; language?: Language | null }) => {
       if (!me) throw new Refusal(401, 'Signed out')
-      return (me = { ...me, name: name.trim() || 'Robin', vignette })
+      return (me = { ...me, name: name.trim() || 'Robin', vignette, language: language ?? me.language })
     }],
     ['GET', '/sign-in-options', () => signInOptions],
-    ['POST', '/sign-in/local', () => (me = { name: 'Local GM', email: null, vignette: null })],
+    ['POST', '/sign-in/local', () => (me = { name: 'Local GM', email: null, vignette: null, language: null })],
     ['POST', '/sign-out', () => { me = null }],
 
     ['GET', '/games', () => games],
     ['POST', '/games/:game/combat-profile', ({ game }, { sheet }: { sheet: Record<string, string> }) => combatProfile(game as GameKey, sheet)],
 
-    ['GET', '/campaigns', () => [...worlds.values()].reverse().map(({ campaign: { id, game, title, premise }, people }): CampaignCard => ({ id, game, title, premise, people: people.length }))],
+    ['GET', '/campaigns', () => [...worlds.values()].reverse().map(({ campaign: { id, game, title, premise, language }, people }): CampaignCard => ({ id, game, title, premise, language, people: people.length }))],
     ['POST', '/campaigns', (_, campaign: NewCampaign) => addWorld(campaign)],
     ['GET', '/campaigns/:id', ({ id }) => known(worlds, id)],
     ['PUT', '/campaigns/:id', ({ id }, sent: Campaign) => {
       const world = known(worlds, id)
       current(world.campaign, sent)
-      return (world.campaign = { ...sent, version: sent.version + 1 })
+      return (world.campaign = { ...sent, language: sent.language ?? world.campaign.language, version: sent.version + 1 })
     }],
     ['DELETE', '/campaigns/:id', ({ id }) => {
       worlds.delete(known(worlds, id).campaign.id)

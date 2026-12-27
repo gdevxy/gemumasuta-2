@@ -1,5 +1,5 @@
 import type { Id } from '@/api/contract'
-import { classes, Icon } from '@/ui'
+import { classes, Icon, StoryText } from '@/ui'
 import type { Learnable } from './evening'
 
 export const Learned = ({ items, onSet }: { items: Learnable[]; onSet: (secretId: Id, learned: boolean) => void }) => items.length === 0 ? null : (
@@ -15,7 +15,7 @@ export const Learned = ({ items, onSet }: { items: Learnable[]; onSet: (secretId
               {learned && <Icon name="check" size={16} />}
             </span>
             <span>
-              {secret.text}
+              <StoryText>{secret.text}</StoryText>
               {here && !learned && <b className={classes('mt-0.5 block text-[15px]', lastChance ? 'text-warn' : 'text-known')}>
                 {lastChance ? 'Only comes out here' : 'Can come out here'}
               </b>}

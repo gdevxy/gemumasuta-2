@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Id, Scene, Session } from '@/api/contract'
 import { Told } from '@/speech'
-import { Button, Dialog, SceneArt } from '@/ui'
+import { Button, Dialog, SceneArt, StoryText } from '@/ui'
 
 const Passage = ({ title, text }: { title: string; text: string }) => text.trim() === '' ? null : (
   <section className="mb-6 rounded-panel bg-panel p-5 sm:p-6">
@@ -17,7 +17,7 @@ export const Opening = ({ session, started, onScene, onStartAgain }: Props) => {
   const [asking, setAsking] = useState(false)
   return (
     <section>
-      <header className="play-title mb-6 pt-[clamp(8px,9vh,90px)]"><h1 className="font-display text-hero">{session.title}</h1></header>
+      <header className="play-title mb-6 pt-[clamp(8px,9vh,90px)]"><h1 className="font-display text-hero"><StoryText>{session.title}</StoryText></h1></header>
       <Passage title="Read this first" text={session.recap} />
       <Passage title={session.recap.trim() ? 'Then begin' : 'Read this first'} text={session.opening} />
       <h2 className="near-title">{started ? 'Go on in' : 'Where does it start?'}</h2>
@@ -28,7 +28,7 @@ export const Opening = ({ session, started, onScene, onStartAgain }: Props) => {
               className="group relative flex min-h-36 w-full items-end overflow-hidden rounded-panel text-left">
               <SceneArt mood={scene.mood} pictureId={scene.pictureId} seed={scene.id} />
               <span className="relative m-2.5 rounded-[min(var(--round-panel),14px)] bg-panel px-3.5 py-2 group-hover:bg-sheet">
-                <b className="block font-display text-heading">{scene.name}</b>{scene.place}
+                <b className="block font-display text-heading"><StoryText>{scene.name}</StoryText></b><StoryText>{scene.place}</StoryText>
               </span>
             </button>
           </li>

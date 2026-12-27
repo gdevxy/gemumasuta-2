@@ -72,6 +72,13 @@
     outline: 3px solid var(--focus);
     outline-offset: 3px;
   }
+  /* Only words that are too long for a narrow column, never the ordinary ones. */
+  @supports (hyphenate-limit-chars: 14 5 5) {
+    body [lang] {
+      hyphens: auto;
+      hyphenate-limit-chars: 14 5 5;
+    }
+  }
   ::placeholder {
     color: var(--mute);
     opacity: 1;
@@ -85,10 +92,12 @@
 }
 @utility text-hero {
   font-size: var(--size-hero);
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 @utility text-question {
   font-size: calc(var(--size-hero) * 0.8);
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 @utility text-title {
@@ -104,6 +113,12 @@
 @utility text-quote {
   font-size: var(--size-quote);
   line-height: 1.14;
+}
+@utility one-line {
+  overflow: hidden;
+  padding-block: 0.25em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 @utility gutter {
   padding-inline: max(3.4vw, 16px);
@@ -135,6 +150,14 @@
   font: inherit;
   letter-spacing: inherit;
   overflow-wrap: anywhere;
+}
+
+/* Titles are set tighter than their letters are tall. Without this, the edge of the field cuts off accents and tails. */
+.with-room::after,
+.with-room > .ink,
+.with-room > textarea {
+  padding-block: 0.28em;
+  margin-block: -0.28em;
 }
 
 /* Light from the top left on a coin of glass, and a dark rim so that letters stay readable on any picture. */

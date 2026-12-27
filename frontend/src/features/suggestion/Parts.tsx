@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Game, Id, PersonDraft, SceneDraft, Secret, SuggestedParts } from '@/api/contract'
-import { Button, Disclosure, EditableText, IconButton, Portrait } from '@/ui'
+import { Button, Disclosure, EditableText, IconButton, Portrait, StoryText } from '@/ui'
 import { PersonPreview } from '@/writing/PersonPreview'
 import { ScenePreview } from '@/writing/ScenePreview'
 import type { Reading } from './model'
@@ -31,7 +31,7 @@ const Section = ({ title, children }: { title: string; children: ReactNode }) =>
 const Summary = ({ name, line, isNew }: { name: string; line: string; isNew: boolean }) => (
   <span className="block wrap-anywhere">
     {name}{isNew && <New />}
-    {line && <span className="block text-base font-normal text-mute">{line}</span>}
+    {line && <span className="block text-base font-normal text-mute"><StoryText>{line}</StoryText></span>}
   </span>
 )
 
@@ -79,7 +79,7 @@ export function Secrets({ secrets, editing }: { secrets: Secret[]; editing: Edit
           const isNew = editing.added.secrets.includes(id)
           return (
             <li key={id} data-added={isNew || undefined} className="flex scroll-mt-6 items-start gap-2 border-b border-line py-1.5 pr-1.5 pl-5 last:border-0">
-              <p className="min-w-0 flex-1 py-2 text-lg">{text}{isNew && <New />}</p>
+              <p className="min-w-0 flex-1 py-2 text-lg"><StoryText>{text}</StoryText>{isNew && <New />}</p>
               <IconButton icon="remove" label={`Leave secret ${index + 1} out`} onClick={() => editing.onLeaveOut('secrets', id, 'Secret')} />
             </li>
           )
@@ -118,7 +118,7 @@ export function SessionWords({ session, titled, onChange }: { session: Session; 
               {timeline.map(({ at, what }, index) => (
                 <li key={index} className="flex items-baseline gap-4 py-1.5">
                   <b className="max-w-1/2 min-w-14 shrink-0 font-display text-[21px]">{at}</b>
-                  <span className="min-w-0">{what}</span>
+                  <span className="min-w-0"><StoryText>{what}</StoryText></span>
                 </li>
               ))}
             </ol>

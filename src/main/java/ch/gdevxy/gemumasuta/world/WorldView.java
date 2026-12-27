@@ -1,6 +1,7 @@
 package ch.gdevxy.gemumasuta.world;
 
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.shared.Language;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -8,7 +9,8 @@ import java.util.UUID;
 /** Everything true in a campaign. Mirrors {@code World} in frontend/src/api/contract.ts. */
 public record WorldView(CampaignView campaign, List<PersonView> people, List<SecretView> secrets, List<FactView> facts) {
 
-	public record CampaignView(CampaignId id, GameKey game, String title, String premise, String tone,
+	/** @param language what the story is written in, null when nobody chose */
+	public record CampaignView(CampaignId id, GameKey game, Language language, String title, String premise, String tone,
 			List<String> players, long version) {
 	}
 

@@ -163,14 +163,15 @@ public final class Repair {
 		return Stream.concat(unanswered.stream(), missable).toList();
 	}
 
+	/** Keeping a suggestion makes it part of the story, so the app never suggests a sentence of its own. */
 	private Gap missable(AtRisk risk, List<Answers.Chance> chances) {
 		String handle = handles.of(risk.secret().id());
 		String suggestion = Clean.list(chances, 100, chance -> handle.equals(Handles.normal(chance.secret())) && !isBlank(chance.suggestion())
-				? Clean.text(chance.suggestion(), Clean.LONG) : null).stream().findFirst()
-				.orElse("Let it come out in one more scene, or give someone a line that hints at it.");
+				? Clean.text(chance.suggestion(), Clean.LONG) : null).stream().findFirst().orElse("");
+		String advice = suggestion.isEmpty() ? " Let it come out in one more scene, or give someone a line that hints at it." : "";
 		String why = risk.scenes().isEmpty() ? "No scene in this session lets it come out."
 				: "It can only come out in \"" + risk.scenes().getFirst().name() + "\". If they miss it there, it is gone.";
-		return new Gap("How will they find out? " + risk.secret().text(), why, suggestion);
+		return new Gap("How will they find out? " + risk.secret().text(), why + advice, suggestion);
 	}
 
 	public List<Move> moves(Answers.Aftermath raw) {

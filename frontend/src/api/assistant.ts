@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, type RequestOptions } from './client'
-import type { CueDraft, GameKey, Id, Line, NewSession, Outline, PersonDraft, SceneDraft } from './contract'
+import type { CueDraft, GameKey, Id, Language, Line, NewSession, Outline, PersonDraft, SceneDraft } from './contract'
 import { keys } from './keys'
 
 export interface Question { question: string; suggestions: string[] }
@@ -80,8 +80,8 @@ const drafting =
   (input: Input, options: RequestOptions) =>
     api.post<Draft>(`/assistant/${name}`, input, options)
 
-const askQuestions = drafting<{ game: GameKey; idea: string }, { questions: Question[] }>('questions')
-const askOutline = drafting<{ game: GameKey; idea: string; answers: Answer[] }, Outline>('outline')
+const askQuestions = drafting<{ game: GameKey; idea: string; language: Language }, { questions: Question[] }>('questions')
+const askOutline = drafting<{ game: GameKey; idea: string; answers: Answer[]; language: Language }, Outline>('outline')
 const askPerson = drafting<{ campaignId: Id; brief: string }, PersonDraft>('person')
 const askScene = drafting<{ sessionId: Id; brief: string }, SceneDraft>('scene')
 const askCue = drafting<{ sessionId: Id; sceneId: Id; prompt: string }, CueDraft>('cue')

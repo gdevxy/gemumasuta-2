@@ -5,6 +5,7 @@ import ch.gdevxy.gemumasuta.identity.domain.Accounts;
 import ch.gdevxy.gemumasuta.identity.domain.ExternalIdentity;
 import ch.gdevxy.gemumasuta.identity.domain.Vignette;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import java.util.List;
 import java.util.UUID;
@@ -31,11 +32,16 @@ public class SignIn {
 		return accounts.find(gm).orElseThrow(() -> new NotFoundException("Account"));
 	}
 
+	/** @param language null keeps the one there is */
 	@Transactional
-	public Account changeLook(GmId gm, String name, Vignette vignette) {
+	public Account change(GmId gm, String name, Vignette vignette, Language language) {
 		var account = account(gm).lookingLike(name, vignette);
 		accounts.changeLook(gm, account.look());
-		return account;
+		if (language == null) {
+			return account;
+		}
+		accounts.changeLanguage(gm, language);
+		return account.playingIn(language);
 	}
 
 	@Transactional(readOnly = true)
@@ -47,13 +53,13 @@ public class SignIn {
 		if (known.profile().equals(profile)) {
 			return known;
 		}
-		var refreshed = new Account(known.id(), profile, known.look());
+		var refreshed = new Account(known.id(), profile, known.look(), known.language());
 		accounts.update(refreshed);
 		return refreshed;
 	}
 
 	private Account open(ExternalIdentity identity, Account.Profile profile) {
-		var account = new Account(new GmId(UUID.randomUUID()), profile, Account.Look.NONE);
+		var account = new Account(new GmId(UUID.randomUUID()), profile, Account.Look.NONE, null);
 		accounts.add(account, identity);
 		return account;
 	}

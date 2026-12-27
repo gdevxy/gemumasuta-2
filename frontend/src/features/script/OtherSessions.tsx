@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import type { Id, SessionCard } from '@/api/contract'
 import { useCreateSession, useRemoveSession } from '@/api/script'
 import { useStory } from '@/app/story'
-import { Button, Dialog, ErrorNote, IconButton } from '@/ui'
+import { Button, Dialog, ErrorNote, IconButton, StoryText } from '@/ui'
 
 const EMPTY_SESSION = { title: 'Next session', recap: '', opening: '', timeline: [], scenes: [] }
 
@@ -17,7 +17,7 @@ export function OtherSessions({ campaignId, currentId }: { campaignId: Id; curre
     createSession.mutate({ campaignId, session: EMPTY_SESSION }, { onSuccess: ({ id }) => navigate(`/sessions/${id}`) })
 
   return (
-    <div>
+    <div className="min-w-0 wrap-anywhere">
       <h2 className="font-display text-title">Sessions</h2>
       <ol className="mt-3 rounded-panel bg-panel">
         {sessions.map((session) => (
@@ -25,11 +25,11 @@ export function OtherSessions({ campaignId, currentId }: { campaignId: Id; curre
             <span className="w-7 font-display text-heading text-mute">{session.number}</span>
             {session.id === currentId ? (
               <span className="min-w-0 flex-1 font-bold" aria-current="page">
-                {session.title || 'Untitled session'}
+                <StoryText or="Untitled session">{session.title}</StoryText>
               </span>
             ) : (
               <Link to={`/sessions/${session.id}`} className="flex min-h-11 min-w-0 flex-1 items-center font-semibold hover:underline">
-                {session.title || 'Untitled session'}
+                <StoryText or="Untitled session">{session.title}</StoryText>
               </Link>
             )}
             <span className="text-mute max-sm:sr-only">{session.scenes === 1 ? '1 scene' : `${session.scenes} scenes`}</span>

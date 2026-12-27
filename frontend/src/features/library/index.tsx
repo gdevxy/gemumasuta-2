@@ -4,8 +4,9 @@ import type { CampaignCard, Sample } from '@/api/contract'
 import { useCopySample, useSamples } from '@/api/samples'
 import { useCampaigns, useRemoveCampaign } from '@/api/world'
 import { PageBar } from '@/app/PageBar'
+import { LanguageMark } from '@/language'
 import { WaitingForYou } from '@/features/suggestion/WaitingForYou'
-import { Backdrop, Button, ButtonLink, classes, Dialog, ErrorNote, GameFace, IconButton, PictureCard, pick, SceneArt, useToast, worldOf } from '@/ui'
+import { Backdrop, Button, ButtonLink, classes, Dialog, ErrorNote, GameFace, IconButton, PictureCard, pick, SceneArt, StoryLanguage, StoryText, useToast, worldOf } from '@/ui'
 
 export function LibraryPage() {
   const campaigns = useCampaigns()
@@ -61,17 +62,22 @@ function Shelf({ campaigns, onRemove }: { campaigns: CampaignCard[]; onRemove: (
         const wide = odd && index === 0
         return (
           <GameFace key={campaign.id} game={campaign.game} className={classes('grid', wide && 'md:col-span-2')}>
-            <PictureCard
-              to={`/campaigns/${campaign.id}`}
-              art={<SceneArt mood={pick(worldOf(campaign.game).covers, campaign.title)} seed={campaign.id} />}
-              title={campaign.title || 'Untitled story'}
-              titleClass="text-[clamp(34px,3.6vw,56px)]"
-              className="min-h-[clamp(380px,56vh,520px)]"
-              actions={<IconButton icon="remove" label={`Remove ${campaign.title}`} className="bg-sheet! text-ink!" onClick={() => onRemove(campaign)} />}
-            >
-              <p className={classes('mt-2 line-clamp-3 text-[19px] leading-snug', wide ? 'max-w-[860px]' : 'max-w-[600px]')}>{campaign.premise}</p>
-              <p className="mt-2 text-mute">{campaign.people === 1 ? '1 person' : `${campaign.people} people`}</p>
-            </PictureCard>
+            <StoryLanguage language={campaign.language}>
+              <PictureCard
+                to={`/campaigns/${campaign.id}`}
+                art={<SceneArt mood={pick(worldOf(campaign.game).covers, campaign.title)} seed={campaign.id} />}
+                title={<StoryText or="Untitled story">{campaign.title}</StoryText>}
+                titleClass="text-[clamp(34px,3.6vw,56px)]"
+                className="min-h-[clamp(380px,56vh,520px)]"
+                actions={<IconButton icon="remove" label={`Remove ${campaign.title}`} className="bg-sheet! text-ink!" onClick={() => onRemove(campaign)} />}
+              >
+                <p className={classes('mt-2 line-clamp-3 text-[19px] leading-snug', wide ? 'max-w-[860px]' : 'max-w-[600px]')}><StoryText>{campaign.premise}</StoryText></p>
+                <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-mute">
+                  {campaign.people === 1 ? '1 person' : `${campaign.people} people`}
+                  <LanguageMark language={campaign.language} />
+                </p>
+              </PictureCard>
+            </StoryLanguage>
           </GameFace>
         )
       })}

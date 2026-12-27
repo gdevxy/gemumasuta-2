@@ -168,6 +168,7 @@ export const smileQuota: World = {
     premise:
       "Sector QLT has reported perfect happiness for 211 days. Friend Computer is delighted, and suspicious. A team of Troubleshooters is sent to find out who has been smiling on everyone else's behalf.",
     tone: 'Cheerful, bureaucratic and slightly on fire. Every sentence is polite, especially the threats.',
+    language: null,
     players: ['Ada-R-LLO-1', 'Bus-R-TED-1', 'Kat-R-CHE-1', 'Moe-R-MNT-1'],
     version: 1,
   },

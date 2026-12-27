@@ -1,27 +1,31 @@
 package ch.gdevxy.gemumasuta.suggestion.adapter.out.persistence;
 
 import ch.gdevxy.gemumasuta.script.Hour;
+import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.suggestion.domain.Contents;
 import ch.gdevxy.gemumasuta.suggestion.domain.Contents.SessionHead;
 import ch.gdevxy.gemumasuta.suggestion.domain.Contents.StoryHead;
 import ch.gdevxy.gemumasuta.world.WorldView.SecretView;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+/** @param language of a new story, missing when nobody chose one */
 record StoredContents(StoredStory story, List<StoredPerson> people, List<StoredSecret> secrets, StoredSession session,
-		List<StoredScene> scenes, Map<String, UUID> names) {
+		List<StoredScene> scenes, Map<String, UUID> names, @JsonInclude(Include.NON_NULL) Language language) {
 
 	StoredContents {
 		names = names == null ? Map.of() : names;
 	}
 
-	static StoredContents of(Contents contents, Map<String, UUID> names) {
+	static StoredContents of(Contents contents, Map<String, UUID> names, Language language) {
 		return new StoredContents(contents.story() == null ? null : StoredStory.of(contents.story()),
 				contents.people().stream().map(StoredPerson::of).toList(),
 				contents.secrets().stream().map(secret -> new StoredSecret(secret.id(), secret.text())).toList(),
 				contents.session() == null ? null : StoredSession.of(contents.session()),
-				contents.scenes().stream().map(StoredScene::of).toList(), names);
+				contents.scenes().stream().map(StoredScene::of).toList(), names, language);
 	}
 
 	Contents toContents() {

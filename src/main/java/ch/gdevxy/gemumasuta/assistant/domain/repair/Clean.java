@@ -12,7 +12,12 @@ public final class Clean {
 	public static final int SHORT = 300;
 	public static final int LONG = 1500;
 
-	private static final String DASH = "[\\u2014\\u2015]|(?<=\\s)\\u2013(?=\\s)";
+	/** Also the narrow and unbreakable spaces that French puts inside its quotation marks. */
+	private static final String SPACE = "[\\s\\u00A0\\u202F]";
+	private static final String DASH = "[\\u2014\\u2015]|(?<=" + SPACE + ")\\u2013(?=" + SPACE + ")";
+	/** German ones, which the screen does not recognise as speech. */
+	private static final String LOW_QUOTES = "\\u201E([^\\u201C\\u201D\\u201E\"]*)[\\u201C\\u201D\"]";
+	private static final String REVERSED_QUOTES = "(?<![^\\s(])\\u00BB(?=[\\p{L}\\p{N}])([^\\u00AB\\u00BB]*)(?<=\\S)\\u00AB";
 
 	private Clean() {
 	}
@@ -22,10 +27,11 @@ public final class Clean {
 			return "";
 		}
 		String text = raw.replace("*", "")
-				.replaceAll("(?m)^\\s*(?:" + DASH + ")\\s*", "- ")
-				.replaceAll("\\s*(?:" + DASH + ")(?=\\s*(?:[\"'\\u2019\\u201D\\u00BB)]|$))", "...")
-				.replaceAll("\\s*(?:" + DASH + ")\\s*(?=[.,;:!?])", "")
-				.replaceAll("\\s*(?:" + DASH + ")\\s*", ", ")
+				.replaceAll(LOW_QUOTES, "\"$1\"").replaceAll(REVERSED_QUOTES, "\"$1\"")
+				.replaceAll("(?m)^" + SPACE + "*(?:" + DASH + ")" + SPACE + "*", "- ")
+				.replaceAll(SPACE + "*(?:" + DASH + ")(?=" + SPACE + "*(?:[\"'\\u2019\\u201D\\u00BB)]|$))", "...")
+				.replaceAll(SPACE + "*(?:" + DASH + ")" + SPACE + "*(?=[.,;:!?])", "")
+				.replaceAll(SPACE + "*(?:" + DASH + ")" + SPACE + "*", ", ")
 				.replace('\u2013', '-')
 				.strip();
 		return text.length() <= longest ? text : shortened(text, longest);
@@ -33,7 +39,7 @@ public final class Clean {
 
 	/** Words somebody says, without quotation marks around the whole of it. */
 	public static String spoken(String raw, int longest) {
-		return text(raw, longest).replaceFirst("^[\"\u201C\u00AB]\\s*([^\"\u201C\u201D\u00AB\u00BB]*?)\\s*[\"\u201D\u00BB]$", "$1");
+		return text(raw, longest).replaceFirst("^[\"\u201C\u00AB]" + SPACE + "*([^\"\u201C\u201D\u00AB\u00BB]*?)" + SPACE + "*[\"\u201D\u00BB]$", "$1");
 	}
 
 	/** Ends after a whole sentence when it can, because half a sentence cannot be read aloud. */

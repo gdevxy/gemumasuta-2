@@ -107,10 +107,11 @@ class ConnectedAssistantTest {
 		try (var claude = client(tokens)) {
 			assertThat(JsonPath.<List<String>>read(call(claude, "list_stories", Map.of()), "$.stories[*].id")).containsExactly(story);
 			assertThat(JsonPath.<List<Object>>read(call(claude, "read_story", Map.of("storyId", story)), "$.people")).isNotEmpty();
+			assertThat(JsonPath.<String>read(call(claude, "read_story", Map.of("storyId", story)), "$.language")).isEqualTo("en");
 			assertThat(JsonPath.<List<Object>>read(call(claude, "read_session", Map.of("sessionId", session)), "$.session.scenes")).isNotEmpty();
 			assertThat(JsonPath.<String>read(call(claude, "how_to_write", Map.of("game", "shadowrun-6e")), "$.style")).isNotBlank();
 
-			var whole = suggest(claude, "suggest_story", Map.of("game", "shadowrun-6e", "title", "Cold Harbour", "premise", "A ship", "tone", "Wet",
+			var whole = suggest(claude, "suggest_story", Map.of("game", "shadowrun-6e", "title", "Cold Harbour", "premise", "A ship", "tone", "Wet", "language", "fr",
 					"people", List.of(person("Mira")), "session", EVENING));
 			var next = suggest(claude, "suggest_session", Map.of("storyId", story, "title", "Saturday", "recap", "", "opening", "", "timeline", List.of()));
 			var scene = suggest(claude, "suggest_scene", Map.of("sessionId", session, "scene", scene("The hold")));
@@ -121,6 +122,7 @@ class ConnectedAssistantTest {
 
 			assertThat(api("GET", "/suggestions/" + whole, null).get("from").asString()).isEqualTo("Claude");
 			var kept = keep(whole);
+			assertThat(api("GET", "/campaigns/" + kept.get("campaignId").asString(), null).get("campaign").get("language").asString()).isEqualTo("fr");
 			assertThat(names(api("GET", "/sessions/" + kept.get("sessionId").asString(), null).get("scenes"))).containsExactly("The bridge");
 			assertThat(api("GET", "/sessions/" + keep(next).get("sessionId").asString(), null).get("title").asString()).isEqualTo("Saturday");
 			assertThat(keep(scene).get("sessionId").asString()).isEqualTo(session);

@@ -5,6 +5,7 @@ import ch.gdevxy.gemumasuta.assistant.domain.Drafts.Answer;
 import ch.gdevxy.gemumasuta.assistant.domain.Effort;
 import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers.Sketch;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
+import ch.gdevxy.gemumasuta.shared.Language;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -35,9 +36,11 @@ public final class SketchPrompt {
 	private SketchPrompt() {
 	}
 
-	public static Assignment<Sketch> of(GameSystem game, String idea, List<Answer> answers) {
+	/** @param language null for the language of the idea */
+	public static Assignment<Sketch> of(GameSystem game, Language language, String idea, List<Answer> answers) {
 		String answered = answers.stream().map(answer -> "Question: " + answer.question() + "\nAnswer: " + answer.answer())
 				.collect(Collectors.joining("\n"));
-		return new Assignment<>(Sketch.class, Effort.DEEP, 32_000, Style.of(game, TASK + Shapes.plan(game) + RULES), Quoted.block("idea", idea) + Quoted.block("answers", answered));
+		return new Assignment<>(Sketch.class, Effort.DEEP, 32_000, Style.of(game, language, TASK + Shapes.plan(game) + RULES),
+				Quoted.block("idea", idea) + Quoted.block("answers", answered));
 	}
 }

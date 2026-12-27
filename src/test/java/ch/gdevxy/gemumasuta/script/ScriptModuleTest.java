@@ -431,7 +431,7 @@ class ScriptModuleTest {
 	}
 
 	private void campaignHas(List<UUID> people, List<UUID> secrets) {
-		var view = new WorldView(new CampaignView(campaign, GameKey.SHADOWRUN, "Rain", "", "", List.of(), 1),
+		var view = new WorldView(new CampaignView(campaign, GameKey.SHADOWRUN, null, "Rain", "", "", List.of(), 1),
 				people.stream().map(ScriptModuleTest::person).toList(),
 				secrets.stream().map(id -> new SecretView(id, "The van is empty")).toList(), List.of());
 		doReturn(view).when(worlds).view(gm, campaign);

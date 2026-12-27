@@ -53,6 +53,26 @@ test('a name and a vignette are kept', async ({ page }) => {
   await expect(page.getByRole('radio', { name: 'The dungeon' })).toBeChecked()
 })
 
+test('a name that was given up stays given up when something else is chosen right after it', async ({ page }) => {
+  const server = await useFakeApi(page)
+  await page.goto('/profile')
+  await page.getByLabel('Your name').fill('Vader')
+  await page.getByLabel('Your name').press('Enter')
+  await expect(page.getByRole('button', { name: 'Your menu, Vader' })).toBeVisible()
+
+  server.slowDown(/^\/me$/, 200)
+  await page.getByLabel('Your name').fill('')
+  await page.getByText('The dungeon').click()
+  await expect.poll(() => server.requests.filter(({ method }) => method === 'PUT')).toHaveLength(3)
+  await expect(page.getByRole('heading', { level: 1, name: 'Robin' })).toBeVisible()
+  await expect(page.getByLabel('Your name')).toHaveValue('Robin')
+  await expect(page.getByRole('radio', { name: 'The dungeon' })).toBeChecked()
+
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1, name: 'Robin' })).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'The dungeon' })).toBeChecked()
+})
+
 test('a look that is not saved goes back to what it was', async ({ page }) => {
   const server = await useFakeApi(page)
   await page.goto('/profile')

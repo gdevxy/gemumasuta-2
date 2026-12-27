@@ -3,6 +3,7 @@ package ch.gdevxy.gemumasuta.suggestion.adapter.in.mcp;
 import static ch.gdevxy.gemumasuta.suggestion.adapter.in.mcp.Suggested.each;
 
 import ch.gdevxy.gemumasuta.script.Hour;
+import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.suggestion.application.Arrival;
 import ch.gdevxy.gemumasuta.suggestion.domain.Contents.SessionHead;
 import ch.gdevxy.gemumasuta.suggestion.domain.Contents.StoryHead;
@@ -21,6 +22,7 @@ import org.springframework.stereotype.Component;
 class SuggestingTools {
 
 	private static final String WAITS = " It waits in Gemumasuta until the game master keeps it there. Give them the link in the answer.";
+	private static final String ITS_LANGUAGE = " Write it in the language of its story, which list_stories and read_story give.";
 	private static final String NO_IDS = " People, secrets and scenes you suggest get their ids from Gemumasuta, so leave ids out and refer to them by name.";
 
 	private final Answers answers;
@@ -31,26 +33,32 @@ class SuggestingTools {
 	List<SyncToolSpecification> all() {
 		return List.of(
 				answers.suggesting("suggest_story", "Suggest a story",
-						"Suggest a new story with its first session. Add its scenes, and more people and secrets, with add_to_suggestion." + NO_IDS + WAITS,
+						"Suggest a new story with its first session, written in the language the game master plays in. "
+								+ "Add its scenes, and more people and secrets, with add_to_suggestion." + NO_IDS + WAITS,
 						StoryInput.class, this::story),
 				answers.suggesting("suggest_session", "Suggest a session",
-						"Suggest a new session for an existing story. Add its scenes with add_to_suggestion." + NO_IDS + WAITS,
+						"Suggest a new session for an existing story. Add its scenes with add_to_suggestion." + ITS_LANGUAGE + NO_IDS + WAITS,
 						SessionInput.class, this::session),
 				answers.suggesting("suggest_scene", "Suggest a scene",
-						"Suggest one scene for an existing session, with the new people and secrets it needs." + NO_IDS + WAITS,
+						"Suggest one scene for an existing session, with the new people and secrets it needs." + ITS_LANGUAGE + NO_IDS + WAITS,
 						SceneInput.class, this::scene),
 				answers.suggesting("suggest_person", "Suggest a person",
-						"Suggest one new person for an existing story, with the new secrets they bring." + NO_IDS + WAITS,
+						"Suggest one new person for an existing story, with the new secrets they bring." + ITS_LANGUAGE + NO_IDS + WAITS,
 						PersonInput.class, this::person),
 				answers.suggesting("add_to_suggestion", "Add to a suggestion",
 						"Add people, secrets or scenes to a story or session you suggested, while it still waits. "
-								+ "Scenes can refer to everything the suggestion already brings. Nothing already in it can be changed." + NO_IDS,
+								+ "Scenes can refer to everything the suggestion already brings. Nothing already in it can be changed. Keep to the language it is written in." + NO_IDS,
 						AdditionInput.class, this::add));
 	}
 
 	private Receipt story(Caller caller, StoryInput input) {
-		return receipt(arrival.story(caller.gm(), caller.assistant(), games.called(input.game()).key(),
+		return receipt(arrival.story(caller.gm(), caller.assistant(), games.called(input.game()).key(), language(input.language()), caller.usualLanguage(),
 				parcel(new StoryHead(input.title(), input.premise(), input.tone()), input.people(), input.secrets(), input.session().toHead(), null)));
+	}
+
+	/** Some assistants send an empty text for what they leave out. */
+	private static Language language(String code) {
+		return code == null || code.isBlank() ? null : Language.of(code.strip());
 	}
 
 	private Receipt session(Caller caller, SessionInput input) {
@@ -87,6 +95,8 @@ class SuggestingTools {
 
 	record StoryInput(
 			@ToolParam(description = "One of the games that list_stories and how_to_write know, such as shadowrun-6e, paranoia-perfect, fifth-edition or draw-steel") String game,
+			@ToolParam(required = false, description = "The code of the language you write it in: " + Suggested.LANGUAGES
+					+ ". Leave it out for the usualLanguage from list_stories") String language,
 			String title,
 			@ToolParam(description = "What the story is about, for the game master") String premise,
 			@ToolParam(description = "How it should feel") String tone,

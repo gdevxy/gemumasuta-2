@@ -16,6 +16,7 @@ import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.script.Scripts.NewScene;
 import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.WorldView.Line;
 import jakarta.validation.Valid;
@@ -42,13 +43,13 @@ class AssistantController {
 	record Status(boolean available, int leftToday) {
 	}
 
-	record IdeaRequest(@NotNull GameKey game, String idea) {
+	record IdeaRequest(@NotNull GameKey game, String idea, Language language) {
 	}
 
 	record Questions(List<Question> questions) {
 	}
 
-	record OutlineRequest(@NotNull GameKey game, String idea, List<@NotNull Answer> answers) {
+	record OutlineRequest(@NotNull GameKey game, String idea, List<@NotNull Answer> answers, Language language) {
 	}
 
 	record PersonRequest(@NotNull UUID campaignId, String brief) {
@@ -85,12 +86,12 @@ class AssistantController {
 
 	@PostMapping("/questions")
 	Questions questions(GmId gm, @Valid @RequestBody IdeaRequest request) {
-		return new Questions(preparation.questions(gm, request.game(), request.idea()));
+		return new Questions(preparation.questions(gm, request.game(), request.language(), request.idea()));
 	}
 
 	@PostMapping("/outline")
 	Outline outline(GmId gm, @Valid @RequestBody OutlineRequest request) {
-		return preparation.outline(gm, request.game(), request.idea(), orEmpty(request.answers()));
+		return preparation.outline(gm, request.game(), request.language(), request.idea(), orEmpty(request.answers()));
 	}
 
 	@PostMapping("/person")

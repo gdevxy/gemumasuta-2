@@ -6,10 +6,10 @@ Gemumasuta is one deployable Spring Boot application, split into bounded context
 
 | Context | Owns | May use |
 |---|---|---|
-| `shared` | The GM's identity type, common errors, JSON columns | nothing |
-| `identity` | Accounts, sign-in and connections of assistants | `shared` |
+| `shared` | The GM's identity type, the languages to play in, common errors, JSON columns | nothing |
+| `identity` | Accounts with the GM's usual language, sign-in and connections of assistants | `shared` |
 | `ruleset` | What a game is: sheet, damage, initiative, vocabulary, guidance | `shared` |
-| `world` | Campaigns, people, secrets, kept facts | `shared`, `ruleset` |
+| `world` | Campaigns with their language, people, secrets, kept facts | `shared`, `ruleset` |
 | `script` | Sessions and scenes, as written | `shared`, `world`, `illustration` |
 | `play` | The evening as played, battles, the table view | `shared`, `ruleset`, `world`, `script`, `illustration` |
 | `provider` | The AI keys of each GM, encrypted, who paints and who writes, and the clients for Gemini and OpenAI | `shared` |
@@ -40,6 +40,7 @@ Everything outside the root package is invisible to other contexts, and package-
 - A GM's key never leaves `provider`. Other contexts get a client that is ready to use, and close it.
 - The table view is built on the server from what players may see.
 - A game is described by data and one rules class. No other context branches on the game.
+- A story owns its language. Whatever is written for it follows that language, and values that the program compares are never translated.
 - The HTTP contract is `frontend/src/api/contract.ts`.
 
 The reasons are in [the decision records](../adr/README.md).

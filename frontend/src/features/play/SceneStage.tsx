@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import type { Detail, Evening, Id, Person, Scene } from '@/api/contract'
 import { useSceneEditor } from '@/editing'
 import { passagesOf, Told, voicesOf } from '@/speech'
-import { Button, Disclosure, EditableText } from '@/ui'
+import { Button, Disclosure, EditableText, StoryText } from '@/ui'
 import { minutesToRead, readInScene } from './evening'
 import { EditReadAloud, ReadAloud } from './ReadAloud'
 
@@ -16,11 +16,11 @@ const Details = ({ title, details, editing, onChange }: {
     <div className="grid gap-1.5">
       {details.map(({ what, text }, index) => editing
         ? <div key={index} className="rounded-panel bg-panel px-4.5 py-4">
-          <b className="text-lg">{what}</b>
+          <b className="text-lg"><StoryText>{what}</StoryText></b>
           <EditableText className="mt-1 text-read" label={`${title}: ${what}`} value={text}
             onChange={(next) => onChange(details.map((other, at) => (at === index ? { ...other, text: next } : other)))} />
         </div>
-        : <Disclosure key={index} title={what}><Told text={text} /></Disclosure>)}
+        : <Disclosure key={index} title={<StoryText>{what}</StoryText>}><Told text={text} /></Disclosure>)}
     </div>
   </section>
 )
@@ -56,8 +56,8 @@ export const SceneStage = ({ sessionId, scene: known, evening, onRead, onMoment,
   return (
     <section aria-label={scene.name}>
       <header className="play-title mb-6 pt-[clamp(4px,13dvh,150px)]">
-        <h1 className="font-display text-hero">{scene.name}</h1>
-        <p className="mt-2 text-lg">{[scene.place, `About ${minutesText(minutesToRead(scene.readAloud))} to read`].filter(Boolean).join('. ')}</p>
+        <h1 className="font-display text-hero"><StoryText>{scene.name}</StoryText></h1>
+        <p className="mt-2 text-lg">{scene.place && <><StoryText>{scene.place}</StoryText>. </>}About {minutesText(minutesToRead(scene.readAloud))} to read</p>
       </header>
       {people}
       <div>

@@ -3,6 +3,7 @@ package ch.gdevxy.gemumasuta.suggestion.adapter.out.persistence;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.shared.persistence.JsonColumns;
 import ch.gdevxy.gemumasuta.suggestion.domain.Kind;
 import ch.gdevxy.gemumasuta.suggestion.domain.Load;
@@ -45,11 +46,11 @@ class JdbcSuggestions implements Suggestions {
 		reserve("suggestion.campaign " + campaign.value());
 	}
 
-	/** Leaves the content out: it is long, and one that cannot be read must not hide the others. */
+	/** Leaves the texts out: they are long, and one that cannot be read must not hide the others. */
 	@Override
 	public List<Summary> summaries(GmId gm) {
 		return jdbc.sql("""
-				SELECT id, kind, game, campaign_id, title, assistant, arrived_at, names, people, secrets, scenes
+				SELECT id, kind, game, content ->> 'language' AS language, campaign_id, title, assistant, arrived_at, names, people, secrets, scenes
 				FROM suggestion.waiting WHERE owner_id = :owner ORDER BY arrived_at DESC, id""")
 				.param("owner", gm.value()).query(JdbcSuggestions::summary).list();
 	}
@@ -135,7 +136,7 @@ class JdbcSuggestions implements Suggestions {
 	private JdbcClient.StatementSpec withContents(Suggestion suggestion, String sql) {
 		var contents = suggestion.contents();
 		return jdbc.sql(sql).param("id", suggestion.id().value()).param("owner", suggestion.gm().value())
-				.param("content", json.write(StoredContents.of(contents, suggestion.names())))
+				.param("content", json.write(StoredContents.of(contents, suggestion.names(), suggestion.language())))
 				.param("names", suggestion.names().keySet().toArray(String[]::new))
 				.param("people", contents.people().size()).param("secrets", contents.secrets().size()).param("scenes", contents.scenes().size())
 				.param("length", suggestion.length()).param("version", suggestion.version());
@@ -144,13 +145,13 @@ class JdbcSuggestions implements Suggestions {
 	private Suggestion read(ResultSet row, int index) throws SQLException {
 		var stored = json.read(row, "content", StoredContents.class);
 		var session = row.getObject("session_id", UUID.class);
-		return new Suggestion(id(row), new GmId(row.getObject("owner_id", UUID.class)), kind(row), game(row), campaign(row),
+		return new Suggestion(id(row), new GmId(row.getObject("owner_id", UUID.class)), kind(row), game(row), stored.language(), campaign(row),
 				session == null ? null : new SessionId(session), stored.toContents(), stored.names(), row.getString("assistant"), at(row),
 				row.getLong("version"));
 	}
 
 	private static Summary summary(ResultSet row, int index) throws SQLException {
-		return new Summary(id(row), kind(row), game(row), campaign(row), row.getString("title"), row.getString("assistant"), at(row),
+		return new Summary(id(row), kind(row), game(row), language(row), campaign(row), row.getString("title"), row.getString("assistant"), at(row),
 				List.of((String[]) row.getArray("names").getArray()), row.getInt("people"), row.getInt("secrets"), row.getInt("scenes"));
 	}
 
@@ -164,6 +165,11 @@ class JdbcSuggestions implements Suggestions {
 
 	private static GameKey game(ResultSet row) throws SQLException {
 		return new GameKey(row.getString("game"));
+	}
+
+	private static Language language(ResultSet row) throws SQLException {
+		var language = row.getString("language");
+		return language == null ? null : Language.of(language);
 	}
 
 	private static CampaignId campaign(ResultSet row) throws SQLException {

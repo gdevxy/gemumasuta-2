@@ -8,6 +8,7 @@ export const harmonFiles: World = {
     title: 'The Harmon Files',
     premise: 'Tonight a refrigerated truck leaves the Tacoma docks. The manifest says tuna. The cargo is a living man, and his daughter wants him back before morning.',
     tone: 'Rain, tired people, small kindnesses. Violence is quick and nobody is proud of it.',
+    language: null,
     players: ['Vesper', 'Latch', 'Psalm', 'Old Nine'],
     version: 1,
   },

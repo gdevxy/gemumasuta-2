@@ -1,6 +1,7 @@
 package ch.gdevxy.gemumasuta.identity.adapter.in.web;
 
 import ch.gdevxy.gemumasuta.identity.application.AssistantRights;
+import ch.gdevxy.gemumasuta.identity.application.SignIn;
 import ch.gdevxy.gemumasuta.identity.domain.Connections;
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.FilterChain;
@@ -9,8 +10,10 @@ import jakarta.servlet.ServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -41,16 +44,17 @@ class AssistantDoor {
 	private static final int LARGEST_BODY = 2 * 1024 * 1024;
 	private static final String ASSISTANT = "assistant";
 	private static final String CONNECTION = "connection";
+	private static final String LANGUAGE = "language";
 
 	@Bean
 	@Order(2)
-	SecurityFilterChain assistantDoorChain(HttpSecurity http, IdentitySettings settings, Connections connections, RequestLimit limit) {
+	SecurityFilterChain assistantDoorChain(HttpSecurity http, IdentitySettings settings, Connections connections, SignIn signIn, RequestLimit limit) {
 		var publicAddress = settings.publicAddress();
 		var showTheWay = showTheWay(publicAddress);
 		http
 				.securityMatcher(PATH, PATH + "/**", METADATA + "/**")
 				.oauth2ResourceServer(door -> door
-						.opaqueToken(access -> access.introspector(token -> caller(connections, token)))
+						.opaqueToken(access -> access.introspector(token -> caller(connections, signIn, token)))
 						.authenticationEntryPoint(showTheWay)
 						.protectedResourceMetadata(metadata -> metadata.protectedResourceMetadataCustomizer(description -> describe(description, publicAddress))))
 				.authorizeHttpRequests(requests -> requests
@@ -66,10 +70,11 @@ class AssistantDoor {
 		return http.build();
 	}
 
-	private static OAuth2AuthenticatedPrincipal caller(Connections connections, String token) {
+	private static OAuth2AuthenticatedPrincipal caller(Connections connections, SignIn signIn, String token) {
 		var connection = connections.using(token).orElseThrow(() -> new BadOpaqueTokenException("Unknown or expired"));
-		return new DefaultOAuth2AuthenticatedPrincipal(connection.gm().value().toString(),
-				Map.of(ASSISTANT, connection.assistant(), CONNECTION, connection.id()), List.of());
+		var about = new HashMap<String, Object>(Map.of(ASSISTANT, connection.assistant(), CONNECTION, connection.id()));
+		Optional.ofNullable(signIn.account(connection.gm()).language()).ifPresent(language -> about.put(LANGUAGE, language));
+		return new DefaultOAuth2AuthenticatedPrincipal(connection.gm().value().toString(), about, List.of());
 	}
 
 	/** An answer that is streamed passes here again, and counts once. */

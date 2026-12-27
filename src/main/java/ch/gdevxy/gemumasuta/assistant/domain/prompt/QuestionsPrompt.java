@@ -4,6 +4,7 @@ import ch.gdevxy.gemumasuta.assistant.domain.Assignment;
 import ch.gdevxy.gemumasuta.assistant.domain.Effort;
 import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers.Questions;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
+import ch.gdevxy.gemumasuta.shared.Language;
 
 /** Five questions that turn an idea into something worth writing. */
 public final class QuestionsPrompt {
@@ -19,7 +20,8 @@ public final class QuestionsPrompt {
 	private QuestionsPrompt() {
 	}
 
-	public static Assignment<Questions> of(GameSystem game, String idea) {
-		return new Assignment<>(Questions.class, Effort.CAREFUL, 8_000, Style.of(game, TASK), Quoted.block("idea", idea));
+	/** @param language null for the language of the idea */
+	public static Assignment<Questions> of(GameSystem game, Language language, String idea) {
+		return new Assignment<>(Questions.class, Effort.CAREFUL, 8_000, Style.of(game, language, TASK), Quoted.block("idea", idea));
 	}
 }

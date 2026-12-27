@@ -11,6 +11,7 @@ import ch.gdevxy.gemumasuta.script.Mood;
 import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.script.SessionView;
 import ch.gdevxy.gemumasuta.script.SessionView.SceneView;
+import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.WorldView;
 import ch.gdevxy.gemumasuta.world.WorldView.Attack;
@@ -45,7 +46,7 @@ public final class BerthNine {
 	public static final SessionId SESSION = new SessionId(id(32));
 
 	public static final WorldView WORLD = new WorldView(
-			new CampaignView(CAMPAIGN, GameKey.SHADOWRUN, "Berth Nine",
+			new CampaignView(CAMPAIGN, GameKey.SHADOWRUN, null, "Berth Nine",
 					"Ines Marrow hires the runners to steal a truck of tuna. The tuna is her father, an engineer everyone thinks is dead, kept frozen by Meridian Cold Chain.",
 					"Rain, tired people, dry jokes", List.of("Vesper", "Latch", "Psalm", "Old Nine"), 3),
 			List.of(new PersonView(INES, "Ines Marrow", "The client", false, "Her father home before morning", "That he won't know her",
@@ -109,6 +110,12 @@ public final class BerthNine {
 			Set.copyOf(EVENING.learned()));
 
 	private BerthNine() {
+	}
+
+	public static WorldView worldIn(Language language) {
+		var story = WORLD.campaign();
+		return new WorldView(new CampaignView(story.id(), story.game(), language, story.title(), story.premise(), story.tone(), story.players(), story.version()),
+				WORLD.people(), WORLD.secrets(), WORLD.facts());
 	}
 
 	private static UUID id(int number) {

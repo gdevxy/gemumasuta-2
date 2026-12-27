@@ -7,6 +7,7 @@ import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.Inputs;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
+import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import ch.gdevxy.gemumasuta.suggestion.domain.Kind;
 import ch.gdevxy.gemumasuta.suggestion.domain.Known;
@@ -40,9 +41,13 @@ public class Arrival {
 	private final KnownStories stories;
 	private final Fitting fitting;
 
-	public Suggestion story(GmId gm, String from, GameKey game, Parcel parcel) {
+	/**
+	 * @param language null when the assistant did not say
+	 * @param usual what the game master usually plays in, null when they never chose. It counts when the assistant did not say
+	 */
+	public Suggestion story(GmId gm, String from, GameKey game, Language language, Language usual, Parcel parcel) {
 		checkSupported(game);
-		return arrive(gm, from, new Meant(Kind.STORY, game, null, null), parcel, Known.NOTHING);
+		return arrive(gm, from, new Meant(Kind.STORY, game, language, null, null), language == null ? usual : language, parcel, Known.NOTHING);
 	}
 
 	public Suggestion session(GmId gm, String from, CampaignId story, Parcel parcel) {
@@ -82,15 +87,15 @@ public class Arrival {
 
 	private Suggestion arriveIn(WorldView story, GmId gm, String from, Kind kind, SessionId session, Parcel parcel) {
 		var campaign = story.campaign();
-		return arrive(gm, from, new Meant(kind, campaign.game(), campaign.id(), session), parcel, KnownStories.knownIn(story));
+		return arrive(gm, from, new Meant(kind, campaign.game(), null, campaign.id(), session), null, parcel, KnownStories.knownIn(story));
 	}
 
-	private Suggestion arrive(GmId gm, String from, Meant meant, Parcel parcel, Known known) {
+	private Suggestion arrive(GmId gm, String from, Meant meant, Language language, Parcel parcel, Known known) {
 		suggestions.reserve(gm);
 		return suggestions.findSame(gm, meant, parcel).orElseGet(() -> {
 			var load = suggestions.load(gm);
 			load.checkRoomForAnother();
-			var arrived = fitted(Suggestion.arrived(gm, meant, parcel, known, Inputs.text("The name of the assistant", from, LONGEST_NAME),
+			var arrived = fitted(Suggestion.arrived(gm, meant, language, parcel, known, Inputs.text("The name of the assistant", from, LONGEST_NAME),
 					Instant.now().truncatedTo(ChronoUnit.MICROS)));
 			load.checkRoomFor(arrived.length());
 			suggestions.add(arrived, meant, parcel);

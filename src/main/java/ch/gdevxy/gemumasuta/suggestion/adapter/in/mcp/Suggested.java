@@ -31,6 +31,8 @@ import org.springframework.ai.tool.annotation.ToolParam;
 /** The form in which an assistant writes what it suggests. The descriptions are read by the assistant. */
 final class Suggested {
 
+	static final String LANGUAGES = "en, fr, de, it, es, pt or nl";
+
 	private static final String REFERENCES = "Each is the id of an existing one from read_story, or the name of one that this suggestion brings";
 
 	private static final int MOST = 1000;

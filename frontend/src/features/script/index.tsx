@@ -39,7 +39,7 @@ function Script({ session }: { session: Session }) {
     <main className="gutter flex-1 pb-20">
       <Backdrop mood={worldOf(world.campaign.game).covers[0]} />
       <header className="hero">
-        <p className="text-lg">Session {NUMBERS[session.number] ?? session.number}</p>
+        <p className="mb-1.5 text-lg">Session {NUMBERS[session.number] ?? session.number}</p>
         <h1 className="sr-only">{head.title || 'Untitled session'}</h1>
         <EditableText
           singleLine

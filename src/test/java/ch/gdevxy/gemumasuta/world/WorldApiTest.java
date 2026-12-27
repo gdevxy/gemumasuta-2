@@ -207,6 +207,29 @@ class WorldApiTest {
 		assertThat(witness.heardOf(campaignId())).isFalse();
 	}
 
+	@Test
+	void a_story_keeps_its_language_until_another_is_chosen() {
+		assertThat(this.<Object>read(get(gm, campaign), "$.campaign.language")).isNull();
+		var made = send(gm, HttpMethod.POST, "/api/campaigns", CAMPAIGN.formatted("Savon", 0).replace("{", "{\"language\": \"fr\", "));
+		assertThat(this.<String>read(made, "$.campaign.language")).isEqualTo("fr");
+		var path = "/api/campaigns/" + read(made, "$.campaign.id");
+
+		assertThat(this.<String>read(send(gm, HttpMethod.PUT, path, CAMPAIGN.formatted("Mousse", 0)), "$.language")).isEqualTo("fr");
+		assertThat(this.<List<String>>read(get(gm, "/api/campaigns"), "$[*].language")).containsExactly("fr", null);
+		send(gm, HttpMethod.PUT, path, CAMPAIGN.formatted("Schaum", 1).replace("{", "{\"language\": \"de\", "));
+		assertThat(this.<String>read(get(gm, path), "$.campaign.language")).isEqualTo("de");
+	}
+
+	@Test
+	void an_unknown_language_is_refused_with_the_choices() {
+		var klingon = CAMPAIGN.formatted("Soap", 0).replace("{", "{\"language\": \"tlh\", ");
+
+		for (var refused : List.of(send(gm, HttpMethod.POST, "/api/campaigns", klingon), send(gm, HttpMethod.PUT, campaign, klingon))) {
+			assertThat(refused).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT).bodyJson()
+					.hasPathSatisfying("$.detail", detail -> detail.assertThat().asString().contains("tlh", "fr (Français)"));
+		}
+	}
+
 	private void assertRefused(HttpMethod method, String path, String body) {
 		assertThat(send(stranger, method, campaign + path, body)).as(method + " " + path).hasStatus(HttpStatus.NOT_FOUND);
 	}

@@ -5,7 +5,7 @@ import { berthNine, theNinthFloor, tolliversFlat } from './shadowrun'
 const asDraft = ({ portraitId, version, ...person }: Person): PersonDraft & { id: Id } => person
 const asSketch = ({ id, pictureId, version, ...scene }: Scene): SceneDraft => scene
 
-const NOTHING = { from: 'Claude', version: 1, campaignId: null, sessionId: null, incomplete: false, story: null, people: [], secrets: [], session: null, scenes: [] }
+const NOTHING = { from: 'Claude', version: 1, campaignId: null, sessionId: null, language: null, incomplete: false, story: null, people: [], secrets: [], session: null, scenes: [] }
 
 const HOUR = 3_600_000
 const hoursAgo = (hours: number) => new Date(Date.now() - hours * HOUR).toISOString()

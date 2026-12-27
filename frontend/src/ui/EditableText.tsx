@@ -1,5 +1,6 @@
 import type { KeyboardEvent, Ref, TextareaHTMLAttributes } from 'react'
 import { classes } from './classes'
+import { useStoryLanguage } from './StoryLanguage'
 
 type EditableTextProps = {
   /** Says what the text is, for screen readers. */
@@ -25,6 +26,7 @@ export function EditableText({
   placeholder = label,
   ...rest
 }: EditableTextProps) {
+  const language = useStoryLanguage()
   const leaveOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     onKeyDown?.(event)
     if (singleLine && event.key === 'Enter' && !event.defaultPrevented) {
@@ -34,7 +36,7 @@ export function EditableText({
   }
 
   return (
-    <div className={classes('growing', className)} data-text={value || placeholder}>
+    <div lang={value ? language : undefined} className={classes('growing with-room', className)} data-text={value || placeholder}>
       <textarea
         rows={1}
         aria-label={label}

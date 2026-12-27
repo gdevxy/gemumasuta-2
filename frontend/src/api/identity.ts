@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, hasStatus } from './client'
-import type { Me, Mood, SignInOptions } from './contract'
+import type { Me, SignInOptions } from './contract'
 import { keys } from './keys'
 
 /** null when signed out. */
@@ -33,19 +33,35 @@ export function useLocalSignIn() {
   })
 }
 
-/** Shown at once, and put back when it could not be saved. */
-export function useChangeLook() {
+type Changeable = Pick<Me, 'name' | 'vignette' | 'language'>
+
+const changed = (me: Me, change: Partial<Changeable>): Me => ({ ...me, ...change, name: change.name?.trim() || me.name })
+
+/** What was chosen after the change that is just being answered. They are saved one after the other. */
+const chosenSince = (client: QueryClient) =>
+  client.getMutationCache().findAll({ mutationKey: keys.me, status: 'pending' }).slice(1).map(({ state }) => state.variables as Partial<Changeable>)
+
+const pickFrom = (me: Me, change: Partial<Changeable>): Partial<Changeable> =>
+  Object.fromEntries(Object.keys(change).map((key) => [key, me[key as keyof Changeable]]))
+
+/** Shown at once, and put back when it could not be saved. Whatever is not in the change stays as it is. */
+export function useChangeMe() {
   const client = useQueryClient()
   return useMutation({
-    scope: { id: 'look' },
-    mutationFn: (look: { name: string; vignette: Mood | null }) => api.put<Me>('/me', look),
-    onMutate: (look) => {
-      const before = client.getQueryData<Me | null>(keys.me)
-      if (before) client.setQueryData<Me>(keys.me, { ...before, vignette: look.vignette, name: look.name.trim() || before.name })
-      return before
+    mutationKey: keys.me,
+    scope: { id: 'me' },
+    mutationFn: (change: Partial<Changeable>) => {
+      const { name, vignette, language } = { ...client.getQueryData<Me>(keys.me), ...change }
+      return api.put<Me>('/me', { name, vignette, language })
     },
-    onSuccess: (me) => client.setQueryData(keys.me, me),
-    onError: (_, __, before) => client.setQueryData(keys.me, before),
+    onMutate: (change) => {
+      const before = client.getQueryData<Me | null>(keys.me)
+      if (!before) return undefined
+      client.setQueryData<Me>(keys.me, changed(before, change))
+      return pickFrom(before, change)
+    },
+    onSuccess: (me) => client.setQueryData<Me>(keys.me, chosenSince(client).reduce(changed, me)),
+    onError: (_, __, before) => client.setQueryData<Me | null>(keys.me, (me) => me && chosenSince(client).reduce(changed, { ...me, ...before })),
   })
 }
 

@@ -2,10 +2,11 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { ProfileMenu } from '@/app/ProfileMenu'
 import { useOutline, useQuestions } from '@/api/assistant'
-import type { GameKey } from '@/api/contract'
+import type { GameKey, Language } from '@/api/contract'
+import { LanguagePicker, useUsualLanguage } from '@/language'
 import { useGames } from '@/api/ruleset'
 import { Loading, Trouble } from '@/app/states'
-import { Backdrop, Button, GamePage, useToast, worldOf } from '@/ui'
+import { Backdrop, Button, GamePage, StoryLanguage, useToast, worldOf } from '@/ui'
 import { ChooseGame } from './ChooseGame'
 import { Idea } from './Idea'
 import { answersOf, EMPTY_PLAN, loadPlan, outlineByHand, storePlan, type StoryPlan } from './model'
@@ -17,7 +18,9 @@ export function NewStoryPage() {
   const toast = useToast()
   const questions = useQuestions()
   const outline = useOutline()
+  const usual = useUsualLanguage()
   const [plan, setPlan] = useState(loadPlan)
+  const language = plan.language ?? usual
   const update = (patch: Partial<StoryPlan>) => setPlan((current) => ({ ...current, ...patch }))
 
   useEffect(() => storePlan(plan), [plan])
@@ -43,12 +46,15 @@ export function NewStoryPage() {
 
   const askQuestions = async (idea: string) => {
     update({ idea })
-    const draft = await questions.ask({ game, idea })
-    if (draft) update({ questions: draft.questions, answers: [] })
+    const draft = await questions.ask({ game, idea, language })
+    if (!draft) return
+    update({ language, questions: draft.questions, askedIn: language, answers: [] })
+    if (plan.answers.some(Boolean)) toast('New questions, without your answers', { undo: () => setPlan({ ...plan, language }) })
   }
+  const writeByHand = (idea: string) => update({ idea, language, outline: outlineByHand(idea, worldOf(game).front) })
   const sketch = async (next: StoryPlan) => {
-    const draft = await outline.ask({ game, idea: next.idea, answers: answersOf(next) })
-    if (draft) update({ outline: draft })
+    const draft = await outline.ask({ game, idea: next.idea, answers: answersOf(next), language })
+    if (draft) update({ outline: draft, language })
   }
   const answer = (index: number, text: string) => {
     const answers = plan.questions.map((_, at) => (at === index ? text : (plan.answers[at] ?? '')))
@@ -56,16 +62,24 @@ export function NewStoryPage() {
     if (answers.every(Boolean)) void sketch({ ...plan, answers })
   }
 
+  const picker = (className?: string) => (
+    <LanguagePicker language={language} onChange={(chosen: Language) => update({ language: chosen })} disabled={plan.campaignId !== null} className={className} />
+  )
+
   const step = () => {
-    if (plan.outline) return <Review plan={plan} outline={plan.outline} onChange={update} onDone={() => storePlan(EMPTY_PLAN)} />
+    if (plan.outline) return <Review plan={plan} language={language} picker={picker('bg-panel enabled:hover:bg-sheet')} outline={plan.outline} onChange={update} onDone={() => storePlan(EMPTY_PLAN)} />
     if (plan.questions.length > 0) {
       return (
         <Questions
           plan={plan}
+          language={language}
+          picker={picker()}
           sketching={outline}
+          asking={questions}
+          onAskAgain={() => void askQuestions(plan.idea)}
           onAnswer={answer}
           onSketch={() => void sketch(plan)}
-          onByHand={() => update({ outline: outlineByHand(plan.idea, worldOf(game).front) })}
+          onByHand={() => writeByHand(plan.idea)}
         />
       )
     }
@@ -76,14 +90,15 @@ export function NewStoryPage() {
         asking={questions}
         onType={(idea) => update({ idea })}
         onAsk={(idea) => void askQuestions(idea)}
-        onByHand={(idea) => update({ idea, outline: outlineByHand(idea, worldOf(game).front) })}
+        onByHand={writeByHand}
+        picker={picker('bg-panel enabled:hover:bg-sheet')}
       />
     )
   }
 
   return (
     <Frame game={game} onStartOver={startOver} quiet={plan.outline !== null}>
-      {step()}
+      <StoryLanguage language={language}>{step()}</StoryLanguage>
     </Frame>
   )
 }

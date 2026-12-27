@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import type { Evening, Hour, Id, Scene } from '@/api/contract'
-import { classes, SceneArt } from '@/ui'
+import { classes, SceneArt, StoryText } from '@/ui'
 
 const ITEM = 'flex w-full items-center gap-3 text-left leading-tight max-[74rem]:shrink-0'
 
@@ -24,7 +24,7 @@ const Entry = ({ current, onOpen, art, children }: EntryProps) => {
 
 const SceneEntry = ({ scene, current, visited, onOpen }: { scene: Scene; current: boolean; visited: boolean; onOpen: () => void }) => (
   <Entry current={current} onOpen={onOpen} art={<SceneArt mood={scene.mood} pictureId={scene.pictureId} seed={scene.id} />}>
-    <span className={visited && !current ? 'line-through decoration-known decoration-2' : undefined}>{scene.name || 'A place without a name'}</span>
+    <span className={visited && !current ? 'line-through decoration-known decoration-2' : undefined}><StoryText or="A place without a name">{scene.name}</StoryText></span>
     {visited && !current && <span className="sr-only">, visited</span>}
   </Entry>
 )
@@ -35,7 +35,7 @@ const HourEntry = ({ hour, index, now, onSet }: { hour: Hour; index: number; now
       className={classes(ITEM, 'min-h-11 max-[74rem]:h-full max-[74rem]:w-64 rounded-[min(var(--round-panel),10px)] px-2 py-1.5 text-[15px] flex-wrap gap-y-0.5',
         index === now ? 'bg-accent text-on-accent' : 'hover:bg-soft', index < now && 'text-known')}>
       <b className="min-w-12 shrink-0 font-display text-[21px]">{hour.at}</b>
-      <span className="min-w-0 flex-1 basis-28">{hour.what}</span>
+      <span className="min-w-0 flex-1 basis-28"><StoryText>{hour.what}</StoryText></span>
       {index < now && <span className="sr-only">, over</span>}
     </button>
   </li>

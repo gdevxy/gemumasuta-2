@@ -8,7 +8,7 @@ import { useCreateSession } from '@/api/script'
 import { useAddFact, useRemoveFact } from '@/api/world'
 import { Loading, Trouble } from '@/app/states'
 import { useCurrentSession, useStory } from '@/app/story'
-import { Backdrop, Busy, Button, ButtonLink, EmptyState, ErrorNote, TextArea, useToast } from '@/ui'
+import { Backdrop, Busy, Button, ButtonLink, EmptyState, ErrorNote, StoryText, TextArea, useToast } from '@/ui'
 import { useEveningActions } from '@/features/play/useEveningActions'
 import { Words } from '@/features/play/Words'
 import { KeyNeeded } from '@/writing/WritingHelp'
@@ -23,7 +23,7 @@ const WhatHappened = ({ log }: { log: string[] }) => (
     <h2 className="near-title">What happened</h2>
     <ul className="rounded-panel bg-panel px-4.5 py-1.5">
       {log.length === 0 && <li className="py-2.5 text-mute">Nothing yet.</li>}
-      {log.map((entry, index) => <li key={index} className="border-b border-line py-2.5 last:border-0">{entry}</li>)}
+      {log.map((entry, index) => <li key={index} className="border-b border-line py-2.5 last:border-0"><StoryText>{entry}</StoryText></li>)}
     </ul>
   </section>
 )

@@ -20,11 +20,11 @@ export interface Passage<P extends Named = Named> {
   parts: Part[]
 }
 
-const LABEL = /^([^:«"“(\n]{1,60}?)\s*(?:\(([^)\n]*)\))?\s*:\s+(?:\(([^)\n]*)\)\s*)?(?=\S)/
+const LABEL = /^([^:«"“„(\n]{1,60}?)\s*(?:\(([^)\n]*)\))?\s*:\s+(?:\(([^)\n]*)\)\s*)?(?=\S)/
 const IN_BRACKETS = /^\([^()]*\)$/
-const OPENS_WITH_QUOTE = /^[«"“]/
-const QUOTED_OR_BRACKETS = /(«[^»]*(?:»|$)|“[^”]*(?:”|$)|"[^"]*(?:"|$)|\([^()]*\))/
-const SENTENCE_IN_QUOTES = /[.,!?…][\s»”"]*$/
+const OPENS_WITH_QUOTE = /^[«"“„]/
+const QUOTED_OR_BRACKETS = /(«[^»]*(?:»|$)|„[^“”]*(?:[“”]|$)|“[^”]*(?:”|$)|"[^"]*(?:"|$)|\([^()]*\))/
+const SENTENCE_IN_QUOTES = /[.,!?…][\s»“”"]*$/
 
 const wordsOf = (name: string): string[] => name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []
 

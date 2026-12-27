@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import type { Me, Mood } from '@/api/contract'
 import { explain } from '@/api/client'
-import { useChangeLook, useMe } from '@/api/identity'
+import { useChangeMe, useMe } from '@/api/identity'
 import { PageBar } from '@/app/PageBar'
 import { Backdrop, classes, TextField, useToast, Vignette, VignetteArt, VIGNETTES, vignetteOf } from '@/ui'
 
@@ -45,13 +45,13 @@ const Places = ({ me, onChoose }: { me: Me; onChoose: (mood: Mood) => void }) =>
 
 const Profile = ({ me }: { me: Me }) => {
   const [name, setName] = useState(me.name)
-  const changeLook = useChangeLook()
+  const changeMe = useChangeMe()
   const toast = useToast()
-  const save = (look: { name: string; vignette: Mood | null }) => changeLook.mutate(look, {
+  const save = (change: Partial<Pick<Me, 'name' | 'vignette'>>) => changeMe.mutate(change, {
     onSuccess: (saved) => setName(saved.name),
     onError: (error) => toast(`Not saved. ${explain(error)}`),
   })
-  const saveName = () => { if (name.trim() !== me.name) save({ name, vignette: me.vignette }) }
+  const saveName = () => { if (name.trim() !== me.name) save({ name }) }
   return (
     <>
       <Hero me={me} />
@@ -59,7 +59,7 @@ const Profile = ({ me }: { me: Me }) => {
         <TextField label="Your name" hint="Leave it empty to use the name of your account." maxLength={LONGEST_NAME} autoComplete="nickname" value={name} onChange={setName}
           onBlur={saveName} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur() }} />
       </div>
-      <Places me={me} onChoose={(vignette) => save({ name, vignette })} />
+      <Places me={me} onChoose={(vignette) => save({ vignette })} />
     </>
   )
 }

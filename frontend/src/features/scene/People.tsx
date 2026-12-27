@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import type { Id } from '@/api/contract'
 import { useStory } from '@/app/story'
 import { useRemoval } from '@/editing'
-import { Button, CheckRow, Drawer, IconButton, Portrait } from '@/ui'
+import { Button, CheckRow, Drawer, IconButton, Portrait, StoryText } from '@/ui'
 
 export function People({ chosen, voices, onChange }: { chosen: Id[]; voices: ReadonlyMap<string, string>; onChange: (people: Id[]) => void }) {
   const { world } = useStory()
@@ -23,7 +23,7 @@ export function People({ chosen, voices, onChange }: { chosen: Id[]; voices: Rea
               <Portrait person={person} className="h-[84px] w-[74px] shrink-0 rounded-none!" />
               <span className="min-w-0 py-2 leading-snug">
                 <span className="block font-display text-[26px] wrap-anywhere group-hover:underline">{person.name}</span>
-                {person.wants && <span className="line-clamp-2">Wants: {person.wants}</span>}
+                {person.wants && <span className="line-clamp-2">Wants: <StoryText>{person.wants}</StoryText></span>}
               </span>
             </Link>
             <IconButton icon="close" label={`${person.name} isn't here`} onClick={() => toggle(person.id, false)} />
@@ -48,7 +48,7 @@ export function People({ chosen, voices, onChange }: { chosen: Id[]; voices: Rea
                     <Portrait person={person} className="h-14 w-12 shrink-0" />
                     <span className="min-w-0">
                       <span className="block font-bold">{person.name}</span>
-                      <span className="text-mute">{person.role}</span>
+                      <span className="text-mute"><StoryText>{person.role}</StoryText></span>
                     </span>
                   </span>
                 </CheckRow>

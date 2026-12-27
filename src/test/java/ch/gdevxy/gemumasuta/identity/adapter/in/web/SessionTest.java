@@ -2,6 +2,8 @@ package ch.gdevxy.gemumasuta.identity.adapter.in.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.nullValue;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -167,6 +169,26 @@ class SessionTest {
 
 		changeLook(session, "{\"name\": \"%s\"}".formatted("x".repeat(61))).andExpect(status().isUnprocessableContent());
 		changeLook(session, "{\"name\": \"Vader\", \"vignette\": \"DEATH_STAR\"}").andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void the_usual_language_is_kept_by_whoever_does_not_mention_it() throws Exception {
+		var session = signInLocally();
+		jdbc.sql("UPDATE identity.account SET language = NULL").update();
+		http.perform(get("/api/me").cookie(session)).andExpect(jsonPath("$.language").value(nullValue()));
+
+		changeLook(session, "{\"name\": \"\", \"language\": \"fr\"}").andExpect(status().isOk()).andExpect(jsonPath("$.language").value("fr"));
+
+		changeLook(session, "{\"name\": \"Vader\"}").andExpect(jsonPath("$.language").value("fr"));
+		changeLook(session, "{\"name\": \"\", \"language\": null}").andExpect(jsonPath("$.language").value("fr"));
+		http.perform(get("/api/me").cookie(signInLocally())).andExpect(jsonPath("$.language").value("fr"));
+	}
+
+	@Test
+	void an_unknown_language_is_refused_with_the_choices() throws Exception {
+		changeLook(signInLocally(), "{\"name\": \"\", \"language\": \"tlh\"}").andExpect(status().isUnprocessableContent())
+				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+				.andExpect(jsonPath("$.detail").value(startsWith("There is no language \"tlh\" to play in. Choose one of: en (English)")));
 	}
 
 	private ResultActions changeLook(Cookie session, String look) throws Exception {

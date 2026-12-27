@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import type { Drafting } from '@/api/assistant'
 import type { GameKey } from '@/api/contract'
 import { Busy, Button, classes, ErrorNote, TextArea, worldOf } from '@/ui'
@@ -8,6 +8,7 @@ export function Idea({
   game,
   idea: text,
   asking,
+  picker,
   onType,
   onAsk,
   onByHand,
@@ -15,6 +16,7 @@ export function Idea({
   game: GameKey
   idea: string
   asking: Pick<Drafting<never, unknown>, 'startedAt' | 'error' | 'stop'>
+  picker: ReactNode
   onType: (idea: string) => void
   onAsk: (idea: string) => void
   onByHand: (idea: string) => void
@@ -52,6 +54,7 @@ export function Idea({
             ))}
           </ul>
         )}
+        {!running && <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-lg">Written in {picker}</p>}
         <div className="mt-6 grid gap-4">
           {running && <Busy what="Thinking of five questions" hint="You can stop, your idea stays here." startedAt={startedAt} onStop={stop} />}
           {error !== null && !running && <ErrorNote error={error} onRetry={() => submit()} />}

@@ -48,6 +48,20 @@ class RepairTest {
 	}
 
 	@Test
+	void a_person_written_in_french_keeps_their_words_and_a_sheet_the_game_accepts() {
+		var french = new Answers.Person("Joss", "Coursière", false, "Partir", "L'eau", "Trempée.", "Rapide.", "«\u00A0C'est vous\u00A0?\u00A0»",
+				List.of(new Answers.Line("La pluie", "Ce n'est que de l'eau.", "")), List.of(), "Qu'elle a regardé dedans.",
+				List.of(new Answers.SheetValue("metatype", "Humaine"), new Answers.SheetValue("body", "3 points")),
+				List.of(new Answers.Skill("Discrétion", "9")), List.of(new Answers.Attack("Couteau", "2P")), "Un sac");
+
+		PersonDraft person = repair.person(french);
+
+		assertThat(person.sheet()).containsOnly(java.util.Map.entry("body", "3"));
+		assertThat(person.hello()).isEqualTo("C'est vous\u00A0?");
+		assertThat(person.skills()).containsExactly(new Skill("Discrétion", "9"));
+	}
+
+	@Test
 	void a_scene_without_words_is_rejected() {
 		Answers.Scene silent = new Answers.Scene("Office", "", Mood.INTERIOR, List.of(" "), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
 
@@ -93,6 +107,14 @@ class RepairTest {
 	}
 
 	@Test
+	void advice_of_the_app_is_never_offered_as_a_text_for_the_story() {
+		var missed = repair.gaps(new Answers.Gaps(List.of(), List.of()), SecretChances.atRisk(BerthNine.STORY)).getFirst();
+
+		assertThat(missed.suggestion()).isEmpty();
+		assertThat(missed.why()).contains("No scene in this session lets it come out.", "one more scene");
+	}
+
+	@Test
 	void a_move_of_somebody_unknown_belongs_to_the_world() {
 		assertThat(repair.moves(new Answers.Aftermath(List.of(new Answers.Move("p2", "He resigns."), new Answers.Move("p50", "It snows.")))))
 				.extracting("personId").containsExactly(BerthNine.TOLLIVER, null);
@@ -100,7 +122,7 @@ class RepairTest {
 
 	@Test
 	void a_sketch_gets_real_ids_and_loses_what_points_nowhere() {
-		Blueprint blueprint = Blueprint.of(Games.SHADOWRUN, Written.SKETCH);
+		Blueprint blueprint = Blueprint.of(Games.SHADOWRUN, null, Written.SKETCH);
 
 		assertThat(blueprint.world().people()).extracting(PersonView::name).containsExactly("Ada", "Bo");
 		var ada = blueprint.world().people().getFirst().id();

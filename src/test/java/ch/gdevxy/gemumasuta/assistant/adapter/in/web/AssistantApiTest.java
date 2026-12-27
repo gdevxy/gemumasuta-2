@@ -3,6 +3,7 @@ package ch.gdevxy.gemumasuta.assistant.adapter.in.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
@@ -33,6 +34,7 @@ import ch.gdevxy.gemumasuta.provider.AiProvider;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
 import ch.gdevxy.gemumasuta.script.Scripts;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import ch.gdevxy.gemumasuta.world.Worlds;
 import com.jayway.jsonpath.JsonPath;
@@ -133,6 +135,52 @@ class AssistantApiTest {
 		ask("questions", "{\"game\":\"shadowrun-6e\",\"idea\":\"A fish truck\"}").andExpect(jsonPath("$.questions[0].suggestions[1]").value("Bo"));
 		ask("person", "{\"campaignId\":\"" + BerthNine.CAMPAIGN.value() + "\",\"brief\":\"A courier\"}").andExpect(jsonPath("$.name").value("Joss"));
 		ask("scene", "{" + SESSION + ",\"brief\":\"His office\"}").andExpect(jsonPath("$.people[0]").value(BerthNine.INES.toString()));
+	}
+
+	@Test
+	void a_new_story_is_written_in_the_chosen_language_from_the_first_question_to_the_last_scene() throws Exception {
+		ask("questions", "{\"game\":\"shadowrun-6e\",\"idea\":\"A fish truck\",\"language\":\"fr\"}").andExpect(status().isOk());
+		ask("outline", "{\"game\":\"shadowrun-6e\",\"idea\":\"A fish truck\",\"answers\":[],\"language\":\"fr\"}").andExpect(status().isOk());
+
+		assertThat(instructions()).hasSize(7).allSatisfy(instructions -> assertThat(instructions).contains("Write every text in French (Français)"));
+	}
+
+	@Test
+	void whoever_names_no_language_is_answered_in_the_one_of_the_idea() throws Exception {
+		ask("questions", "{\"game\":\"shadowrun-6e\",\"idea\":\"Un camion\"}").andExpect(status().isOk());
+		ask("questions", "{\"game\":\"shadowrun-6e\",\"idea\":\"Un camion\",\"language\":null}").andExpect(status().isOk());
+
+		assertThat(instructions()).hasSize(2).allSatisfy(instructions -> assertThat(instructions).contains("language of the game master's own text"));
+	}
+
+	@Test
+	void an_existing_story_is_continued_in_its_own_language() throws Exception {
+		doReturn(BerthNine.worldIn(Language.GERMAN)).when(worlds).view(gm, BerthNine.CAMPAIGN);
+		String scene = SESSION + ",\"sceneId\":\"" + BerthNine.YARD + "\"";
+
+		ask("person", "{\"campaignId\":\"" + BerthNine.CAMPAIGN.value() + "\",\"brief\":\"A courier\"}").andExpect(status().isOk());
+		ask("scene", "{" + SESSION + "}").andExpect(status().isOk());
+		ask("cue", "{" + scene + ",\"prompt\":\"They run\"}").andExpect(status().isOk());
+		reply(BerthNine.INES).andExpect(status().isOk());
+		ask("gaps", "{" + SESSION + "}").andExpect(status().isOk());
+		ask("aftermath", "{" + SESSION + "}").andExpect(status().isOk());
+		ask("next-session", "{" + SESSION + "}").andExpect(status().isOk());
+
+		assertThat(instructions()).hasSize(10).allSatisfy(instructions -> assertThat(instructions).contains("Write every text in German (Deutsch)"));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"questions", "outline"})
+	void an_unknown_language_is_refused_before_anything_is_spent(String task) throws Exception {
+		ask(task, "{\"game\":\"shadowrun-6e\",\"idea\":\"A fish truck\",\"language\":\"tlh\"}").andExpect(status().isUnprocessableContent())
+				.andExpect(jsonPath("$.detail").value(containsString("fr (Français)")));
+		verify(writer, never()).write(any());
+	}
+
+	private List<String> instructions() {
+		ArgumentCaptor<Assignment<?>> assignments = ArgumentCaptor.captor();
+		verify(writer, atLeastOnce()).write(assignments.capture());
+		return assignments.getAllValues().stream().<String>map(Assignment::instructions).toList();
 	}
 
 	@Test

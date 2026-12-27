@@ -14,14 +14,17 @@ export type Id = string
 
 /* Identity
  * GET    /me                                        -> Me
- * PUT    /me                         { name, vignette } -> Me        an empty name goes back to the provider's. The last write wins
+ * PUT    /me                         { name, vignette, language } -> Me  an empty name goes back to the provider's, a missing or null language
+ *                                                                       keeps the one there is. The last write wins
  * GET    /sign-in-options            PUBLIC         -> SignInOptions
  * POST   /sign-in/local              PUBLIC         -> Me           only with the local profile
  * POST   /sign-out                                  -> 204
  * GET    /oauth2/authorization/{provider}  PUBLIC   (not under /api) starts Google or GitHub sign-in, ends on /
  */
-/** `vignette` is the painted place behind their initials, null until they choose one. */
-export interface Me { name: string; email: string | null; vignette: Mood | null }
+/** The languages a story can be written in. Any other is refused with 422. */
+export type Language = 'en' | 'fr' | 'de' | 'it' | 'es' | 'pt' | 'nl'
+/** `vignette` is the painted place behind their initials, `language` the one their new stories start in. Both are null until they choose. */
+export interface Me { name: string; email: string | null; vignette: Mood | null; language: Language | null }
 export interface SignInOptions { providers: ('google' | 'github')[]; local: boolean }
 
 /* Connections: assistants the GM lets into their stories.
@@ -86,7 +89,7 @@ export interface CombatProfile {
  * GET    /campaigns                                 -> CampaignCard[]   newest first
  * POST   /campaigns                  NewCampaign    -> World
  * GET    /campaigns/{id}                            -> World
- * PUT    /campaigns/{id}             Campaign       -> Campaign
+ * PUT    /campaigns/{id}             Campaign       -> Campaign         a missing or null language keeps the one there is
  * DELETE /campaigns/{id}                            -> 204
  * POST   /campaigns/{id}/people      PersonDraft    -> Person
  * PUT    /campaigns/{id}/people/{id} Person         -> Person
@@ -97,13 +100,14 @@ export interface CombatProfile {
  * POST   /campaigns/{id}/facts       { text, origin } -> Fact
  * DELETE /campaigns/{id}/facts/{id}                 -> 204
  */
-export interface CampaignCard { id: Id; game: GameKey; title: string; premise: string; people: number }
+/** `language` is null for stories from before they had one. */
+export interface CampaignCard { id: Id; game: GameKey; title: string; premise: string; language: Language | null; people: number }
 export interface NewCampaign {
-  game: GameKey; title: string; premise: string; tone: string; players: string[]
+  game: GameKey; title: string; premise: string; tone: string; language: Language | null; players: string[]
   people: (PersonDraft & { id: Id })[]
   secrets: Secret[]
 }
-export interface Campaign { id: Id; game: GameKey; title: string; premise: string; tone: string; players: string[]; version: number }
+export interface Campaign { id: Id; game: GameKey; title: string; premise: string; tone: string; language: Language | null; players: string[]; version: number }
 export interface World { campaign: Campaign; people: Person[]; secrets: Secret[]; facts: Fact[] }
 export interface Line { topic: string; say: string; how: string }
 export interface PersonDraft {
@@ -254,13 +258,14 @@ export interface TableView {
 
 /* Assistant. Everything it answers is a draft: nothing is stored until the GM keeps it through the endpoints above.
  * GET    /assistant                                 -> { available: boolean; leftToday: number }   not available without a key
- * POST   /assistant/questions        { game, idea } -> { questions: { question, suggestions: string[] }[] }  five of them
- * POST   /assistant/outline          { game, idea, answers: { question, answer }[] } -> Outline   a whole story, sketched
+ * It writes in the language of the story. The first two are told, and null or missing means the language of the idea.
+ * POST   /assistant/questions        { game, idea, language } -> { questions: { question, suggestions: string[] }[] }  five of them
+ * POST   /assistant/outline          { game, idea, answers: { question, answer }[], language } -> Outline   a whole story, sketched
  * POST   /assistant/person           { campaignId, brief } -> PersonDraft
  * POST   /assistant/scene            { sessionId, brief } -> SceneDraft
  * POST   /assistant/cue              { sessionId, sceneId, prompt } -> CueDraft       during play, must be quick
  * POST   /assistant/reply            { sessionId, sceneId, personId, said } -> Line   in character
- * POST   /assistant/gaps             { sessionId }  -> { gaps: { question, why, suggestion }[] }
+ * POST   /assistant/gaps             { sessionId }  -> { gaps: { question, why, suggestion }[] }   an empty suggestion leaves the answer to the GM
  * POST   /assistant/aftermath        { sessionId, told } -> { moves: { personId: Id | null; text: string }[] }
  * POST   /assistant/next-session     { sessionId, moves: string[] } -> NewSession     recap, opening and scenes
  */
@@ -280,7 +285,7 @@ export interface Outline {
 export type SuggestionKind = 'STORY' | 'SESSION' | 'SCENE' | 'PERSON'
 export interface SuggestionCard {
   id: Id; kind: SuggestionKind; from: string; at: string; game: GameKey; title: string
-  campaignId: Id | null; story: string | null; people: number; secrets: number; scenes: number
+  campaignId: Id | null; story: string | null; language: Language | null; people: number; secrets: number; scenes: number
 }
 export interface SuggestedParts {
   story: { title: string; premise: string; tone: string } | null
@@ -290,7 +295,7 @@ export interface SuggestedParts {
 }
 export interface Suggestion extends SuggestedParts {
   id: Id; kind: SuggestionKind; from: string; at: string; game: GameKey; version: number
-  campaignId: Id | null; sessionId: Id | null
+  campaignId: Id | null; sessionId: Id | null; language: Language | null
   /** Somebody or something it refers to was removed meanwhile, and will be left out. */
   incomplete: boolean
 }

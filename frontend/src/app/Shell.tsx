@@ -3,7 +3,7 @@ import { Link, Navigate, NavLink, Outlet, ScrollRestoration, useLocation } from 
 import { useMe } from '@/api/identity'
 import { SavingNote, SavingTrouble } from '@/editing'
 import { WaitingForStory } from '@/features/suggestion/WaitingForYou'
-import { classes } from '@/ui'
+import { classes, StoryText } from '@/ui'
 import { ProfileMenu } from './ProfileMenu'
 import { Loading, Trouble } from './states'
 import { StoryProvider, useMaybeSession, useStory } from './story'
@@ -62,7 +62,7 @@ function StoryBar() {
         to={sessionId ? `/sessions/${sessionId}` : people}
         className="flex min-h-13 min-w-0 flex-1 items-center font-display text-[25px] sm:min-h-[66px]"
       >
-        <span className="truncate">{world.campaign.title || 'Untitled story'}</span>
+        <span className="one-line"><StoryText or="Untitled story">{world.campaign.title}</StoryText></span>
       </Link>
       <SavingNote />
       <ProfileMenu className="sm:order-last" />

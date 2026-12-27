@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Id, SceneDraft, Secret } from '@/api/contract'
 import { Told } from '@/speech'
-import { EditableText, SceneArt } from '@/ui'
+import { EditableText, SceneArt, StoryText } from '@/ui'
 import { replaceAt } from '@/ui/lists'
 import { FightPreview } from './FightPreview'
 import { listed } from './words'
@@ -30,11 +30,11 @@ export function ScenePreview({ scene, onChange, ...known }: Props) {
         <SceneArt mood={mood} seed={name} />
       </div>
       <header>
-        <h3 className={onChange ? 'sr-only' : 'font-display text-title'}>{name || 'Untitled scene'}</h3>
+        <h3 className={onChange ? 'sr-only' : 'font-display text-title'}><StoryText or="Untitled scene">{name}</StoryText></h3>
         {onChange && <EditableText singleLine label="Name of the scene" value={name} onChange={(next) => onChange({ ...scene, name: next })} className="font-display text-title" />}
         {onChange
           ? <EditableText singleLine label="Where it is" value={place} onChange={(next) => onChange({ ...scene, place: next })} className="text-mute" />
-          : <p className="text-mute">{place}</p>}
+          : <p className="text-mute"><StoryText>{place}</StoryText></p>}
       </header>
       {readAloud.length > 0 && (
         <div className="grid gap-4">
@@ -61,11 +61,11 @@ export function SceneDetails({ scene, people, secrets, onChange }: Props) {
           <dl className="grid gap-3">
             {lookCloser.map((detail, index) => (
               <div key={index}>
-                <dt className="font-bold">{detail.what}</dt>
+                <dt className="font-bold"><StoryText>{detail.what}</StoryText></dt>
                 <dd>
                   {onChange
                     ? <EditableText label={`What they find: ${detail.what}`} value={detail.text} onChange={(text) => onChange({ ...scene, lookCloser: replaceAt(lookCloser, index, { ...detail, text }) })} />
-                    : <p className="whitespace-pre-line">{detail.text}</p>}
+                    : <p className="whitespace-pre-line"><StoryText>{detail.text}</StoryText></p>}
                 </dd>
               </div>
             ))}
@@ -77,8 +77,8 @@ export function SceneDetails({ scene, people, secrets, onChange }: Props) {
           <dl className="grid gap-3">
             {notes.map(({ what, text }, index) => (
               <div key={index}>
-                <dt className="font-bold">{what}</dt>
-                <dd className="whitespace-pre-line">{text}</dd>
+                <dt className="font-bold"><StoryText>{what}</StoryText></dt>
+                <dd className="whitespace-pre-line"><StoryText>{text}</StoryText></dd>
               </div>
             ))}
           </dl>
@@ -88,13 +88,13 @@ export function SceneDetails({ scene, people, secrets, onChange }: Props) {
         <Part title="To buy yourself time">
           {moments.map((moment, index) => onChange
             ? <EditableText key={index} label={`Moment ${index + 1} of ${name || 'this scene'}`} value={moment} onChange={(next) => onChange({ ...scene, moments: replaceAt(moments, index, next) })} />
-            : <p key={index} className="whitespace-pre-line">{moment}</p>)}
+            : <p key={index} className="whitespace-pre-line"><StoryText>{moment}</StoryText></p>)}
         </Part>
       )}
       {revealed.length > 0 && (
         <Part title="What can come out">
           <ul className="grid list-disc gap-1 pl-5">
-            {revealed.map(({ id, text }) => <li key={id}>{text}</li>)}
+            {revealed.map(({ id, text }) => <li key={id}><StoryText>{text}</StoryText></li>)}
           </ul>
         </Part>
       )}

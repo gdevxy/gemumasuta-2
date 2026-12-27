@@ -49,7 +49,7 @@ public final class Stage {
 	}
 
 	public static WorldView world(CampaignId campaign, String... players) {
-		return new WorldView(new CampaignView(campaign, GameKey.SHADOWRUN, "Rain", "", "", List.of(players), 1),
+		return new WorldView(new CampaignView(campaign, GameKey.SHADOWRUN, null, "Rain", "", "", List.of(players), 1),
 				List.of(person(GUARD, "Guard"), person(MAGE, "Mage")),
 				List.of(new SecretView(EMPTY_VAN, "The van is empty"), new SecretView(TRAITOR, "Mr. Johnson lies!")), List.of());
 	}

@@ -2,7 +2,9 @@ package ch.gdevxy.gemumasuta.suggestion.application;
 
 import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
+import ch.gdevxy.gemumasuta.suggestion.domain.Known;
 import ch.gdevxy.gemumasuta.suggestion.domain.Suggestion;
 import ch.gdevxy.gemumasuta.suggestion.domain.SuggestionId;
 import ch.gdevxy.gemumasuta.suggestion.domain.Suggestions;
@@ -11,6 +13,7 @@ import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.Worlds;
 import ch.gdevxy.gemumasuta.world.Worlds.StoryCard;
 import java.util.List;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,16 +26,15 @@ import org.springframework.transaction.annotation.Transactional;
 public class Inbox {
 
 	private final Suggestions suggestions;
-	private final KnownStories stories;
 	private final Worlds worlds;
 
 	/** Newest first, without those whose story was removed a moment ago. */
 	@Transactional(readOnly = true)
 	public List<Card> cards(GmId gm) {
-		var titles = worlds.stories(gm).stream().collect(Collectors.toMap(StoryCard::id, StoryCard::title));
+		var stories = worlds.stories(gm).stream().collect(Collectors.toMap(StoryCard::id, Function.identity()));
 		return suggestions.summaries(gm).stream()
-				.filter(summary -> summary.campaign() == null || titles.containsKey(summary.campaign()))
-				.map(summary -> new Card(summary, summary.campaign() == null ? null : titles.get(summary.campaign())))
+				.filter(summary -> summary.campaign() == null || stories.containsKey(summary.campaign()))
+				.map(summary -> summary.campaign() == null ? Card.ofNew(summary) : Card.in(stories.get(summary.campaign()), summary))
 				.toList();
 	}
 
@@ -44,7 +46,11 @@ public class Inbox {
 	@Transactional(readOnly = true)
 	public Opened open(GmId gm, SuggestionId id) {
 		var suggestion = read(gm, id);
-		return new Opened(suggestion, suggestion.isIncomplete(stories.knownTo(gm, suggestion)));
+		if (suggestion.campaign() == null) {
+			return new Opened(suggestion, suggestion.language(), suggestion.isIncomplete(Known.NOTHING));
+		}
+		var story = worlds.view(gm, suggestion.campaign());
+		return new Opened(suggestion, story.campaign().language(), suggestion.isIncomplete(KnownStories.knownIn(story)));
 	}
 
 	public void discard(GmId gm, SuggestionId id) {
@@ -66,11 +72,25 @@ public class Inbox {
 		return new NotFoundException("Suggestion");
 	}
 
-	/** @param story the title of the story it is meant for, null when it is a new one */
-	public record Card(Summary summary, String story) {
+	/**
+	 * @param story the title of the story it is meant for, null when it is a new one
+	 * @param language of that story or the new one, null when nobody chose one
+	 */
+	public record Card(Summary summary, String story, Language language) {
+
+		private static Card ofNew(Summary summary) {
+			return new Card(summary, null, summary.language());
+		}
+
+		private static Card in(StoryCard story, Summary summary) {
+			return new Card(summary, story.title(), story.language());
+		}
 	}
 
-	/** @param incomplete somebody or something it refers to was removed since, and will be left out */
-	public record Opened(Suggestion suggestion, boolean incomplete) {
+	/**
+	 * @param language of its story, null when nobody chose one
+	 * @param incomplete somebody or something it refers to was removed since, and will be left out
+	 */
+	public record Opened(Suggestion suggestion, Language language, boolean incomplete) {
 	}
 }

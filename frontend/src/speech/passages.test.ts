@@ -91,3 +91,13 @@ it('names whoever says an unnamed line, the way the line is quoted', () => {
   expect(saidBy(elias.name, '« Oui. »')).toBe('Elías Vaca : « Oui. »')
   expect(read(saidBy(elias.name, '« Oui. »'))[0]?.speaker?.person).toBe(elias)
 })
+
+test.each([
+  ['German', '„Komm herein.“'],
+  ['Dutch', '„Kom binnen.”'],
+  ['French', '« Entrez. »'],
+  ['English', '“Come in.”'],
+])('the quotes of %s end where the words do', (_, words) => {
+  expect(partsOfTelling(`Mara: ${words} Es regnet weiter.`).map(({ text, kind }) => [text.trim(), kind])).toEqual([['Mara:', 'told'], [words, 'spoken'], ['Es regnet weiter.', 'told']])
+  expect(passagesOf([`Mara: ${words}`], [], [])[0]?.speaker?.name).toBe('Mara')
+})

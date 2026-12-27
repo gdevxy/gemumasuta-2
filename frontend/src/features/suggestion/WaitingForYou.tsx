@@ -2,6 +2,7 @@ import { useMatch } from 'react-router'
 import type { SuggestionCard } from '@/api/contract'
 import { useSuggestions } from '@/api/suggestion'
 import { useStory } from '@/app/story'
+import { LanguageMark } from '@/language'
 import { useRemoval } from '@/editing'
 import { ButtonLink, ErrorNote } from '@/ui'
 import { dayOf } from '@/ui/days'
@@ -38,7 +39,7 @@ export function WaitingForYou() {
               <h3 className="text-xl leading-snug font-bold">{titleOf(card)}</h3>
               <p className="text-mute empty:hidden">{bringsOf(card)}</p>
             </div>
-            <p>{card.story ?? 'new story'}</p>
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1">{card.story ?? 'new story'}<LanguageMark language={card.language} /></p>
             <ReadIt card={card} className="justify-self-start max-md:mt-2" />
           </li>
         ))}

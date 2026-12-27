@@ -2,9 +2,14 @@ package ch.gdevxy.gemumasuta.identity.domain;
 
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.Inputs;
+import ch.gdevxy.gemumasuta.shared.Language;
 
-/** Who the provider says they are, and how they want to be seen here. */
-public record Account(GmId id, Profile profile, Look look) {
+/**
+ * Who the provider says they are, and how they want to be seen here.
+ *
+ * @param language what their new stories start with, null until they choose one
+ */
+public record Account(GmId id, Profile profile, Look look, Language language) {
 
 	/** The chosen name, or the one the provider knows. */
 	public String name() {
@@ -14,7 +19,11 @@ public record Account(GmId id, Profile profile, Look look) {
 	/** Whoever keeps the name the provider knows has not chosen one, and follows when it changes there. */
 	public Account lookingLike(String name, Vignette vignette) {
 		var chosen = profile.name().equals(name) ? null : name;
-		return new Account(id, profile, new Look(chosen, vignette));
+		return new Account(id, profile, new Look(chosen, vignette), language);
+	}
+
+	public Account playingIn(Language language) {
+		return new Account(id, profile, look, language);
 	}
 
 	/**

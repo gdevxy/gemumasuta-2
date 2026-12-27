@@ -17,6 +17,7 @@ import ch.gdevxy.gemumasuta.script.Scripts.NewScene;
 import ch.gdevxy.gemumasuta.script.SessionView.FightView;
 import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.script.Thing;
+import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.suggestion.domain.Contents;
 import ch.gdevxy.gemumasuta.suggestion.domain.Contents.SessionHead;
 import ch.gdevxy.gemumasuta.suggestion.domain.Contents.StoryHead;
@@ -83,9 +84,22 @@ class StoredContentsTest {
 
 	@Test
 	void what_is_written_is_what_was_read() {
-		var written = json.writeValueAsString(StoredContents.of(CONTENTS, Map.of("Ann", ANN, "debt", DEBT)));
+		var written = json.writeValueAsString(StoredContents.of(CONTENTS, Map.of("Ann", ANN, "debt", DEBT), null));
 
 		assertThat(json.readTree(written)).isEqualTo(json.readTree(FIRST_VERSION));
+	}
+
+	@Test
+	void one_from_before_languages_has_none() {
+		assertThat(json.readValue(FIRST_VERSION, StoredContents.class).language()).isNull();
+	}
+
+	@Test
+	void the_language_of_a_new_story_is_kept() {
+		var written = json.writeValueAsString(StoredContents.of(CONTENTS, Map.of(), Language.FRENCH));
+
+		assertThat(json.readTree(written).path("language").asString()).isEqualTo("fr");
+		assertThat(json.readValue(written, StoredContents.class).language()).isEqualTo(Language.FRENCH);
 	}
 
 	@Test

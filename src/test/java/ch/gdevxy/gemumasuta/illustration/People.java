@@ -44,7 +44,7 @@ public final class People {
 	}
 
 	public static WorldView worldOf(CampaignId campaign, PersonView person) {
-		return new WorldView(new CampaignView(campaign, GameKey.SHADOWRUN, "Cold Harbour", "", "", List.of(), 0),
+		return new WorldView(new CampaignView(campaign, GameKey.SHADOWRUN, null, "Cold Harbour", "", "", List.of(), 0),
 				List.of(person), List.of(), List.of());
 	}
 

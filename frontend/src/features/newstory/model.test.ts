@@ -1,5 +1,5 @@
 import type { Outline } from '@/api/contract'
-import { blankPerson, blankScene, campaignOf, outlineByHand, sessionOf, withoutPerson } from './model'
+import { blankPerson, blankScene, campaignOf, EMPTY_PLAN, loadPlan, outlineByHand, sessionOf, withoutPerson } from './model'
 
 const mara = { ...blankPerson(), id: 'mara', name: 'Mara' }
 const nobody = { ...blankPerson(), id: 'nobody' }
@@ -27,13 +27,21 @@ test('a person who is removed leaves every scene and fight', () => {
 })
 
 test('empty people and secrets are not kept, nor mentioned in scenes', () => {
-  const campaign = campaignOf('shadowrun-6e', outline)
+  const campaign = campaignOf('shadowrun-6e', 'fr', outline)
+  expect(campaign.language).toBe('fr')
   expect(campaign.people.map(({ id }) => id)).toEqual(['mara'])
   expect(campaign.secrets.map(({ id }) => id)).toEqual(['s1'])
   expect(sessionOf(outline).scenes[0]).toMatchObject({ people: ['mara'], secrets: ['s1'] })
 })
 
 test('names left empty get one', () => {
-  expect(campaignOf('shadowrun-6e', outline).title).toBe('Untitled story')
+  expect(campaignOf('shadowrun-6e', 'fr', outline).title).toBe('Untitled story')
   expect(sessionOf(outline)).toMatchObject({ title: 'Session one', scenes: [{ name: 'Untitled scene' }] })
+})
+
+test('a plan from before stories had a language goes on in the usual one', () => {
+  const { language, askedIn, ...before } = { ...EMPTY_PLAN, idea: 'A quiet lift', questions: [{ question: 'Who?', suggestions: [] }], answers: ['Mara'] }
+  localStorage.setItem('gemumasuta-new-story', JSON.stringify(before))
+  expect(loadPlan()).toEqual({ ...before, language: null, askedIn: null })
+  localStorage.clear()
 })

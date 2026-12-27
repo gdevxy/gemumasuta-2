@@ -21,7 +21,7 @@ public final class AftermathPrompt {
 	}
 
 	public static Assignment<Aftermath> of(Story story, String told) {
-		return Assignment.fitting(Aftermath.class, Effort.CAREFUL, 8_000, Style.of(story.game(), TASK),
+		return Assignment.fitting(Aftermath.class, Effort.CAREFUL, 8_000, Style.of(story, TASK),
 				room -> Material.everything(story, room), Quoted.block("request", told));
 	}
 }

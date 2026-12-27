@@ -15,10 +15,10 @@ import ch.gdevxy.gemumasuta.script.Scripts;
 import ch.gdevxy.gemumasuta.script.SessionCard;
 import ch.gdevxy.gemumasuta.script.SessionView;
 import ch.gdevxy.gemumasuta.script.Thing;
+import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.suggestion.application.Inbox;
 import ch.gdevxy.gemumasuta.suggestion.application.Inbox.Card;
 import ch.gdevxy.gemumasuta.suggestion.domain.Kind;
-import ch.gdevxy.gemumasuta.suggestion.domain.Summary;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.WorldView.FactView;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
@@ -36,6 +36,15 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 class ReadingTools {
 
+	private static final String LANGUAGE = """
+			Write every text in the language of its story, from list_stories or read_story: names of roles, skills and gear, recaps and notes included. \
+			A new story is in the usualLanguage from list_stories, unless the game master asks for another. \
+			Where a language is null, write in the one the game master and their story use. \
+			Names of people, places and companies stay as they are. For the terms of the rules, use the words that players of that language use at the table. \
+			Values stay exactly as listed here, never translated: the keys of a sheet and the options of its fields, moods, grounds, kinds, looks and states. \
+			Dice, tests and damage keep the game's notation. \
+			Speech inside a longer text stands in "..." or in « ... », never in other quotation marks.""";
+
 	private final Answers answers;
 	private final Worlds worlds;
 	private final Scripts scripts;
@@ -47,7 +56,8 @@ class ReadingTools {
 	List<SyncToolSpecification> all() {
 		return List.of(
 				answers.reading("list_stories", "List stories",
-						"All stories of the game master, newest first, with their game, premise and sessions. Start here to find ids.",
+						"All stories of the game master, newest first, with their game, language, premise and sessions. Start here to find ids. "
+								+ "\"usualLanguage\" is what the game master usually plays in, and null when they never chose.",
 						Nothing.class, (caller, _) -> stories(caller)),
 				answers.reading("read_story", "Read a story",
 						"Everything true in one story: its people with their sheets, its secrets and whether the players know them, the facts established so far, and its sessions.",
@@ -56,7 +66,7 @@ class ReadingTools {
 						"One session as written, with all its scenes, and what happened when it was played. \"played\" is null when it was not played yet.",
 						SessionInput.class, this::session),
 				answers.reading("how_to_write", "How to write for a game",
-						"How texts must sound, the fields of a person's sheet, and what a map can hold. Read it before you suggest anything.",
+						"How texts must sound, the language to write in, the fields of a person's sheet, and what a map can hold. Read it before you suggest anything.",
 						GameInput.class, (_, input) -> Guide.of(games.called(input.game()))),
 				answers.reading("list_waiting_suggestions", "List waiting suggestions",
 						"What was suggested before and still waits for the game master to decide. Look here so that you do not suggest the same twice. "
@@ -65,8 +75,8 @@ class ReadingTools {
 	}
 
 	private Stories stories(Caller caller) {
-		return new Stories(worlds.stories(caller.gm()).stream()
-				.map(story -> new StoryLine(story.id(), story.title(), story.game(), story.premise(), scripts.cards(caller.gm(), story.id())))
+		return new Stories(caller.usualLanguage(), worlds.stories(caller.gm()).stream()
+				.map(story -> new StoryLine(story.id(), story.title(), story.game(), story.language(), story.premise(), scripts.cards(caller.gm(), story.id())))
 				.toList());
 	}
 
@@ -75,7 +85,7 @@ class ReadingTools {
 		var world = worlds.view(caller.gm(), id);
 		var known = evenings.learned(caller.gm(), id);
 		var campaign = world.campaign();
-		return new Story(id, campaign.game(), campaign.title(), campaign.premise(), campaign.tone(), campaign.players(), world.people(),
+		return new Story(id, campaign.game(), campaign.language(), campaign.title(), campaign.premise(), campaign.tone(), campaign.players(), world.people(),
 				world.secrets().stream().map(secret -> new Secret(secret.id(), secret.text(), known.contains(secret.id()))).toList(),
 				world.facts(), scripts.cards(caller.gm(), id));
 	}
@@ -86,11 +96,12 @@ class ReadingTools {
 	}
 
 	private Waiting waiting(Caller caller) {
-		return new Waiting(inbox.cards(caller.gm()).stream().map(Card::summary).map(this::line).toList());
+		return new Waiting(inbox.cards(caller.gm()).stream().map(this::line).toList());
 	}
 
-	private WaitingLine line(Summary summary) {
-		return new WaitingLine(summary.id().value(), summary.kind(), summary.title(), summary.game(), summary.campaign(), summary.from(),
+	private WaitingLine line(Card card) {
+		var summary = card.summary();
+		return new WaitingLine(summary.id().value(), summary.kind(), summary.title(), summary.game(), card.language(), summary.campaign(), summary.from(),
 				summary.at(), summary.names(), summary.scenes(), links.to(summary.id()));
 	}
 
@@ -106,13 +117,13 @@ class ReadingTools {
 	record GameInput(@ToolParam(description = "The game of the story as list_stories names it, such as shadowrun-6e, paranoia-perfect, fifth-edition or draw-steel") String game) {
 	}
 
-	record Stories(List<StoryLine> stories) {
+	record Stories(Language usualLanguage, List<StoryLine> stories) {
 	}
 
-	record StoryLine(CampaignId id, String title, GameKey game, String premise, List<SessionCard> sessions) {
+	record StoryLine(CampaignId id, String title, GameKey game, Language language, String premise, List<SessionCard> sessions) {
 	}
 
-	record Story(CampaignId id, GameKey game, String title, String premise, String tone, List<String> players, List<PersonView> people,
+	record Story(CampaignId id, GameKey game, Language language, String title, String premise, String tone, List<String> players, List<PersonView> people,
 			List<Secret> secrets, List<FactView> facts, List<SessionCard> sessions) {
 	}
 
@@ -133,14 +144,14 @@ class ReadingTools {
 	record Waiting(List<WaitingLine> suggestions) {
 	}
 
-	record WaitingLine(UUID suggestionId, Kind kind, String title, GameKey game, CampaignId storyId, String from, Instant at,
+	record WaitingLine(UUID suggestionId, Kind kind, String title, GameKey game, Language language, CampaignId storyId, String from, Instant at,
 			List<String> names, int scenes, String link) {
 	}
 
-	record Guide(GameKey game, String name, String style, List<SheetSection> sheet, MapGuide map) {
+	record Guide(GameKey game, String name, String style, String language, List<SheetSection> sheet, MapGuide map) {
 
 		static Guide of(GameSystem game) {
-			return new Guide(game.key(), game.name(), HouseStyle.of(game), game.sheet(), MapGuide.of(game.battlefield()));
+			return new Guide(game.key(), game.name(), HouseStyle.of(game), LANGUAGE, game.sheet(), MapGuide.of(game.battlefield()));
 		}
 	}
 

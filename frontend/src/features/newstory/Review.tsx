@@ -1,6 +1,7 @@
+import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { hasStatus } from '@/api/client'
-import type { Game, Outline, SceneDraft } from '@/api/contract'
+import type { Game, Language, Outline, SceneDraft } from '@/api/contract'
 import { useGames } from '@/api/ruleset'
 import { useCreateSession } from '@/api/script'
 import { useCreateCampaign } from '@/api/world'
@@ -12,11 +13,15 @@ import { blankPerson, blankScene, campaignOf, sessionOf, type StoryPlan, without
 
 export function Review({
   plan,
+  language,
+  picker,
   outline,
   onChange,
   onDone,
 }: {
   plan: StoryPlan
+  language: Language
+  picker: ReactNode
   outline: Outline
   onChange: (patch: Partial<StoryPlan>) => void
   onDone: () => void
@@ -48,12 +53,13 @@ export function Review({
             <EditableText label="What it is about" value={outline.premise} onChange={(premise) => edit({ premise })} className="mt-3 text-read" />
             <EditableText label="How it should feel" value={outline.tone} onChange={(tone) => edit({ tone })} className="mt-2 text-lg text-mute" />
           </div>
+          <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-lg">Written in {picker}</p>
           <People outline={outline} game={game} onChange={edit} onRemove={(id) => removeWithUndo(withoutPerson(outline, id), 'Person removed')} />
           <Secrets outline={outline} onChange={edit} onRemove={(id) => removeWithUndo(withoutSecret(outline, id), 'Secret removed')} />
         </fieldset>
         <FirstSession outline={outline} onChange={edit} />
       </div>
-      <Keep plan={plan} outline={outline} onChange={onChange} onDone={onDone} />
+      <Keep plan={plan} language={language} outline={outline} onChange={onChange} onDone={onDone} />
     </main>
   )
 }
@@ -186,7 +192,7 @@ function FirstSession({ outline, onChange }: PartProps) {
   )
 }
 
-function Keep({ plan, outline, onChange, onDone }: Parameters<typeof Review>[0]) {
+function Keep({ plan, language, outline, onChange, onDone }: Omit<Parameters<typeof Review>[0], 'picker'>) {
   const createCampaign = useCreateCampaign()
   const createSession = useCreateSession()
   const navigate = useNavigate()
@@ -196,7 +202,7 @@ function Keep({ plan, outline, onChange, onDone }: Parameters<typeof Review>[0])
 
   const keep = async () => {
     if (!game) return
-    const world = campaignId ?? (await createCampaign.mutateAsync(campaignOf(game, outline))).campaign.id
+    const world = campaignId ?? (await createCampaign.mutateAsync(campaignOf(game, language, outline))).campaign.id
     onChange({ campaignId: world })
     const { id } = await createSession.mutateAsync({ campaignId: world, session: sessionOf(outline) })
     onDone()

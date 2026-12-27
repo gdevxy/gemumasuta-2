@@ -2,6 +2,7 @@ package ch.gdevxy.gemumasuta.world.adapter.out.persistence;
 
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.shared.StaleVersionException;
 import ch.gdevxy.gemumasuta.shared.persistence.JsonColumns;
 import ch.gdevxy.gemumasuta.world.CampaignId;
@@ -92,7 +93,7 @@ class JdbcCampaigns implements Campaigns {
 
 	private CampaignCard card(ResultSet row) throws SQLException {
 		var content = content(row);
-		return new CampaignCard(id(row), game(row), content.title(), content.premise(), row.getInt("people"));
+		return new CampaignCard(id(row), game(row), content.language(), content.title(), content.premise(), row.getInt("people"));
 	}
 
 	private StoredCampaign content(ResultSet row) throws SQLException {
@@ -107,7 +108,7 @@ class JdbcCampaigns implements Campaigns {
 		return new GameKey(row.getString("game"));
 	}
 
-	private record StoredCampaign(String title, String premise, String tone, List<String> players) {
+	private record StoredCampaign(String title, String premise, String tone, List<String> players, Language language) {
 
 		StoredCampaign {
 			title = Missing.asEmpty(title);
@@ -117,11 +118,11 @@ class JdbcCampaigns implements Campaigns {
 		}
 
 		static StoredCampaign of(CampaignDetails details) {
-			return new StoredCampaign(details.title(), details.premise(), details.tone(), details.players());
+			return new StoredCampaign(details.title(), details.premise(), details.tone(), details.players(), details.language());
 		}
 
 		CampaignDetails toDetails() {
-			return new CampaignDetails(title, premise, tone, players);
+			return new CampaignDetails(title, premise, tone, players, language);
 		}
 	}
 }

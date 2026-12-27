@@ -4,6 +4,7 @@ import ch.gdevxy.gemumasuta.identity.application.SignIn;
 import ch.gdevxy.gemumasuta.identity.domain.Account;
 import ch.gdevxy.gemumasuta.identity.domain.Vignette;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.Language;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
@@ -34,8 +35,8 @@ class IdentityController {
 	}
 
 	@PutMapping("/me")
-	MeResponse changeLook(GmId gm, @RequestBody Look look) {
-		return MeResponse.of(signIn.changeLook(gm, look.name(), look.vignette()));
+	MeResponse change(GmId gm, @RequestBody Wishes wishes) {
+		return MeResponse.of(signIn.change(gm, wishes.name(), wishes.vignette(), wishes.language()));
 	}
 
 	@GetMapping("/sign-in-options")
@@ -43,7 +44,7 @@ class IdentityController {
 		return new SignInOptions(providers.names(), localSignIn.isPresent());
 	}
 
-	record Look(String name, Vignette vignette) {
+	record Wishes(String name, Vignette vignette, Language language) {
 	}
 
 	record SignInOptions(List<String> providers, boolean local) {

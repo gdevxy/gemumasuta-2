@@ -26,7 +26,7 @@ public final class CuePrompt {
 	}
 
 	public static Assignment<Cue> of(Story story, SceneView scene, String whatHappened) {
-		return Assignment.fitting(Cue.class, Effort.QUICK, 6_000, Style.of(story.game(), TASK),
+		return Assignment.fitting(Cue.class, Effort.QUICK, 6_000, Style.of(story, TASK),
 				room -> Material.at(story, scene, scene.people(), room), Quoted.block("request", whatHappened));
 	}
 }

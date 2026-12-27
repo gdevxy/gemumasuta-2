@@ -12,7 +12,9 @@ import java.time.Duration;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.ChatOptions;
+import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.google.genai.GoogleGenAiChatModel;
 import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
 import org.springframework.ai.google.genai.common.GoogleGenAiThinkingLevel;
@@ -43,9 +45,9 @@ class GeminiClient implements AiClient {
 
 	@Override
 	public ChatModel chat() {
-		return GoogleGenAiChatModel.builder().genAiClient(google).retryTemplate(ONCE)
+		return new WholeSchemaChatModel(GoogleGenAiChatModel.builder().genAiClient(google).retryTemplate(ONCE)
 				.options(GoogleGenAiChatOptions.builder().model(settings.textModel()).build())
-				.build();
+				.build());
 	}
 
 	@Override
@@ -111,5 +113,22 @@ class GeminiClient implements AiClient {
 	@Override
 	public void close() {
 		google.close();
+	}
+
+	private record WholeSchemaChatModel(GoogleGenAiChatModel model) implements ChatModel {
+
+		@Override
+		public ChatOptions getOptions() {
+			return model.getOptions();
+		}
+
+		@Override
+		public ChatResponse call(Prompt prompt) {
+			if (prompt.getOptions() instanceof GoogleGenAiChatOptions options && options.getOutputSchema() != null) {
+				var whole = options.mutate().outputSchema(WholeSchema.of(options.getOutputSchema())).build();
+				return model.call(new Prompt(prompt.getInstructions(), whole));
+			}
+			return model.call(prompt);
+		}
 	}
 }

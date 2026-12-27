@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, type KeyboardEvent } from 'react'
 import type { Person } from '@/api/contract'
 import { EditableSpeech, type Part, type Passage, voiceOf } from '@/speech'
-import { classes, Portrait } from '@/ui'
+import { classes, Portrait, useStoryLanguage } from '@/ui'
 import { scrollMotion } from './motion'
 
 const TAKES_SPACE = 'input, textarea, select, summary, a, button, [role="button"], [role="dialog"], [contenteditable="true"]'
@@ -32,14 +32,15 @@ const Words = ({ parts, voice, read }: { parts: Part[]; voice?: string; read: bo
 /** Speech stands beside the face of whoever says it, so a glance is enough to find the voice. */
 const PassageText = ({ passage, voice, read, sameSpeaker }: { passage: Passage<Person>; voice?: string; read: boolean; sameSpeaker: boolean }) => {
   const { speaker, manner, parts } = passage
-  const words = <Words parts={parts} voice={voice} read={read} />
+  const language = useStoryLanguage()
+  const words = <span lang={language}><Words parts={parts} voice={voice} read={read} /></span>
   if (passage.kind === 'direction') return <span className="block leading-[1.2]">{words}</span>
   if (!speaker) return words
   return (
     <span className="grid grid-cols-[44px_minmax(0,1fr)] gap-x-3.5">
       <span>{!sameSpeaker && speaker.person && <Portrait person={speaker.person} className={classes('mt-1 h-13 w-11', read && 'opacity-60')} />}</span>
       <span>
-        <span className="block text-[17px] leading-snug">
+        <span lang={language} className="block text-[17px] leading-snug">
           <b style={{ color: voice }}>{speaker.name}</b>
           {manner && <span className={classes(!read && 'text-known')}> ({manner})</span>}
         </span>

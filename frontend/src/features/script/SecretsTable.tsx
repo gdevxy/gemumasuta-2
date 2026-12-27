@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import type { Id, Scene, Secret } from '@/api/contract'
 import { useAddSecret, useRemoveSecret } from '@/api/world'
 import { useRemoval, useSecretEditor } from '@/editing'
-import { Button, classes, EditableText, ErrorNote, IconButton, TextField } from '@/ui'
+import { Button, classes, EditableText, ErrorNote, IconButton, StoryText, TextField } from '@/ui'
 import { type Chances, chancesOf } from './chances'
 
 export function SecretsTable({ campaignId, sessionId, secrets, scenes }: { campaignId: Id; sessionId: Id; secrets: Secret[]; scenes: Scene[] }) {
@@ -53,8 +53,8 @@ function SecretRow({ campaignId, sessionId, secret, scenes }: Chances & { campai
         <ul className="grid gap-0.5">
           {scenes.map(({ id, name }) => (
             <li key={id}>
-              <Link to={`/sessions/${sessionId}/scenes/${id}`} className={classes('hover:underline', risky ? 'text-warn' : 'text-mute')}>
-                {name || 'Untitled scene'}
+              <Link to={`/sessions/${sessionId}/scenes/${id}`} className={classes('wrap-anywhere hover:underline', risky ? 'text-warn' : 'text-mute')}>
+                <StoryText or="Untitled scene">{name}</StoryText>
               </Link>
             </li>
           ))}

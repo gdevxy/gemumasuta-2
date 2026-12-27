@@ -14,6 +14,7 @@ import ch.gdevxy.gemumasuta.script.Scripts.NewScene;
 import ch.gdevxy.gemumasuta.script.Scripts.NewSession;
 import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.suggestion.application.Inbox;
 import ch.gdevxy.gemumasuta.suggestion.application.Keeping;
 import ch.gdevxy.gemumasuta.suggestion.domain.Suggestion;
@@ -133,7 +134,7 @@ class ToolsTest {
 
 	@BeforeEach
 	void a_story_that_is_being_played() {
-		story = worlds.create(gm, new NewWorld(GameKey.SHADOWRUN, "Wet Neon", "A quiet job", "Tired", List.of("Bo"), List.of(person(ann, "Ann")),
+		story = worlds.create(gm, new NewWorld(GameKey.SHADOWRUN, null, "Wet Neon", "A quiet job", "Tired", List.of("Bo"), List.of(person(ann, "Ann")),
 				List.of(new SecretView(ship, "The ship is empty."), new SecretView(debt, "Ann owes money."))));
 		worlds.remember(gm, story, "The bar burned down.", Origin.INVENTED);
 		var written = scripts.create(gm, new NewSession(story, "Friday", "", "It rains.", List.of(), List.of(written("The pier"))));
@@ -252,6 +253,36 @@ class ToolsTest {
 		var hold = scripts.view(gm, session).scenes().getLast();
 		assertThat(hold.fight().foes().getFirst().personId()).isEqualTo(ann);
 		assertThat(hold.fight().map().rooms().getFirst().unexplored()).isTrue();
+	}
+
+	@Test
+	void an_assistant_sees_which_language_to_write_in() {
+		var french = worlds.create(gm, new NewWorld(GameKey.SHADOWRUN, Language.FRENCH, "Pluie", "", "", List.of(), List.of(), List.of()));
+		var answer = answer(client(gm, "Claude de"), "list_stories", Map.of());
+
+		assertThat(this.<String>read(answer, "$.usualLanguage")).isEqualTo("de");
+		assertThat(this.<List<String>>read(answer, "$.stories[*].language")).containsExactly("fr", null);
+		assertThat(this.<String>read(answer(claude, "read_story", Map.of("storyId", id(french))), "$.language")).isEqualTo("fr");
+		assertThat(this.<Object>read(answer(claude, "list_stories", Map.of()), "$.usualLanguage")).isNull();
+		assertThat(this.<String>read(answer(claude, "how_to_write", Map.of("game", "shadowrun-6e")), "$.language")).contains("language of its story", "never translated");
+	}
+
+	@Test
+	void every_language_is_offered_for_a_new_story() {
+		assertThat(Suggested.LANGUAGES.split(", | or ")).containsExactly(Stream.of(Language.values()).map(Language::code).toArray(String[]::new));
+	}
+
+	@Test
+	void a_new_story_has_the_language_the_assistant_names_or_else_the_usual_one() {
+		var german = client(gm, "Claude de");
+		var cold = Map.<String, Object>of("game", "shadowrun-6e", "title", "Cold Harbour", "premise", "A ship", "tone", "Wet", "session", SESSION);
+
+		answer(german, "suggest_story", with(cold, "language", "fr"));
+		answer(german, "suggest_story", cold);
+		answer(claude, "suggest_story", with(cold, "title", "Warm Harbour"));
+
+		assertThat(this.<List<String>>read(answer(claude, "list_waiting_suggestions", Map.of()), "$.suggestions[*].language")).containsExactly(null, "de", "fr");
+		assertThat(refusal(claude, "suggest_story", with(cold, "language", "French"))).contains("\"French\"", "fr (Français)");
 	}
 
 	@Test
@@ -397,7 +428,7 @@ class ToolsTest {
 
 	@Test
 	void two_callers_at_the_same_time_are_never_mistaken_for_each_other() throws Exception {
-		var otherStory = worlds.create(stranger, new NewWorld(GameKey.PARANOIA, "Soap", "", "", List.of(), List.of(), List.of()));
+		var otherStory = worlds.create(stranger, new NewWorld(GameKey.PARANOIA, null, "Soap", "", "", List.of(), List.of(), List.of()));
 		var openCode = client(stranger, "OpenCode");
 		try (var threads = Executors.newVirtualThreadPerTaskExecutor()) {
 			var waiting = transaction.execute(_ -> {
@@ -532,7 +563,7 @@ class ToolsTest {
 		@Override
 		protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
 			var caller = request.getHeader("X-Caller").split(" ");
-			var principal = new DefaultOAuth2AuthenticatedPrincipal(caller[0], Map.of("assistant", caller[1]), AuthorityUtils.NO_AUTHORITIES);
+			var principal = new DefaultOAuth2AuthenticatedPrincipal(caller[0], caller.length == 2 ? Map.of("assistant", caller[1]) : Map.of("assistant", caller[1], "language", Language.of(caller[2])), AuthorityUtils.NO_AUTHORITIES);
 			SecurityContextHolder.setContext(new SecurityContextImpl(new TestingAuthenticationToken(principal, "", AuthorityUtils.NO_AUTHORITIES)));
 			chain.doFilter(request, response);
 		}

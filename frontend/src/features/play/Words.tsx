@@ -1,15 +1,15 @@
 import { useEffect, useRef } from 'react'
 import type { CueDraft } from '@/api/contract'
 import { Told } from '@/speech'
-import { Button, classes } from '@/ui'
+import { Button, classes, StoryText } from '@/ui'
 import { titleOf } from './evening'
 import { scrollMotion } from './motion'
 
 export const Spoken = ({ say, how, who }: { say: string; how: string; who?: string }) => (
   <div className="mt-3.5">
     {who && <b className="block text-[17px]">{who}</b>}
-    <p className="text-read">"{say}"</p>
-    {how && <p className="mt-1 text-[16.5px] leading-snug text-known">{how}</p>}
+    <p className="text-read">"<StoryText>{say}</StoryText>"</p>
+    {how && <p className="mt-1 text-[16.5px] leading-snug text-known"><StoryText>{how}</StoryText></p>}
   </div>
 )
 
@@ -36,7 +36,7 @@ export const Words = ({ cue, kept = false, fresh = false, busy = false, onKeep, 
       <h3 className="mb-2 font-display text-heading">{titleOf(cue)}</h3>
       <Told text={cue.read} />
       {cue.lines.map((line, index) => <Spoken key={index} {...line} />)}
-      {cue.note && <p className="mt-3.5 text-[16.5px] leading-snug text-mute"><b className="text-ink">Only for you:</b> {cue.note}</p>}
+      {cue.note && <p className="mt-3.5 text-[16.5px] leading-snug text-mute"><b className="text-ink">Only for you:</b> <StoryText>{cue.note}</StoryText></p>}
       <div className="mt-4 flex flex-wrap items-center gap-2.5">
         {kept
           ? <b className="text-known">It happened.</b>

@@ -175,7 +175,7 @@ class ContentsTest {
 	}
 
 	private static Suggestion arrived(Kind kind, Parcel parcel) {
-		return Suggestion.arrived(new GmId(UUID.randomUUID()), new Meant(kind, GameKey.SHADOWRUN, null, null), parcel,
+		return Suggestion.arrived(new GmId(UUID.randomUUID()), new Meant(kind, GameKey.SHADOWRUN, null, null, null), null, parcel,
 				kind == Kind.STORY ? Known.NOTHING : STORY, "Claude", Instant.EPOCH);
 	}
 }

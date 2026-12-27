@@ -1,7 +1,7 @@
 import { useEvening, useStartEvening } from '@/api/play'
 import { Loading, Trouble } from '@/app/states'
 import { useCurrentSession } from '@/app/story'
-import { Backdrop, Button, ButtonLink, EmptyState, ErrorNote } from '@/ui'
+import { Backdrop, Button, ButtonLink, EmptyState, ErrorNote, StoryText } from '@/ui'
 import { RunningEvening } from './RunningEvening'
 import './play.css'
 
@@ -25,7 +25,7 @@ export const PlayPage = () => {
       <Backdrop mood={session.scenes[0]?.mood} pictureId={session.scenes[0]?.pictureId} seed={session.scenes[0]?.name} />
       <main className="gutter grid flex-1 content-end gap-6 pt-[30dvh] pb-[12dvh]">
         <header className="play-title">
-          <h1 className="font-display text-hero">{session.title}</h1>
+          <h1 className="font-display text-hero"><StoryText>{session.title}</StoryText></h1>
           <p className="mt-2 text-lg">Everyone at the table? Your place, what happens and what they learn are kept as you play.</p>
         </header>
         {start.isError && <ErrorNote error={start.error} title="The evening did not start" className="max-w-[680px]" />}

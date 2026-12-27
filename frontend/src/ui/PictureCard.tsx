@@ -16,7 +16,7 @@ export function PictureCard({
   to?: string
   onOpen?: () => void
   art: ReactNode
-  title: string
+  title: ReactNode
   children?: ReactNode
   actions?: ReactNode
   className?: string

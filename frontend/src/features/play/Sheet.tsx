@@ -1,6 +1,6 @@
 import type { CombatProfile, Game, Person, PersonDraft } from '@/api/contract'
 import { useCombatProfile } from '@/api/ruleset'
-import { classes } from '@/ui'
+import { classes, StoryText } from '@/ui'
 
 export const Facts = ({ facts }: { facts: { label: string; value: string }[] }) => facts.length === 0 ? null : (
   <dl className="mt-3 grid">
@@ -80,7 +80,7 @@ export const Sheet = ({ game, person, level = 3 }: { game: Game; person: PersonD
       {person.gear && (
         <section className="mt-5">
           <Part className="font-bold text-mute">Carries</Part>
-          <p className="mt-2 whitespace-pre-line">{person.gear}</p>
+          <p className="mt-2 whitespace-pre-line"><StoryText>{person.gear}</StoryText></p>
         </section>
       )}
       {!game.checkedAgainstRulebook && <p className="mt-4 text-[15px] text-mute">These numbers were not checked against the rulebook. When in doubt, trust the book.</p>}

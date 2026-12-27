@@ -6,6 +6,7 @@ import ch.gdevxy.gemumasuta.identity.IdentityTest;
 import ch.gdevxy.gemumasuta.identity.domain.Account;
 import ch.gdevxy.gemumasuta.identity.domain.ExternalIdentity;
 import ch.gdevxy.gemumasuta.identity.domain.Vignette;
+import ch.gdevxy.gemumasuta.shared.Language;
 import java.util.HashSet;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -43,10 +44,11 @@ class SignInTest {
 		var longName = "Nova ".repeat(20).strip();
 		var account = signIn.with(identity, new Account.Profile(longName, null));
 
-		signIn.changeLook(account.id(), longName, Vignette.TAVERN);
+		signIn.change(account.id(), longName, Vignette.TAVERN, Language.FRENCH);
 		var later = signIn.with(identity, new Account.Profile("Nova", null));
 
 		assertThat(later.name()).isEqualTo("Nova");
 		assertThat(later.look().vignette()).isEqualTo(Vignette.TAVERN);
+		assertThat(later.language()).isEqualTo(Language.FRENCH);
 	}
 }

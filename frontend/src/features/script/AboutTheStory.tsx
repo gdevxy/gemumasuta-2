@@ -1,11 +1,12 @@
 import type { Campaign } from '@/api/contract'
 import { useCampaignEditor } from '@/editing'
+import { LanguagePicker } from '@/language'
 import { EditableText } from '@/ui'
 
 export function AboutTheStory({ campaign }: { campaign: Campaign }) {
   const { value, change } = useCampaignEditor(campaign)
   return (
-    <div>
+    <div className="min-w-0">
       <h2 className="font-display text-title">About the story</h2>
       <dl className="mt-3 grid gap-4 rounded-panel bg-panel p-5">
         <div>
@@ -24,6 +25,13 @@ export function AboutTheStory({ campaign }: { campaign: Campaign }) {
           <dt className="text-mute">How it should feel</dt>
           <dd>
             <EditableText label="How the story should feel" value={value.tone} onChange={(tone) => change({ tone })} />
+          </dd>
+        </div>
+        <div>
+          <dt className="text-mute">Written in</dt>
+          <dd className="mt-1.5">
+            <LanguagePicker language={value.language ?? null} onChange={(language) => change({ language })} />
+            <p className="mt-2 text-[15px] text-pretty text-mute">Whatever is written for you from now on comes in it. What is already there stays as it is.</p>
           </dd>
         </div>
       </dl>

@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
+import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.shared.StaleVersionException;
 import java.util.List;
 import java.util.UUID;
@@ -40,7 +41,7 @@ class CampaignTest {
 
 	@Test
 	void empty_player_names_are_left_out() {
-		assertThat(CampaignDetails.written("Wet Neon", null, null, List.of("Ana", " ")).players()).containsExactly("Ana");
+		assertThat(CampaignDetails.written("Wet Neon", null, null, List.of("Ana", " "), null).players()).containsExactly("Ana");
 	}
 
 	@Test
@@ -51,7 +52,20 @@ class CampaignTest {
 				.withMessage("People in one campaign: 300 is the most");
 	}
 
+	@Test
+	void a_language_changes_only_when_another_is_named() {
+		var french = campaign.revise(GameKey.SHADOWRUN, CampaignDetails.written("Wet Neon", "", "", List.of(), Language.FRENCH), 0);
+
+		var renamed = french.revise(GameKey.SHADOWRUN, details("Dry Neon"), 1);
+		var german = renamed.revise(GameKey.SHADOWRUN, CampaignDetails.written("Dry Neon", "", "", List.of(), Language.GERMAN), 2);
+
+		assertThat(campaign.details().language()).isNull();
+		assertThat(renamed.details().language()).isEqualTo(Language.FRENCH);
+		assertThat(renamed.details().title()).isEqualTo("Dry Neon");
+		assertThat(german.details().language()).isEqualTo(Language.GERMAN);
+	}
+
 	private static CampaignDetails details(String title) {
-		return CampaignDetails.written(title, "", "", List.of());
+		return CampaignDetails.written(title, "", "", List.of(), null);
 	}
 }

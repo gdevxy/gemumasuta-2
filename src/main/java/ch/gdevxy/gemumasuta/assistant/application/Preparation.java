@@ -23,6 +23,7 @@ import ch.gdevxy.gemumasuta.ruleset.Rulesets;
 import ch.gdevxy.gemumasuta.script.Scripts.NewScene;
 import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.Worlds.NewPerson;
 import java.util.List;
@@ -43,18 +44,20 @@ public class Preparation {
 	private final Allowance allowance;
 	private final SideBySide sideBySide;
 
-	public List<Question> questions(GmId gm, GameKey key, String idea) {
+	/** @param language null for the language of the idea */
+	public List<Question> questions(GmId gm, GameKey key, Language language, String idea) {
 		GameSystem game = rulesets.get(key);
 		String request = Request.required(idea, NO_IDEA);
-		return allowance.spend(gm, 1, pen -> pen.write(QuestionsPrompt.of(game, request), Repair::questions));
+		return allowance.spend(gm, 1, pen -> pen.write(QuestionsPrompt.of(game, language, request), Repair::questions));
 	}
 
-	public Outline outline(GmId gm, GameKey key, String idea, List<Answer> answers) {
+	/** @param language null for the language of the idea */
+	public Outline outline(GmId gm, GameKey key, Language language, String idea, List<Answer> answers) {
 		GameSystem game = rulesets.get(key);
 		String request = Request.required(idea, NO_IDEA);
 		List<Answer> given = Request.answers(answers);
 		return allowance.spend(gm, 1 + Blueprint.MOST_PEOPLE + Repair.MOST_SCENES,
-				pen -> writtenOut(pen, game, pen.write(SketchPrompt.of(game, request, given), sketch -> Blueprint.of(game, sketch))));
+				pen -> writtenOut(pen, game, pen.write(SketchPrompt.of(game, language, request, given), sketch -> Blueprint.of(game, language, sketch))));
 	}
 
 	private Outline writtenOut(Pen pen, GameSystem game, Blueprint blueprint) {

@@ -125,7 +125,7 @@ for (const story of STORIES) {
   })
 }
 
-test('a chosen name and vignette outlast signing out on the real backend', async ({ page }) => {
+test('a chosen name, vignette and language outlast signing out on the real backend', async ({ page }) => {
   const signIn = async () => {
     await page.getByRole('button', { name: 'Go on without an account' }).click()
     await page.getByRole('button', { name: /^Your menu/ }).click()
@@ -134,7 +134,7 @@ test('a chosen name and vignette outlast signing out on the real backend', async
   const saved = () => page.waitForResponse((answer) => answer.url().endsWith('/api/me') && answer.request().method() === 'PUT' && answer.ok())
   await page.goto('/')
   await signIn()
-  const before = await page.evaluate(async () => (await fetch('/api/me')).json() as Promise<{ name: string; vignette: string | null }>)
+  const before = await page.evaluate(async () => (await fetch('/api/me')).json() as Promise<{ name: string; vignette: string | null; language: string | null }>)
   try {
     const name = page.getByLabel('Your name')
     await name.fill('Vader')
@@ -142,17 +142,38 @@ test('a chosen name and vignette outlast signing out on the real backend', async
     await Promise.all([saved(), page.getByText('The dungeon').click()])
 
     await page.getByRole('button', { name: 'Your menu, Vader' }).click()
+    const language = page.getByRole('menuitem', { name: /^I play in/ })
+    await language.click()
+    await Promise.all([saved(), page.getByRole('menuitemradio', { name: 'Português' }).click()])
+    await expect(language).toContainText('Português')
     await page.getByRole('menuitem', { name: 'Sign out' }).click()
     await page.goto('/')
     await signIn()
     await expect(page.getByRole('heading', { level: 1, name: 'Vader' })).toBeVisible()
     await expect(page.getByRole('radio', { name: 'The dungeon' })).toBeChecked()
+    await page.getByRole('button', { name: 'Your menu, Vader' }).click()
+    await expect(language).toContainText('Português')
   } finally {
     await page.evaluate(async (look) => {
       const token = /XSRF-TOKEN=([^;]+)/.exec(document.cookie)?.[1] ?? ''
       await fetch('/api/me', { method: 'PUT', body: JSON.stringify(look), headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': decodeURIComponent(token) } })
-    }, before)
+    }, { ...before, language: before.language ?? 'en' })
   }
+})
+
+test('a story keeps the language it is given on the real backend', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Go on without an account' }).click()
+  const { campaignId } = await copySample(page, 'Berth Nine')
+  copied = campaignId
+  const saved = page.waitForResponse((answer) => answer.url().endsWith(`/api/campaigns/${campaignId}`) && answer.request().method() === 'PUT' && answer.ok())
+  await page.getByRole('button', { name: /language (for|of) the story/i }).click()
+  await page.getByRole('menuitemradio', { name: 'Nederlands' }).click()
+  await saved
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Language of the story: Nederlands' })).toBeVisible()
+  await page.goto('/')
+  await expect(page.locator('article', { has: page.locator(`a[href="/campaigns/${campaignId}"]`) })).toContainText('Nederlands')
 })
 
 const localGameMaster = async (page: Page) => {

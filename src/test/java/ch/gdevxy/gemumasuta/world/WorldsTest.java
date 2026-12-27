@@ -130,8 +130,8 @@ class WorldsTest {
 		var second = worlds.create(writer, world(List.of(), List.of()));
 
 		assertThat(worlds.stories(writer)).containsExactly(
-				new StoryCard(second, GameKey.SHADOWRUN, "Wet Neon", "A quiet job"),
-				new StoryCard(first, GameKey.SHADOWRUN, "Wet Neon", "A quiet job"));
+				new StoryCard(second, GameKey.SHADOWRUN, null, "Wet Neon", "A quiet job"),
+				new StoryCard(first, GameKey.SHADOWRUN, null, "Wet Neon", "A quiet job"));
 		assertThat(worlds.stories(new GmId(UUID.randomUUID()))).isEmpty();
 	}
 
@@ -170,7 +170,7 @@ class WorldsTest {
 		assertThatExceptionOfType(InvalidInputException.class)
 				.isThrownBy(() -> worlds.check(new SecretView(UUID.randomUUID(), " ")));
 		assertThatExceptionOfType(InvalidInputException.class)
-				.isThrownBy(() -> worlds.check(new NewWorld(GameKey.SHADOWRUN, " ", "", "", List.of(), List.of(), List.of())))
+				.isThrownBy(() -> worlds.check(new NewWorld(GameKey.SHADOWRUN, null, " ", "", "", List.of(), List.of(), List.of())))
 				.withMessageContaining("title");
 	}
 
@@ -204,7 +204,7 @@ class WorldsTest {
 	}
 
 	private static NewWorld world(List<NewPerson> people, List<SecretView> secrets) {
-		return new NewWorld(GameKey.SHADOWRUN, "Wet Neon", "A quiet job", "Tired", List.of("Ana", "Bo"), people, secrets);
+		return new NewWorld(GameKey.SHADOWRUN, null, "Wet Neon", "A quiet job", "Tired", List.of("Ana", "Bo"), people, secrets);
 	}
 
 	private static NewPerson person(UUID id, Map<String, String> sheet) {

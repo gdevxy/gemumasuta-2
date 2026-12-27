@@ -7,7 +7,8 @@ import { useDiscardSuggestion, useKeepSuggestion, useSuggestion } from '@/api/su
 import { useWorld } from '@/api/world'
 import { Loading, Trouble } from '@/app/states'
 import { useRemoval } from '@/editing'
-import { Backdrop, Button, ButtonLink, EditableText, EmptyState, ErrorNote, GamePage, KeepBar, useToast } from '@/ui'
+import { LanguageMark } from '@/language'
+import { Backdrop, Button, ButtonLink, EditableText, EmptyState, ErrorNote, GamePage, KeepBar, StoryLanguage, StoryText, useToast } from '@/ui'
 import { dayOf } from '@/ui/days'
 import { useKeptInTab } from '@/ui/useKeptInTab'
 import { PersonPreview } from '@/writing/PersonPreview'
@@ -30,7 +31,9 @@ export function SuggestionPage() {
   if (!suggestion.data || !game || (suggestion.data.campaignId && !world.data)) return <Loading />
   return (
     <Frame game={game.key} world={world.data}>
-      <Read key={suggestionId} suggestion={suggestion.data} world={world.data} game={game} />
+      <StoryLanguage language={suggestion.data.language ?? world.data?.campaign.language}>
+        <Read key={suggestionId} suggestion={suggestion.data} world={world.data} game={game} />
+      </StoryLanguage>
     </Frame>
   )
 }
@@ -43,7 +46,7 @@ function Frame({ game, world, children }: { game: GameKey; world?: World; childr
           <Link to="/" className="flex min-h-11 items-center text-mute hover:text-ink">Stories</Link>
           {world && (
             <Link to={`/campaigns/${world.campaign.id}`} className="flex min-h-11 min-w-0 items-center">
-              <span className="truncate">{world.campaign.title || 'Untitled story'}</span>
+              <span className="one-line"><StoryText or="Untitled story">{world.campaign.title}</StoryText></span>
             </Link>
           )}
         </header>
@@ -122,14 +125,14 @@ function Read({ suggestion, world, game }: { suggestion: Suggestion; world: Worl
         <legend className="sr-only">What {from} suggests</legend>
         <div className="grid max-w-[1000px] grid-cols-[minmax(0,1fr)] gap-12 wrap-anywhere">
           <header>
-            <p className="text-lg">From {from}, {dayOf(at)}</p>
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-lg">From {from}, {dayOf(at)}<LanguageMark language={suggestion.language} /></p>
             <h1 className={story || session ? 'sr-only' : 'mt-1 font-display text-hero'}>{title}</h1>
             {story && (
               <>
                 <EditableText singleLine label="Title of the story" value={story.title} className="mt-1 font-display text-hero"
                   onChange={(next) => edit(({ story: now }) => ({ story: now && { ...now, title: next } }))} />
-                {story.premise && <p className="mt-3 text-read whitespace-pre-line">{story.premise}</p>}
-                {story.tone && <p className="mt-2 text-lg whitespace-pre-line text-mute">{story.tone}</p>}
+                {story.premise && <p className="mt-3 text-read whitespace-pre-line"><StoryText>{story.premise}</StoryText></p>}
+                {story.tone && <p className="mt-2 text-lg whitespace-pre-line text-mute"><StoryText>{story.tone}</StoryText></p>}
               </>
             )}
             {!story && session && (

@@ -31,7 +31,7 @@ public final class GapsPrompt {
 	public static Assignment<Gaps> of(Story story, List<AtRisk> atRisk) {
 		Handles handles = Handles.of(story.world());
 		String missable = atRisk.stream().limit(MOST_CHANCES).map(risk -> handles.of(risk.secret().id())).collect(Collectors.joining(", "));
-		return Assignment.fitting(Gaps.class, Effort.CAREFUL, 12_000, Style.of(story.game(), TASK),
+		return Assignment.fitting(Gaps.class, Effort.CAREFUL, 12_000, Style.of(story, TASK),
 				room -> Material.everything(story, room), Quoted.block("easily_missed", missable));
 	}
 }

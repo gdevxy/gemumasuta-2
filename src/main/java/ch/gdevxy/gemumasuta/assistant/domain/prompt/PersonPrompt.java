@@ -42,7 +42,7 @@ public final class PersonPrompt {
 	}
 
 	private static Assignment<Person> assignment(Story story, String task, String request) {
-		return Assignment.fitting(Person.class, Effort.CAREFUL, 12_000, Style.of(story.game(), task + Shapes.person(story.game())),
+		return Assignment.fitting(Person.class, Effort.CAREFUL, 12_000, Style.of(story, task + Shapes.person(story.game())),
 				room -> Material.everything(story, room), request);
 	}
 }

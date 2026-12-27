@@ -2,6 +2,7 @@ package ch.gdevxy.gemumasuta.samples.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import org.junit.jupiter.api.Test;
 
@@ -25,6 +26,11 @@ class StoryCopyTest {
 		assertThat(session.scenes().getFirst().fight()).isNull();
 		assertThat(session.scenes().getLast().fight().foes()).singleElement()
 				.satisfies(foe -> assertThat(foe.personId()).isEqualTo(guard));
+	}
+
+	@Test
+	void a_copy_is_in_the_language_the_stories_are_written_in() {
+		assertThat(copy.world().language()).isEqualTo(Language.ENGLISH);
 	}
 
 	@Test

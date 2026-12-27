@@ -21,6 +21,7 @@ import ch.gdevxy.gemumasuta.identity.domain.Account;
 import ch.gdevxy.gemumasuta.identity.domain.Connections;
 import ch.gdevxy.gemumasuta.identity.domain.ExternalIdentity;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.Language;
 import java.time.Duration;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -85,6 +86,15 @@ class AssistantDoorTest {
 				.andExpect(content().string(gm.value() + " Claude"))
 				.andExpect(cookie().doesNotExist("SESSION"))
 				.andExpect(result -> assertThat(result.getRequest().getSession(false)).isNull());
+	}
+
+	@Test
+	void the_tools_know_the_usual_language_as_soon_as_it_is_chosen() throws Exception {
+		var access = assistant.connect(CLAUDE, gm).access();
+
+		signIn.change(gm, "Nova", null, Language.FRENCH);
+
+		call(access).andExpect(content().string(gm.value() + " Claude fr"));
 	}
 
 	@ParameterizedTest
@@ -194,7 +204,8 @@ class AssistantDoorTest {
 		@RequestMapping("/mcp")
 		String whose(Authentication caller) {
 			var principal = (OAuth2AuthenticatedPrincipal) caller.getPrincipal();
-			return caller.getName() + " " + principal.getAttribute("assistant");
+			Language language = principal.getAttribute("language");
+			return caller.getName() + " " + principal.getAttribute("assistant") + (language == null ? "" : " " + language.code());
 		}
 	}
 }

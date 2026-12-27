@@ -17,7 +17,7 @@ const scenesOf = ({ session }: Told) => session.scenes.map(({ fight, ...scene })
 
 const worldOf = (told: Told): World => {
   const { title, premise, tone, players, secrets } = told.campaign
-  return { campaign: { id: told.key, game: told.game as GameKey, title, premise, tone, players, version: 1 }, people: peopleOf(told), secrets, facts: [] }
+  return { campaign: { id: told.key, game: told.game as GameKey, title, premise, tone, language: null, players, version: 1 }, people: peopleOf(told), secrets, facts: [] }
 }
 
 const sessionOf = (told: Told): Session => {

@@ -4,7 +4,7 @@ import type { Id, Person, Scene, SceneDraft, Session } from '@/api/contract'
 import { useAddScene } from '@/api/script'
 import { useStory } from '@/app/story'
 import { useRemoval } from '@/editing'
-import { Button, classes, Drawer, ErrorNote, Icon, PictureCard, Portrait, SceneArt, useWorld } from '@/ui'
+import { Button, classes, Drawer, ErrorNote, Icon, PictureCard, Portrait, SceneArt, StoryText, useWorld } from '@/ui'
 import { moveItem } from '@/ui/lists'
 import { WriteScene } from './WriteScene'
 
@@ -84,12 +84,12 @@ function SceneCard({ sessionId, scene, people, handle }: { sessionId: Id; scene:
     <PictureCard
       to={`/sessions/${sessionId}/scenes/${scene.id}`}
       art={<SceneArt mood={scene.mood} pictureId={scene.pictureId} seed={scene.id} />}
-      title={scene.name || 'Untitled scene'}
+      title={<StoryText or="Untitled scene">{scene.name}</StoryText>}
       className="min-h-(--card-height)"
       actions={handle}
     >
-      {scene.place && <p className="mt-1">{scene.place}</p>}
-      {details && <p className="line-clamp-1 text-mute">{details}</p>}
+      {scene.place && <p className="mt-1"><StoryText>{scene.place}</StoryText></p>}
+      {details && <p className="line-clamp-1 text-mute"><StoryText>{details}</StoryText></p>}
       <div className="mt-2.5 flex flex-wrap items-center gap-1">
         {people.map((person) => (
           <span key={person.id} title={person.name}>

@@ -3,7 +3,7 @@ import { type Gap, useGaps } from '@/api/assistant'
 import type { Id } from '@/api/contract'
 import { useAddFact } from '@/api/world'
 import { useSavers } from '@/editing'
-import { Busy, Button, ErrorNote, TextArea } from '@/ui'
+import { Busy, Button, ErrorNote, StoryText, TextArea } from '@/ui'
 import { useWritingHelp } from '@/writing/WritingHelp'
 
 /** Questions the players could ask that the story has no answer to yet. */
@@ -55,8 +55,8 @@ function OpenQuestion({ gap, campaignId, onSettled }: { gap: Gap; campaignId: Id
     addFact.mutate({ text: answer.trim(), origin: answer === gap.suggestion ? 'INVENTED' : 'WRITTEN' }, { onSuccess: onSettled })
   return (
     <article className="grid gap-3 rounded-panel bg-panel p-4.5">
-      <h3 className="font-display text-heading">{gap.question}</h3>
-      <p className="text-mute">{gap.why}</p>
+      <h3 className="font-display text-heading"><StoryText>{gap.question}</StoryText></h3>
+      <p className="text-mute"><StoryText>{gap.why}</StoryText></p>
       <TextArea label="A possible answer" value={answer} onChange={setAnswer} rows={2} />
       <div className="flex flex-wrap gap-2.5">
         <Button look="go" onClick={keep} disabled={!answer.trim() || addFact.isPending}>

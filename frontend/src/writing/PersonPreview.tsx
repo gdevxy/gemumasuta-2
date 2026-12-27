@@ -1,6 +1,6 @@
 import type { Game, Line, PersonDraft } from '@/api/contract'
 import { Sheet } from '@/features/play/Sheet'
-import { EditableText, Portrait } from '@/ui'
+import { EditableText, Portrait, StoryText } from '@/ui'
 import { replaceAt } from '@/ui/lists'
 
 interface Props {
@@ -16,13 +16,13 @@ const Lines = ({ title, lines, onChange }: { title: string; lines: Line[]; onCha
     <dl className="grid gap-4">
       {lines.map((line, index) => (
         <div key={index}>
-          <dt className="font-bold">{line.topic}</dt>
+          <dt className="font-bold"><StoryText>{line.topic}</StoryText></dt>
           <dd className="text-lg whitespace-pre-line">
             {onChange
               ? <EditableText label={`Their exact words: ${line.topic}`} value={line.say} onChange={(say) => onChange(replaceAt(lines, index, { ...line, say }))} />
-              : `"${line.say}"`}
+              : <>"<StoryText>{line.say}</StoryText>"</>}
           </dd>
-          {line.how && <dd className="text-known">{line.how}</dd>}
+          {line.how && <dd className="text-known"><StoryText>{line.how}</StoryText></dd>}
         </div>
       ))}
     </dl>
@@ -44,7 +44,7 @@ export function PersonPreview({ person, game, onChange }: Props) {
           {onChange && <EditableText singleLine label="Name" value={name} onChange={(next) => onChange({ ...person, name: next })} className="font-display text-title" />}
           {onChange
             ? <EditableText singleLine label="Role" value={role} onChange={(next) => onChange({ ...person, role: next })} className="text-mute" />
-            : <p className="text-mute">{role}</p>}
+            : <p className="text-mute"><StoryText>{role}</StoryText></p>}
           {group && <p className="text-mute">There are several of them</p>}
         </div>
       </header>
@@ -65,11 +65,11 @@ export function PersonDetails({ person, game, onChange }: Props) {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 wrap-anywhere">
       {onChange
         ? <EditableText label="The first thing they say" value={hello} onChange={(next) => onChange({ ...person, hello: next })} className="font-display text-quote" />
-        : hello && <p className="font-display text-quote">"{hello}"</p>}
+        : hello && <p className="font-display text-quote">"<StoryText>{hello}</StoryText>"</p>}
       {(look || voice) && (
         <div className="grid gap-2 text-lg">
-          {look && <p>{look}</p>}
-          {voice && <p className="text-known">{voice}</p>}
+          {look && <p><StoryText>{look}</StoryText></p>}
+          {voice && <p className="text-known"><StoryText>{voice}</StoryText></p>}
         </div>
       )}
       {truths.length > 0 && (
@@ -77,7 +77,7 @@ export function PersonDetails({ person, game, onChange }: Props) {
           {truths.map(({ label, text }) => (
             <div key={label}>
               <dt className="text-mute">{label}</dt>
-              <dd>{text}</dd>
+              <dd><StoryText>{text}</StoryText></dd>
             </div>
           ))}
         </dl>

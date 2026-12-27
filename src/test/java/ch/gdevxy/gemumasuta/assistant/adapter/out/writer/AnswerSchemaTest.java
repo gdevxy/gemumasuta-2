@@ -16,6 +16,9 @@ import ch.gdevxy.gemumasuta.provider.adapter.out.gemini.LocalGemini;
 import ch.gdevxy.gemumasuta.provider.adapter.out.openai.LocalOpenAi;
 import ch.gdevxy.gemumasuta.provider.application.ClientFactory;
 import ch.gdevxy.gemumasuta.provider.domain.ApiKey;
+import ch.gdevxy.gemumasuta.script.Ground;
+import ch.gdevxy.gemumasuta.script.Mood;
+import ch.gdevxy.gemumasuta.script.PieceKind;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
@@ -33,12 +36,12 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.ai.converter.BeanOutputConverter;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.node.ObjectNode;
 
 /** Reads the schemas from the requests that the real clients send. */
 class AnswerSchemaTest {
@@ -80,18 +83,46 @@ class AnswerSchemaTest {
 
 	@ParameterizedTest
 	@MethodSource("answers")
-	void gemini_still_gets_all_its_library_can_send(Class<?> answer) {
-		var schema = sent(LocalGemini.at(address(), "a-text-model", "an-image-model"), answer).path("generationConfig").path("responseJsonSchema");
+	void gemini_learns_the_whole_shape_of_every_answer(Class<?> answer) {
+		var described = JSON.readTree(new BeanOutputConverter<>(answer).getJsonSchema());
 
-		assertThat(schema).isEqualTo(withoutWhatGooglesLibraryDrops(JSON.readTree(new BeanOutputConverter<>(answer).getJsonSchema())));
+		assertSameShape(described, described, sentToGemini(answer), answer.getSimpleName());
 	}
 
-	private static JsonNode withoutWhatGooglesLibraryDrops(JsonNode schema) {
-		if (schema instanceof ObjectNode object) {
-			object.remove(List.of("$schema", "$defs", "$ref", "additionalProperties"));
+	@Test
+	void gemini_learns_which_grounds_and_moods_are_allowed() {
+		var scene = sentToGemini(Answers.Scene.class).path("properties");
+		var map = scene.at("/fight/items/properties/map/properties");
+
+		assertThat(allowed(scene.path("mood"))).containsExactly(names(Mood.values()));
+		assertThat(allowed(map.path("ground"))).containsExactly(names(Ground.values()));
+		assertThat(allowed(map.at("/rooms/items/properties/ground"))).containsExactly(names(Ground.values()));
+		assertThat(allowed(map.at("/pieces/items/properties/kind"))).containsExactly(names(PieceKind.values()));
+	}
+
+	private JsonNode sentToGemini(Class<?> answer) {
+		return sent(LocalGemini.at(address(), "a-text-model", "an-image-model"), answer).path("generationConfig").path("responseJsonSchema");
+	}
+
+	private static void assertSameShape(JsonNode root, JsonNode described, JsonNode sent, String at) {
+		var whole = described.has("$ref") ? root.at(described.path("$ref").asString().substring(1)) : described;
+		for (var keyword : List.of("type", "enum", "required")) {
+			assertThat(sent.path(keyword)).as(at + " " + keyword).isEqualTo(whole.path(keyword));
 		}
-		schema.forEach(AnswerSchemaTest::withoutWhatGooglesLibraryDrops);
-		return schema;
+		assertThat(sent.path("properties").propertyNames()).as(at).containsExactlyInAnyOrderElementsOf(whole.path("properties").propertyNames());
+		whole.path("properties").properties()
+				.forEach(field -> assertSameShape(root, field.getValue(), sent.path("properties").path(field.getKey()), at + "/" + field.getKey()));
+		if (whole.has("items")) {
+			assertSameShape(root, whole.path("items"), sent.path("items"), at + "[]");
+		}
+	}
+
+	private static List<String> allowed(JsonNode field) {
+		return field.path("enum").valueStream().map(JsonNode::asString).toList();
+	}
+
+	private static String[] names(Enum<?>... values) {
+		return Stream.of(values).map(Enum::name).toArray(String[]::new);
 	}
 
 	private JsonNode sent(ClientFactory factory, Class<?> answer) {

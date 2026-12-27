@@ -31,7 +31,7 @@ public record Campaign(CampaignId id, GmId gm, GameKey game, CampaignDetails det
 		if (!this.game.equals(game)) {
 			throw new InvalidInputException("A campaign keeps the game it was started with");
 		}
-		return new Campaign(id, gm, game, details, version + 1);
+		return new Campaign(id, gm, game, details.unlessChosen(this.details.language()), version + 1);
 	}
 
 	public void checkRoomForPeople(int count) {

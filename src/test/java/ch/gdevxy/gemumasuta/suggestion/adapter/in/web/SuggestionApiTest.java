@@ -16,6 +16,7 @@ import ch.gdevxy.gemumasuta.script.Scripts;
 import ch.gdevxy.gemumasuta.script.Scripts.NewSession;
 import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.suggestion.SuggestionIntegrationTest;
 import ch.gdevxy.gemumasuta.suggestion.application.Arrival;
 import ch.gdevxy.gemumasuta.suggestion.domain.Parcel;
@@ -62,43 +63,43 @@ class SuggestionApiTest {
 
 	@BeforeEach
 	void a_story_with_a_session() {
-		story = worlds.create(gm, new NewWorld(GameKey.SHADOWRUN, "Wet Neon", "", "", List.of(), List.of(), List.of()));
+		story = worlds.create(gm, new NewWorld(GameKey.SHADOWRUN, null, "Wet Neon", "", "", List.of(), List.of(), List.of()));
 		session = scripts.create(gm, new NewSession(story, "Friday", "", "", List.of(), List.of())).id();
 	}
 
 	@Test
 	void the_list_says_what_each_brings() {
 		var person = arrival.person(gm, "Claude", story, personWithSecret("Mira"));
-		var whole = arrival.story(gm, "OpenCode", GameKey.SHADOWRUN, wholeStory());
+		var whole = arrival.story(gm, "OpenCode", GameKey.SHADOWRUN, null, Language.FRENCH, wholeStory());
 
 		var list = send(gm, HttpMethod.GET, LIST, "");
 
 		assertThat(list).hasStatusOk();
 		assertThat(this.<List<Map<String, Object>>>read(list, "$")).satisfiesExactly(
-				first -> assertThat(first).containsOnlyKeys("id", "kind", "from", "at", "game", "title", "campaignId", "story", "people", "secrets", "scenes")
+				first -> assertThat(first).containsOnlyKeys("id", "kind", "from", "at", "game", "language", "title", "campaignId", "story", "people", "secrets", "scenes")
 						.containsEntry("id", whole.id().value().toString()).containsEntry("kind", "STORY").containsEntry("from", "OpenCode")
 						.containsEntry("title", "Cold Harbour").containsEntry("game", "shadowrun-6e")
-						.containsEntry("campaignId", null).containsEntry("story", null)
+						.containsEntry("language", "fr").containsEntry("campaignId", null).containsEntry("story", null)
 						.containsEntry("people", 2).containsEntry("secrets", 1).containsEntry("scenes", 2),
 				second -> assertThat(second)
 						.containsEntry("id", person.id().value().toString()).containsEntry("kind", "PERSON").containsEntry("title", "Mira Voss")
-						.containsEntry("at", person.at().toString())
+						.containsEntry("at", person.at().toString()).containsEntry("language", null)
 						.containsEntry("campaignId", story.value().toString()).containsEntry("story", "Wet Neon")
 						.containsEntry("people", 1).containsEntry("secrets", 1).containsEntry("scenes", 0));
 	}
 
 	@Test
 	void reading_answers_every_part() {
-		var suggested = arrival.story(gm, "Claude", GameKey.SHADOWRUN, wholeStory());
+		var suggested = arrival.story(gm, "Claude", GameKey.SHADOWRUN, null, null, wholeStory());
 		var mira = suggested.contents().people().getFirst().id().toString();
 
 		var answer = send(gm, HttpMethod.GET, path(suggested), "");
 
 		assertThat(answer).hasStatusOk();
 		assertThat(this.<Map<String, Object>>read(answer, "$"))
-				.containsOnlyKeys("id", "kind", "from", "at", "game", "version", "campaignId", "sessionId", "incomplete", "story", "people",
+				.containsOnlyKeys("id", "kind", "from", "at", "game", "language", "version", "campaignId", "sessionId", "incomplete", "story", "people",
 						"secrets", "session", "scenes")
-				.containsEntry("version", 1).containsEntry("incomplete", false).containsEntry("sessionId", null)
+				.containsEntry("language", null).containsEntry("version", 1).containsEntry("incomplete", false).containsEntry("sessionId", null)
 				.containsEntry("story", Map.of("title", "Cold Harbour", "premise", "A ship nobody ordered", "tone", "Wet and quiet"))
 				.containsEntry("session", Map.of("title", "The Long Night", "recap", "", "opening", "It rains.", "timeline", List.of()));
 		assertThat(this.<Map<String, Object>>read(answer, "$.people[0]"))
@@ -129,7 +130,7 @@ class SuggestionApiTest {
 
 	@Test
 	void keeping_answers_where_it_went() {
-		var story = keep(arrival.story(gm, "Claude", GameKey.SHADOWRUN, wholeStory()));
+		var story = keep(arrival.story(gm, "Claude", GameKey.SHADOWRUN, null, null, wholeStory()));
 		assertThat(story).hasStatusOk();
 		assertThat(this.<Map<String, Object>>read(story, "$")).containsOnlyKeys("campaignId", "sessionId", "personId", "sceneId")
 				.containsEntry("personId", null).containsEntry("sceneId", null);

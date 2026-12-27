@@ -5,6 +5,7 @@ import ch.gdevxy.gemumasuta.identity.domain.Accounts;
 import ch.gdevxy.gemumasuta.identity.domain.ExternalIdentity;
 import ch.gdevxy.gemumasuta.identity.domain.Vignette;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.Language;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
@@ -22,7 +23,7 @@ class JdbcAccounts implements Accounts {
 
 	@Override
 	public Optional<Account> find(GmId id) {
-		return jdbc.sql("SELECT id, name, email, chosen_name, vignette FROM identity.account WHERE id = :id")
+		return jdbc.sql("SELECT id, name, email, chosen_name, vignette, language FROM identity.account WHERE id = :id")
 				.param("id", id.value())
 				.query(JdbcAccounts::account)
 				.optional();
@@ -30,7 +31,7 @@ class JdbcAccounts implements Accounts {
 
 	@Override
 	public List<Account> all() {
-		return jdbc.sql("SELECT id, name, email, chosen_name, vignette FROM identity.account").query(JdbcAccounts::account).list();
+		return jdbc.sql("SELECT id, name, email, chosen_name, vignette, language FROM identity.account").query(JdbcAccounts::account).list();
 	}
 
 	@Override
@@ -41,7 +42,7 @@ class JdbcAccounts implements Accounts {
 				.query(String.class)
 				.list();
 		return jdbc.sql("""
-				SELECT a.id, a.name, a.email, a.chosen_name, a.vignette
+				SELECT a.id, a.name, a.email, a.chosen_name, a.vignette, a.language
 				FROM identity.account a JOIN identity.external_identity e ON e.account_id = a.id
 				WHERE e.provider = :provider AND e.subject = :subject
 				""")
@@ -83,9 +84,18 @@ class JdbcAccounts implements Accounts {
 				.update();
 	}
 
+	@Override
+	public void changeLanguage(GmId id, Language language) {
+		jdbc.sql("UPDATE identity.account SET language = :language WHERE id = :id")
+				.param("id", id.value())
+				.param("language", language.code())
+				.update();
+	}
+
 	private static Account account(ResultSet row, int index) throws SQLException {
 		var profile = new Account.Profile(row.getString("name"), row.getString("email"));
-		return new Account(new GmId(row.getObject("id", UUID.class)), profile, look(row));
+		var language = row.getString("language");
+		return new Account(new GmId(row.getObject("id", UUID.class)), profile, look(row), language == null ? null : Language.of(language));
 	}
 
 	private static Account.Look look(ResultSet row) throws SQLException {

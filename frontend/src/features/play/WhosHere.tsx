@@ -1,5 +1,5 @@
 import type { Id, Person } from '@/api/contract'
-import { Disclosure, Portrait } from '@/ui'
+import { Disclosure, Portrait, StoryText } from '@/ui'
 
 const Card = ({ person, voice, onOpen }: { person: Person; voice?: string; onOpen: () => void }) => (
   <button type="button" onClick={onOpen} style={{ borderColor: voice }}
@@ -7,7 +7,7 @@ const Card = ({ person, voice, onOpen }: { person: Person; voice?: string; onOpe
     <Portrait person={person} className="h-21 w-full" />
     <span className="min-w-0 py-2 pr-3">
       <b className="mb-1 block font-display text-(length:--size-name)">{person.name}</b>
-      <span className="line-clamp-3 text-[16px]">{person.wants ? `Wants: ${person.wants}` : person.role}</span>
+      <span className="line-clamp-3 text-[16px]">{person.wants ? <>Wants: <StoryText>{person.wants}</StoryText></> : <StoryText>{person.role}</StoryText>}</span>
     </span>
   </button>
 )

@@ -37,7 +37,7 @@ test('what was added meanwhile joins the changes that were already made', () => 
 })
 
 test('what comes along is counted without the thing itself', () => {
-  const card: SuggestionCard = { id: 'x', kind: 'PERSON', from: 'Claude', at: '', game: 'shadowrun-6e', title: 'Mira', campaignId: 'harmon', story: 'The Harmon Files', people: 1, secrets: 1, scenes: 0 }
+  const card: SuggestionCard = { id: 'x', kind: 'PERSON', from: 'Claude', at: '', game: 'shadowrun-6e', title: 'Mira', campaignId: 'harmon', language: null, story: 'The Harmon Files', people: 1, secrets: 1, scenes: 0 }
   expect(bringsOf(card)).toBe('brings 1 secret')
   expect(bringsOf({ ...card, secrets: 0 })).toBe('')
   expect(bringsOf({ ...card, kind: 'STORY', people: 5, secrets: 1, scenes: 3 })).toBe('brings 5 people, 1 secret and 3 scenes')

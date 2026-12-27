@@ -46,7 +46,7 @@ class WorldService implements Worlds {
 	@Transactional(readOnly = true)
 	public List<StoryCard> stories(GmId gm) {
 		return campaigns.cards(gm).stream()
-				.map(card -> new StoryCard(card.id(), card.game(), card.title(), card.premise()))
+				.map(card -> new StoryCard(card.id(), card.game(), card.language(), card.title(), card.premise()))
 				.toList();
 	}
 
@@ -85,7 +85,7 @@ class WorldService implements Worlds {
 	public NewWorld check(NewWorld world) {
 		var game = supported(world.game());
 		var details = details(world);
-		return new NewWorld(game, details.title(), details.premise(), details.tone(), details.players(),
+		return new NewWorld(game, details.language(), details.title(), details.premise(), details.tone(), details.players(),
 				people(world).stream().map(person -> check(game, person)).toList(),
 				secrets(world).stream().map(this::check).toList());
 	}
@@ -129,7 +129,7 @@ class WorldService implements Worlds {
 	}
 
 	private static CampaignDetails details(NewWorld world) {
-		return CampaignDetails.written(world.title(), world.premise(), world.tone(), world.players());
+		return CampaignDetails.written(world.title(), world.premise(), world.tone(), world.players(), world.language());
 	}
 
 	private static List<NewPerson> people(NewWorld world) {

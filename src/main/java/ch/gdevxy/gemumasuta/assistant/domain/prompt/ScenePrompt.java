@@ -39,7 +39,7 @@ public final class ScenePrompt {
 	}
 
 	private static Assignment<Scene> assignment(Story story, String task, List<UUID> present, String request) {
-		return Assignment.fitting(Scene.class, Effort.CAREFUL, 16_000, Style.of(story.game(), task + Shapes.scene(story.game())),
+		return Assignment.fitting(Scene.class, Effort.CAREFUL, 16_000, Style.of(story, task + Shapes.scene(story.game())),
 				room -> Material.around(story, present, room), request);
 	}
 }

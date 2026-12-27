@@ -26,6 +26,7 @@ import ch.gdevxy.gemumasuta.script.SessionView.SceneView;
 import ch.gdevxy.gemumasuta.script.application.ScriptService;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
+import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import ch.gdevxy.gemumasuta.shared.StaleVersionException;
 import ch.gdevxy.gemumasuta.suggestion.application.Arrival;
@@ -96,7 +97,7 @@ class SuggestionModuleTest {
 
 	@BeforeEach
 	void a_story_with_a_session() {
-		story = worlds.create(gm, new NewWorld(GameKey.SHADOWRUN, "Wet Neon", "", "", List.of(), List.of(), List.of()));
+		story = worlds.create(gm, new NewWorld(GameKey.SHADOWRUN, null, "Wet Neon", "", "", List.of(), List.of(), List.of()));
 		session = scripts.create(gm, new NewSession(story, "Friday", "", "", List.of(), List.of())).id();
 	}
 
@@ -107,7 +108,7 @@ class SuggestionModuleTest {
 		var person = arrival.person(gm, "Claude", story, personWithSecret("Mira"));
 		var scene = arrival.scene(gm, "Claude", session, scenes(scene("The pier", List.of(), List.of())));
 		var next = arrival.session(gm, "Claude", story, new Parcel(null, null, null, LONG_NIGHT, null));
-		var other = arrival.story(gm, "Claude", GameKey.SHADOWRUN, wholeStory());
+		var other = arrival.story(gm, "Claude", GameKey.SHADOWRUN, null, null, wholeStory());
 
 		assertThat(waiting(gm)).containsExactly(other, next, scene, person);
 		assertThat(inbox.read(gm, person.id())).isEqualTo(person);
@@ -119,7 +120,7 @@ class SuggestionModuleTest {
 
 	@Test
 	void keeping_a_whole_story_adds_its_people_secrets_session_and_scenes() {
-		var suggested = arrival.story(gm, "Claude", GameKey.SHADOWRUN, wholeStory());
+		var suggested = arrival.story(gm, "Claude", GameKey.SHADOWRUN, null, null, wholeStory());
 
 		var kept = keep(suggested);
 
@@ -134,6 +135,35 @@ class SuggestionModuleTest {
 		assertThat(script.scenes().getFirst().secrets()).containsExactly(world.secrets().getFirst().id());
 		assertThat(script.scenes().getLast().fight().foes()).hasSize(1);
 		assertThat(waiting(gm)).isEmpty();
+	}
+
+	@Test
+	void a_new_story_is_kept_in_the_language_it_was_written_in_or_else_the_usual_one() {
+		var german = arrival.story(gm, "Claude", GameKey.SHADOWRUN, Language.GERMAN, Language.FRENCH, wholeStory());
+		var usual = arrival.story(gm, "Claude", GameKey.SHADOWRUN, null, Language.FRENCH, wholeStory());
+		var unknown = arrival.story(gm, "Claude", GameKey.PARANOIA, null, null, new Parcel(COLD_HARBOUR, null, null, null, null));
+
+		assertThat(List.of(inbox.read(gm, german.id()), inbox.read(gm, usual.id()), inbox.read(gm, unknown.id())))
+				.extracting(Suggestion::language).containsExactly(Language.GERMAN, Language.FRENCH, null);
+		assertThat(List.of(keep(german), keep(usual), keep(unknown))).extracting(kept -> worlds.view(gm, kept.campaign()).campaign().language())
+				.containsExactly(Language.GERMAN, Language.FRENCH, null);
+	}
+
+	@Test
+	void sending_a_story_again_after_the_usual_language_changed_adds_nothing() {
+		var first = arrival.story(gm, "Claude", GameKey.SHADOWRUN, null, Language.FRENCH, wholeStory());
+
+		assertThat(arrival.story(gm, "Claude", GameKey.SHADOWRUN, null, Language.GERMAN, wholeStory())).isEqualTo(first);
+	}
+
+	@Test
+	void what_is_meant_for_a_story_follows_its_language() {
+		var french = worlds.create(gm, new NewWorld(GameKey.SHADOWRUN, Language.FRENCH, "Pluie", "", "", List.of(), List.of(), List.of()));
+		var person = arrival.person(gm, "Claude", french, onlyPerson("Mira"));
+
+		assertThat(inbox.cards(gm)).singleElement().satisfies(card -> assertThat(card.language()).isEqualTo(Language.FRENCH));
+		assertThat(inbox.open(gm, person.id()).language()).isEqualTo(Language.FRENCH);
+		assertThat(worlds.view(gm, keep(person).campaign()).campaign().language()).isEqualTo(Language.FRENCH);
 	}
 
 	@Test
@@ -216,7 +246,7 @@ class SuggestionModuleTest {
 
 	@Test
 	void what_the_game_master_took_out_is_not_added() {
-		var suggested = arrival.story(gm, "Claude", GameKey.SHADOWRUN, wholeStory());
+		var suggested = arrival.story(gm, "Claude", GameKey.SHADOWRUN, null, null, wholeStory());
 		var written = suggested.contents();
 		var changed = new Contents(written.story(), written.people().subList(1, 2), List.of(), written.session(), written.scenes());
 
@@ -295,7 +325,7 @@ class SuggestionModuleTest {
 				.withMessageContainingAll("Mira Voss", "Metatype", "Human, Elf");
 		refused(() -> arrival.scene(gm, "Claude", session, scenes(fight("The hold", new BattleMap(41, 8, Ground.METAL, List.of())))))
 				.withMessageContainingAll("The hold", "40");
-		refused(() -> arrival.story(gm, "Claude", new GameKey("chess"), wholeStory())).withMessageContainingAll("chess", "shadowrun-6e");
+		refused(() -> arrival.story(gm, "Claude", new GameKey("chess"), null, null, wholeStory())).withMessageContainingAll("chess", "shadowrun-6e");
 		assertThat(waiting(gm)).isEmpty();
 	}
 
@@ -325,7 +355,7 @@ class SuggestionModuleTest {
 
 	@Test
 	void somebody_in_another_story_cannot_be_referred_to() {
-		var elsewhere = keep(arrival.story(gm, "Claude", GameKey.SHADOWRUN, wholeStory())).campaign();
+		var elsewhere = keep(arrival.story(gm, "Claude", GameKey.SHADOWRUN, null, null, wholeStory())).campaign();
 		var mira = worlds.view(gm, elsewhere).people().getFirst().id();
 
 		refused(() -> arrival.scene(gm, "Claude", session, scenes(scene("The pier", List.of(mira.toString()), List.of()))));
@@ -335,7 +365,7 @@ class SuggestionModuleTest {
 	void it_goes_with_the_story_or_session_it_was_meant_for() {
 		var scene = arrival.scene(gm, "Claude", session, scenes(scene("The pier", List.of(), List.of())));
 		var person = arrival.person(gm, "Claude", story, onlyPerson("Mira"));
-		var other = arrival.story(gm, "Claude", GameKey.SHADOWRUN, wholeStory());
+		var other = arrival.story(gm, "Claude", GameKey.SHADOWRUN, null, null, wholeStory());
 
 		sessions.remove(gm, session);
 		await().untilAsserted(() -> assertThat(waiting(gm)).containsExactly(other, person).doesNotContain(scene));
@@ -393,7 +423,7 @@ class SuggestionModuleTest {
 
 		assertThat(inbox.cards(gm)).singleElement().satisfies(card -> {
 			assertThat(card.story()).isEqualTo("Wet Neon");
-			assertThat(card.summary()).isEqualTo(new Summary(suggested.id(), Kind.SESSION, GameKey.SHADOWRUN, story, "The Long Night", "Claude",
+			assertThat(card.summary()).isEqualTo(new Summary(suggested.id(), Kind.SESSION, GameKey.SHADOWRUN, null, story, "The Long Night", "Claude",
 					suggested.at(), List.of("Mira", "Jonas", "debt"), 2, 1, 1));
 		});
 	}
@@ -411,7 +441,7 @@ class SuggestionModuleTest {
 	void more_than_a_story_holds_is_refused_on_arrival() {
 		var crowd = IntStream.range(0, 299).mapToObj(i -> somebody("Guard " + i)).toList();
 		var secrets = IntStream.range(0, 300).mapToObj(i -> new SecretView(UUID.randomUUID(), "Secret " + i)).toList();
-		var full = worlds.create(gm, new NewWorld(GameKey.SHADOWRUN, "Crowded", "", "", List.of(), crowd, secrets));
+		var full = worlds.create(gm, new NewWorld(GameKey.SHADOWRUN, null, "Crowded", "", "", List.of(), crowd, secrets));
 
 		refused(() -> arrival.person(gm, "Claude", full, personWithSecret("Mira"))).withMessageContainingAll("Secrets", "300");
 		refused(() -> arrival.session(gm, "Claude", full, new Parcel(null, List.of(person("Mira"), person("Jonas")), null, LONG_NIGHT, null)))
@@ -424,10 +454,10 @@ class SuggestionModuleTest {
 
 	@Test
 	void a_story_too_many_is_refused_on_arrival() {
-		var waiting = arrival.story(gm, "Claude", GameKey.SHADOWRUN, wholeStory());
-		IntStream.range(1, 200).forEach(i -> worlds.create(gm, new NewWorld(GameKey.SHADOWRUN, "Story " + i, "", "", List.of(), List.of(), List.of())));
+		var waiting = arrival.story(gm, "Claude", GameKey.SHADOWRUN, null, null, wholeStory());
+		IntStream.range(1, 200).forEach(i -> worlds.create(gm, new NewWorld(GameKey.SHADOWRUN, null, "Story " + i, "", "", List.of(), List.of(), List.of())));
 
-		refused(() -> arrival.story(gm, "Claude", GameKey.PARANOIA, new Parcel(COLD_HARBOUR, null, null, null, null))).withMessageContaining("200");
+		refused(() -> arrival.story(gm, "Claude", GameKey.PARANOIA, null, null, new Parcel(COLD_HARBOUR, null, null, null, null))).withMessageContaining("200");
 		refused(() -> arrival.add(gm, waiting.id(), onlyPerson("Olga"))).withMessageContaining("200");
 		refused(() -> keep(waiting)).withMessageContaining("200");
 

@@ -5,6 +5,7 @@ import ch.gdevxy.gemumasuta.script.Scripts.NewScene;
 import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
+import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.suggestion.application.Inbox;
 import ch.gdevxy.gemumasuta.suggestion.application.Inbox.Card;
 import ch.gdevxy.gemumasuta.suggestion.application.Inbox.Opened;
@@ -61,17 +62,17 @@ class SuggestionController {
 		inbox.discard(gm, new SuggestionId(id));
 	}
 
-	record CardResponse(UUID id, Kind kind, String from, Instant at, GameKey game, String title, CampaignId campaignId, String story,
+	record CardResponse(UUID id, Kind kind, String from, Instant at, GameKey game, Language language, String title, CampaignId campaignId, String story,
 			int people, int secrets, int scenes) {
 
 		static CardResponse of(Card card) {
 			var summary = card.summary();
-			return new CardResponse(summary.id().value(), summary.kind(), summary.from(), summary.at(), summary.game(), summary.title(),
+			return new CardResponse(summary.id().value(), summary.kind(), summary.from(), summary.at(), summary.game(), card.language(), summary.title(),
 					summary.campaign(), card.story(), summary.people(), summary.secrets(), summary.scenes());
 		}
 	}
 
-	record SuggestionResponse(UUID id, Kind kind, String from, Instant at, GameKey game, long version, CampaignId campaignId,
+	record SuggestionResponse(UUID id, Kind kind, String from, Instant at, GameKey game, Language language, long version, CampaignId campaignId,
 			SessionId sessionId, boolean incomplete, StoryHead story, List<NewPerson> people, List<SecretView> secrets,
 			SessionHead session, List<NewScene> scenes) {
 
@@ -79,7 +80,7 @@ class SuggestionController {
 			var suggestion = opened.suggestion();
 			var contents = suggestion.contents();
 			return new SuggestionResponse(suggestion.id().value(), suggestion.kind(), suggestion.from(), suggestion.at(), suggestion.game(),
-					suggestion.version(), suggestion.campaign(), suggestion.session(), opened.incomplete(), contents.story(),
+					opened.language(), suggestion.version(), suggestion.campaign(), suggestion.session(), opened.incomplete(), contents.story(),
 					contents.people(), contents.secrets(), contents.session(), contents.scenes());
 		}
 	}

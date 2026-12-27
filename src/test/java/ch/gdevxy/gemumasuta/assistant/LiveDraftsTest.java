@@ -21,6 +21,7 @@ import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.script.SessionView;
 import ch.gdevxy.gemumasuta.script.SessionView.SceneView;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.WorldView;
 import ch.gdevxy.gemumasuta.world.WorldView.CampaignView;
@@ -50,6 +51,7 @@ import tools.jackson.databind.json.JsonMapper;
  * Asks the real provider for everything and keeps the answers for a game master to judge. Costs money, so it only runs when asked:
  * {@code ./mvnw test -Dtest=LiveDraftsTest -Dassistant.answers=/some/directory}, with GEMINI_API_KEY set.
  * With {@code -Dassistant.provider=OPENAI} it asks OpenAI instead, with OPENAI_API_KEY set.
+ * With {@code -Dassistant.language=fr} everything is written in that language, although the material is in English.
  */
 @EnabledIfSystemProperty(named = "assistant.answers", matches = ".+")
 @ApplicationModuleTest(extraIncludes = {"shared", "provider"})
@@ -60,6 +62,7 @@ class LiveDraftsTest {
 	private static final GmId GM = new GmId(UUID.randomUUID());
 
 	private static final AiProvider PROVIDER = AiProvider.valueOf(System.getProperty("assistant.provider", "GEMINI"));
+	private static final Language LANGUAGE = Optional.ofNullable(System.getProperty("assistant.language")).map(Language::of).orElse(null);
 	private static final String VARIABLE = PROVIDER + "_API_KEY";
 
 	@Autowired KeyCabinet keys;
@@ -83,14 +86,14 @@ class LiveDraftsTest {
 
 	@Test
 	void everything_around_an_evening_of_shadowrun() {
-		when(worlds.view(GM, BerthNine.CAMPAIGN)).thenReturn(BerthNine.WORLD);
+		when(worlds.view(GM, BerthNine.CAMPAIGN)).thenReturn(BerthNine.worldIn(LANGUAGE));
 		when(scripts.view(GM, BerthNine.SESSION)).thenReturn(BerthNine.SCRIPT);
 		when(evenings.of(GM, BerthNine.SESSION)).thenReturn(Optional.of(BerthNine.EVENING));
 		when(evenings.learned(GM, BerthNine.CAMPAIGN)).thenReturn(BerthNine.STORY.learned());
 		String idea = "A retired troll wants the runners to steal her own name plate back from the corporate stadium that is being torn down tomorrow";
 		SessionId session = BerthNine.SESSION;
 
-		answer("shadowrun-questions", () -> preparation.questions(GM, GameKey.SHADOWRUN, idea));
+		answer("shadowrun-questions", () -> preparation.questions(GM, GameKey.SHADOWRUN, LANGUAGE, idea));
 		answer("shadowrun-person", () -> preparation.person(GM, BerthNine.CAMPAIGN, "The one who cleans Row Fourteen at night"));
 		answer("shadowrun-scene", () -> preparation.scene(GM, session, "The locker room of the night shift, with a fight if the guards walk in"));
 		answer("shadowrun-cue-company", () -> atTheTable.cue(GM, session, BerthNine.YARD, "They try to buy the fish company, right now, over the phone"));
@@ -102,14 +105,14 @@ class LiveDraftsTest {
 		answer("shadowrun-aftermath", () -> afterwards.aftermath(GM, session, "They got Elias out alive. Dr. Venn stayed behind. Tolliver was seen helping them."));
 		answer("shadowrun-next-session", () -> afterwards.nextSession(GM, session,
 				List.of("Elias draws all day and turns the page over when Ines comes in.", "Meridian puts Dr. Venn's face on every screen in Tacoma.")));
-		answer("shadowrun-outline", () -> preparation.outline(GM, GameKey.SHADOWRUN, idea,
+		answer("shadowrun-outline", () -> preparation.outline(GM, GameKey.SHADOWRUN, LANGUAGE, idea,
 				List.of(new Answer("Why does she need it tonight?", "Her granddaughter plays her first match tomorrow and thinks she lied about her career"),
 						new Answer("How should it feel?", "Funny until it isn't"))));
 	}
 
 	@Test
 	void an_outline_of_paranoia_and_its_first_minutes_at_the_table() {
-		Outline outline = answer("paranoia-outline", () -> preparation.outline(GM, GameKey.PARANOIA,
+		Outline outline = answer("paranoia-outline", () -> preparation.outline(GM, GameKey.PARANOIA, LANGUAGE,
 				"The Troubleshooters must find out who has been replacing the mandatory happiness posters with slightly better ones",
 				List.of(new Answer("Who is behind it?", "A bot that has discovered taste"))));
 		SessionView session = written(outline);
@@ -129,7 +132,7 @@ class LiveDraftsTest {
 		SceneView first = script.scenes().getFirst();
 		when(scripts.view(GM, session)).thenReturn(script);
 		when(worlds.view(GM, campaign)).thenReturn(new WorldView(
-				new CampaignView(campaign, GameKey.PARANOIA, outline.title(), outline.premise(), outline.tone(), List.of(), 0),
+				new CampaignView(campaign, GameKey.PARANOIA, LANGUAGE, outline.title(), outline.premise(), outline.tone(), List.of(), 0),
 				outline.people().stream().map(person -> new PersonView(person.id(), person.name(), person.role(), person.group(), person.wants(), person.fears(),
 						person.look(), person.voice(), person.hello(), person.ask(), person.push(), person.never(), person.sheet(), person.skills(), person.attacks(),
 						person.gear(), null, 0)).toList(), outline.secrets(), List.of()));

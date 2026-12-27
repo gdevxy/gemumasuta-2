@@ -1,7 +1,10 @@
 package ch.gdevxy.gemumasuta.suggestion.adapter.out.persistence;
 
+import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.suggestion.domain.Meant;
 import ch.gdevxy.gemumasuta.suggestion.domain.Parcel;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
@@ -16,7 +19,7 @@ class Fingerprints {
 	private final JsonMapper json;
 
 	Fingerprints(JsonMapper json) {
-		this.json = json.rebuild().enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS).build();
+		this.json = json.rebuild().enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS).addMixIn(Meant.class, WithoutMissingLanguage.class).build();
 	}
 
 	String of(Meant meant, Parcel parcel) {
@@ -33,6 +36,13 @@ class Fingerprints {
 		} catch (NoSuchAlgorithmException e) {
 			throw new IllegalStateException(e);
 		}
+	}
+
+	/** What arrived before suggestions had a language is still recognised. */
+	private interface WithoutMissingLanguage {
+
+		@JsonInclude(Include.NON_NULL)
+		Language language();
 	}
 
 	private record Arrived(Meant meant, Parcel parcel) {

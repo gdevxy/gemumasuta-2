@@ -2,7 +2,7 @@ import type { FormEvent, ReactNode } from 'react'
 import { useAssistant } from '@/api/assistant'
 import type { Game, Id, Line, Person } from '@/api/contract'
 import { usePersonEditor } from '@/editing'
-import { Busy, Button, Disclosure, Drawer, ErrorNote, Portrait, TextField, useToast } from '@/ui'
+import { Busy, Button, Disclosure, Drawer, ErrorNote, Portrait, StoryText, TextField, useToast } from '@/ui'
 import { Sheet } from './Sheet'
 import type { Replies } from './useReplies'
 import { Spoken } from './Words'
@@ -12,7 +12,7 @@ const Lines = ({ title, lines }: { title: string; lines: Line[] }) => lines.leng
     <h3 className="mb-2.5 font-display text-heading">{title}</h3>
     <div className="grid gap-1.5">
       {lines.map((line, index) => (
-        <Disclosure key={`${index}${line.topic}`} title={line.topic} className="bg-soft!"><Spoken say={line.say} how={line.how} /></Disclosure>
+        <Disclosure key={`${index}${line.topic}`} title={<StoryText>{line.topic}</StoryText>} className="bg-soft!"><Spoken say={line.say} how={line.how} /></Disclosure>
       ))}
     </div>
   </section>
@@ -42,7 +42,7 @@ const Ask = ({ person, replies, onKeep }: { person: Person; replies: Replies; on
       {failed && <ErrorNote error={failed.error} title="No answer this time" onRetry={() => void replies.ask(person.id)} />}
       {replies.linesOf(person.id).map((line, index) => (
         <article key={index} className="animate-[rise_.3s] rounded-panel border-t-4 border-known bg-soft px-4.5 py-4">
-          <h4 className="font-bold">{line.topic}</h4>
+          <h4 className="font-bold"><StoryText>{line.topic}</StoryText></h4>
           <Spoken say={line.say} how={line.how} />
           <div className="mt-4 flex flex-wrap gap-2.5">
             <Button look="go" onClick={() => onKeep(line)}>They said it</Button>
@@ -72,17 +72,17 @@ const Contents = ({ person: known, campaignId, game, replies }: Omit<Props, 'onC
   }
   return (
     <>
-      {person.role && <p className="mb-3 text-mute">{person.role}</p>}
-      {person.look && <p className="text-read">{person.look}</p>}
-      {person.voice && <p className="mt-2 text-known">{person.voice}</p>}
-      {person.hello && <p className="mt-4 font-display text-quote">"{person.hello}"</p>}
+      {person.role && <p className="mb-3 text-mute"><StoryText>{person.role}</StoryText></p>}
+      {person.look && <p className="text-read"><StoryText>{person.look}</StoryText></p>}
+      {person.voice && <p className="mt-2 text-known"><StoryText>{person.voice}</StoryText></p>}
+      {person.hello && <p className="mt-4 font-display text-quote">"<StoryText>{person.hello}</StoryText>"</p>}
       <Lines title="If they ask about" lines={person.ask} />
       <Ask person={person} replies={replies} onKeep={keep} />
       <Lines title="If it gets serious" lines={person.push} />
-      {person.never && <p className="mt-6 text-warn"><b>Never says:</b> {person.never}</p>}
+      {person.never && <p className="mt-6 text-warn"><b>Never says:</b> <StoryText>{person.never}</StoryText></p>}
       <div className="mt-6 rounded-panel bg-soft px-4.5 pt-2.5 pb-4">
-        {person.wants && <Aside label="Wants:">{person.wants}</Aside>}
-        {person.fears && <Aside label="Fears:">{person.fears}</Aside>}
+        {person.wants && <Aside label="Wants:"><StoryText>{person.wants}</StoryText></Aside>}
+        {person.fears && <Aside label="Fears:"><StoryText>{person.fears}</StoryText></Aside>}
       </div>
       <Sheet game={game} person={person} />
     </>

@@ -27,7 +27,7 @@ public final class NextSessionPrompt {
 	}
 
 	public static Assignment<Plan> of(Story story, List<String> moves) {
-		return Assignment.fitting(Plan.class, Effort.DEEP, 32_000, Style.of(story.game(), TASK + Shapes.plan(story.game()) + RULES),
+		return Assignment.fitting(Plan.class, Effort.DEEP, 32_000, Style.of(story, TASK + Shapes.plan(story.game()) + RULES),
 				room -> Material.everything(story, room), Quoted.block("moves", String.join("\n", moves)));
 	}
 }

@@ -1,25 +1,38 @@
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, type ReactNode, useState } from 'react'
 import type { Drafting } from '@/api/assistant'
+import type { Language } from '@/api/contract'
+import { nameOf } from '@/language'
 import { Busy, Button, classes, ErrorNote, TextField } from '@/ui'
 import { firstOpenQuestion, type StoryPlan } from './model'
 
+type Running = Pick<Drafting<never, unknown>, 'startedAt' | 'error' | 'stop'>
+
 export function Questions({
   plan,
+  language,
+  picker,
   sketching,
+  asking,
   onAnswer,
   onSketch,
+  onAskAgain,
   onByHand,
 }: {
   plan: StoryPlan
-  sketching: Pick<Drafting<never, unknown>, 'startedAt' | 'error' | 'stop'>
+  language: Language
+  picker: ReactNode
+  sketching: Running
+  asking: Running
   onAnswer: (index: number, answer: string) => void
   onSketch: () => void
+  onAskAgain: () => void
   onByHand: () => void
 }) {
   const [chosen, setChosen] = useState<number | null>(null)
   const current = chosen ?? firstOpenQuestion(plan)
   const question = plan.questions[current]
   const { startedAt, error, stop } = sketching
+  const running = startedAt !== null || asking.startedAt !== null
 
   const answer = (text: string) => {
     setChosen(null)
@@ -28,7 +41,12 @@ export function Questions({
 
   return (
     <main className="below-art gutter grid flex-1 content-start items-center gap-x-[5vw] gap-y-9 pb-10 lg:content-center lg:grid-cols-[minmax(0,1.25fr)_minmax(0,.9fr)]">
-      {startedAt !== null ? (
+      {asking.startedAt !== null ? (
+        <section>
+          <h1 className="mb-7 font-display text-question">Your questions are coming</h1>
+          <Busy what="Thinking of five questions" hint="You can stop, and keep the ones you have." startedAt={asking.startedAt} onStop={asking.stop} />
+        </section>
+      ) : startedAt !== null ? (
         <section>
           <h1 className="mb-7 font-display text-question">Your story is being written</h1>
           <Busy
@@ -41,8 +59,8 @@ export function Questions({
       ) : question ? (
         <section key={current} className="animate-[rise_.35s]">
           <Steps plan={plan} current={current} onOpen={setChosen} />
-          <h1 className="mb-7 font-display text-question">{question.question}</h1>
-          <Suggestions suggestions={question.suggestions} given={plan.answers[current] ?? ''} onAnswer={answer} />
+          <h1 className="mb-7 font-display text-question" lang={plan.askedIn ?? undefined}>{question.question}</h1>
+          <Suggestions suggestions={question.suggestions} language={plan.askedIn ?? undefined} given={plan.answers[current] ?? ''} onAnswer={answer} />
         </section>
       ) : (
         <section>
@@ -59,8 +77,27 @@ export function Questions({
           </div>
         </section>
       )}
-      <SoFar plan={plan} current={startedAt === null ? current : -1} onOpen={startedAt === null ? setChosen : undefined} />
+      <SoFar plan={plan} current={running ? -1 : current} onOpen={running ? undefined : setChosen}>
+        {!running && <WrittenIn asked={plan.askedIn} language={language} picker={picker} error={asking.error} onAskAgain={() => { setChosen(null); onAskAgain() }} />}
+      </SoFar>
     </main>
+  )
+}
+
+/** Another language counts for the story. What was asked already stays, unless the GM wants it asked again. */
+function WrittenIn({ asked, language, picker, error, onAskAgain }: { asked: Language | null; language: Language; picker: ReactNode; error: unknown; onAskAgain: () => void }) {
+  const name = <span lang={language}>{nameOf(language)}</span>
+  return (
+    <div className="mt-3 border-t border-line pt-3">
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5">Written in {picker}</p>
+      {asked && asked !== language && (
+        <div role="status" className="mt-2.5">
+          <p className="text-pretty text-mute">Your story will be in {name}. These questions and your answers stay as they are.</p>
+          <Button look="quiet" className="px-0!" onClick={onAskAgain}><span>Ask me new ones in {name}</span></Button>
+          {error !== null && <ErrorNote error={error} title="There are no new questions yet" className="mt-2 p-0!" />}
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -89,7 +126,7 @@ function Steps({ plan, current, onOpen }: { plan: StoryPlan; current: number; on
   )
 }
 
-function Suggestions({ suggestions, given, onAnswer }: { suggestions: string[]; given: string; onAnswer: (answer: string) => void }) {
+function Suggestions({ suggestions, language, given, onAnswer }: { suggestions: string[]; language: Language | undefined; given: string; onAnswer: (answer: string) => void }) {
   const [own, setOwn] = useState(suggestions.includes(given) ? '' : given)
   const submit = (event: FormEvent) => {
     event.preventDefault()
@@ -100,6 +137,7 @@ function Suggestions({ suggestions, given, onAnswer }: { suggestions: string[]; 
       {suggestions.map((suggestion) => (
         <button
           key={suggestion}
+          lang={language}
           type="button"
           aria-pressed={given === suggestion}
           onClick={() => onAnswer(suggestion)}
@@ -122,7 +160,7 @@ function Suggestions({ suggestions, given, onAnswer }: { suggestions: string[]; 
   )
 }
 
-function SoFar({ plan, current, onOpen }: { plan: StoryPlan; current: number; onOpen: ((index: number) => void) | undefined }) {
+function SoFar({ plan, current, onOpen, children }: { plan: StoryPlan; current: number; onOpen: ((index: number) => void) | undefined; children: ReactNode }) {
   return (
     <section className="self-end rounded-panel bg-panel p-5 sm:p-6">
       <h2 className="font-display text-heading">So far</h2>
@@ -133,7 +171,7 @@ function SoFar({ plan, current, onOpen }: { plan: StoryPlan; current: number; on
           if (!answer || index === current) return null
           return (
             <div key={question} className="border-t border-line py-2.5">
-              <dt className="text-[15px] text-mute">{question}</dt>
+              <dt lang={plan.askedIn ?? undefined} className="text-[15px] text-mute">{question}</dt>
               <dd className="flex items-baseline justify-between gap-4">
                 <span className="font-bold">{answer}</span>
                 {onOpen && (
@@ -146,6 +184,7 @@ function SoFar({ plan, current, onOpen }: { plan: StoryPlan; current: number; on
           )
         })}
       </dl>
+      {children}
     </section>
   )
 }

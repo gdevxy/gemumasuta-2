@@ -3,7 +3,7 @@ import type { BattleMap, Fight, Id } from '@/api/contract'
 import { pictureUrl } from '@/api/illustration'
 import { BattleMapView, conditionOf, type MapToken, modelOf, type Spot } from '@/battleground'
 import { Told } from '@/speech'
-import { EditableText } from '@/ui'
+import { EditableText, StoryText } from '@/ui'
 import { replaceAt } from '@/ui/lists'
 
 const standing = (id: string, name: string, { x, y }: Spot, player: boolean): MapToken =>
@@ -34,7 +34,7 @@ const remarksOn = ({ rooms, pieces }: BattleMap) => [
   }),
 ]
 
-const Entry = ({ title, children }: { title: string; children: ReactNode }) => (
+const Entry = ({ title, children }: { title: ReactNode; children: ReactNode }) => (
   <div>
     <dt className="font-bold">{title}</dt>
     <dd>{children}</dd>
@@ -51,10 +51,16 @@ const Listed = ({ title, items }: { title: string; items: string[] }) => items.l
 
 const NOTHING = 'Nothing to read yet'
 
-interface PassageProps { title: string; text: string; onChange?: (text: string) => void }
+interface PassageProps {
+  title: string
+  /** The title is written in the story too. */
+  told?: boolean
+  text: string
+  onChange?: (text: string) => void
+}
 
-const Passage = ({ title, text, onChange }: PassageProps) => (
-  <Entry title={title}>
+const Passage = ({ title, told = false, text, onChange }: PassageProps) => (
+  <Entry title={told ? <StoryText>{title}</StoryText> : title}>
     {onChange
       ? <EditableText label={title} placeholder={NOTHING} value={text} onChange={onChange} className="text-lg" />
       : <Told text={text.trim() ? text : NOTHING} className="text-lg!" />}
@@ -76,7 +82,7 @@ export function FightPreview({ fight, people, onChange }: Props) {
   const isShown = (text: string) => change !== undefined || text.trim() !== ''
   return (
     <section aria-labelledby={heading} className="grid grid-cols-[minmax(0,1fr)] gap-4">
-      <h4 id={heading} className="font-display text-heading text-warn">{name ? `The fight: ${name}` : 'The fight'}</h4>
+      <h4 id={heading} className="font-display text-heading text-warn">The fight{name && <>: <StoryText>{name}</StoryText></>}</h4>
       <BattleMapView map={map} label={`Map: ${name || 'the fight'}`} tokens={tokensOf(fight)} fit="build" picture={map.pictureId && pictureUrl(map.pictureId)} />
       <dl className="grid grid-cols-[minmax(0,1fr)] gap-4">
         <Listed title="Against" items={opponentsOf(fight, people)} />
@@ -85,7 +91,7 @@ export function FightPreview({ fight, people, onChange }: Props) {
         {plan.trim() && <Passage title="How they fight" text={plan} />}
         {isShown(twist) && <Passage title="Something changes" text={twist} onChange={change && ((text) => change({ twist: text }))} />}
         {endings.map((ending, index) => (
-          <Passage key={index} title={ending.when} text={ending.text}
+          <Passage key={index} title={ending.when} told text={ending.text}
             onChange={change && ((text) => change({ endings: replaceAt(endings, index, { ...ending, text }) }))} />
         ))}
       </dl>

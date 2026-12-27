@@ -75,6 +75,8 @@ class StoredWorldTest {
 		var world = worlds.view(gm, campaign);
 
 		assertThat(world.campaign().title()).isEmpty();
+		assertThat(world.campaign().language()).isNull();
+		assertThat(worlds.stories(gm).getFirst().language()).isNull();
 		assertThat(world.campaign().players()).isEmpty();
 		assertThat(world.people().getFirst()).satisfies(nobody -> {
 			assertThat(List.of(nobody.name(), nobody.role(), nobody.wants(), nobody.fears(), nobody.look(),

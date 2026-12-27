@@ -5,7 +5,7 @@ import type { Campaign, Id, PersonDraft } from '@/api/contract'
 import { useAddPerson } from '@/api/world'
 import { useStory } from '@/app/story'
 import { useCampaignEditor, useRemoval } from '@/editing'
-import { Backdrop, Button, Drawer, EditableText, ErrorNote, IconButton, PictureCard, Portrait, useToast } from '@/ui'
+import { Backdrop, Button, Drawer, EditableText, ErrorNote, IconButton, PictureCard, Portrait, StoryText, useToast } from '@/ui'
 import { removeAt, replaceAt } from '@/ui/lists'
 import { PersonPreview } from '@/writing/PersonPreview'
 import { WriteForMe } from '@/writing/WritingHelp'
@@ -48,7 +48,7 @@ export function PeoplePage() {
               titleClass="text-[clamp(calc(var(--size-heading)*.8),2.1vw,31px)]"
               className="aspect-[3/4]"
             >
-              <p className="mt-0.5 leading-tight max-sm:text-[15px]">{person.role}</p>
+              <p className="mt-0.5 leading-tight max-sm:text-[15px]"><StoryText>{person.role}</StoryText></p>
             </PictureCard>
           </li>
         ))}

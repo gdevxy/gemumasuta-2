@@ -2,6 +2,7 @@ package ch.gdevxy.gemumasuta.world;
 
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
 import ch.gdevxy.gemumasuta.world.WorldView.SecretView;
 import java.util.List;
@@ -57,10 +58,11 @@ public interface Worlds {
 	 */
 	Optional<UUID> givePortrait(GmId gm, CampaignId campaign, UUID person, UUID picture);
 
-	record StoryCard(CampaignId id, GameKey game, String title, String premise) {
+	record StoryCard(CampaignId id, GameKey game, Language language, String title, String premise) {
 	}
 
-	record NewWorld(GameKey game, String title, String premise, String tone, List<String> players,
+	/** @param language null when nobody chose one */
+	record NewWorld(GameKey game, Language language, String title, String premise, String tone, List<String> players,
 			List<NewPerson> people, List<SecretView> secrets) {
 	}
 
