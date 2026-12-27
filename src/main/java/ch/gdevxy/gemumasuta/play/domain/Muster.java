@@ -38,12 +38,23 @@ public record Muster(GameSystem game, Function<PersonView, CombatProfile> rules,
 		return Battle.begin(evening, scene.id(), game, fight.map(), Stream.concat(players.stream(), foes.stream()).toList());
 	}
 
-	/** Somebody who comes later waits out of the players' sight, until the game master shows them. */
-	public Combatant latecomer(PersonView person, String name, Battle battle) {
+	/** Somebody who comes later waits out of the players' sight, until the game master shows them. Allies come in beside the players. */
+	public Combatant latecomer(PersonView person, String name, Side side, Battle battle) {
 		var profile = rules.apply(person);
 		var floor = new Floor(battle.map(), battle.combatants().stream().flatMap(Combatant::squares));
-		var middle = new Spot(battle.map().width() / 2, battle.map().height() / 2);
-		return combatant(person, Inputs.text("The name", name, LONGEST_NAME), floor.take(middle, profile.space()), profile, scoreOfKind(person, profile, battle)).withHidden(true);
+		var isAlly = side == Side.PLAYERS;
+		var entrance = isAlly ? besidePlayers(battle) : middleOf(battle);
+		return combatant(person, Inputs.text("The name", name, LONGEST_NAME), floor.take(entrance, profile.space()), profile, scoreOfKind(person, profile, battle))
+				.on(side).withHidden(!isAlly);
+	}
+
+	private static Spot besidePlayers(Battle battle) {
+		return battle.combatants().stream().filter(one -> one.player() && !one.out()).findFirst()
+				.map(player -> new Spot(player.x(), player.y())).orElseGet(() -> middleOf(battle));
+	}
+
+	private static Spot middleOf(Battle battle) {
+		return new Spot(battle.map().width() / 2, battle.map().height() / 2);
 	}
 
 	private Integer scoreOfKind(PersonView person, CombatProfile profile, Battle battle) {
@@ -66,7 +77,7 @@ public record Muster(GameSystem game, Function<PersonView, CombatProfile> rules,
 
 	private static Combatant combatant(PersonView person, String name, Spot spot, CombatProfile profile, Integer score) {
 		return new Combatant(UUID.randomUUID(), name == null || name.isBlank() ? person.name() : name, person.id(), person.portraitId(),
-				spot.x(), spot.y(), false, score, profile, person.attacks(), unhurt(profile), null, List.of());
+				spot.x(), spot.y(), false, score, profile, person.attacks(), unhurt(profile), null, List.of(), Side.FOES);
 	}
 
 	private static Map<String, Integer> unhurt(CombatProfile profile) {

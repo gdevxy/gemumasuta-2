@@ -1,11 +1,11 @@
 import type { Battle, Combatant } from '@/api/contract'
-import { damaging, halfOf, hurting, inSquads, levelAfterPress, nameOfNewcomer, nameOfSquad, nextInOrder } from './battle'
+import { damaging, halfOf, hurting, inSquads, levelAfterPress, nameOfNewcomer, nameOfSquad, nextInOrder, opponentsOf } from './battle'
 
 const fighter = (id: string, out = false): Combatant => ({
-  id, name: id, personId: null, x: 0, y: 0, hidden: false, initiative: null, profile: null, attacks: [], damage: {}, out, condition: 'UNHURT', space: 1, marks: [], hadTheirTurn: false,
+  id, name: id, personId: null, side: 'PLAYERS', x: 0, y: 0, hidden: false, initiative: null, profile: null, attacks: [], damage: {}, out, condition: 'UNHURT', space: 1, marks: [], hadTheirTurn: false,
 })
 const battle = (turnOf: string | null, ...combatants: Combatant[]): Battle => ({
-  id: 'b', eveningId: 'e', sceneId: 's', tableCode: 'c', round: 1, turnOf, map: { width: 1, height: 1, ground: 'TILE', pieces: [], rooms: [], pictureId: null }, combatants, nextSide: null, pool: 0,
+  id: 'b', eveningId: 'e', sceneId: 's', tableCode: 'c', round: 1, turnOf, map: { width: 1, height: 1, ground: 'TILE', pieces: [], rooms: [], pictureId: null }, combatants, nextSide: null, pool: 0, areas: [], undo: null,
 })
 
 it('gives the turn to the next one still standing, and starts over at the end', () => {
@@ -27,7 +27,7 @@ it('changes one track of one combatant', () => {
 })
 
 const reaver = (number: number, out = false): Combatant => ({
-  ...fighter(`r${number}`, out), name: `Reaver ${number}`, personId: 'reavers',
+  ...fighter(`r${number}`, out), name: `Reaver ${number}`, personId: 'reavers', side: 'FOES',
   profile: { tracks: [{ key: 'stamina', label: 'Stamina', levels: [], outAt: 4, badlyHurtAt: 4 }], initiative: null, numbers: [], space: 1, squad: true },
 })
 
@@ -36,6 +36,13 @@ it('lists a squad once, where its first member stands', () => {
   expect(squads.map((squad) => squad.map(({ id }) => id))).toEqual([['a'], ['r1', 'r2'], ['b']])
   expect(nameOfSquad([reaver(1), reaver(2)])).toBe('Reaver')
   expect(nameOfSquad([reaver(1), { ...reaver(2), name: 'Hob' }])).toBe('Squad')
+})
+
+it('counts an ally among the players, and a turncoat out of the squad', () => {
+  const friend: Combatant = { ...reaver(1), side: 'PLAYERS' }
+  const fight = battle(null, fighter('ana'), friend, reaver(2))
+  expect(opponentsOf(friend, fight).map(({ id }) => id)).toEqual(['r2'])
+  expect(inSquads(fight.combatants)).toHaveLength(3)
 })
 
 it('never counts damage beyond the end, nor healing beyond the start', () => {

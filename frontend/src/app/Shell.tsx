@@ -4,6 +4,7 @@ import { useMe } from '@/api/identity'
 import { SavingNote, SavingTrouble } from '@/editing'
 import { WaitingForStory } from '@/features/suggestion/WaitingForYou'
 import { classes } from '@/ui'
+import { ProfileMenu } from './ProfileMenu'
 import { Loading, Trouble } from './states'
 import { StoryProvider, useMaybeSession, useStory } from './story'
 
@@ -64,6 +65,7 @@ function StoryBar() {
         <span className="truncate">{world.campaign.title || 'Untitled story'}</span>
       </Link>
       <SavingNote />
+      <ProfileMenu className="sm:order-last" />
       <nav aria-label="Story" className="flex max-sm:-mx-2.5 max-sm:w-screen max-sm:justify-between sm:gap-[clamp(4px,1vw,18px)]">
         {sessionId && <Tab to={`/sessions/${sessionId}`} label="Script" end />}
         {sessionId && <Tab to={`/sessions/${sessionId}/play`} label="Play" />}

@@ -10,6 +10,7 @@ import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -31,6 +32,7 @@ public final class Battle {
 
 	private static final int FULLEST_POOL = 999;
 	private static final int MOST_COMBATANTS = 60;
+	private static final int MOST_AREAS = 20;
 	private static final Comparator<Combatant> HIGHEST_FIRST =
 			Comparator.comparing(Combatant::initiative, Comparator.nullsLast(Comparator.reverseOrder()));
 
@@ -50,6 +52,7 @@ public final class Battle {
 	private int lastSeenRound;
 	private Side firstSide;
 	private int pool;
+	private final List<Area> areas;
 	private boolean ended;
 	private final long version;
 
@@ -62,27 +65,42 @@ public final class Battle {
 		this.scene = state.scene();
 		this.game = state.game();
 		this.turnOrder = state.turnOrder();
-		this.map = state.map();
-		this.combatants = new ArrayList<>(state.combatants());
-		this.hadTheirTurn = new HashSet<>(state.hadTheirTurn());
-		this.turnOf = state.turnOf();
-		this.round = state.round();
-		this.lastSeenTurn = state.lastSeenTurn();
-		this.lastSeenRound = state.lastSeenRound();
-		this.firstSide = state.firstSide();
-		this.pool = state.pool();
+		this.combatants = new ArrayList<>();
+		this.hadTheirTurn = new HashSet<>();
+		this.areas = new ArrayList<>();
 		this.version = version;
+		returnTo(state);
+	}
+
+	/** Puts everything back as it was, also what the players know. */
+	public void returnTo(State state) {
+		map = state.map();
+		replace(combatants, state.combatants());
+		replace(hadTheirTurn, state.hadTheirTurn());
+		turnOf = state.turnOf();
+		round = state.round();
+		lastSeenTurn = state.lastSeenTurn();
+		lastSeenRound = state.lastSeenRound();
+		firstSide = state.firstSide();
+		pool = state.pool();
+		replace(areas, state.areas());
+	}
+
+	private static <T> void replace(Collection<T> items, Collection<T> others) {
+		items.clear();
+		items.addAll(others);
 	}
 
 	static Battle begin(Evening evening, UUID scene, GameSystem game, BattleMap map, List<Combatant> combatants) {
 		var battle = new Battle(UUID.randomUUID(), evening.owner(), evening.id(), TableCode.unguessable(), false,
-				new State(scene, game.key(), game.turnOrder(), map, combatants, Set.of(), null, 1, null, 1, null, 0), 1);
+				new State(scene, game.key(), game.turnOrder(), map, combatants, Set.of(), null, 1, null, 1, null, 0, List.of()), 1);
 		battle.lookAround();
 		return battle;
 	}
 
 	public State state() {
-		return new State(scene, game, turnOrder, map, List.copyOf(combatants), Set.copyOf(hadTheirTurn), turnOf, round, lastSeenTurn, lastSeenRound, firstSide, pool);
+		return new State(scene, game, turnOrder, map, List.copyOf(combatants), Set.copyOf(hadTheirTurn), turnOf, round, lastSeenTurn, lastSeenRound,
+				firstSide, pool, List.copyOf(areas));
 	}
 
 	/** Highest initiative first and unknown scores last. Equal scores, and games without scores, keep players in front. */
@@ -144,12 +162,17 @@ public final class Battle {
 
 	/** One blow for several people, or for nobody when one of them can't be hurt like that. */
 	public void hurt(String track, Map<UUID, Integer> blows) {
-		var hurt = blows.entrySet().stream().map(blow -> find(blow.getKey()).hurtBy(track, blow.getValue())).toList();
 		var beyond = blows.size() == 1 ? blowBeyond(track, blows.entrySet().iterator().next()) : Map.<UUID, Integer>of();
-		hurt.forEach(combatant -> change(combatant.id(), _ -> combatant));
+		hurtOnly(track, blows);
 		if (!beyond.isEmpty()) {
 			hurt(track, beyond);
 		}
+	}
+
+	/** Like a blow, but what is left of it stays with whoever it hit. An area hurts nobody outside. */
+	public void hurtOnly(String track, Map<UUID, Integer> blows) {
+		var hurt = blows.entrySet().stream().map(blow -> find(blow.getKey()).hurtBy(track, blow.getValue())).toList();
+		hurt.forEach(combatant -> change(combatant.id(), _ -> combatant));
 	}
 
 	/** In a squad, what is left of a blow hits whoever stands nearest and can still take some. */
@@ -173,6 +196,40 @@ public final class Battle {
 			throw new InvalidInputException("That goes from 0 to " + FULLEST_POOL + ".");
 		}
 		pool = left;
+	}
+
+	public String nameOf(UUID who) {
+		return find(who).name();
+	}
+
+	/** Friends become enemies, and the other way round. */
+	public void takeSide(UUID who, Side side) {
+		change(who, combatant -> combatant.on(side));
+	}
+
+	/** Lays an area on the map, or moves the one with the same id. */
+	public void lay(Area wanted) {
+		var area = wanted.on(map);
+		if (area.id().equals(wanted.id())) {
+			areas.set(areas.indexOf(findArea(area.id())), area);
+			return;
+		}
+		if (areas.size() >= MOST_AREAS) {
+			throw new InvalidInputException("There are enough areas on this map.");
+		}
+		areas.add(area);
+	}
+
+	public void lift(UUID area) {
+		areas.remove(findArea(area));
+	}
+
+	public String nameOfArea(UUID area) {
+		return findArea(area).name();
+	}
+
+	private Area findArea(UUID id) {
+		return areas.stream().filter(area -> area.id().equals(id)).findFirst().orElseThrow(() -> new NotFoundException("Area"));
 	}
 
 	public void join(Combatant latecomer) {
@@ -252,7 +309,8 @@ public final class Battle {
 	public TableView asPlayersSeeIt() {
 		var visible = combatants.stream().filter(this::isVisible).toList();
 		var visibleTurn = visible.stream().map(Combatant::id).filter(id -> id.equals(lastSeenTurn)).findFirst().orElse(null);
-		return new TableView(game, lastSeenRound, visibleTurn, map.asPlayersSeeIt(), pictureVersion(), visible.stream().map(Battle::token).toList());
+		return new TableView(game, lastSeenRound, visibleTurn, map.asPlayersSeeIt(), pictureVersion(), visible.stream().map(Battle::token).toList(),
+				areas.stream().filter(area -> !map.isUnexplored(area.heart())).toList());
 	}
 
 	private String pictureVersion() {
@@ -260,7 +318,7 @@ public final class Battle {
 	}
 
 	private static TableView.Token token(Combatant combatant) {
-		return new TableView.Token(combatant.id(), combatant.name(), combatant.x(), combatant.y(), combatant.player(),
+		return new TableView.Token(combatant.id(), combatant.name(), combatant.x(), combatant.y(), combatant.player(), combatant.ally(),
 				combatant.portraitId(), combatant.condition(), combatant.space(), combatant.marks());
 	}
 
@@ -314,6 +372,7 @@ public final class Battle {
 	 * @param lastSeenTurn whose turn players see, who may be hidden by now, or null when they saw nobody act yet
 	 */
 	public record State(UUID scene, GameKey game, TurnOrder turnOrder, BattleMap map, List<Combatant> combatants,
-			Set<UUID> hadTheirTurn, UUID turnOf, int round, UUID lastSeenTurn, int lastSeenRound, Side firstSide, int pool) {
+			Set<UUID> hadTheirTurn, UUID turnOf, int round, UUID lastSeenTurn, int lastSeenRound, Side firstSide, int pool,
+			List<Area> areas) {
 	}
 }

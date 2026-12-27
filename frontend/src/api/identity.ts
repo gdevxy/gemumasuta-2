@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, hasStatus } from './client'
-import type { Me, SignInOptions } from './contract'
+import type { Me, Mood, SignInOptions } from './contract'
 import { keys } from './keys'
 
 /** null when signed out. */
@@ -30,6 +30,22 @@ export function useLocalSignIn() {
   return useMutation({
     mutationFn: () => api.post<Me>('/sign-in/local'),
     onSuccess: (me) => client.setQueryData(keys.me, me),
+  })
+}
+
+/** Shown at once, and put back when it could not be saved. */
+export function useChangeLook() {
+  const client = useQueryClient()
+  return useMutation({
+    scope: { id: 'look' },
+    mutationFn: (look: { name: string; vignette: Mood | null }) => api.put<Me>('/me', look),
+    onMutate: (look) => {
+      const before = client.getQueryData<Me | null>(keys.me)
+      if (before) client.setQueryData<Me>(keys.me, { ...before, vignette: look.vignette, name: look.name.trim() || before.name })
+      return before
+    },
+    onSuccess: (me) => client.setQueryData(keys.me, me),
+    onError: (_, __, before) => client.setQueryData(keys.me, before),
   })
 }
 

@@ -88,6 +88,19 @@ for (const story of STORIES) {
     if (story.damage) await details.getByRole('textbox', { name: 'How much' }).fill(story.damage)
     await details.getByRole('group').first().getByRole('button').first().click()
     await expect(table.locator(`[aria-label^="${story.hurt},"]`)).toHaveAttribute('aria-label', /, (hurt|bloodied|winded)/)
+
+    await page.getByRole('toolbar', { name: 'Map' }).getByRole('button', { name: /^(Blast|Sphere|Cube)$/ }).first().click()
+    await page.getByRole('textbox', { name: 'Name of the area' }).fill('Fog')
+    await page.getByRole('button', { name: 'Leave it on the map' }).click()
+    await expect(table.locator('.map-area-name')).toHaveText('Fog')
+    await page.getByRole('button', { name: 'Undo: Fog left on the map' }).click()
+    await expect(table.locator('.map-area-name')).toHaveCount(0)
+    await details.getByRole('button', { name: /^Join the/ }).click()
+    await expect(table.locator(`[aria-label^="${story.hurt}, ally"]`)).toBeVisible()
+    await page.reload()
+    await page.getByRole('button', { name: `Undo: ${story.hurt}` }).click()
+    await expect(table.locator(`[aria-label^="${story.hurt}, opponent"]`)).toBeVisible()
+
     const everything = await heard()
     expect(everything.length).toBeGreaterThan(messages)
     expect(hiddenId).toBeTruthy()
@@ -111,3 +124,33 @@ for (const story of STORIES) {
     copied = null
   })
 }
+
+test('a chosen name and vignette outlast signing out on the real backend', async ({ page }) => {
+  const signIn = async () => {
+    await page.getByRole('button', { name: 'Go on without an account' }).click()
+    await page.getByRole('button', { name: /^Your menu/ }).click()
+    await page.getByRole('menuitem', { name: 'My profile' }).click()
+  }
+  const saved = () => page.waitForResponse((answer) => answer.url().endsWith('/api/me') && answer.request().method() === 'PUT' && answer.ok())
+  await page.goto('/')
+  await signIn()
+  const before = await page.evaluate(async () => (await fetch('/api/me')).json() as Promise<{ name: string; vignette: string | null }>)
+  try {
+    const name = page.getByLabel('Your name')
+    await name.fill('Vader')
+    await Promise.all([saved(), name.press('Enter')])
+    await Promise.all([saved(), page.getByText('The dungeon').click()])
+
+    await page.getByRole('button', { name: 'Your menu, Vader' }).click()
+    await page.getByRole('menuitem', { name: 'Sign out' }).click()
+    await page.goto('/')
+    await signIn()
+    await expect(page.getByRole('heading', { level: 1, name: 'Vader' })).toBeVisible()
+    await expect(page.getByRole('radio', { name: 'The dungeon' })).toBeChecked()
+  } finally {
+    await page.evaluate(async (look) => {
+      const token = /XSRF-TOKEN=([^;]+)/.exec(document.cookie)?.[1] ?? ''
+      await fetch('/api/me', { method: 'PUT', body: JSON.stringify(look), headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': decodeURIComponent(token) } })
+    }, before)
+  }
+})

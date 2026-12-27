@@ -263,6 +263,26 @@
 .map-blast-smoke { fill: #2a1a12; opacity: 0.75; }
 .map-blast-core { fill: #fff6d8; }
 
+.map-frame { --map-area: #c9a4ff; --map-area-edge: rgb(20 6 40 / 0.75); }
+[data-game='paranoia-perfect'] .map-frame { --map-area: #7a2fd0; --map-area-edge: rgb(255 254 250 / 0.8); }
+.map-area { pointer-events: none; }
+.map-area-squares { fill: var(--map-area); fill-opacity: 0.32; }
+.map-area-shape { fill: var(--map-area); fill-opacity: 0.1; stroke: var(--map-area); stroke-width: 4; stroke-linejoin: round; filter: drop-shadow(0 0 2px var(--map-area-edge)); }
+.map-area[data-aiming='true'] .map-area-squares { fill-opacity: 0.42; }
+.map-area[data-aiming='true'] .map-area-shape { stroke-dasharray: 14 9; animation: map-area-aim 0.9s linear infinite; }
+.map-area-name {
+  font-family: var(--map-label-font); font-weight: var(--map-label-weight); text-anchor: middle;
+  fill: var(--map-area); stroke: var(--map-label-halo); stroke-width: 5; stroke-linejoin: round; paint-order: stroke;
+}
+[data-game='paranoia-perfect'] .map-area-name { stroke: #fffefa; }
+.map-aim-layer { fill: transparent; cursor: crosshair; touch-action: none; outline: none; }
+.map-aim-layer:focus-visible { stroke: var(--known); stroke-width: 6; }
+.fight-ground .map-frame[data-fit='desk'] { --map-room: calc(100dvh - 14.5rem); }
+/* While an area is placed the whole map is in sight, because a finger on it aims and cannot scroll. */
+.fight-ground[data-aiming='true'] .map-frame[data-fit='desk'] .map-sheet { margin-inline: auto; width: min(100%, calc(var(--map-room) * var(--map-columns) / var(--map-rows))); }
+@media (max-width: 39.99rem) { .fight-ground[data-aiming='true'] :is(.map-labels, .map-room-names) { display: none; } }
+@media (max-width: 63.99rem) { .fight-ground[data-aiming='true'] .map-frame[data-fit='desk'] { --map-room: max(18rem, calc(100dvh - 31rem)); } }
+
 .map-sights path { stroke: var(--map-ring); stroke-width: 3; stroke-opacity: 0.55; fill: none; pointer-events: none; }
 .map-sights path[data-cover='true'] { stroke-dasharray: 3 11; stroke-linecap: round; stroke-width: 4; }
 
@@ -335,10 +355,11 @@
   35% { opacity: 0.95; }
   100% { transform: scale(1.25); opacity: 0; }
 }
+@keyframes map-area-aim { to { stroke-dashoffset: -23; } }
 @keyframes map-turn { 50% { stroke-opacity: 0.4; stroke-width: 8; } }
 @media (prefers-reduced-motion: reduce) {
   .map-token { transition: none; }
-  .map-turn-ring, .map-flame { animation: none; }
+  .map-turn-ring, .map-flame, .map-area-shape { animation: none !important; }
   .map-leaf { transition: none; }
   .map-blast, .map-explosion { display: none; }
   .map-fire img, .map-ripples rect, .map-firelight { animation: none !important; }

@@ -1,0 +1,75 @@
+import { useState } from 'react'
+import type { Me, Mood } from '@/api/contract'
+import { explain } from '@/api/client'
+import { useChangeLook, useMe } from '@/api/identity'
+import { PageBar } from '@/app/PageBar'
+import { Backdrop, classes, TextField, useToast, Vignette, VignetteArt, VIGNETTES, vignetteOf } from '@/ui'
+
+const LONGEST_NAME = 60
+
+const Hero = ({ me }: { me: Me }) => (
+  <div className="relative isolate flex min-h-[clamp(260px,40vh,400px)] items-end overflow-hidden rounded-panel bg-black p-[clamp(20px,3vw,40px)] text-white">
+    <VignetteArt key={vignetteOf(me).mood} of={me} className="-z-2 animate-[fade_.6s]" />
+    <span aria-hidden="true" className="absolute inset-0 -z-1 bg-[linear-gradient(0deg,rgb(0_0_0/.86),rgb(0_0_0/.35)_60%,rgb(0_0_0/.1))]" />
+    <div className="flex min-w-0 flex-wrap items-end gap-x-7 gap-y-4">
+      <Vignette of={me} className="size-[clamp(104px,14vw,168px)]" />
+      <div className="min-w-0 pb-1">
+        <h1 className="font-display text-[clamp(40px,5.4vw,84px)] text-balance wrap-anywhere">{me.name}</h1>
+        {me.email && <p className="mt-1 text-lg wrap-anywhere text-white/85">{me.email}</p>}
+      </div>
+    </div>
+  </div>
+)
+
+const Places = ({ me, onChoose }: { me: Me; onChoose: (mood: Mood) => void }) => {
+  const chosen = vignetteOf(me).mood
+  return (
+    <fieldset className="mt-10">
+      <legend className="font-display text-title">Your vignette</legend>
+      <p className="mt-1 mb-4 text-mute">The place behind your initials, wherever you are signed in.</p>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(108px,1fr))] gap-x-1.5 gap-y-5">
+        {VIGNETTES.map(({ mood, name }) => (
+          <label key={mood} className="group/place grid cursor-pointer content-start justify-items-center gap-2 text-center">
+            <input type="radio" name="vignette" checked={mood === chosen} onChange={() => onChoose(mood)} className="peer sr-only" />
+            <span className={classes('rounded-full p-1.5 transition-shadow peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-(--focus)', mood === chosen && 'shadow-[inset_0_0_0_3px_var(--ink)]')}>
+              <Vignette of={{ name: me.name, vignette: mood }} className="size-20 transition-transform duration-300 group-hover/place:scale-105" />
+            </span>
+            <span className={classes('leading-tight', mood === chosen ? 'font-bold' : 'text-mute')}>{name}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
+const Profile = ({ me }: { me: Me }) => {
+  const [name, setName] = useState(me.name)
+  const changeLook = useChangeLook()
+  const toast = useToast()
+  const save = (look: { name: string; vignette: Mood | null }) => changeLook.mutate(look, {
+    onSuccess: (saved) => setName(saved.name),
+    onError: (error) => toast(`Not saved. ${explain(error)}`),
+  })
+  const saveName = () => { if (name.trim() !== me.name) save({ name, vignette: me.vignette }) }
+  return (
+    <>
+      <Hero me={me} />
+      <div className="mt-8 max-w-[560px]">
+        <TextField label="Your name" hint="Leave it empty to use the name of your account." maxLength={LONGEST_NAME} autoComplete="nickname" value={name} onChange={setName}
+          onBlur={saveName} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur() }} />
+      </div>
+      <Places me={me} onChoose={(vignette) => save({ name, vignette })} />
+    </>
+  )
+}
+
+export const ProfilePage = () => {
+  const { data: me } = useMe()
+  return (
+    <div className="relative isolate min-h-dvh">
+      <Backdrop mood="SKYLINE" tone="quiet" />
+      <PageBar />
+      <main className="gutter pb-20"><div className="mx-auto max-w-[1080px]">{me && <Profile me={me} />}</div></main>
+    </div>
+  )
+}

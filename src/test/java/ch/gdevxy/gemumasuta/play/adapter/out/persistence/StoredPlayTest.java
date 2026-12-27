@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ch.gdevxy.gemumasuta.play.EveningView.Spoken;
 import ch.gdevxy.gemumasuta.play.domain.LogEntry;
+import ch.gdevxy.gemumasuta.play.domain.Side;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Derived;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Initiative;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
@@ -86,5 +87,7 @@ class StoredPlayTest {
 		assertThat(battle.firstSide()).isNull();
 		assertThat(guard.outByHand()).isFalse();
 		assertThat(guard.hidden()).isTrue();
+		assertThat(guard.side()).isEqualTo(Side.FOES);
+		assertThat(battle.areas()).isEmpty();
 	}
 }

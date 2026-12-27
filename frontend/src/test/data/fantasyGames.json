@@ -285,7 +285,39 @@
      "CRYSTAL"
     ]
    },
-   "pool": null
+   "pool": null,
+   "areas": [
+    {
+     "name": "Sphere",
+     "shape": "CIRCLE",
+     "size": 4,
+     "width": 1
+    },
+    {
+     "name": "Cone",
+     "shape": "CONE",
+     "size": 3,
+     "width": 1
+    },
+    {
+     "name": "Cube",
+     "shape": "SQUARE",
+     "size": 3,
+     "width": 1
+    },
+    {
+     "name": "Line",
+     "shape": "LINE",
+     "size": 12,
+     "width": 1
+    },
+    {
+     "name": "Emanation",
+     "shape": "AROUND",
+     "size": 3,
+     "width": 1
+    }
+   ]
   }
  },
  {
@@ -565,7 +597,27 @@
     "rule": "Begin with the average Victories of the heroes. Each round adds one for every hero, and the number of the round",
     "perPlayer": 1,
     "perRound": 1
-   }
+   },
+   "areas": [
+    {
+     "name": "Burst",
+     "shape": "AROUND",
+     "size": 2,
+     "width": 1
+    },
+    {
+     "name": "Cube",
+     "shape": "SQUARE",
+     "size": 3,
+     "width": 1
+    },
+    {
+     "name": "Line",
+     "shape": "LINE",
+     "size": 10,
+     "width": 1
+    }
+   ]
   }
  }
 ]

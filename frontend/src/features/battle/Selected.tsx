@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Battlefield, CombatProfile, Combatant, Id } from '@/api/contract'
 import { Facts, factsOfAttacks, initiativeText } from '@/features/play/Sheet'
 import { Button, classes, Dialog } from '@/ui'
-import { isPlayer, isPool, levelAfterPress } from './battle'
+import { isAlly, isPlayer, isPool, levelAfterPress } from './battle'
 import { Conditions } from './Conditions'
 import { Points } from './Points'
 import { Standing } from './Standing'
@@ -37,9 +37,9 @@ const Track = ({ track, level, onSet }: { track: CombatProfile['tracks'][number]
   )
 }
 
-interface Props { combatant: Combatant; battlefield: Battlefield; actions: BattleActions; onTalk: (personId: Id) => void; onBack: () => void }
+interface Props { combatant: Combatant; battlefield: Battlefield; players: string; actions: BattleActions; onTalk: (personId: Id) => void; onBack: () => void }
 
-export const Selected = ({ combatant, battlefield, actions, onTalk, onBack }: Props) => {
+export const Selected = ({ combatant, battlefield, players, actions, onTalk, onBack }: Props) => {
   const [leaving, setLeaving] = useState(false)
   const { id, name, personId, profile, damage, attacks, hidden, out } = combatant
   const facts = [
@@ -54,6 +54,7 @@ export const Selected = ({ combatant, battlefield, actions, onTalk, onBack }: Pr
         <Button look="quiet" className="shrink-0 px-0!" onClick={onBack}>Back to the turns</Button>
       </div>
       {isPlayer(combatant) && <p className="mt-1 text-mute">The player keeps their own sheet.</p>}
+      {isAlly(combatant) && <p className="mt-1 text-mute">Fights alongside the {players}.</p>}
       {profile?.tracks.map((track) => isPool(track) ? <Points key={track.key} track={track} combatant={combatant} actions={actions} /> : (
         <Track key={track.key} track={track} level={damage[track.key] ?? 0} onSet={(level) => void actions.setDamage(id, track.key, level)} />
       ))}
@@ -62,6 +63,7 @@ export const Selected = ({ combatant, battlefield, actions, onTalk, onBack }: Pr
         {personId && <Button onClick={() => onTalk(personId)}>What they say</Button>}
         {personId && <Button onClick={() => void actions.setHidden(id, !hidden)}>{hidden ? 'Reveal' : 'Hide'}</Button>}
         <Button onClick={() => void actions.setOut(id, !out)}>{out ? 'Back in' : 'Out of the fight'}</Button>
+        {personId && <Button onClick={() => void actions.takeSide(id, isAlly(combatant) ? 'FOES' : 'PLAYERS')}>{isAlly(combatant) ? `Turn against the ${players}` : `Join the ${players}`}</Button>}
         {personId && <Button onClick={() => setLeaving(true)}>Take off the map</Button>}
       </div>
       {hidden && <p className="mt-2 text-[15px] text-mute">Only you can see them. The table screen shows nothing.</p>}

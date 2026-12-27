@@ -3,6 +3,8 @@ package ch.gdevxy.gemumasuta.play.adapter.in.web;
 import ch.gdevxy.gemumasuta.play.EveningView;
 import ch.gdevxy.gemumasuta.play.application.BattleService;
 import ch.gdevxy.gemumasuta.play.application.BattleView;
+import ch.gdevxy.gemumasuta.play.domain.Area;
+import ch.gdevxy.gemumasuta.play.domain.Side;
 import ch.gdevxy.gemumasuta.script.PieceState;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.Inputs;
@@ -47,7 +49,7 @@ class BattleController {
 	@PostMapping("/hurt")
 	BattleView hurt(GmId gm, @PathVariable UUID id, @RequestBody Hurt hurt) {
 		var blows = Inputs.list("One blow", hurt.blows(), 100).stream().collect(Collectors.toMap(Blow::combatantId, Blow::amount, Integer::sum));
-		return battles.hurt(gm, id, hurt.track(), blows);
+		return battles.hurt(gm, id, hurt.track(), blows, Boolean.TRUE.equals(hurt.area()));
 	}
 
 	@PostMapping("/condition")
@@ -62,7 +64,27 @@ class BattleController {
 
 	@PostMapping("/join")
 	BattleView join(GmId gm, @PathVariable UUID id, @RequestBody Join join) {
-		return battles.join(gm, id, join.personId(), join.name());
+		return battles.join(gm, id, join.personId(), join.name(), join.side() == null ? Side.FOES : join.side());
+	}
+
+	@PostMapping("/side")
+	BattleView takeSide(GmId gm, @PathVariable UUID id, @RequestBody SideChange change) {
+		return battles.takeSide(gm, id, change.combatantId(), change.side());
+	}
+
+	@PostMapping("/area")
+	BattleView lay(GmId gm, @PathVariable UUID id, @RequestBody Area area) {
+		return battles.lay(gm, id, area);
+	}
+
+	@PostMapping("/lift")
+	BattleView lift(GmId gm, @PathVariable UUID id, @RequestBody Lift lift) {
+		return battles.lift(gm, id, lift.areaId());
+	}
+
+	@PostMapping("/undo")
+	BattleView undo(GmId gm, @PathVariable UUID id, @RequestBody Undo undo) {
+		return battles.undo(gm, id, undo.what());
 	}
 
 	@PostMapping("/leave")
@@ -109,7 +131,10 @@ class BattleController {
 	record Damage(UUID combatantId, String track, int level) {
 	}
 
-	record Hurt(String track, List<Blow> blows) {
+	record Undo(String what) {
+	}
+
+	record Hurt(String track, List<Blow> blows, Boolean area) {
 	}
 
 	record Blow(UUID combatantId, int amount) {
@@ -121,7 +146,13 @@ class BattleController {
 	record Pool(int left) {
 	}
 
-	record Join(UUID personId, String name) {
+	record Join(UUID personId, String name, Side side) {
+	}
+
+	record SideChange(UUID combatantId, Side side) {
+	}
+
+	record Lift(UUID areaId) {
 	}
 
 	record Leave(UUID combatantId) {

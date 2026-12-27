@@ -14,12 +14,14 @@ export type Id = string
 
 /* Identity
  * GET    /me                                        -> Me
+ * PUT    /me                         { name, vignette } -> Me        an empty name goes back to the provider's. The last write wins
  * GET    /sign-in-options            PUBLIC         -> SignInOptions
  * POST   /sign-in/local              PUBLIC         -> Me           only with the local profile
  * POST   /sign-out                                  -> 204
  * GET    /oauth2/authorization/{provider}  PUBLIC   (not under /api) starts Google or GitHub sign-in, ends on /
  */
-export interface Me { name: string; email: string | null }
+/** `vignette` is the painted place behind their initials, null until they choose one. */
+export interface Me { name: string; email: string | null; vignette: Mood | null }
 export interface SignInOptions { providers: ('google' | 'github')[]; local: boolean }
 
 /* Connections: assistants the GM lets into their stories.
@@ -51,8 +53,11 @@ export interface Battlefield {
   measure: Measure
   conditions: string[]
   scenery: { moods: Mood[]; grounds: Ground[]; things: Thing[] } /* the first of each is the usual one */
+  areas: AreaKind[] /* what a blast, a breath or a spell can cover, the usual one first */
   pool: { name: string; rule: string; perPlayer: number; perRound: number } | null /* what the GM spends */
 }
+/** `size` is what is usual, in squares: a radius, a side, a length, or for AROUND how far it reaches around somebody. */
+export interface AreaKind { name: string; shape: Area['shape'] | 'AROUND'; size: number; width: number }
 export interface Measure { unit: string; perSquare: number; straightDiagonals: boolean /* a diagonal step counts like any other */ }
 export interface SheetField { key: string; label: string; kind: 'NUMBER' | 'TEXT' | 'CHOICE'; options: string[]; least: number | null; most: number | null }
 /** A track without levels is a pool of `outAt`, counted down. */
@@ -176,10 +181,14 @@ export interface Room { name: string; x: number; y: number; w: number; h: number
  * POST   /battles/{id}/move          { combatantId, x, y } -> Battle
  * POST   /battles/{id}/initiative    { combatantId, score } -> Battle
  * POST   /battles/{id}/damage        { combatantId, track, level } -> Battle   0 heals fully
- * POST   /battles/{id}/hurt          { track, blows: { combatantId, amount }[] } -> Battle   one blow, all or nobody. Negative heals
+ * POST   /battles/{id}/hurt          { track, blows: { combatantId, amount }[], area? } -> Battle   all or nobody. Negative heals. In an area nothing passes on to the squad
  * POST   /battles/{id}/condition     { combatantId, condition, on } -> Battle   players carry them too
  * POST   /battles/{id}/pool          { left }       -> Battle
- * POST   /battles/{id}/join          { personId, name } -> Battle       somebody comes later, hidden at first
+ * POST   /battles/{id}/join          { personId, name, side } -> Battle somebody comes later: a foe hidden, an ally beside the players
+ * POST   /battles/{id}/side          { combatantId, side } -> Battle    never a player
+ * POST   /battles/{id}/area          Area, or without id -> Battle      leaves an area on the map, or changes it. The table sees it
+ * POST   /battles/{id}/lift          { areaId }     -> Battle
+ * POST   /battles/{id}/undo          { what }       -> Battle           takes back the latest of the last 50 steps, 409 when that is another one, 422 without one
  * POST   /battles/{id}/leave         { combatantId } -> Battle          never a player
  * POST   /battles/{id}/out           { combatantId, out } -> Battle
  * POST   /battles/{id}/hide          { combatantId, hidden } -> Battle
@@ -203,11 +212,19 @@ export interface Cue extends CueDraft { id: Id; sceneId: Id | null; kept: boolea
 export interface Battle {
   id: Id; eveningId: Id; sceneId: Id; tableCode: string; round: number; turnOf: Id | null
   map: BattleMap; combatants: Combatant[]
-  nextSide: 'PLAYERS' | 'FOES' | null /* a hint, only where sides take turns */; pool: number
+  nextSide: Side | null /* a hint, only where sides take turns */; pool: number
+  areas: Area[]
+  undo: string | null /* what would be taken back */
 }
+export type Side = 'PLAYERS' | 'FOES'
+/**
+ * Something fills a part of the map, measured in squares. `x` and `y` are the top left corner of a square, the middle of a circle,
+ * or where a cone or a line starts. `size` is a side, a radius or a length, `angle` counts degrees clockwise from the right.
+ */
+export interface Area { id: Id; name: string; shape: 'CIRCLE' | 'SQUARE' | 'CONE' | 'LINE'; x: number; y: number; size: number; width: number /* of a line */; angle: number }
 /** In turn order. Players have a null personId and profile, and only the `out` flag. */
 export interface Combatant {
-  id: Id; name: string; personId: Id | null; x: number; y: number; hidden: boolean
+  id: Id; name: string; personId: Id | null; side: Side; x: number; y: number; hidden: boolean
   initiative: number | null; profile: CombatProfile | null; attacks: { name: string; effect: string }[]
   damage: Record<string, number>; out: boolean; condition: Condition
   space: number; marks: string[] /* conditions */; hadTheirTurn: boolean
@@ -218,7 +235,8 @@ export type Condition = 'UNHURT' | 'HURT' | 'BADLY_HURT' | 'OUT'
 export interface TableView {
   game: GameKey; round: number; turnOf: Id | null; map: BattleMap
   picture: string | null /* differs whenever the picture does */
-  tokens: { id: Id; name: string; x: number; y: number; player: boolean; portraitId: Id | null; condition: Condition; space: number; marks: string[] }[]
+  tokens: { id: Id; name: string; x: number; y: number; player: boolean; ally: boolean; portraitId: Id | null; condition: Condition; space: number; marks: string[] }[]
+  areas: Area[]
 }
 
 /* Assistant. Everything it answers is a draft: nothing is stored until the GM keeps it through the endpoints above.

@@ -75,7 +75,7 @@ class MusterTest {
 		var muster = new Muster(Stage.game(TurnOrder.INITIATIVE), _ -> twenty, sides -> sides == 20 ? rolls.pop() : 0);
 		var battle = muster.begin(evening(story), story.scene(DOCK), story);
 
-		var guard = muster.latecomer(story.findPerson(Stage.GUARD).orElseThrow(), "Third guard", battle);
+		var guard = muster.latecomer(story.findPerson(Stage.GUARD).orElseThrow(), "Third guard", Side.FOES, battle);
 
 		assertThat(guard.initiative()).isEqualTo(19);
 	}
@@ -87,7 +87,7 @@ class MusterTest {
 		var battle = muster.begin(evening(story), story.scene(DOCK), story);
 		var guard = story.findPerson(Stage.GUARD).orElseThrow();
 
-		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(() -> muster.latecomer(guard, "x".repeat(301), battle));
+		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(() -> muster.latecomer(guard, "x".repeat(301), Side.FOES, battle));
 	}
 
 	@Test
@@ -158,5 +158,19 @@ class MusterTest {
 
 	private static Evening evening(Story story) {
 		return Evening.begin(new GmId(UUID.randomUUID()), story.session().campaignId(), story.session().id());
+	}
+
+	@Test
+	void an_ally_comes_in_beside_the_players_for_everybody_to_see() {
+		var story = Stage.story("Ana");
+		var muster = new Muster(Stage.game(TurnOrder.INITIATIVE), _ -> Stage.PROFILE, _ -> 1);
+		var battle = muster.begin(evening(story), Stage.scene(DOCK, "The dock", Stage.ambush()), story);
+		var ana = battle.combatants().getFirst();
+
+		var ally = muster.latecomer(story.findPerson(GUARD).orElseThrow(), "", Side.PLAYERS, battle);
+
+		assertThat(ally.ally()).isTrue();
+		assertThat(ally.hidden()).isFalse();
+		assertThat(ally.distanceTo(ana)).isEqualTo(1);
 	}
 }

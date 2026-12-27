@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ch.gdevxy.gemumasuta.identity.IdentityTest;
 import ch.gdevxy.gemumasuta.identity.domain.Account;
 import ch.gdevxy.gemumasuta.identity.domain.ExternalIdentity;
+import ch.gdevxy.gemumasuta.identity.domain.Vignette;
 import java.util.HashSet;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -34,5 +35,18 @@ class SignInTest {
 		}
 
 		assertThat(accounts).hasSize(1);
+	}
+
+	@Test
+	void choosing_only_a_vignette_leaves_the_name_to_the_provider() {
+		var identity = new ExternalIdentity("github", UUID.randomUUID().toString());
+		var longName = "Nova ".repeat(20).strip();
+		var account = signIn.with(identity, new Account.Profile(longName, null));
+
+		signIn.changeLook(account.id(), longName, Vignette.TAVERN);
+		var later = signIn.with(identity, new Account.Profile("Nova", null));
+
+		assertThat(later.name()).isEqualTo("Nova");
+		assertThat(later.look().vignette()).isEqualTo(Vignette.TAVERN);
 	}
 }

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Combatant, Game } from '@/api/contract'
 import { Button, classes, Icon, initials, useToast, useWorld } from '@/ui'
 import { conditionWord } from '@/battleground'
-import { inSquads, isPlayer, isPool, nameOfSquad } from './battle'
+import { inSquads, isAlly, isPlayer, isPool, nameOfSquad } from './battle'
 import type { BattleActions } from './useBattleActions'
 
 const Score = ({ combatant, onSet }: { combatant: Combatant; onSet: (score: number) => void }) => {
@@ -29,7 +29,7 @@ const leftOf = ({ profile, damage, condition }: Combatant) => {
 export const stateOf = (combatant: Combatant, askForScore: boolean, badlyHurt: string) => {
   if (askForScore) return 'Ask for initiative'
   const condition = combatant.out ? 'out' : conditionWord(combatant.condition, badlyHurt)
-  const words = [isPlayer(combatant) && !combatant.out ? 'player' : condition, !combatant.out && leftOf(combatant), ...combatant.marks.map((mark) => mark.toLowerCase()), combatant.hidden && 'hidden'].filter(Boolean).join(', ')
+  const words = [isAlly(combatant) && 'ally', isPlayer(combatant) && !combatant.out ? 'player' : condition, !combatant.out && leftOf(combatant), ...combatant.marks.map((mark) => mark.toLowerCase()), combatant.hidden && 'hidden'].filter(Boolean).join(', ')
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
@@ -71,7 +71,7 @@ export const TurnOrder = ({ game, actions, selectedId, onSelect, onTurn }: Props
   const { badlyHurt } = useWorld()
   const called = game.turnOrder !== 'INITIATIVE'
   const { players } = game.words
-  const asked = battle.nextSide === 'PLAYERS' ? `Now one of the ${players}` : battle.nextSide === 'FOES' ? 'Now somebody on your side' : 'Who goes now?'
+  const asked = battle.nextSide === 'PLAYERS' ? `Now one of the ${players}${battle.combatants.some((one) => isAlly(one) && !one.out) ? ' or an ally' : ''}` : battle.nextSide === 'FOES' ? 'Now somebody on your side' : 'Who goes now?'
   const giveTurn = async (combatantId?: string) => {
     onTurn()
     const answer = await (combatantId ? actions.giveTurn(combatantId) : actions.nextTurn())
@@ -107,7 +107,7 @@ export const TurnOrder = ({ game, actions, selectedId, onSelect, onTurn }: Props
                     </button>
                   )}
               {called && next && (
-                <Go name={name} now={now} went={!now && next.hadTheirTurn} theirSide={battle.nextSide === (isPlayer(first) ? 'PLAYERS' : 'FOES')} onGo={() => void giveTurn(next.id)} />
+                <Go name={name} now={now} went={!now && next.hadTheirTurn} theirSide={battle.nextSide === first.side} onGo={() => void giveTurn(next.id)} />
               )}
             </li>
           )

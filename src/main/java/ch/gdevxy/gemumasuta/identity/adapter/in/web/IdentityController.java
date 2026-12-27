@@ -1,6 +1,8 @@
 package ch.gdevxy.gemumasuta.identity.adapter.in.web;
 
 import ch.gdevxy.gemumasuta.identity.application.SignIn;
+import ch.gdevxy.gemumasuta.identity.domain.Account;
+import ch.gdevxy.gemumasuta.identity.domain.Vignette;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -9,6 +11,8 @@ import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.session.web.http.CookieSerializer;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -29,9 +33,17 @@ class IdentityController {
 		return MeResponse.of(account);
 	}
 
+	@PutMapping("/me")
+	MeResponse changeLook(GmId gm, @RequestBody Look look) {
+		return MeResponse.of(signIn.changeLook(gm, look.name(), look.vignette()));
+	}
+
 	@GetMapping("/sign-in-options")
 	SignInOptions options() {
 		return new SignInOptions(providers.names(), localSignIn.isPresent());
+	}
+
+	record Look(String name, Vignette vignette) {
 	}
 
 	record SignInOptions(List<String> providers, boolean local) {

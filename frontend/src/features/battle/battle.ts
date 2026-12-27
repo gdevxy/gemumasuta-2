@@ -1,4 +1,4 @@
-import type { Battle, Blow, Combatant, Id, Person, PieceState } from '@/api/contract'
+import type { Battle, Blow, Combatant, Id, Person, PieceState, Side } from '@/api/contract'
 
 /** A number nobody of the same kind has had in this fight. */
 export const nameOfNewcomer = ({ id, name, group }: Pick<Person, 'id' | 'name' | 'group'>, combatants: Combatant[]) => {
@@ -9,8 +9,11 @@ export const nameOfNewcomer = ({ id, name, group }: Pick<Person, 'id' | 'name' |
 
 export const isPlayer = ({ personId }: Combatant) => personId === null
 
+/** Somebody of the story who fights alongside the players. */
+export const isAlly = (combatant: Combatant) => !isPlayer(combatant) && combatant.side === 'PLAYERS'
+
 export const opponentsOf = (combatant: Combatant, { combatants }: Battle) =>
-  combatant.out ? [] : combatants.filter((other) => isPlayer(other) !== isPlayer(combatant) && !other.out)
+  combatant.out ? [] : combatants.filter((other) => other.side !== combatant.side && !other.out)
 
 const changing = (combatantId: Id, change: (combatant: Combatant) => Partial<Combatant>) => (battle: Battle): Battle => ({
   ...battle,
@@ -21,6 +24,7 @@ export const moving = (combatantId: Id, x: number, y: number) => changing(combat
 export const scoring = (combatantId: Id, initiative: number) => changing(combatantId, () => ({ initiative }))
 export const puttingOut = (combatantId: Id, out: boolean) => changing(combatantId, () => ({ out }))
 export const hiding = (combatantId: Id, hidden: boolean) => changing(combatantId, () => ({ hidden }))
+export const takingSide = (combatantId: Id, side: Side) => changing(combatantId, () => ({ side }))
 export const damaging = (combatantId: Id, track: string, level: number) =>
   changing(combatantId, ({ damage }) => ({ damage: { ...damage, [track]: level } }))
 const at = <T>(items: T[], index: number, change: Partial<T>) => items.map((item, position) => (position === index ? { ...item, ...change } : item))
@@ -45,9 +49,11 @@ export const hurting = (track: string, blows: Blow[]) => (battle: Battle): Battl
 export const marking = (combatantId: Id, condition: string, on: boolean) =>
   changing(combatantId, ({ marks }) => ({ marks: on ? [...marks.filter((mark) => mark !== condition), condition] : marks.filter((mark) => mark !== condition) }))
 
+export const lifting = (areaId: Id) => (battle: Battle): Battle => ({ ...battle, areas: battle.areas.filter(({ id }) => id !== areaId) })
+
 export const leaving = (combatantId: Id) => (battle: Battle): Battle => ({ ...battle, combatants: battle.combatants.filter(({ id }) => id !== combatantId) })
 
-const isSquad = ([first]: Combatant[], another: Combatant) => another.profile?.squad === true && first?.personId === another.personId
+const isSquad = ([first]: Combatant[], another: Combatant) => another.profile?.squad === true && first?.personId === another.personId && first.side === another.side
 
 /** Everybody who acts in the same turn, in the order of the fight. */
 export const inSquads = (combatants: Combatant[]) => combatants.reduce<Combatant[][]>((squads, combatant) => {

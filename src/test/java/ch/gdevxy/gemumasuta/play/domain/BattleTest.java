@@ -463,7 +463,7 @@ class BattleTest {
 		var story = Stage.story("Ana", "Bo");
 		var before = battle.combatants().stream().map(c -> new Spot(c.x(), c.y())).toList();
 		battle.join(new Muster(Stage.game(TurnOrder.INITIATIVE), _ -> Stage.PROFILE, _ -> 1)
-				.latecomer(story.findPerson(Stage.GUARD).orElseThrow(), "Third guard", battle));
+				.latecomer(story.findPerson(Stage.GUARD).orElseThrow(), "Third guard", Side.FOES, battle));
 
 		var latecomer = find(battle, "Third guard");
 		assertThat(latecomer.hidden()).isTrue();
@@ -486,7 +486,7 @@ class BattleTest {
 		var profile = new CombatProfile(List.of(DamageTrack.pool("stamina", "Stamina", 4, 4)), null, List.of(), 1, true);
 		var kind = UUID.randomUUID();
 		IntStream.rangeClosed(1, size).forEach(number -> battle.join(new Combatant(UUID.randomUUID(), "Reaver " + number, kind, null, 2 + number, 5,
-				false, null, profile, List.of(), Map.of(), null, List.of())));
+				false, null, profile, List.of(), Map.of(), null, List.of(), Side.FOES)));
 		return battle;
 	}
 
@@ -540,5 +540,102 @@ class BattleTest {
 
 	private static Combatant find(Battle battle, String name) {
 		return battle.combatants().stream().filter(combatant -> combatant.name().equals(name)).findFirst().orElseThrow();
+	}
+
+	@Test
+	void an_ally_acts_with_the_side_of_the_players() {
+		var sides = begin(TurnOrder.SIDES);
+		sides.takeSide(id(sides, "Mage"), Side.PLAYERS);
+		for (var name : List.of("Ana", "Left guard", "Bo")) {
+			sides.giveTurnTo(id(sides, name));
+		}
+
+		assertThat(sides.nextSide()).isEqualTo(Side.PLAYERS);
+	}
+
+	@Test
+	void players_see_who_is_their_ally() {
+		battle.takeSide(id(battle, "Mage"), Side.PLAYERS);
+
+		assertThat(battle.asPlayersSeeIt().tokens()).filteredOn(TableView.Token::ally).extracting(TableView.Token::name).containsExactly("Mage");
+	}
+
+	@Test
+	void players_never_change_sides() {
+		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(() -> battle.takeSide(id(battle, "Ana"), Side.FOES));
+		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(() -> battle.takeSide(id(battle, "Mage"), null));
+	}
+
+	@Test
+	void a_turncoat_no_longer_belongs_to_the_squad() {
+		var squad = squadOf(3);
+		squad.takeSide(id(squad, "Reaver 1"), Side.PLAYERS);
+
+		squad.giveTurnTo(id(squad, "Reaver 2"));
+
+		assertThat(squad.hadTheirTurn()).containsExactlyInAnyOrder(id(squad, "Reaver 2"), id(squad, "Reaver 3"));
+	}
+
+	@Test
+	void an_area_is_seen_by_everybody_until_it_is_lifted() {
+		battle.lay(fog(null, 3, 90));
+		var fog = battle.areas().getFirst();
+		battle.lay(fog(fog.id(), 5, -90));
+
+		assertThat(battle.asPlayersSeeIt().areas()).containsExactly(new Area(fog.id(), "Fog", Area.Shape.CONE, 2.5, 3.5, 5, 1, 270));
+
+		battle.lift(fog.id());
+		assertThat(battle.areas()).isEmpty();
+		assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> battle.lift(fog.id()));
+	}
+
+	@Test
+	void an_area_has_a_size_and_touches_the_map() {
+		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(() -> battle.lay(fog(null, 0, 0)));
+		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(() -> battle.lay(new Area(null, "Fog", null, 1, 1, 2, 1, 0)));
+		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(() -> battle.lay(new Area(null, "Fog", Area.Shape.CIRCLE, 99, 1, 2, 1, 0)));
+		assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> battle.lay(fog(UUID.randomUUID(), 3, 0)));
+	}
+
+	@Test
+	void going_back_restores_everything_players_knew() {
+		scores(battle, 20, 15, 10, 5);
+		battle.nextTurn();
+		var before = battle.state();
+		var seen = battle.asPlayersSeeIt();
+
+		battle.nextTurn();
+		battle.move(id(battle, "Ana"), 5, 5);
+		battle.damage(id(battle, "Mage"), "stun", 9);
+		battle.changeThing(0, PieceState.BROKEN);
+		battle.lay(fog(null, 3, 0));
+		battle.returnTo(before);
+
+		assertThat(battle.state()).isEqualTo(before);
+		assertThat(battle.asPlayersSeeIt()).isEqualTo(seen);
+	}
+
+	private static Area fog(UUID id, int size, int angle) {
+		return new Area(id, " Fog ", Area.Shape.CONE, 2.5, 3.5, size, 1, angle);
+	}
+
+	@Test
+	void an_area_hurts_nobody_of_the_squad_outside() {
+		var battle = squadOf(3);
+		battle.hurtOnly("stamina", Map.of(id(battle, "Reaver 1"), 9));
+
+		assertThat(find(battle, "Reaver 2").condition()).isEqualTo(Condition.UNHURT);
+		assertThat(find(battle, "Reaver 3").condition()).isEqualTo(Condition.UNHURT);
+	}
+
+	@Test
+	void players_learn_of_an_area_in_the_dark_once_they_see_the_place() {
+		var battle = beginOn(new Room("Vault", 6, 2, 4, 4, Ground.METAL, true, false));
+		battle.lay(new Area(null, "Gas", Area.Shape.CIRCLE, 8, 4, 1, 1, 0));
+		assertThat(battle.asPlayersSeeIt().areas()).isEmpty();
+
+		battle.setUnexplored(0, false);
+
+		assertThat(battle.asPlayersSeeIt().areas()).extracting(Area::name).containsExactly("Gas");
 	}
 }

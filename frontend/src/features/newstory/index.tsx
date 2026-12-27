@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { ProfileMenu } from '@/app/ProfileMenu'
 import { useOutline, useQuestions } from '@/api/assistant'
 import type { GameKey } from '@/api/contract'
 import { useGames } from '@/api/ruleset'
@@ -94,11 +95,14 @@ function Frame({ game = 'shadowrun-6e', quiet = false, onStartOver, children }: 
           <Link to="/" className="flex min-h-11 items-center font-display text-[25px] text-mute hover:text-ink">
             Stories
           </Link>
-          {onStartOver && (
-            <Button look="quiet" className="px-0!" onClick={onStartOver}>
-              Start over
-            </Button>
-          )}
+          <div className="flex items-center gap-5">
+            {onStartOver && (
+              <Button look="quiet" className="px-0!" onClick={onStartOver}>
+                Start over
+              </Button>
+            )}
+            <ProfileMenu />
+          </div>
         </header>
         <div className="relative isolate flex flex-1 flex-col md:[--billboard:300px] lg:[--billboard:min(62vh,560px)]">
           <Backdrop mood={worldOf(game).work} tone={quiet ? 'quiet' : 'scene'} />

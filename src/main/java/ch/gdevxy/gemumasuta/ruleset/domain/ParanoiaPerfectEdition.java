@@ -5,6 +5,8 @@ import static ch.gdevxy.gemumasuta.ruleset.domain.SheetFields.number;
 import static ch.gdevxy.gemumasuta.ruleset.domain.SheetFields.text;
 
 import ch.gdevxy.gemumasuta.ruleset.Battlefield;
+import ch.gdevxy.gemumasuta.ruleset.Battlefield.AreaKind;
+import ch.gdevxy.gemumasuta.ruleset.Battlefield.AreaShape;
 import ch.gdevxy.gemumasuta.ruleset.Battlefield.Measure;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.DamageTrack;
@@ -22,6 +24,11 @@ public class ParanoiaPerfectEdition implements GameRules {
 	private static final int AVERAGE_VIOLENCE = 1;
 	private static final String LOWEST_CLEARANCE = "Infrared";
 	private static final List<String> WOUNDS = List.of("Hurt", "Injured", "Maimed", "Dead");
+
+	private static final List<AreaKind> AREAS = List.of(
+			new AreaKind("Blast", AreaShape.CIRCLE, 3),
+			new AreaKind("Cone", AreaShape.CONE, 4),
+			new AreaKind("Line", AreaShape.LINE, 10));
 
 	private static final String WRITING_GUIDANCE = """
 			Alpha Complex is an underground city run by Friend Computer, who loves everyone and is always helpful. \
@@ -85,7 +92,7 @@ public class ParanoiaPerfectEdition implements GameRules {
 							text("mutantPower", "Mutant power"), text("secretSociety", "Secret society"),
 							number("treason", "Treason stars")))),
 			TurnOrder.CALLED, new Words("Troubleshooter", "Troubleshooters", "Gamemaster", "mission", "badly hurt"),
-			new Battlefield(new Measure("m", 1, false), CONDITIONS, Sceneries.MODERN, null),
+			new Battlefield(new Measure("m", 1, false), CONDITIONS, Sceneries.MODERN, AREAS, null),
 			WRITING_GUIDANCE, PAINTING_GUIDANCE);
 
 	@Override

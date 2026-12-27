@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router'
+import { PageBar } from '@/app/PageBar'
 import { Backdrop } from '@/ui'
 
 const SRD = 'https://www.dndbeyond.com/srd'
@@ -21,11 +21,7 @@ export function CreditsPage() {
   return (
     <div className="relative isolate min-h-dvh">
       <Backdrop mood="SKYLINE" tone="quiet" />
-      <header className="gutter flex min-h-[66px] items-center">
-        <Link to="/" className="flex min-h-13 items-center font-display text-[25px] text-mute hover:text-ink">
-          Stories
-        </Link>
-      </header>
+      <PageBar />
       <main className="gutter pb-20">
         <div className="max-w-[820px]">
           <h1 className="pt-[clamp(8px,3vh,32px)] font-display text-hero">Credits</h1>

@@ -3,11 +3,14 @@ import { api } from './client'
 import type { CombatProfile, Game, GameKey, Id, Person } from './contract'
 import { keys } from './keys'
 
+/** The frontend goes live some minutes before a backend that knows about areas. */
+const withAreas = (game: Game): Game => ({ ...game, battlefield: { ...game.battlefield, areas: (game.battlefield as Partial<Game['battlefield']>).areas ?? [] } })
+
 export function useGames() {
   return useQuery({
     queryKey: keys.games,
     staleTime: Infinity,
-    queryFn: ({ signal }) => api.get<Game[]>('/games', { signal }),
+    queryFn: async ({ signal }) => (await api.get<Game[]>('/games', { signal })).map(withAreas),
   })
 }
 

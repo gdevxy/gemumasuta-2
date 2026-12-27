@@ -10,9 +10,10 @@ import java.util.UUID;
  *
  * @param picture differs whenever the picture of the place does, or null without one
  */
-public record TableView(GameKey game, int round, UUID turnOf, BattleMap map, String picture, List<Token> tokens) {
+public record TableView(GameKey game, int round, UUID turnOf, BattleMap map, String picture, List<Token> tokens,
+		List<Area> areas) {
 
-	public record Token(UUID id, String name, int x, int y, boolean player, UUID portraitId, Condition condition, int space,
+	public record Token(UUID id, String name, int x, int y, boolean player, boolean ally, UUID portraitId, Condition condition, int space,
 			List<String> marks) {
 	}
 }

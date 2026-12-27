@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import type { CampaignCard, Sample } from '@/api/contract'
-import { useMe, useSignOut } from '@/api/identity'
 import { useCopySample, useSamples } from '@/api/samples'
 import { useCampaigns, useRemoveCampaign } from '@/api/world'
-import { useSavers } from '@/editing'
+import { PageBar } from '@/app/PageBar'
 import { WaitingForYou } from '@/features/suggestion/WaitingForYou'
 import { Backdrop, Button, ButtonLink, classes, Dialog, ErrorNote, GameFace, IconButton, PictureCard, pick, SceneArt, useToast, worldOf } from '@/ui'
 
@@ -15,7 +14,7 @@ export function LibraryPage() {
   return (
     <div className="relative isolate min-h-dvh">
       <Backdrop mood="SKYLINE" tone="quiet" />
-      <LibraryBar />
+      <PageBar home />
       <main className="gutter pb-20">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 pt-[clamp(20px,6vh,64px)] pb-8">
           <h1 className="font-display text-hero">Your stories</h1>
@@ -35,28 +34,6 @@ export function LibraryPage() {
       </main>
       <RemoveStory campaign={removing} onClose={() => setRemoving(null)} />
     </div>
-  )
-}
-
-function LibraryBar() {
-  const { data: me } = useMe()
-  const savers = useSavers()
-  const signOut = useSignOut()
-  const leave = async () => {
-    await savers.flush()
-    signOut.mutate()
-  }
-  return (
-    <header className="gutter flex min-h-[66px] flex-wrap items-center gap-x-4 max-sm:pt-2.5 sm:gap-x-6">
-      <span className="flex-1 font-display text-[27px]">Gemumasuta</span>
-      <ButtonLink to="/connect" look="quiet" className="px-0! max-sm:order-last max-sm:w-full max-sm:justify-start">
-        Connect your assistant
-      </ButtonLink>
-      <span className="truncate text-mute max-sm:max-w-[40%]">{me?.name}</span>
-      <Button look="quiet" className="px-0!" onClick={() => void leave()} disabled={signOut.isPending}>
-        Sign out
-      </Button>
-    </header>
   )
 }
 

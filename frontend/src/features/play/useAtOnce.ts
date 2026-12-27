@@ -28,5 +28,5 @@ export const useAtOnce = <State>(known: State) => {
     }
   }, [toast])
 
-  return { state, send }
+  return { state, send, busy: pending.length > 0 }
 }

@@ -1,6 +1,7 @@
 package ch.gdevxy.gemumasuta.play.adapter.out.persistence;
 
 import ch.gdevxy.gemumasuta.play.domain.Combatant;
+import ch.gdevxy.gemumasuta.play.domain.Side;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
 import ch.gdevxy.gemumasuta.world.WorldView;
 import java.util.List;
@@ -8,19 +9,25 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
+/** @param side null in fights stored before anybody could fight alongside the players */
 record StoredCombatant(UUID id, String name, UUID personId, UUID portraitId, int x, int y, boolean hidden, Integer initiative,
-		Profile profile, List<Attack> attacks, Map<String, Integer> damage, Boolean outByHand, List<String> marks) {
+		Profile profile, List<Attack> attacks, Map<String, Integer> damage, Boolean outByHand, List<String> marks, Side side) {
 
 	static StoredCombatant of(Combatant combatant) {
 		return new StoredCombatant(combatant.id(), combatant.name(), combatant.personId(), combatant.portraitId(), combatant.x(),
 				combatant.y(), combatant.hidden(), combatant.initiative(), combatant.profile() == null ? null : Profile.of(combatant.profile()),
 				combatant.attacks().stream().map(attack -> new Attack(attack.name(), attack.effect())).toList(),
-				combatant.damage(), combatant.outByHand(), combatant.marks());
+				combatant.damage(), combatant.outByHand(), combatant.marks(), combatant.side());
 	}
 
 	Combatant toCombatant() {
 		return new Combatant(id, name, personId, portraitId, x, y, hidden, initiative, profile == null ? null : profile.toProfile(),
-				Missing.toList(attacks, attack -> new WorldView.Attack(attack.name, attack.effect)), Missing.toMap(damage), outByHand, Missing.toList(marks));
+				Missing.toList(attacks, attack -> new WorldView.Attack(attack.name, attack.effect)), Missing.toMap(damage), outByHand, Missing.toList(marks),
+				side == null ? usualSide() : side);
+	}
+
+	private Side usualSide() {
+		return personId == null ? Side.PLAYERS : Side.FOES;
 	}
 
 	record Attack(String name, String effect) {

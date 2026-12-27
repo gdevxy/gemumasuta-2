@@ -5,6 +5,8 @@ import static ch.gdevxy.gemumasuta.ruleset.domain.SheetFields.number;
 import static ch.gdevxy.gemumasuta.ruleset.domain.SheetFields.text;
 
 import ch.gdevxy.gemumasuta.ruleset.Battlefield;
+import ch.gdevxy.gemumasuta.ruleset.Battlefield.AreaKind;
+import ch.gdevxy.gemumasuta.ruleset.Battlefield.AreaShape;
 import ch.gdevxy.gemumasuta.ruleset.Battlefield.Measure;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.DamageTrack;
@@ -36,6 +38,13 @@ public class FifthEdition implements GameRules {
 	private static final List<String> ABILITIES = List.of("strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma");
 	private static final List<String> CONDITIONS = List.of("Blinded", "Charmed", "Concentrating", "Deafened", "Exhaustion", "Frightened", "Grappled",
 			"Incapacitated", "Invisible", "Paralyzed", "Petrified", "Poisoned", "Prone", "Restrained", "Stunned", "Unconscious");
+
+	private static final List<AreaKind> AREAS = List.of(
+			new AreaKind("Sphere", AreaShape.CIRCLE, 4),
+			new AreaKind("Cone", AreaShape.CONE, 3),
+			new AreaKind("Cube", AreaShape.SQUARE, 3),
+			new AreaKind("Line", AreaShape.LINE, 12),
+			new AreaKind("Emanation", AreaShape.AROUND, 3));
 
 	private static final String WRITING_GUIDANCE = """
 			A wide old world of muddy roads, small gods and ruins that somebody once called home. \
@@ -88,7 +97,7 @@ public class FifthEdition implements GameRules {
 							number("speed", "Speed in feet", 0, 200), number("initiative", "Initiative bonus", -10, 30),
 							text("saves", "Trained saves"), text("resistances", "Resists or ignores"), text("senses", "Senses")))),
 			TurnOrder.INITIATIVE, new Words("adventurer", "adventurers", "Game Master", "adventure", "bloodied"),
-			new Battlefield(new Measure("ft", 5, true), CONDITIONS, Sceneries.FANTASTIC, null),
+			new Battlefield(new Measure("ft", 5, true), CONDITIONS, Sceneries.FANTASTIC, AREAS, null),
 			WRITING_GUIDANCE, PAINTING_GUIDANCE);
 
 	@Override

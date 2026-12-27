@@ -1,5 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { BattleMap, Id, Measure } from '@/api/contract'
+import type { Area, BattleMap, Id, Measure } from '@/api/contract'
+import { blockAround, squaresOf } from './area'
+import { AreaOnMap } from './AreaOnMap'
 import { SQUARE, centreOf, distanceBetween, drawnBox, drawnSpots, inUnits, inWords, METRES, type Spot } from './geometry'
 import { labelSizeForDesk, labelSizeForTable, placeLabels } from './labels'
 import { Scenery } from './Scenery'
@@ -27,14 +29,17 @@ interface Props {
   onMove?: (id: Id, to: Spot) => void
   /** Drawn above the terrain and below the tokens, in units of `SQUARE` per square. */
   children?: ReactNode
+  /** Drawn above everybody. */
+  overlay?: ReactNode
+  areas?: Area[]
   /** The address of the picture that lies under everything. */
   picture?: string | null
-  /** A piece or a room of the map, by its place in the list. */
+  /** A piece, a room or an area of the map, by its place in the list. */
   selectedPlace?: MapPlace | null
   onSelectPlace?: (place: MapPlace) => void
 }
 
-export interface MapPlace { type: 'piece' | 'room'; index: number }
+export interface MapPlace { type: 'piece' | 'room' | 'area'; index: number }
 
 const Ruler = ({ held }: { held: HeldToken }) => {
   const [from, to] = [centreOf({ ...held.from, space: held.space }), held.drawnAt]
@@ -77,14 +82,18 @@ const STEPS: Record<string, number | undefined> = { ArrowRight: 1, ArrowDown: 1,
 
 const isActivation = ({ key }: React.KeyboardEvent) => key === 'Enter' || key === ' '
 
-/** What can be touched on the map besides people: things something can happen to, and rooms. One stop for the Tab key, arrows go on from there. */
-const Places = ({ map, selected, onSelect }: { map: BattleMap; selected: MapPlace | null; onSelect: (place: MapPlace) => void }) => {
+/** What can be touched on the map besides people: things something can happen to, rooms and areas. One stop for the Tab key, arrows go on from there. */
+const Places = ({ map, areas, selected, onSelect }: { map: BattleMap; areas: Area[]; selected: MapPlace | null; onSelect: (place: MapPlace) => void }) => {
   const rooms = map.rooms.map((room, index) => ({ type: 'room' as const, index, box: room, shown: true, name: `${room.name || 'Room'}, ${room.unexplored ? 'not seen' : 'seen'} by the players` }))
   const pieces = map.pieces.map((piece, index) => ({
     type: 'piece' as const, index, box: piece, shown: changesOf(piece).length > 0 || piece.note !== '',
     name: [modelOf(piece).name, conditionOf(piece), `column ${piece.x + 1}, row ${piece.y + 1}`].filter(Boolean).join(', '),
   }))
-  const places = [...rooms, ...pieces].filter(({ shown }) => shown)
+  const laid = areas.map((area, index) => {
+    const box = blockAround(squaresOf(map, area))
+    return { type: 'area' as const, index, box: box ?? { x: 0, y: 0, w: 0, h: 0 }, shown: box !== null, name: `${area.name}, an area the players see` }
+  })
+  const places = [...rooms, ...laid, ...pieces].filter(({ shown }) => shown)
   const [reached, setReached] = useState(0)
   const stop = Math.min(reached, places.length - 1)
   const group = useRef<SVGGElement>(null)
@@ -105,7 +114,7 @@ const Places = ({ map, selected, onSelect }: { map: BattleMap; selected: MapPlac
 }
 
 export const BattleMapView = ({
-  map, label, tokens = [], measure = METRES, turnOf = null, selectedId = null, fit = 'desk', onSelect, onMove, children, picture = null, selectedPlace = null, onSelectPlace,
+  map, label, tokens = [], measure = METRES, turnOf = null, selectedId = null, fit = 'desk', onSelect, onMove, children, overlay, areas = [], picture = null, selectedPlace = null, onSelectPlace,
 }: Props) => {
   const id = useId()
   const { badlyHurt } = useWorld()
@@ -130,7 +139,8 @@ export const BattleMapView = ({
       <Scenery map={map} picture={picture} players={fit === 'table'} crowd={tokens} />
       <svg ref={svg} viewBox={`0 0 ${map.width * SQUARE} ${map.height * SQUARE}`} className="map-layer"
         role="group" aria-label={label}>
-        {onSelectPlace && <Places map={map} selected={selectedPlace} onSelect={onSelectPlace} />}
+        {onSelectPlace && <Places map={map} areas={areas} selected={selectedPlace} onSelect={onSelectPlace} />}
+        {areas.map((area) => <AreaOnMap key={area.id} area={area} map={map} nameSize={labelSize * 0.9} people={tokens} />)}
         {children}
         {held && <Ruler held={held} />}
         {tokens.map((token) => {
@@ -147,6 +157,7 @@ export const BattleMapView = ({
           })}
         </g>
         {held && <Distance held={held} map={map} measure={measure} />}
+        {overlay}
       </svg>
     </div>
     {onMove && <p className="sr-only" role="status">{spoken(held, tokens, measure)}</p>}

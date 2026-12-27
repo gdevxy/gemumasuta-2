@@ -3,6 +3,7 @@ package ch.gdevxy.gemumasuta.identity.adapter.out.persistence;
 import ch.gdevxy.gemumasuta.identity.domain.Account;
 import ch.gdevxy.gemumasuta.identity.domain.Accounts;
 import ch.gdevxy.gemumasuta.identity.domain.ExternalIdentity;
+import ch.gdevxy.gemumasuta.identity.domain.Vignette;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -21,7 +22,7 @@ class JdbcAccounts implements Accounts {
 
 	@Override
 	public Optional<Account> find(GmId id) {
-		return jdbc.sql("SELECT id, name, email FROM identity.account WHERE id = :id")
+		return jdbc.sql("SELECT id, name, email, chosen_name, vignette FROM identity.account WHERE id = :id")
 				.param("id", id.value())
 				.query(JdbcAccounts::account)
 				.optional();
@@ -29,7 +30,7 @@ class JdbcAccounts implements Accounts {
 
 	@Override
 	public List<Account> all() {
-		return jdbc.sql("SELECT id, name, email FROM identity.account").query(JdbcAccounts::account).list();
+		return jdbc.sql("SELECT id, name, email, chosen_name, vignette FROM identity.account").query(JdbcAccounts::account).list();
 	}
 
 	@Override
@@ -40,7 +41,7 @@ class JdbcAccounts implements Accounts {
 				.query(String.class)
 				.list();
 		return jdbc.sql("""
-				SELECT a.id, a.name, a.email
+				SELECT a.id, a.name, a.email, a.chosen_name, a.vignette
 				FROM identity.account a JOIN identity.external_identity e ON e.account_id = a.id
 				WHERE e.provider = :provider AND e.subject = :subject
 				""")
@@ -73,8 +74,22 @@ class JdbcAccounts implements Accounts {
 				.update();
 	}
 
+	@Override
+	public void changeLook(GmId id, Account.Look look) {
+		jdbc.sql("UPDATE identity.account SET chosen_name = :name, vignette = :vignette WHERE id = :id")
+				.param("id", id.value())
+				.param("name", look.name())
+				.param("vignette", look.vignette() == null ? null : look.vignette().name())
+				.update();
+	}
+
 	private static Account account(ResultSet row, int index) throws SQLException {
 		var profile = new Account.Profile(row.getString("name"), row.getString("email"));
-		return new Account(new GmId(row.getObject("id", UUID.class)), profile);
+		return new Account(new GmId(row.getObject("id", UUID.class)), profile, look(row));
+	}
+
+	private static Account.Look look(ResultSet row) throws SQLException {
+		var vignette = row.getString("vignette");
+		return new Account.Look(row.getString("chosen_name"), vignette == null ? null : Vignette.valueOf(vignette));
 	}
 }

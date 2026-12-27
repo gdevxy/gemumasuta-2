@@ -4,6 +4,8 @@ import static ch.gdevxy.gemumasuta.ruleset.domain.SheetFields.choice;
 import static ch.gdevxy.gemumasuta.ruleset.domain.SheetFields.number;
 
 import ch.gdevxy.gemumasuta.ruleset.Battlefield;
+import ch.gdevxy.gemumasuta.ruleset.Battlefield.AreaKind;
+import ch.gdevxy.gemumasuta.ruleset.Battlefield.AreaShape;
 import ch.gdevxy.gemumasuta.ruleset.Battlefield.Measure;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.DamageTrack;
@@ -23,6 +25,11 @@ public class ShadowrunSixthWorld implements GameRules {
 	private static final int UNARMORED = 0;
 	private static final int SMALLEST_TRACK = 8;
 	private static final int INITIATIVE_DICE = 1;
+
+	private static final List<AreaKind> AREAS = List.of(
+			new AreaKind("Blast", AreaShape.CIRCLE, 5),
+			new AreaKind("Cone", AreaShape.CONE, 6),
+			new AreaKind("Line", AreaShape.LINE, 10));
 
 	private static final String WRITING_GUIDANCE = """
 			The 2080s: rain on neon, corporations that own the water and the police, magic in cheap apartments. \
@@ -84,7 +91,7 @@ public class ShadowrunSixthWorld implements GameRules {
 							number("edge", "Edge"), number("magic", "Magic"), number("armor", "Armor"),
 							number("initiativeDice", "Initiative dice")))),
 			TurnOrder.INITIATIVE, new Words("runner", "runners", "gamemaster", "run", "badly hurt"),
-			new Battlefield(new Measure("m", 1, false), CONDITIONS, Sceneries.MODERN, null),
+			new Battlefield(new Measure("m", 1, false), CONDITIONS, Sceneries.MODERN, AREAS, null),
 			WRITING_GUIDANCE, PAINTING_GUIDANCE);
 
 	@Override

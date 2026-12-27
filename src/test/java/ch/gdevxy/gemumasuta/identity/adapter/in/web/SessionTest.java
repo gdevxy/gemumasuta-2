@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.contains;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -30,6 +31,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.session.FindByIndexNameSessionRepository;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 @IdentityTest
@@ -143,6 +145,32 @@ class SessionTest {
 		jdbc.sql("UPDATE identity.web_session_attributes SET attribute_bytes = 'old'::bytea").update();
 
 		http.perform(get("/api/me").cookie(session)).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void a_chosen_name_and_vignette_survive_the_next_sign_in() throws Exception {
+		var session = signInLocally();
+		changeLook(session, "{\"name\": \" Vader \", \"vignette\": \"TAVERN\"}").andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Vader"));
+
+		http.perform(get("/api/me").cookie(signInLocally()))
+				.andExpect(jsonPath("$.name").value("Vader"))
+				.andExpect(jsonPath("$.vignette").value("TAVERN"));
+
+		changeLook(session, "{\"name\": \"\", \"vignette\": null}")
+				.andExpect(jsonPath("$.name").value("Local game master"))
+				.andExpect(jsonPath("$.vignette").isEmpty());
+	}
+
+	@Test
+	void a_look_that_is_not_possible_is_refused() throws Exception {
+		var session = signInLocally();
+
+		changeLook(session, "{\"name\": \"%s\"}".formatted("x".repeat(61))).andExpect(status().isUnprocessableContent());
+		changeLook(session, "{\"name\": \"Vader\", \"vignette\": \"DEATH_STAR\"}").andExpect(status().isBadRequest());
+	}
+
+	private ResultActions changeLook(Cookie session, String look) throws Exception {
+		return http.perform(put("/api/me").with(csrfCookie(session)).contentType(MediaType.APPLICATION_JSON).content(look));
 	}
 
 	@Test

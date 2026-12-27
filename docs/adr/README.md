@@ -16,3 +16,4 @@ One decision per file. A changed decision gets a new record that replaces the ol
 - [012 - Assistants come to us](012-assistants-come-to-us.md)
 - [013 - What a fight looks like is data of the game](013-fights-differ-by-data.md)
 - [014 - Maps are painted in the browser](014-maps-are-painted-in-the-browser.md)
+- [015 - Steps of a fight are taken back from stored states](015-steps-of-a-fight-are-taken-back.md)

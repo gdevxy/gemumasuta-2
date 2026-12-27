@@ -21,11 +21,12 @@ import lombok.Builder;
  * @param initiative null when unknown, or when the game has none
  * @param profile null for a player
  * @param marks conditions, in the order they came
+ * @param side whom they fight for. Players always fight for their own
  * @param outByHand what the game master decided against the damage, or null when the damage decides
  */
 @Builder(toBuilder = true, access = AccessLevel.PACKAGE)
 public record Combatant(UUID id, String name, UUID personId, UUID portraitId, int x, int y, boolean hidden, Integer initiative,
-		CombatProfile profile, List<Attack> attacks, Map<String, Integer> damage, Boolean outByHand, List<String> marks) {
+		CombatProfile profile, List<Attack> attacks, Map<String, Integer> damage, Boolean outByHand, List<String> marks, Side side) {
 
 	private static final int LOWEST_SCORE = -99;
 	private static final int HIGHEST_SCORE = 999;
@@ -33,15 +34,16 @@ public record Combatant(UUID id, String name, UUID personId, UUID portraitId, in
 	private static final int LONGEST_MARK = 40;
 
 	static Combatant player(String name, Spot spot) {
-		return new Combatant(UUID.randomUUID(), name, null, null, spot.x(), spot.y(), false, null, null, List.of(), Map.of(), null, List.of());
+		return new Combatant(UUID.randomUUID(), name, null, null, spot.x(), spot.y(), false, null, null, List.of(), Map.of(), null, List.of(), Side.PLAYERS);
 	}
 
 	public boolean player() {
 		return personId == null;
 	}
 
-	Side side() {
-		return player() ? Side.PLAYERS : Side.FOES;
+	/** Somebody of the story who fights alongside the players. */
+	public boolean ally() {
+		return !player() && side == Side.PLAYERS;
 	}
 
 	public boolean out() {
@@ -64,6 +66,16 @@ public record Combatant(UUID id, String name, UUID personId, UUID portraitId, in
 
 	Combatant withHidden(boolean nowHidden) {
 		return toBuilder().hidden(nowHidden).build();
+	}
+
+	Combatant on(Side chosen) {
+		if (player()) {
+			throw new InvalidInputException("Players always fight for their own side.");
+		}
+		if (chosen == null) {
+			throw new InvalidInputException("Nobody said which side.");
+		}
+		return toBuilder().side(chosen).build();
 	}
 
 	Combatant withInitiative(Integer score) {
@@ -110,7 +122,7 @@ public record Combatant(UUID id, String name, UUID personId, UUID portraitId, in
 	}
 
 	boolean sameSquadAs(Combatant other) {
-		return !id.equals(other.id) && profile != null && profile.squad() && personId.equals(other.personId);
+		return !id.equals(other.id) && profile != null && profile.squad() && personId.equals(other.personId) && side == other.side;
 	}
 
 	/** What a blow of that size would do beyond the end of the track. */

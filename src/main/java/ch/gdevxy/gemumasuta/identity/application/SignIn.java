@@ -3,6 +3,7 @@ package ch.gdevxy.gemumasuta.identity.application;
 import ch.gdevxy.gemumasuta.identity.domain.Account;
 import ch.gdevxy.gemumasuta.identity.domain.Accounts;
 import ch.gdevxy.gemumasuta.identity.domain.ExternalIdentity;
+import ch.gdevxy.gemumasuta.identity.domain.Vignette;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import java.util.List;
@@ -30,6 +31,13 @@ public class SignIn {
 		return accounts.find(gm).orElseThrow(() -> new NotFoundException("Account"));
 	}
 
+	@Transactional
+	public Account changeLook(GmId gm, String name, Vignette vignette) {
+		var account = account(gm).lookingLike(name, vignette);
+		accounts.changeLook(gm, account.look());
+		return account;
+	}
+
 	@Transactional(readOnly = true)
 	public List<Account> accounts() {
 		return accounts.all();
@@ -39,13 +47,13 @@ public class SignIn {
 		if (known.profile().equals(profile)) {
 			return known;
 		}
-		var refreshed = new Account(known.id(), profile);
+		var refreshed = new Account(known.id(), profile, known.look());
 		accounts.update(refreshed);
 		return refreshed;
 	}
 
 	private Account open(ExternalIdentity identity, Account.Profile profile) {
-		var account = new Account(new GmId(UUID.randomUUID()), profile);
+		var account = new Account(new GmId(UUID.randomUUID()), profile, Account.Look.NONE);
 		accounts.add(account, identity);
 		return account;
 	}

@@ -67,6 +67,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.modulith.test.ApplicationModuleTest;
 import org.springframework.modulith.test.Scenario;
 import org.springframework.test.context.ActiveProfiles;
@@ -104,6 +105,8 @@ class PlayModuleTest {
 	BattleService battles;
 	@Autowired
 	TransactionTemplate transaction;
+	@Autowired
+	JdbcClient jdbc;
 	@LocalServerPort
 	int port;
 
@@ -317,6 +320,7 @@ class PlayModuleTest {
 				send(stranger, post("/api/evenings/{id}/log", evening), "{\"text\": \"x\"}"),
 				send(stranger, post("/api/evenings/{id}/battle", evening), scene),
 				send(stranger, get("/api/battles/{id}", battle)),
+				send(stranger, post("/api/battles/{id}/undo", battle), "{\"what\": \"Ana moved\"}"),
 				send(stranger, post("/api/battles/{id}/turn", battle))));
 		for (var command : List.of("move|, \"x\": 1, \"y\": 1", "initiative|, \"score\": 1", "damage|, \"track\": \"stun\", \"level\": 1",
 				"out|, \"out\": true", "hide|, \"hidden\": true", "thing|, \"index\": 0, \"state\": \"BROKEN\"", "room|, \"index\": 0, \"unexplored\": false", "end|, \"ending\": \"x\"")) {
@@ -563,5 +567,80 @@ class PlayModuleTest {
 	private static UUID id(ResultActions answer, String path) throws Exception {
 		answer.andExpect(status().isOk());
 		return UUID.fromString(JsonPath.read(answer.andReturn().getResponse().getContentAsString(), path));
+	}
+
+	@Test
+	void steps_of_a_fight_are_taken_back_one_by_one() throws Exception {
+		var battle = fight(start());
+		var ana = "\"combatantId\": \"%s\"".formatted(combatant(battle, "Ana"));
+		var mage = "\"combatantId\": \"%s\"".formatted(combatant(battle, "Mage"));
+		send(gm, get("/api/battles/{id}", battle)).andExpect(jsonPath("$.undo").isEmpty());
+
+		command(battle, "move", ana + ", \"x\": 5, \"y\": 6").andExpect(jsonPath("$.undo").value("Ana moved"));
+		command(battle, "move", ana + ", \"x\": 5, \"y\": 6").andExpect(status().isOk());
+		command(battle, "move", ana + ", \"x\": 99, \"y\": 6").andExpect(status().isUnprocessableContent());
+		command(battle, "side", mage + ", \"side\": \"PLAYERS\"")
+				.andExpect(jsonPath("$.undo").value("Mage changed sides"))
+				.andExpect(jsonPath("$.combatants[?(@.name == 'Mage')].side", contains("PLAYERS")));
+		command(battle, "area", "\"name\": \"Fog\", \"shape\": \"CIRCLE\", \"x\": 4, \"y\": 4, \"size\": 2, \"width\": 1, \"angle\": 0")
+				.andExpect(jsonPath("$.areas[0].name").value("Fog"));
+
+		undo(battle, "Ana moved").andExpect(status().isConflict());
+		undo(battle, "Fog left on the map").andExpect(jsonPath("$.areas", hasSize(0))).andExpect(jsonPath("$.undo").value("Mage changed sides"));
+		undo(battle, "Mage changed sides").andExpect(jsonPath("$.combatants[?(@.name == 'Mage')].side", contains("FOES")));
+		undo(battle, "Ana moved").andExpect(jsonPath("$.combatants[?(@.name == 'Ana')].x", contains(1))).andExpect(jsonPath("$.undo").isEmpty());
+		undo(battle, "Ana moved").andExpect(status().isUnprocessableContent());
+	}
+
+	@Test
+	void the_table_sees_a_step_taken_back() throws Exception {
+		var battle = fight(start());
+		var ana = combatant(battle, "Ana");
+
+		try (var table = watch(battle)) {
+			table.nextTable();
+			battles.move(gm, battle, ana, 6, 6);
+			table.nextTable();
+			battles.undo(gm, battle, "Ana moved");
+
+			assertThat(JsonPath.<List<Integer>>read(table.nextTable(), "$.tokens[?(@.name == 'Ana')].x")).containsExactly(1);
+		}
+	}
+
+	@Test
+	void only_the_latest_steps_are_remembered_and_only_while_the_fight_lasts() throws Exception {
+		var battle = fight(start());
+		var ana = combatant(battle, "Ana");
+		for (var i = 0; i < 60; i++) {
+			battles.move(gm, battle, ana, i % 10, 5);
+		}
+		assertThat(rememberedSteps(battle)).isEqualTo(50);
+
+		battles.end(gm, battle, "They run");
+
+		assertThat(rememberedSteps(battle)).isZero();
+	}
+
+	@Test
+	void an_area_is_moved_and_lifted_and_an_ally_joins() throws Exception {
+		var battle = fight(start());
+		var fog = id(command(battle, "area", "\"name\": \"Fog\", \"shape\": \"CIRCLE\", \"x\": 4, \"y\": 4, \"size\": 2, \"width\": 1, \"angle\": 0"), "$.areas[0].id");
+
+		command(battle, "area", "\"id\": \"%s\", \"name\": \"Fog\", \"shape\": \"CIRCLE\", \"x\": 6.5, \"y\": 4, \"size\": 2, \"width\": 1, \"angle\": 0".formatted(fog))
+				.andExpect(jsonPath("$.areas", hasSize(1))).andExpect(jsonPath("$.areas[0].x").value(6.5));
+		mvc.perform(get("/api/table/{code}", code(battle))).andExpect(jsonPath("$.areas[0].name").value("Fog"));
+		command(battle, "lift", "\"areaId\": \"%s\"".formatted(fog)).andExpect(jsonPath("$.areas", hasSize(0)));
+
+		command(battle, "join", "\"personId\": \"%s\", \"name\": \"Friend\", \"side\": \"PLAYERS\"".formatted(MAGE))
+				.andExpect(jsonPath("$.combatants[?(@.name == 'Friend')].hidden", contains(false)));
+		mvc.perform(get("/api/table/{code}", code(battle))).andExpect(jsonPath("$.tokens[?(@.ally == true)].name", contains("Friend")));
+	}
+
+	private ResultActions undo(UUID battle, String what) throws Exception {
+		return send(gm, post("/api/battles/{id}/undo", battle), "{\"what\": \"%s\"}".formatted(what));
+	}
+
+	private int rememberedSteps(UUID battle) {
+		return jdbc.sql("SELECT count(*) FROM play.battle_step WHERE battle_id = :battle").param("battle", battle).query(Integer.class).single();
 	}
 }

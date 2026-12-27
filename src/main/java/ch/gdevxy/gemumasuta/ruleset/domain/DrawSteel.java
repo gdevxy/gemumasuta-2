@@ -5,6 +5,8 @@ import static ch.gdevxy.gemumasuta.ruleset.domain.SheetFields.number;
 import static ch.gdevxy.gemumasuta.ruleset.domain.SheetFields.text;
 
 import ch.gdevxy.gemumasuta.ruleset.Battlefield;
+import ch.gdevxy.gemumasuta.ruleset.Battlefield.AreaKind;
+import ch.gdevxy.gemumasuta.ruleset.Battlefield.AreaShape;
 import ch.gdevxy.gemumasuta.ruleset.Battlefield.Measure;
 import ch.gdevxy.gemumasuta.ruleset.Battlefield.Pool;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
@@ -29,6 +31,11 @@ public class DrawSteel implements GameRules {
 	private static final List<String> CHARACTERISTICS = List.of("Might", "Agility", "Reason", "Intuition", "Presence");
 	private static final List<String> CONDITIONS = List.of("Bleeding", "Dazed", "Frightened", "Grabbed", "Prone", "Restrained", "Slowed",
 			"Surprised", "Taunted", "Weakened");
+
+	private static final List<AreaKind> AREAS = List.of(
+			new AreaKind("Burst", AreaShape.AROUND, 2),
+			new AreaKind("Cube", AreaShape.SQUARE, 3),
+			new AreaKind("Line", AreaShape.LINE, 10));
 
 	private static final String WRITING_GUIDANCE = """
 			Heroes against monsters, tyrants and the end of the world, told like the best fight scene in a film everybody loves. \
@@ -81,7 +88,7 @@ public class DrawSteel implements GameRules {
 							text("movement", "Moves by"), text("immunity", "Immunity"), text("weakness", "Weakness"),
 							text("captain", "With captain")))),
 			TurnOrder.SIDES, new Words("hero", "heroes", "Director", "adventure", "winded"),
-			new Battlefield(new Measure("squares", 1, true), CONDITIONS, Sceneries.FANTASTIC,
+			new Battlefield(new Measure("squares", 1, true), CONDITIONS, Sceneries.FANTASTIC, AREAS,
 					new Pool("Malice", "Begin with the average Victories of the heroes. Each round adds one for every hero, and the number of the round", 1, 1)),
 			WRITING_GUIDANCE, PAINTING_GUIDANCE);
 

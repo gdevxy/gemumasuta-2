@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from 'react'
-import { Link } from 'react-router'
 import { useConnections, useRemoveConnection } from '@/api/connection'
 import type { Connection } from '@/api/contract'
+import { PageBar } from '@/app/PageBar'
 import { Backdrop, Button, Dialog, ErrorNote, useToast } from '@/ui'
 import { dayOf } from '@/ui/days'
 
@@ -9,11 +9,7 @@ export function ConnectPage() {
   return (
     <div className="relative isolate min-h-dvh">
       <Backdrop mood="SKYLINE" tone="quiet" />
-      <header className="gutter flex min-h-[66px] items-center">
-        <Link to="/" className="flex min-h-13 items-center font-display text-[25px] text-mute hover:text-ink">
-          Stories
-        </Link>
-      </header>
+      <PageBar />
       <main className="gutter pb-20">
         <div className="max-w-[820px]">
           <h1 className="pt-[clamp(8px,3vh,32px)] font-display text-hero">Connect your assistant</h1>

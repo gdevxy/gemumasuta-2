@@ -23,11 +23,11 @@ const Battleground = ({ code, view, live }: { code: string; view: TableView; liv
   return (
     <>
       <div className="min-h-0 min-w-0">
-        <BattleMapView map={view.map} label="The battleground" tokens={tokens} turnOf={view.turnOf} fit="table"
+        <BattleMapView map={view.map} label="The battleground" tokens={tokens} turnOf={view.turnOf} fit="table" areas={view.areas}
           picture={view.picture && `/api/table/${encodeURIComponent(code)}/picture?v=${view.picture}`} />
       </div>
       <footer className="table-foot">
-        <p role="status" data-side={now && (now.player ? 'player' : 'foe')} className="table-turn font-display">
+        <p role="status" data-side={now && (now.player || now.ally ? 'player' : 'foe')} className="table-turn font-display">
           {view.turnOf === null ? 'Get ready' : now?.name}
         </p>
         {!live && <p className="table-quiet animate-[fade_.3s_3s_both]">Reconnecting</p>}

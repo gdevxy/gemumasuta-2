@@ -1,0 +1,78 @@
+import { expect, test } from '@playwright/test'
+import { useFakeApi } from './fake'
+import { expectComfortableTargets, expectNoSidewaysScroll, picture, SIZES, STORIES } from './helpers'
+
+for (const { name: size, ...viewport } of SIZES) {
+  test.describe(size, () => {
+    test.use({ viewport })
+
+    test('the menu says who is here and leads to everything about them', async ({ page }) => {
+      await useFakeApi(page)
+      await page.goto('/')
+      await page.getByRole('button', { name: 'Your menu, Robin' }).click()
+      const menu = page.getByRole('menu')
+      await expect(menu).toContainText('robin@example.org')
+      await expect(menu.getByRole('menuitem', { name: /^My assistant/ })).toContainText('Not connected')
+      await expect(menu.getByRole('menuitem', { name: 'Credits' })).toBeVisible()
+      await expectNoSidewaysScroll(page)
+      await expectComfortableTargets(page)
+      await picture(page, `menu-${size}`, false)
+
+      await menu.getByRole('menuitem', { name: 'My profile' }).click()
+      await expect(page.getByRole('heading', { level: 1, name: 'Robin' })).toBeVisible()
+      await expect(menu).toBeHidden()
+      await expectNoSidewaysScroll(page)
+      await expectComfortableTargets(page)
+      await picture(page, `profile-${size}`)
+    })
+
+    for (const { game, session } of STORIES) {
+      test(`the menu wears the face of ${game}`, async ({ page }) => {
+        await useFakeApi(page)
+        await page.goto(`/sessions/${session}`)
+        await page.getByRole('button', { name: 'Your menu, Robin' }).click()
+        await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeInViewport()
+        await expectNoSidewaysScroll(page)
+        await picture(page, `menu-${game}-${size}`, false)
+      })
+    }
+  })
+}
+
+test('a name and a vignette are kept', async ({ page }) => {
+  await useFakeApi(page)
+  await page.goto('/profile')
+  await page.getByLabel('Your name').fill('Vader')
+  await page.getByLabel('Your name').press('Enter')
+  await expect(page.getByRole('heading', { level: 1, name: 'Vader' })).toBeVisible()
+  await page.getByText('The dungeon').click()
+  await expect(page.getByRole('radio', { name: 'The dungeon' })).toBeChecked()
+
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1, name: 'Vader' })).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'The dungeon' })).toBeChecked()
+})
+
+test('a look that is not saved goes back to what it was', async ({ page }) => {
+  const server = await useFakeApi(page)
+  await page.goto('/profile')
+  await page.getByText('The dungeon').click()
+  await expect(page.getByRole('radio', { name: 'The dungeon' })).toBeChecked()
+  server.fail('PUT', /^\/me$/, 500)
+  await page.getByText('The tavern').click()
+  await expect(page.getByText(/^Not saved/)).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'The dungeon' })).toBeChecked()
+})
+
+test('signing out and in again starts in the menu, with the keyboard alone', async ({ page }) => {
+  await useFakeApi(page)
+  await page.goto('/credits')
+  await page.getByRole('button', { name: /^Your menu/ }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('menuitem', { name: 'My profile' })).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await page.getByRole('link', { name: 'Sign in', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Go on without an account' })).toBeVisible()
+})

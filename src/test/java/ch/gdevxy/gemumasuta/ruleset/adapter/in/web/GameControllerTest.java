@@ -31,6 +31,7 @@ class GameControllerTest {
 				.hasPathSatisfying("$[1].turnOrder", order -> order.assertThat().isEqualTo("CALLED"))
 				.hasPathSatisfying("$[0].words.player", word -> word.assertThat().isEqualTo("runner"))
 				.hasPathSatisfying("$[0].battlefield.measure.unit", unit -> unit.assertThat().isEqualTo("m"))
+				.hasPathSatisfying("$[3].battlefield.areas[0].shape", shape -> shape.assertThat().isEqualTo("AROUND"))
 				.doesNotHavePath("$[0].writingGuidance")
 				.doesNotHavePath("$[0].paintingGuidance");
 	}

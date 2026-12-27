@@ -29,20 +29,20 @@ interface Props extends SVGProps<SVGGElement> {
   hasTurn: boolean; selected: boolean; dragging: boolean; interactive: boolean
 }
 
-const describe = ({ name, player, condition, hidden, marks = [], x, y }: MapToken, hasTurn: boolean, badlyHurt: string) => [
-  name, player ? 'player' : 'opponent', conditionWord(condition, badlyHurt), ...marks.map((mark) => mark.toLowerCase()),
+const describe = ({ name, player, ally, condition, hidden, marks = [], x, y }: MapToken, hasTurn: boolean, badlyHurt: string) => [
+  name, player ? 'player' : ally ? 'ally' : 'opponent', conditionWord(condition, badlyHurt), ...marks.map((mark) => mark.toLowerCase()),
   hidden && 'hidden from the table', hasTurn && 'their turn', `column ${x + 1}, row ${y + 1}`,
 ].filter(Boolean).join(', ')
 
 export const Token = ({ token, at, clipId, hasTurn, selected, dragging, interactive, ...handlers }: Props) => {
-  const { player, portraitId, condition, hidden, space = 1, strength = 1 } = token
+  const { player, ally, portraitId, condition, hidden, space = 1, strength = 1 } = token
   const { badlyHurt } = useWorld()
   const letters = initials(token.name)
   const r = radiusOf(space)
   const outline = outlineOf(player, r)
   const [reach, cross] = [(space * SQUARE) / 2 + 5, r * 0.65]
   const name = describe(token, hasTurn, badlyHurt)
-  return <g data-token={token.id} data-side={player ? 'player' : 'foe'} data-hidden={hidden} data-out={condition === 'OUT'}
+  return <g data-token={token.id} data-side={player || ally ? 'player' : 'foe'} data-hidden={hidden} data-out={condition === 'OUT'}
     data-turn={hasTurn} data-dragging={dragging} className="map-token" style={{ transform: `translate(${at.x}px, ${at.y}px)` }}
     {...(interactive ? { role: 'button', tabIndex: 0, 'aria-pressed': selected } : { role: 'img' })} aria-label={name}
     {...handlers}>

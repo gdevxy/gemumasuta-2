@@ -18,7 +18,7 @@ const STEPS: Record<string, Spot> = {
   ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 }, ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 },
 }
 
-const drawnPoint = (svg: SVGSVGElement, event: { clientX: number; clientY: number }): Spot => {
+export const drawnPoint = (svg: SVGSVGElement, event: { clientX: number; clientY: number }): Spot => {
   const frame = svg.getBoundingClientRect()
   const scale = svg.viewBox.baseVal.width / frame.width
   return { x: (event.clientX - frame.left) * scale, y: (event.clientY - frame.top) * scale }

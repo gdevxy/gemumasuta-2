@@ -16,6 +16,7 @@ const modern: Battlefield = {
       'SERVER', 'MACHINE', 'TANK', 'TREE', 'BUSH', 'PILLAR', 'CAR', 'VAN', 'TRUCK', 'AIRCRAFT', 'NEON', 'FIRE',
     ],
   },
+  areas: [{ name: 'Blast', shape: 'CIRCLE', size: 5, width: 1 }, { name: 'Cone', shape: 'CONE', size: 6, width: 1 }, { name: 'Line', shape: 'LINE', size: 10, width: 1 }],
   pool: null,
 }
 

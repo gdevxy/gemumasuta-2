@@ -1,8 +1,16 @@
 import { type QueryKey, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { api, hasStatus } from './client'
-import type { Battle, Blow, CueDraft, Evening, Id, PieceState, TableView } from './contract'
+import type { Area, Battle, Blow, Combatant, CueDraft, Evening, Id, PieceState, Side, TableView } from './contract'
 import { keys } from './keys'
+
+type Older<T, Added extends keyof T> = Omit<T, Added> & Partial<Pick<T, Added>>
+
+/** The frontend goes live some minutes before a backend that knows about sides, areas and undoing. */
+const completed = ({ combatants, areas = [], undo = null, ...battle }: Older<Battle, 'areas' | 'undo'>): Battle => ({
+  ...battle, areas, undo,
+  combatants: combatants.map((one: Older<Combatant, 'side'>) => ({ ...one, side: one.side ?? (one.personId === null ? 'PLAYERS' : 'FOES') })),
+})
 
 /** null when the evening was never started. */
 export function useEvening(sessionId: Id) {
@@ -69,7 +77,7 @@ export function useStartBattle(evening: Evening) {
   const client = useQueryClient()
   return useMutation({
     scope: { id: `evening-${evening.id}` },
-    mutationFn: (sceneId: Id) => api.post<Battle>(`/evenings/${evening.id}/battle`, { sceneId }),
+    mutationFn: (sceneId: Id) => api.post<Battle>(`/evenings/${evening.id}/battle`, { sceneId }).then(completed),
     onSuccess: (battle) => {
       client.setQueryData(keys.battle(battle.id), battle)
       return client.invalidateQueries({ queryKey: keys.evening(evening.sessionId) })
@@ -80,14 +88,27 @@ export function useStartBattle(evening: Evening) {
 export function useBattle(battleId: Id) {
   return useQuery({
     queryKey: keys.battle(battleId),
-    queryFn: ({ signal }) => api.get<Battle>(`/battles/${battleId}`, { signal }),
+    queryFn: ({ signal }) => api.get<Battle>(`/battles/${battleId}`, { signal }).then(completed),
   })
 }
 
 function useBattleCommand<Input>(battleId: Id, name: string) {
   return useCommand(
     `battle-${battleId}`,
-    (input: Input) => api.post<Battle>(`/battles/${battleId}/${name}`, input),
+    (input: Input) => api.post<Battle>(`/battles/${battleId}/${name}`, input).then(completed),
+    (battle) => keys.battle(battle.id),
+  )
+}
+
+/** Another device may have done something since. Then the fight is read again. */
+function useUndo(battleId: Id) {
+  const client = useQueryClient()
+  return useCommand(
+    `battle-${battleId}`,
+    (step: { what: string }) => api.post<Battle>(`/battles/${battleId}/undo`, step).then(completed).catch(async (error: unknown) => {
+      if (hasStatus(error, 409)) await client.invalidateQueries({ queryKey: keys.battle(battleId) })
+      throw error
+    }),
     (battle) => keys.battle(battle.id),
   )
 }
@@ -97,10 +118,14 @@ export function useBattleCommands(battleId: Id) {
     move: useBattleCommand<{ combatantId: Id; x: number; y: number }>(battleId, 'move'),
     setInitiative: useBattleCommand<{ combatantId: Id; score: number }>(battleId, 'initiative'),
     setDamage: useBattleCommand<{ combatantId: Id; track: string; level: number }>(battleId, 'damage'),
-    hurt: useBattleCommand<{ track: string; blows: Blow[] }>(battleId, 'hurt'),
+    hurt: useBattleCommand<{ track: string; blows: Blow[]; area: boolean }>(battleId, 'hurt'),
     setCondition: useBattleCommand<{ combatantId: Id; condition: string; on: boolean }>(battleId, 'condition'),
     setPool: useBattleCommand<{ left: number }>(battleId, 'pool'),
-    join: useBattleCommand<{ personId: Id; name: string }>(battleId, 'join'),
+    join: useBattleCommand<{ personId: Id; name: string; side: Side }>(battleId, 'join'),
+    takeSide: useBattleCommand<{ combatantId: Id; side: Side }>(battleId, 'side'),
+    lay: useBattleCommand<Omit<Area, 'id'> & { id: Id | null }>(battleId, 'area'),
+    lift: useBattleCommand<{ areaId: Id }>(battleId, 'lift'),
+    undo: useUndo(battleId),
     leave: useBattleCommand<{ combatantId: Id }>(battleId, 'leave'),
     setOut: useBattleCommand<{ combatantId: Id; out: boolean }>(battleId, 'out'),
     setHidden: useBattleCommand<{ combatantId: Id; hidden: boolean }>(battleId, 'hide'),
@@ -152,7 +177,8 @@ export function useTableStream(code: string): TableState {
       if (over.signal.aborted) return
       stream = new EventSource(`/api${path}/stream`)
       stream.addEventListener('table', (event) => {
-        const view = JSON.parse((event as MessageEvent<string>).data) as TableView
+        const { areas = [], ...known } = JSON.parse((event as MessageEvent<string>).data) as Older<TableView, 'areas'>
+        const view = { ...known, areas }
         show(() => ({ status: 'live', view }))
       })
       stream.addEventListener('closed', close)

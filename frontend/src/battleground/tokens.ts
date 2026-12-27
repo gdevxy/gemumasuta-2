@@ -6,7 +6,10 @@ export interface MapToken {
   space?: number; marks?: string[]
   /** The part of them that is left, from 0 to 1. Never known to the players. */
   strength?: number
-  player: boolean; portraitId: Id | null; condition: Condition; hidden: boolean
+  player: boolean
+  /** Fights alongside the players without being one. */
+  ally?: boolean
+  portraitId: Id | null; condition: Condition; hidden: boolean
 }
 
 const CONDITION_WORDS: Record<Condition, string> = {
@@ -25,10 +28,11 @@ export const strengthOf = ({ profile, damage }: Combatant) =>
 
 export const tokensOfBattle = (battle: Battle, portraitOf: (personId: Id) => Id | null): MapToken[] =>
   battle.combatants.map((combatant) => {
-    const { id, name, x, y, hidden, personId, condition, space, marks } = combatant
+    const { id, name, x, y, hidden, personId, side, condition, space, marks } = combatant
     return {
     id, name, x, y, hidden, condition, space, marks, strength: strengthOf(combatant),
     player: personId === null,
+    ally: personId !== null && side === 'PLAYERS',
     portraitId: personId === null ? null : portraitOf(personId),
     }
   })

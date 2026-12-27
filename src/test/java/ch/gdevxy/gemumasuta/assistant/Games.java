@@ -22,7 +22,7 @@ import java.util.stream.Stream;
 public final class Games implements Rulesets {
 
 	private static final Battlefield MODERN = new Battlefield(new Measure("m", 1, false), List.of("Prone"), new Scenery(List.of("INTERIOR", "STREET", "INDUSTRIAL", "CLINICAL", "OPEN_ROAD", "SKYLINE"),
-			List.of("CONCRETE", "ASPHALT", "TILE", "WOOD", "GRASS", "METAL"), List.of("CAR", "VAN", "DESK", "CRATE", "CONTAINER", "BARREL", "BARRIER", "RUBBLE", "TABLE", "COUNTER", "SHELF", "WINDOW", "GATE", "FENCE", "NEON", "FIRE")), null);
+			List.of("CONCRETE", "ASPHALT", "TILE", "WOOD", "GRASS", "METAL"), List.of("CAR", "VAN", "DESK", "CRATE", "CONTAINER", "BARREL", "BARRIER", "RUBBLE", "TABLE", "COUNTER", "SHELF", "WINDOW", "GATE", "FENCE", "NEON", "FIRE")), List.of(), null);
 
 	public static final GameSystem SHADOWRUN = new GameSystem(GameKey.SHADOWRUN, "Shadowrun, Sixth World",
 			"The 2080s. Megacorporations are above the law, magic is back, and deniable criminals called shadowrunners do their dirty work.", false,
