@@ -280,12 +280,15 @@ export interface Outline {
  * GET    /suggestions                               -> SuggestionCard[]  newest first
  * GET    /suggestions/{id}                          -> Suggestion
  * POST   /suggestions/{id}/keep      SuggestedParts & { version } -> Kept   409 when something was added since it was read
+ * POST   /suggestions/{id}/keep-changes  { changes: Id[], seen } -> Kept   only of CHANGES: the chosen ones or none of them. 409 when the
+ *                                                                       GM changed something they are about since it was read
  * DELETE /suggestions/{id}                          -> 204
  */
-export type SuggestionKind = 'STORY' | 'SESSION' | 'SCENE' | 'PERSON'
+export type SuggestionKind = 'STORY' | 'SESSION' | 'SCENE' | 'PERSON' | 'CHANGES'
 export interface SuggestionCard {
   id: Id; kind: SuggestionKind; from: string; at: string; game: GameKey; title: string
   campaignId: Id | null; story: string | null; language: Language | null; people: number; secrets: number; scenes: number
+  changes: number; about: string[] /* what the changes are about, in the order of the story */
 }
 export interface SuggestedParts {
   story: { title: string; premise: string; tone: string } | null
@@ -298,7 +301,30 @@ export interface Suggestion extends SuggestedParts {
   campaignId: Id | null; sessionId: Id | null; language: Language | null
   /** Somebody or something it refers to was removed meanwhile, and will be left out. */
   incomplete: boolean
+  /** Of CHANGES, in the order of the story. Empty for everything new. */
+  changed: ChangedThing[]
+  /** Goes back with the changes that are kept. */
+  seen: number
 }
+/** `name` is what it is called now, which for a secret is how it begins. `sessionId` is where a scene is. */
+export interface ChangedThing { subject: ChangeSubject; id: Id; name: string; sessionId: Id | null; changes: Change[] }
+export type ChangeSubject = 'STORY' | 'PERSON' | 'SECRET' | 'SESSION' | 'SCENE'
+/**
+ * Words are rows of cells, whatever they are: a text is one row with one cell, and a list has a row for each entry.
+ * A value of a sheet is a row of its key and the value, or no row, and people and secrets of a scene are ids.
+ */
+export interface Change {
+  id: Id; field: ChangeField
+  row: { at: number; of: number } | null /* the only entry of a list it is about, where it is now. null when it is gone */
+  state: ChangeState; now: string[][]; after: string[][]; reason: string
+}
+export type ChangeField = 'STORY_TITLE' | 'PREMISE' | 'TONE'
+  | 'NAME' | 'ROLE' | 'GROUP' | 'HELLO' | 'LOOK' | 'VOICE' | 'WANTS' | 'FEARS' | 'NEVER' | 'ASK' | 'PUSH' | 'SHEET' | 'SKILLS' | 'ATTACKS' | 'GEAR'
+  | 'SECRET' | 'SESSION_TITLE' | 'RECAP' | 'OPENING' | 'TIMELINE'
+  | 'SCENE_NAME' | 'PLACE' | 'MOOD' | 'READ_ALOUD' | 'SCENE_PEOPLE' | 'LOOK_CLOSER' | 'NOTES' | 'MOMENTS' | 'SCENE_SECRETS'
+  | 'FIGHT_NAME' | 'FIGHT_BEGIN' | 'FIGHT_PLAN' | 'FIGHT_TWIST' | 'FIGHT_ENDINGS'
+/** CHANGED_SINCE: the GM wrote something else there after the assistant read it, also while it was still thinking. ALREADY_SO and GONE cannot be kept. */
+export type ChangeState = 'FITS' | 'CHANGED_SINCE' | 'ALREADY_SO' | 'GONE'
 export interface Kept { campaignId: Id; sessionId: Id | null; personId: Id | null; sceneId: Id | null }
 
 /* Illustration

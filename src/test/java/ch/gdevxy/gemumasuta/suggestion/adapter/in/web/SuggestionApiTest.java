@@ -12,15 +12,24 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.script.Mood;
 import ch.gdevxy.gemumasuta.script.Scripts;
+import ch.gdevxy.gemumasuta.script.Scripts.NewScene;
 import ch.gdevxy.gemumasuta.script.Scripts.NewSession;
 import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.suggestion.SuggestionIntegrationTest;
 import ch.gdevxy.gemumasuta.suggestion.application.Arrival;
+import ch.gdevxy.gemumasuta.suggestion.domain.Field;
 import ch.gdevxy.gemumasuta.suggestion.domain.Parcel;
+import ch.gdevxy.gemumasuta.suggestion.domain.Review;
+import ch.gdevxy.gemumasuta.suggestion.domain.Rewording;
+import ch.gdevxy.gemumasuta.suggestion.domain.Rows;
+import ch.gdevxy.gemumasuta.suggestion.domain.Story;
+import ch.gdevxy.gemumasuta.suggestion.domain.Subject;
 import ch.gdevxy.gemumasuta.suggestion.domain.Suggestion;
+import ch.gdevxy.gemumasuta.suggestion.domain.Wish;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.Worlds;
 import ch.gdevxy.gemumasuta.world.Worlds.NewWorld;
@@ -76,7 +85,7 @@ class SuggestionApiTest {
 
 		assertThat(list).hasStatusOk();
 		assertThat(this.<List<Map<String, Object>>>read(list, "$")).satisfiesExactly(
-				first -> assertThat(first).containsOnlyKeys("id", "kind", "from", "at", "game", "language", "title", "campaignId", "story", "people", "secrets", "scenes")
+				first -> assertThat(first).containsOnlyKeys("id", "kind", "from", "at", "game", "language", "title", "campaignId", "story", "people", "secrets", "scenes", "changes", "about")
 						.containsEntry("id", whole.id().value().toString()).containsEntry("kind", "STORY").containsEntry("from", "OpenCode")
 						.containsEntry("title", "Cold Harbour").containsEntry("game", "shadowrun-6e")
 						.containsEntry("language", "fr").containsEntry("campaignId", null).containsEntry("story", null)
@@ -98,7 +107,7 @@ class SuggestionApiTest {
 		assertThat(answer).hasStatusOk();
 		assertThat(this.<Map<String, Object>>read(answer, "$"))
 				.containsOnlyKeys("id", "kind", "from", "at", "game", "language", "version", "campaignId", "sessionId", "incomplete", "story", "people",
-						"secrets", "session", "scenes")
+						"secrets", "session", "scenes", "changed", "seen")
 				.containsEntry("language", null).containsEntry("version", 1).containsEntry("incomplete", false).containsEntry("sessionId", null)
 				.containsEntry("story", Map.of("title", "Cold Harbour", "premise", "A ship nobody ordered", "tone", "Wet and quiet"))
 				.containsEntry("session", Map.of("title", "The Long Night", "recap", "", "opening", "It rains.", "timeline", List.of()));
@@ -114,6 +123,48 @@ class SuggestionApiTest {
 				.containsOnlyKeys("name", "begin", "plan", "twist", "endings", "map", "foes", "playerSpots").doesNotContainValue(null);
 		assertThat(this.<Map<String, Object>>read(answer, "$.scenes[1].fight.map"))
 				.containsOnlyKeys("width", "height", "ground", "pieces", "rooms", "pictureId");
+	}
+
+	@Test
+	void changes_are_read_beside_the_story_and_kept_by_choosing() {
+		var suggested = arrival.changes(gm, "Claude", story, new Review(List.of(
+				new Wish(Subject.STORY, story.value().toString(), Story.of(worlds.view(gm, story)).readAs(story.value()), Map.of(Field.TONE, Rows.of("Loud"), Field.PREMISE, Rows.of("A ship")), "Clearer."),
+				new Wish(Subject.SESSION, session.value().toString(), Story.of(scripts.view(gm, session)).readAs(session.value()), Map.of(Field.OPENING, Rows.of("It rains.")), null)), List.of()));
+
+		var answer = send(gm, HttpMethod.GET, path(suggested), "");
+
+		assertThat(this.<List<String>>read(answer, "$.changed[*].name")).containsExactly("Wet Neon", "Friday");
+		assertThat(this.<Map<String, Object>>read(answer, "$.changed[0]")).containsOnlyKeys("subject", "id", "name", "sessionId", "changes")
+				.containsEntry("subject", "STORY").containsEntry("id", story.value().toString()).containsEntry("sessionId", null);
+		assertThat(this.<Map<String, Object>>read(answer, "$.changed[0].changes[1]")).containsOnlyKeys("id", "field", "row", "state", "now", "after", "reason")
+				.containsEntry("field", "TONE").containsEntry("row", null).containsEntry("state", "FITS")
+				.containsEntry("now", List.of(List.of(""))).containsEntry("after", List.of(List.of("Loud"))).containsEntry("reason", "Clearer.");
+		String chosen = read(answer, "$.changed[0].changes[1].id");
+		int seen = this.<Integer>read(answer, "$.seen");
+		var body = "{\"changes\": [\"%s\"], \"seen\": %d}".formatted(chosen, seen);
+		var outdated = "{\"changes\": [\"%s\"], \"seen\": %d}".formatted(chosen, seen + 1);
+		assertThat(send(gm, HttpMethod.POST, path(suggested) + "/keep-changes", "{\"changes\": []}")).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+		assertThat(send(gm, HttpMethod.POST, path(suggested) + "/keep-changes", outdated)).hasStatus(HttpStatus.CONFLICT);
+		assertThat(send(stranger, HttpMethod.POST, path(suggested) + "/keep-changes", body)).hasStatus(HttpStatus.NOT_FOUND);
+
+		var kept = send(gm, HttpMethod.POST, path(suggested) + "/keep-changes", body);
+
+		assertThat(this.<String>read(kept, "$.campaignId")).isEqualTo(story.value().toString());
+		assertThat(worlds.view(gm, story).campaign().tone()).isEqualTo("Loud");
+		assertThat(worlds.view(gm, story).campaign().premise()).isEmpty();
+	}
+
+	@Test
+	void a_paragraph_is_counted_where_it_is_now() {
+		var pier = scripts.addScene(gm, session, reading(List.of("It rains.", "The ship is dark.")));
+		var suggested = arrival.changes(gm, "Claude", story, new Review(List.of(), List.of(new Rewording(pier.id().toString(), "is dark", "burns", null))));
+		assertThat(this.<Map<String, Object>>read(send(gm, HttpMethod.GET, path(suggested), ""), "$.changed[0].changes[0].row")).isEqualTo(Map.of("at", 1, "of", 2));
+
+		scripts.rewriteScene(gm, session, pier.id(), reading(List.of("Before.", "It rains.", "The ship is dark.")), pier.version());
+		assertThat(this.<Map<String, Object>>read(send(gm, HttpMethod.GET, path(suggested), ""), "$.changed[0].changes[0].row")).isEqualTo(Map.of("at", 2, "of", 3));
+
+		scripts.rewriteScene(gm, session, pier.id(), reading(List.of("It rains.")), pier.version() + 1);
+		assertThat(this.<Object>read(send(gm, HttpMethod.GET, path(suggested), ""), "$.changed[0].changes[0].row")).isNull();
 	}
 
 	@Test
@@ -185,6 +236,10 @@ class SuggestionApiTest {
 		assertThat(send(stranger, HttpMethod.DELETE, path(suggested), "")).hasStatus(HttpStatus.NOT_FOUND);
 
 		assertThat(send(gm, HttpMethod.GET, path(suggested), "")).hasStatusOk();
+	}
+
+	private static NewScene reading(List<String> readAloud) {
+		return new NewScene("The pier", "", Mood.STREET, readAloud, List.of(), List.of(), List.of(), List.of(), List.of(), null);
 	}
 
 	private MvcTestResult keep(Suggestion suggestion) {

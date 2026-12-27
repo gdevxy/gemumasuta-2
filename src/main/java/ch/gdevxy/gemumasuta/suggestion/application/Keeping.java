@@ -6,14 +6,21 @@ import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
+import ch.gdevxy.gemumasuta.shared.StaleVersionException;
+import ch.gdevxy.gemumasuta.suggestion.domain.Comparison;
 import ch.gdevxy.gemumasuta.suggestion.domain.Contents;
+import ch.gdevxy.gemumasuta.suggestion.domain.Kind;
+import ch.gdevxy.gemumasuta.suggestion.domain.Part;
+import ch.gdevxy.gemumasuta.suggestion.domain.Subject;
 import ch.gdevxy.gemumasuta.suggestion.domain.Suggestion;
 import ch.gdevxy.gemumasuta.suggestion.domain.SuggestionId;
 import ch.gdevxy.gemumasuta.suggestion.domain.Suggestions;
+import ch.gdevxy.gemumasuta.suggestion.domain.Target;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.Worlds;
 import ch.gdevxy.gemumasuta.world.Worlds.NewWorld;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -29,6 +36,7 @@ public class Keeping {
 	private final Worlds worlds;
 	private final Scripts scripts;
 	private final Fitting fitting;
+	private final KnownStories stories;
 
 	/** @param asChanged without what the game master took out. Scenes lose whoever is not there any more */
 	public Kept keep(GmId gm, SuggestionId id, Contents asChanged, long readVersion) {
@@ -41,6 +49,44 @@ public class Keeping {
 		var kept = add(gm, suggestion, contents);
 		suggestions.remove(gm, id);
 		return kept;
+	}
+
+	/**
+	 * Writes the chosen changes into the story as it is now, so that nothing else in it is touched.
+	 *
+	 * @param seen {@link Comparison#seen()} of what the game master looked at when they chose
+	 */
+	public Kept keepChanges(GmId gm, SuggestionId id, List<UUID> chosen, int seen) {
+		var suggestion = suggestions.lock(gm, id).orElseThrow(() -> new NotFoundException("Suggestion"));
+		if (suggestion.kind() != Kind.CHANGES) {
+			throw new InvalidInputException("This brings something new. There are no changes to choose from");
+		}
+		var comparison = suggestion.comparedWith(stories.whole(gm, suggestion.campaign()));
+		if (comparison.seen() != seen) {
+			throw new StaleVersionException("The story");
+		}
+		var parts = comparison.with(chosen);
+		parts.forEach(part -> Fitting.part(part.target().inWords(), () -> rewrite(gm, suggestion.campaign(), part)));
+		suggestions.remove(gm, id);
+		return Kept.of(suggestion.campaign(), parts.stream().map(Part::target).toList());
+	}
+
+	private Object rewrite(GmId gm, CampaignId campaign, Part part) {
+		var target = part.target();
+		return switch (target.subject()) {
+			case STORY -> {
+				var story = part.toStory();
+				yield worlds.revise(gm, campaign, story.title(), story.premise(), story.tone(), part.version());
+			}
+			case PERSON -> worlds.revise(gm, campaign, part.toPerson(), part.version());
+			case SECRET -> worlds.revise(gm, campaign, part.toSecret());
+			case SESSION -> {
+				var session = part.toSession();
+				yield scripts.rewrite(gm, new SessionId(target.id()), new NewSession(campaign, session.title(), session.recap(), session.opening(),
+						session.timeline(), List.of()), part.version());
+			}
+			case SCENE -> scripts.rewriteScene(gm, target.session(), target.id(), part.toScene(), part.version());
+		};
 	}
 
 	private Kept add(GmId gm, Suggestion suggestion, Contents contents) {
@@ -64,6 +110,7 @@ public class Keeping {
 				addPeopleAndSecrets(gm, suggestion.campaign(), contents);
 				yield new Kept(suggestion.campaign(), null, contents.people().getFirst().id(), null);
 			}
+			case CHANGES -> throw new IllegalStateException("Changes are kept by choosing among them");
 		};
 	}
 
@@ -81,9 +128,26 @@ public class Keeping {
 	/**
 	 * Where it went.
 	 *
-	 * @param session the new session, or the one that a scene was added to
-	 * @param person the suggested person, not those that something else brought along
+	 * @param session the new session, the one that a scene was added to, or the only one that was changed
+	 * @param person the suggested person, not those that something else brought along, or the only one that was changed
 	 */
 	public record Kept(CampaignId campaign, SessionId session, UUID person, UUID scene) {
+
+		/** Leads to the only thing that was changed, or to the closest place that has all of them. */
+		private static Kept of(CampaignId campaign, List<Target> changed) {
+			var only = changed.size() == 1 ? changed.getFirst() : null;
+			if (only != null && only.subject() == Subject.PERSON) {
+				return new Kept(campaign, null, only.id(), null);
+			}
+			if (only != null && only.subject() == Subject.SCENE) {
+				return new Kept(campaign, only.session(), null, only.id());
+			}
+			var sessions = changed.stream().map(Kept::sessionOf).distinct().toList();
+			return new Kept(campaign, sessions.size() == 1 ? sessions.getFirst().orElse(null) : null, null, null);
+		}
+
+		private static Optional<SessionId> sessionOf(Target target) {
+			return target.subject() == Subject.SESSION ? Optional.of(new SessionId(target.id())) : Optional.ofNullable(target.session());
+		}
 	}
 }

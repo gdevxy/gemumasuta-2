@@ -15,7 +15,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /** Every kind of suggestion has the same shape, and uses the parts it needs. */
-public record Contents(StoryHead story, List<NewPerson> people, List<SecretView> secrets, SessionHead session, List<NewScene> scenes) {
+public record Contents(StoryHead story, List<NewPerson> people, List<SecretView> secrets, SessionHead session, List<NewScene> scenes,
+		List<Change> changes) {
 
 	static final Contents EMPTY = new Contents(null, null, null, null, null);
 	static final int MOST = 100;
@@ -24,6 +25,16 @@ public record Contents(StoryHead story, List<NewPerson> people, List<SecretView>
 		people = Objects.requireNonNullElse(people, List.of());
 		secrets = Objects.requireNonNullElse(secrets, List.of());
 		scenes = Objects.requireNonNullElse(scenes, List.of());
+		changes = Objects.requireNonNullElse(changes, List.of());
+	}
+
+	/** Of a suggestion that brings something new. */
+	public Contents(StoryHead story, List<NewPerson> people, List<SecretView> secrets, SessionHead session, List<NewScene> scenes) {
+		this(story, people, secrets, session, scenes, List.of());
+	}
+
+	static Contents of(List<Change> changes) {
+		return new Contents(null, null, null, null, null, changes);
 	}
 
 	public record StoryHead(String title, String premise, String tone) {
@@ -63,16 +74,22 @@ public record Contents(StoryHead story, List<NewPerson> people, List<SecretView>
 					throw new InvalidInputException("This must be exactly one person, not %d".formatted(people.size()));
 				}
 			}
+			case CHANGES -> throw new InvalidInputException("These are changes to a story. Choose which of them to keep");
 		}
 		people.forEach(Contents::checkSheet);
 	}
 
-	/** Whether everybody and everything the scenes refer to is brought along or exists. */
+	/** Whether everybody and everything the scenes and changes refer to is brought along or exists. */
 	boolean isCompleteWith(Known known) {
 		var everybody = union(known.people(), people.stream().map(NewPerson::id));
 		var everything = union(known.secrets(), secrets.stream().map(SecretView::id));
 		return scenes.stream().allMatch(scene -> everybody.containsAll(scene.people()) && everything.containsAll(scene.secrets())
-				&& (scene.fight() == null || scene.fight().foes().stream().map(Foe::personId).allMatch(everybody::contains)));
+				&& (scene.fight() == null || scene.fight().foes().stream().map(Foe::personId).allMatch(everybody::contains)))
+				&& everybody.containsAll(referredTo(Field.SCENE_PEOPLE)) && everything.containsAll(referredTo(Field.SCENE_SECRETS));
+	}
+
+	private List<UUID> referredTo(Field field) {
+		return changes.stream().filter(change -> change.field() == field).flatMap(change -> change.after().texts().stream()).map(UUID::fromString).toList();
 	}
 
 	private void onlyForAnExistingSession(String what) {

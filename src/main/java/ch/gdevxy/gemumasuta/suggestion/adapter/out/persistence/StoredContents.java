@@ -12,9 +12,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** @param language of a new story, missing when nobody chose one */
+/**
+ * @param language of a new story, missing when nobody chose one
+ * @param changes missing when it brings something new
+ */
 record StoredContents(StoredStory story, List<StoredPerson> people, List<StoredSecret> secrets, StoredSession session,
-		List<StoredScene> scenes, Map<String, UUID> names, @JsonInclude(Include.NON_NULL) Language language) {
+		List<StoredScene> scenes, Map<String, UUID> names, @JsonInclude(Include.NON_NULL) Language language,
+		@JsonInclude(Include.NON_EMPTY) List<StoredChange> changes) {
 
 	StoredContents {
 		names = names == null ? Map.of() : names;
@@ -25,13 +29,15 @@ record StoredContents(StoredStory story, List<StoredPerson> people, List<StoredS
 				contents.people().stream().map(StoredPerson::of).toList(),
 				contents.secrets().stream().map(secret -> new StoredSecret(secret.id(), secret.text())).toList(),
 				contents.session() == null ? null : StoredSession.of(contents.session()),
-				contents.scenes().stream().map(StoredScene::of).toList(), names, language);
+				contents.scenes().stream().map(StoredScene::of).toList(), names, language,
+				contents.changes().stream().map(StoredChange::of).toList());
 	}
 
 	Contents toContents() {
 		return new Contents(story == null ? null : story.toHead(), Missing.toList(people, StoredPerson::toPerson),
 				Missing.toList(secrets, secret -> new SecretView(secret.id, Missing.asEmpty(secret.text))),
-				session == null ? null : session.toHead(), Missing.toList(scenes, StoredScene::toScene));
+				session == null ? null : session.toHead(), Missing.toList(scenes, StoredScene::toScene),
+				Missing.toList(changes, StoredChange::toChange));
 	}
 
 	record StoredStory(String title, String premise, String tone) {

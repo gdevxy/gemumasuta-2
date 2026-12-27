@@ -8,11 +8,14 @@ import ch.gdevxy.gemumasuta.suggestion.application.Arrival;
 import ch.gdevxy.gemumasuta.suggestion.domain.Contents.SessionHead;
 import ch.gdevxy.gemumasuta.suggestion.domain.Contents.StoryHead;
 import ch.gdevxy.gemumasuta.suggestion.domain.Parcel;
+import ch.gdevxy.gemumasuta.suggestion.domain.Review;
 import ch.gdevxy.gemumasuta.suggestion.domain.Suggestion;
+import ch.gdevxy.gemumasuta.suggestion.domain.Wish;
 import io.modelcontextprotocol.server.McpStatelessServerFeatures.SyncToolSpecification;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Component;
@@ -32,22 +35,33 @@ class SuggestingTools {
 
 	List<SyncToolSpecification> all() {
 		return List.of(
+				answers.suggesting("suggest_changes", "Suggest changes",
+						"Correct or improve what a story already has: use this for every correction, instead of telling the game master what to retype or suggesting the same thing anew. "
+								+ "Read it first with read_story and read_session, which give the ids, the words as they are now, and \"readAs\". Send back the \"readAs\" of everything you change: "
+								+ "it says which words you read, so what the game master wrote in the meantime is not replaced unnoticed. "
+								+ "Put a whole review into one call, because the game master sees all of it together, word by word, and keeps it with one click or leaves some of it out. "
+								+ "Give only what becomes different, and leave out everything that stays. An empty text empties it. "
+								+ "To correct a few words inside a longer text, use a rewording, which needs no \"readAs\". "
+								+ "It reaches the story itself, people, secrets, sessions and scenes, and the words of a fight. "
+								+ "It cannot change maps, opponents, pictures or what was played, and it cannot add or remove people, secrets, sessions or scenes. "
+								+ "New ones have tools of their own." + ITS_LANGUAGE + WAITS,
+						ChangesInput.class, this::changes),
 				answers.suggesting("suggest_story", "Suggest a story",
 						"Suggest a new story with its first session, written in the language the game master plays in. "
 								+ "Add its scenes, and more people and secrets, with add_to_suggestion." + NO_IDS + WAITS,
 						StoryInput.class, this::story),
 				answers.suggesting("suggest_session", "Suggest a session",
-						"Suggest a new session for an existing story. Add its scenes with add_to_suggestion." + ITS_LANGUAGE + NO_IDS + WAITS,
+						"Suggest a new session for an existing story. Add its scenes with add_to_suggestion. To change one that exists, use suggest_changes." + ITS_LANGUAGE + NO_IDS + WAITS,
 						SessionInput.class, this::session),
 				answers.suggesting("suggest_scene", "Suggest a scene",
-						"Suggest one scene for an existing session, with the new people and secrets it needs." + ITS_LANGUAGE + NO_IDS + WAITS,
+						"Suggest one new scene for an existing session, with the new people and secrets it needs. To change one that exists, use suggest_changes." + ITS_LANGUAGE + NO_IDS + WAITS,
 						SceneInput.class, this::scene),
 				answers.suggesting("suggest_person", "Suggest a person",
-						"Suggest one new person for an existing story, with the new secrets they bring." + ITS_LANGUAGE + NO_IDS + WAITS,
+						"Suggest one new person for an existing story, with the new secrets they bring. To change somebody who exists, use suggest_changes." + ITS_LANGUAGE + NO_IDS + WAITS,
 						PersonInput.class, this::person),
 				answers.suggesting("add_to_suggestion", "Add to a suggestion",
 						"Add people, secrets or scenes to a story or session you suggested, while it still waits. "
-								+ "Scenes can refer to everything the suggestion already brings. Nothing already in it can be changed. Keep to the language it is written in." + NO_IDS,
+								+ "Scenes can refer to everything the suggestion already brings. Nothing already in the suggestion can be changed. Keep to the language it is written in." + NO_IDS,
 						AdditionInput.class, this::add));
 	}
 
@@ -75,6 +89,17 @@ class SuggestingTools {
 	private Receipt person(Caller caller, PersonInput input) {
 		return receipt(arrival.person(caller.gm(), caller.assistant(), Ids.story(input.storyId()),
 				parcel(null, List.of(input.person()), input.secrets(), null, null)));
+	}
+
+	private Receipt changes(Caller caller, ChangesInput input) {
+		var wishes = Stream.of(
+				input.story() == null ? Stream.<Wish>empty() : Stream.of(input.story().toWish(input.storyId())),
+				each("People", input.people(), Changed.Person::toWish).stream(),
+				each("Secrets", input.secrets(), Changed.Secret::toWish).stream(),
+				each("Sessions", input.sessions(), Changed.Session::toWish).stream(),
+				each("Scenes", input.scenes(), Changed.Scene::toWish).stream()).flatMap(some -> some).toList();
+		return receipt(arrival.changes(caller.gm(), caller.assistant(), Ids.story(input.storyId()),
+				new Review(wishes, each("Rewordings", input.rewordings(), Changed.Reworded::toRewording))));
 	}
 
 	private Receipt add(Caller caller, AdditionInput input) {
@@ -126,6 +151,15 @@ class SuggestingTools {
 			@ToolParam(required = false) List<Suggested.Person> people,
 			@ToolParam(required = false) List<Suggested.Secret> secrets,
 			@ToolParam(required = false) List<Suggested.Scene> scenes) {
+	}
+
+	record ChangesInput(@ToolParam(description = "The id of the story, from list_stories") String storyId,
+			@ToolParam(required = false, description = "What is said about the story as a whole") Changed.Story story,
+			@ToolParam(required = false) List<Changed.Person> people,
+			@ToolParam(required = false) List<Changed.Secret> secrets,
+			@ToolParam(required = false, description = "What is written before the scenes") List<Changed.Session> sessions,
+			@ToolParam(required = false, description = "Scenes of any session of the story") List<Changed.Scene> scenes,
+			@ToolParam(required = false, description = "Corrections inside longer texts, as many as you like, also several in one text") List<Changed.Reworded> rewordings) {
 	}
 
 	/** @param names what scenes may refer to when more is added */

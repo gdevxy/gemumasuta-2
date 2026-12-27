@@ -1,9 +1,9 @@
 import { expect, type Page, test } from '@playwright/test'
 import type { Suggestion } from '../src/api/contract'
-import { waitingPerson, waitingScene, waitingSession, waitingStory } from '../src/test/data/suggestions'
+import { waitingChanges, waitingChangesIn, waitingPerson, waitingScene, waitingSession, waitingStory } from '../src/test/data/suggestions'
 import type { FakeServer } from '../src/test/server'
 import { useFakeApi } from './fake'
-import { expectComfortableTargets, expectNoSidewaysScroll, picture, SIZES } from './helpers'
+import { expectComfortableTargets, expectNoSidewaysScroll, picture, SIZES, STORIES } from './helpers'
 
 const wait = (server: FakeServer, ...suggestions: Suggestion[]) => {
   for (const suggestion of suggestions) server.suggestions.set(suggestion.id, structuredClone(suggestion))
@@ -123,6 +123,60 @@ for (const { name: size, ...viewport } of SIZES) {
       await expect(page.getByLabel('Name of the scene')).toHaveValue('Low water')
       await expect(page.getByLabel('As it starts')).toHaveValue('It begins with a splash.')
       await expect(page.getByLabel('What happens')).toHaveValue('A gull lands on the crates.')
+    })
+
+    test('a review is read word by word and kept with one click', async ({ page }) => {
+      const server = await useFakeApi(page)
+      wait(server, waitingChanges())
+      await page.goto('/')
+      const card = page.getByRole('region', { name: 'Waiting for you' }).getByRole('listitem')
+      await expect(card).toContainText('10 changes')
+      await expect(card).toContainText('to the story itself, Ines Marrow, a secret and 3 more')
+      await picture(page, `waiting-changes-${size}`)
+      await page.goto('/sessions/berth-nine')
+      await expect(page.getByText('Claude suggests 10 changes to this story.')).toBeVisible()
+      await page.getByRole('link', { name: 'Read it' }).click()
+
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('10 changes to The Harmon Files')
+      const scene = page.getByRole('region', { name: 'The Wet Match' })
+      await expect(scene.getByRole('heading', { name: 'Read aloud, paragraph 3' })).toBeVisible()
+      await expect(scene.locator('del', { hasText: 'Switchback' })).toBeVisible()
+      await expect(scene.locator('ins', { hasText: 'Tolliver' })).toBeVisible()
+      await expect(scene.getByText('3 others stay as before.')).toBeVisible()
+      await fits(page)
+      await picture(page, `suggestion-changes-${size}`)
+      await page.getByRole('button', { name: 'Keep all changes' }).click()
+
+      await expect(page).toHaveURL(/\/sessions\/berth-nine$/)
+      const booth = server.sessions.get('berth-nine')?.scenes[0]
+      expect(booth?.readAloud[0]).toBe("It's one in the morning, and it has rained on Tacoma since Tuesday.")
+      expect(booth?.readAloud).toHaveLength(5)
+      expect(booth?.people).toEqual(['ines', 'tolliver'])
+      expect(server.worlds.get('harmon')?.campaign.tone).toContain('nobody talks about it afterwards')
+      expect(server.suggestions.size).toBe(0)
+    })
+
+    test('some changes are left out and the others kept', async ({ page }) => {
+      const server = await useFakeApi(page)
+      wait(server, waitingChanges())
+      await page.goto('/suggestions/waiting-changes')
+      const leave = page.getByRole('button', { name: /^Leave out ?: Read aloud, paragraph 1, The Wet Match$/ })
+      await leave.click()
+      const back = page.getByRole('button', { name: /^Put back ?: Read aloud, paragraph 1, The Wet Match$/ })
+      await expect(back).toBeFocused()
+      await expect(page.getByText('Left out. This stays as it is.')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Keep 9 of 10 changes' })).toBeEnabled()
+      await fits(page)
+      await picture(page, `suggestion-changes-left-out-${size}`)
+      await back.click()
+      await expect(page.getByRole('button', { name: 'Keep all changes' })).toBeVisible()
+      await leave.click()
+      await page.reload()
+      await page.getByRole('button', { name: 'Keep 9 of 10 changes' }).click()
+      await expect(page).toHaveURL(/\/sessions\/berth-nine$/)
+      const booth = server.sessions.get('berth-nine')?.scenes[0]
+      expect(booth?.readAloud[0]).toContain('has been falling')
+      expect(booth?.people).toEqual(['ines', 'tolliver'])
     })
 
     test('a suggested person opens in the story after keeping', async ({ page }) => {
@@ -324,3 +378,68 @@ test('what waited for a session or a story goes with it', async ({ page }) => {
   await page.getByRole('button', { name: 'Remove it' }).click()
   await expect(page.getByText('Waiting for you')).toHaveCount(0)
 })
+
+test('a text that became a different one meanwhile is only replaced when the game master says so', async ({ page }) => {
+  const server = await useFakeApi(page)
+  const review = waitingChanges()
+  const before = server.sessions.get('berth-nine')?.scenes[0]?.readAloud[0]
+  wait(server, review)
+  await page.goto('/suggestions/waiting-changes')
+  await expect(page.getByRole('button', { name: 'Keep all changes' })).toBeVisible()
+  const now = structuredClone(review)
+  for (const { changes } of now.changed) {
+    for (const change of changes) if (change.id === 'first') Object.assign(change, { state: 'CHANGED_SINCE', now: [['It is late, and it rains on Tacoma.']] })
+  }
+  server.suggestions.set(review.id, { ...now, seen: 2 })
+
+  await page.getByRole('button', { name: 'Keep all changes' }).click()
+  await expect(page.getByRole('alert')).toContainText('nothing is kept yet')
+  await expect(page.getByText('You wrote something else here since Claude read it.')).toBeVisible()
+  await picture(page, 'suggestion-changes-edited')
+  await page.getByRole('button', { name: 'Show me' }).click()
+  await expect(page.getByText('You wrote something else here since Claude read it.')).toBeInViewport()
+  await page.getByRole('button', { name: /^Use it anyway/ }).click()
+  await expect(page.getByText('This replaces what you wrote since Claude read it.')).toBeVisible()
+  await page.getByRole('button', { name: /^Leave out ?: Read aloud, paragraph 1/ }).click()
+  await page.getByRole('button', { name: 'Keep 9 of 10 changes' }).click()
+  await expect(page).toHaveURL(/\/sessions\/berth-nine$/)
+  expect(server.sessions.get('berth-nine')?.scenes[0]?.readAloud[0]).toBe(before)
+})
+
+test('a long text shows what is around a change, and all of it when asked', async ({ page }) => {
+  const server = await useFakeApi(page)
+  const review = waitingChanges()
+  const sentence = 'The rain runs down the walls of the yard and makes them sound hollow. '
+  const text = `${sentence.repeat(6)}The ship is dark. ${LONG} ${sentence.repeat(6)}`
+  const [thing] = review.changed
+  if (!thing) throw new Error('Nothing changes')
+  wait(server, { ...review, changed: [{ ...thing, changes: [{ id: 'tone', field: 'TONE', row: null, state: 'FITS', now: [[text]], after: [[text.replace('dark', 'burning')]], reason: '' }] }] })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/suggestions/waiting-changes')
+  const main = page.getByRole('main')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('1 change to The Harmon Files')
+  await expect(main).not.toContainText(sentence.repeat(3))
+  await page.getByRole('button', { name: 'Show all of it' }).click()
+  await expect(main).toContainText(sentence.repeat(3).trim())
+  await fits(page)
+  await expect(page.getByRole('button', { name: 'Keep this change' })).toBeEnabled()
+  await page.getByRole('button', { name: /^Leave out/ }).click()
+  await expect(page.getByRole('button', { name: 'Nothing to keep' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Not this' }).click()
+  await expect(page.getByText('Discarded', { exact: true })).toBeVisible()
+})
+
+for (const { game, campaign, session } of STORIES) {
+  test(`changes to a story of ${game} can be told apart`, async ({ page }) => {
+    const server = await useFakeApi(page)
+    const world = server.worlds.get(campaign)
+    const evening = server.sessions.get(session)
+    if (!world || !evening) throw new Error('No story')
+    const review = waitingChangesIn(world, evening)
+    wait(server, review)
+    await page.goto(`/suggestions/${review.id}`)
+    await expect(page.getByRole('button', { name: 'Keep 2 of 3 changes' })).toBeVisible()
+    await expect(page.getByText('What this is about is not in your story any more.')).toBeVisible()
+    await picture(page, `suggestion-changes-${game}`)
+  })
+}

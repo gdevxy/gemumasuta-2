@@ -1,4 +1,4 @@
-import type { Id, SceneDraft, SuggestedParts, Suggestion, SuggestionCard } from '@/api/contract'
+import type { Id, Kept, SceneDraft, SuggestedParts, Suggestion, SuggestionCard } from '@/api/contract'
 import { sceneWithoutPerson, sceneWithoutSecret } from '@/writing/scenes'
 import { listed } from '@/writing/words'
 
@@ -109,8 +109,22 @@ export function newsOf(reading: Reading): string[] {
   ]
 }
 
-/** What comes along, without the person or the scene that the suggestion is about. */
-export function bringsOf({ kind, people, secrets, scenes }: SuggestionCard): string {
+const MENTIONED = 3
+
+/** "Ann, The pier, a secret and 2 more" */
+export const inShort = (names: string[]) =>
+  listed(names.length > MENTIONED + 1 ? [...names.slice(0, MENTIONED), `${names.length - MENTIONED}\u00a0more`] : names)
+
+/** Where to go once it is kept. */
+export const addressOf = ({ campaignId, sessionId, sceneId, personId }: Kept) => {
+  if (sessionId && sceneId) return `/sessions/${sessionId}/scenes/${sceneId}`
+  if (personId) return `/campaigns/${campaignId}/people/${personId}`
+  return sessionId ? `/sessions/${sessionId}` : `/campaigns/${campaignId}`
+}
+
+/** What comes along, without the person or the scene that the suggestion is about. For changes, what they are about. */
+export function bringsOf({ kind, people, secrets, scenes, about }: SuggestionCard): string {
+  if (kind === 'CHANGES') return `to ${inShort(about)}`
   const along = [
     ...counted(Math.max(0, kind === 'PERSON' ? people - 1 : people), 'person', 'people'),
     ...counted(secrets, 'secret', 'secrets'),

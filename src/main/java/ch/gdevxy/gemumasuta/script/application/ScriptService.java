@@ -59,6 +59,13 @@ public class ScriptService implements Scripts {
 	}
 
 	@Override
+	@Transactional(readOnly = true)
+	public List<SessionView> all(GmId gm, CampaignId campaign) {
+		var cast = cast(gm, campaign);
+		return sessions.ofCampaign(gm, campaign).stream().map(session -> ScriptViews.of(session, scenes.of(session), cast)).toList();
+	}
+
+	@Override
 	@Transactional(propagation = Propagation.MANDATORY)
 	public void hold(GmId gm, SessionId id) {
 		if (!sessions.hold(gm, id)) {
@@ -107,6 +114,11 @@ public class ScriptService implements Scripts {
 		sessions.find(gm, id).orElseThrow(ScriptService::noSession).checkRoomForScene();
 	}
 
+	@Override
+	public SessionView rewrite(GmId gm, SessionId id, NewSession head, long readVersion) {
+		return rewrite(gm, id, headOf(head), List.of(), readVersion);
+	}
+
 	public SessionView rewrite(GmId gm, SessionId id, SessionHead head, List<UUID> sceneOrder, long readVersion) {
 		var session = lock(gm, id).rewrite(head, sceneOrder, readVersion);
 		var cast = cast(gm, session.campaign());
@@ -134,6 +146,7 @@ public class ScriptService implements Scripts {
 		return ScriptViews.of(scene, cast);
 	}
 
+	@Override
 	public SceneView rewriteScene(GmId gm, SessionId id, UUID sceneId, NewScene draft, long readVersion) {
 		var session = sessions.find(gm, id).orElseThrow(ScriptService::noSession);
 		var cast = cast(gm, session.campaign());

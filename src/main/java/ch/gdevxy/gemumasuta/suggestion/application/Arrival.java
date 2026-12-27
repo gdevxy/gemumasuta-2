@@ -9,10 +9,12 @@ import ch.gdevxy.gemumasuta.shared.Inputs;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
+import ch.gdevxy.gemumasuta.suggestion.domain.Delivery;
 import ch.gdevxy.gemumasuta.suggestion.domain.Kind;
 import ch.gdevxy.gemumasuta.suggestion.domain.Known;
 import ch.gdevxy.gemumasuta.suggestion.domain.Meant;
 import ch.gdevxy.gemumasuta.suggestion.domain.Parcel;
+import ch.gdevxy.gemumasuta.suggestion.domain.Review;
 import ch.gdevxy.gemumasuta.suggestion.domain.Suggestion;
 import ch.gdevxy.gemumasuta.suggestion.domain.SuggestionId;
 import ch.gdevxy.gemumasuta.suggestion.domain.Suggestions;
@@ -21,6 +23,7 @@ import ch.gdevxy.gemumasuta.world.WorldView;
 import ch.gdevxy.gemumasuta.world.Worlds;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -63,6 +66,18 @@ public class Arrival {
 		return arriveIn(viewToExtend(gm, story), gm, from, Kind.PERSON, null, parcel);
 	}
 
+	/** Everything the assistant would change in one story, as one suggestion. */
+	public Suggestion changes(GmId gm, String from, CampaignId story, Review review) {
+		var world = viewToExtend(gm, story);
+		var game = world.campaign().game();
+		var meant = new Meant(Kind.CHANGES, game, null, story, null);
+		return arrive(gm, meant, review, () -> {
+			var changes = review.against(stories.whole(gm, world)).stream()
+					.flatMap(revision -> revision.changesTo(fitting.fit(game, revision.then())).stream()).toList();
+			return Suggestion.arrived(gm, meant, changes, named(from), now());
+		});
+	}
+
 	/** Adds to a story or session that still waits. Sending the same addition again changes nothing. */
 	public Suggestion add(GmId gm, SuggestionId to, Parcel parcel) {
 		suggestions.reserve(gm);
@@ -91,16 +106,27 @@ public class Arrival {
 	}
 
 	private Suggestion arrive(GmId gm, String from, Meant meant, Language language, Parcel parcel, Known known) {
+		return arrive(gm, meant, parcel, () -> fitted(Suggestion.arrived(gm, meant, language, parcel, known, named(from), now())));
+	}
+
+	private Suggestion arrive(GmId gm, Meant meant, Delivery delivery, Supplier<Suggestion> read) {
 		suggestions.reserve(gm);
-		return suggestions.findSame(gm, meant, parcel).orElseGet(() -> {
+		return suggestions.findSame(gm, meant, delivery).orElseGet(() -> {
 			var load = suggestions.load(gm);
 			load.checkRoomForAnother();
-			var arrived = fitted(Suggestion.arrived(gm, meant, language, parcel, known, Inputs.text("The name of the assistant", from, LONGEST_NAME),
-					Instant.now().truncatedTo(ChronoUnit.MICROS)));
+			var arrived = read.get();
 			load.checkRoomFor(arrived.length());
-			suggestions.add(arrived, meant, parcel);
+			suggestions.add(arrived, meant, delivery);
 			return arrived;
 		});
+	}
+
+	private static String named(String from) {
+		return Inputs.text("The name of the assistant", from, LONGEST_NAME);
+	}
+
+	private static Instant now() {
+		return Instant.now().truncatedTo(ChronoUnit.MICROS);
 	}
 
 	private Suggestion fitted(Suggestion suggestion) {

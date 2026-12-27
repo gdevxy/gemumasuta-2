@@ -9,20 +9,25 @@ import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.SheetSection;
 import ch.gdevxy.gemumasuta.ruleset.HouseStyle;
 import ch.gdevxy.gemumasuta.script.BattleMap;
+import ch.gdevxy.gemumasuta.script.Hour;
 import ch.gdevxy.gemumasuta.script.PieceKind;
 import ch.gdevxy.gemumasuta.script.PieceState;
 import ch.gdevxy.gemumasuta.script.Scripts;
 import ch.gdevxy.gemumasuta.script.SessionCard;
+import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.script.SessionView;
+import ch.gdevxy.gemumasuta.script.SessionView.SceneView;
 import ch.gdevxy.gemumasuta.script.Thing;
 import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.suggestion.application.Inbox;
 import ch.gdevxy.gemumasuta.suggestion.application.Inbox.Card;
 import ch.gdevxy.gemumasuta.suggestion.domain.Kind;
+import ch.gdevxy.gemumasuta.suggestion.domain.Story;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.WorldView.FactView;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
 import ch.gdevxy.gemumasuta.world.Worlds;
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import io.modelcontextprotocol.server.McpStatelessServerFeatures.SyncToolSpecification;
 import java.time.Instant;
 import java.util.List;
@@ -45,6 +50,8 @@ class ReadingTools {
 			Dice, tests and damage keep the game's notation. \
 			Speech inside a longer text stands in "..." or in « ... », never in other quotation marks.""";
 
+	private static final String READ_AS = "\"readAs\" stands for the words you read. suggest_changes asks for it.";
+
 	private final Answers answers;
 	private final Worlds worlds;
 	private final Scripts scripts;
@@ -60,17 +67,20 @@ class ReadingTools {
 								+ "\"usualLanguage\" is what the game master usually plays in, and null when they never chose.",
 						Nothing.class, (caller, _) -> stories(caller)),
 				answers.reading("read_story", "Read a story",
-						"Everything true in one story: its people with their sheets, its secrets and whether the players know them, the facts established so far, and its sessions.",
+						"Everything true in one story: its people with their sheets, its secrets and whether the players know them, the facts established so far, and its sessions. "
+								+ READ_AS,
 						StoryInput.class, this::story),
 				answers.reading("read_session", "Read a session",
-						"One session as written, with all its scenes, and what happened when it was played. \"played\" is null when it was not played yet.",
+						"One session as written, with all its scenes, and what happened when it was played. \"played\" is null when it was not played yet. "
+								+ READ_AS,
 						SessionInput.class, this::session),
 				answers.reading("how_to_write", "How to write for a game",
-						"How texts must sound, the language to write in, the fields of a person's sheet, and what a map can hold. Read it before you suggest anything.",
+						"How texts must sound, the language to write in, the fields of a person's sheet, and what a map can hold. Read it before you suggest anything, corrections included.",
 						GameInput.class, (_, input) -> Guide.of(games.called(input.game()))),
 				answers.reading("list_waiting_suggestions", "List waiting suggestions",
 						"What was suggested before and still waits for the game master to decide. Look here so that you do not suggest the same twice. "
-								+ "\"names\" are the people and secrets a suggestion brings, which you can refer to when you add to it.",
+								+ "\"names\" are the people and secrets a suggestion brings, which you can refer to when you add to it. "
+								+ "\"changes\" counts what would become different in a story, and \"about\" says in what. They are not in the story before the game master keeps them.",
 						Nothing.class, (caller, _) -> waiting(caller)));
 	}
 
@@ -80,19 +90,21 @@ class ReadingTools {
 				.toList());
 	}
 
-	private Story story(Caller caller, StoryInput input) {
+	private WholeStory story(Caller caller, StoryInput input) {
 		var id = Ids.story(input.storyId());
 		var world = worlds.view(caller.gm(), id);
 		var known = evenings.learned(caller.gm(), id);
 		var campaign = world.campaign();
-		return new Story(id, campaign.game(), campaign.language(), campaign.title(), campaign.premise(), campaign.tone(), campaign.players(), world.people(),
-				world.secrets().stream().map(secret -> new Secret(secret.id(), secret.text(), known.contains(secret.id()))).toList(),
+		var read = Story.of(world);
+		return new WholeStory(id, campaign.game(), campaign.language(), campaign.title(), campaign.premise(), campaign.tone(), campaign.players(), read.readAs(id.value()),
+				world.people().stream().map(person -> new Person(person, read.readAs(person.id()))).toList(),
+				world.secrets().stream().map(secret -> new Secret(secret.id(), secret.text(), known.contains(secret.id()), read.readAs(secret.id()))).toList(),
 				world.facts(), scripts.cards(caller.gm(), id));
 	}
 
 	private Session session(Caller caller, SessionInput input) {
 		var id = Ids.session(input.sessionId());
-		return new Session(scripts.view(caller.gm(), id), evenings.of(caller.gm(), id).map(Played::of).orElse(null));
+		return new Session(Written.of(scripts.view(caller.gm(), id)), evenings.of(caller.gm(), id).map(Played::of).orElse(null));
 	}
 
 	private Waiting waiting(Caller caller) {
@@ -102,7 +114,7 @@ class ReadingTools {
 	private WaitingLine line(Card card) {
 		var summary = card.summary();
 		return new WaitingLine(summary.id().value(), summary.kind(), summary.title(), summary.game(), card.language(), summary.campaign(), summary.from(),
-				summary.at(), summary.names(), summary.scenes(), links.to(summary.id()));
+				summary.at(), summary.names(), summary.scenes(), summary.changes(), summary.about(), links.to(summary.id()));
 	}
 
 	record Nothing() {
@@ -123,14 +135,30 @@ class ReadingTools {
 	record StoryLine(CampaignId id, String title, GameKey game, Language language, String premise, List<SessionCard> sessions) {
 	}
 
-	record Story(CampaignId id, GameKey game, Language language, String title, String premise, String tone, List<String> players, List<PersonView> people,
-			List<Secret> secrets, List<FactView> facts, List<SessionCard> sessions) {
+	record WholeStory(CampaignId id, GameKey game, Language language, String title, String premise, String tone, List<String> players, String readAs,
+			List<Person> people, List<Secret> secrets, List<FactView> facts, List<SessionCard> sessions) {
 	}
 
-	record Secret(UUID id, String text, boolean playersKnow) {
+	record Person(@JsonUnwrapped PersonView person, String readAs) {
 	}
 
-	record Session(SessionView session, Played played) {
+	record Secret(UUID id, String text, boolean playersKnow, String readAs) {
+	}
+
+	record Session(Written session, Played played) {
+	}
+
+	record Written(SessionId id, CampaignId campaignId, int number, String title, String recap, String opening, List<Hour> timeline, String readAs,
+			List<Scene> scenes) {
+
+		static Written of(SessionView session) {
+			var read = Story.of(session);
+			return new Written(session.id(), session.campaignId(), session.number(), session.title(), session.recap(), session.opening(), session.timeline(),
+					read.readAs(session.id().value()), session.scenes().stream().map(scene -> new Scene(scene, read.readAs(scene.id()))).toList());
+		}
+	}
+
+	record Scene(@JsonUnwrapped SceneView scene, String readAs) {
 	}
 
 	/** Without what was improvised but not kept, because that never happened. */
@@ -145,7 +173,7 @@ class ReadingTools {
 	}
 
 	record WaitingLine(UUID suggestionId, Kind kind, String title, GameKey game, Language language, CampaignId storyId, String from, Instant at,
-			List<String> names, int scenes, String link) {
+			List<String> names, int scenes, int changes, List<String> about, String link) {
 	}
 
 	record Guide(GameKey game, String name, String style, String language, List<SheetSection> sheet, MapGuide map) {

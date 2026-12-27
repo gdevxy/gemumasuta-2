@@ -1,6 +1,7 @@
 package ch.gdevxy.gemumasuta.suggestion.adapter.in.mcp;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.awaitility.Awaitility.await;
 
 import ch.gdevxy.gemumasuta.TestDatabase;
@@ -17,6 +18,9 @@ import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.suggestion.application.Inbox;
 import ch.gdevxy.gemumasuta.suggestion.application.Keeping;
+import ch.gdevxy.gemumasuta.suggestion.domain.Field;
+import ch.gdevxy.gemumasuta.suggestion.domain.Standing;
+import ch.gdevxy.gemumasuta.suggestion.domain.Standing.State;
 import ch.gdevxy.gemumasuta.suggestion.domain.Suggestion;
 import ch.gdevxy.gemumasuta.suggestion.domain.SuggestionId;
 import ch.gdevxy.gemumasuta.suggestion.domain.Suggestions;
@@ -153,7 +157,7 @@ class ToolsTest {
 		var tools = claude.listTools().tools();
 
 		assertThat(tools).extracting(Tool::name).containsExactlyInAnyOrder("list_stories", "read_story", "read_session", "how_to_write",
-				"list_waiting_suggestions", "suggest_story", "suggest_session", "suggest_scene", "suggest_person", "add_to_suggestion");
+				"list_waiting_suggestions", "suggest_story", "suggest_session", "suggest_scene", "suggest_person", "suggest_changes", "add_to_suggestion");
 		assertThat(tools).allSatisfy(tool -> {
 			var reads = !tool.name().startsWith("suggest_") && !tool.name().startsWith("add_");
 			assertThat(tool.annotations().readOnlyHint()).as(tool.name()).isEqualTo(reads);
@@ -169,7 +173,8 @@ class ToolsTest {
 		assertThat(claude.getServerInstructions()).isEqualTo("These are the stories of a game master who plays in person. "
 				+ "Call how_to_write before you write anything. "
 				+ "You can only suggest: everything waits in Gemumasuta until the game master keeps it there. "
-				+ "For a story or a session, suggest it first, then add its people and scenes one at a time with add_to_suggestion. "
+				+ "To correct or improve what a story already has, read it with read_story and read_session, then put your whole review into one call of suggest_changes. "
+				+ "For a new story or a new session, suggest it first, then add its people and scenes one at a time with add_to_suggestion. "
 				+ "Always give the game master the link you get back.");
 	}
 
@@ -299,7 +304,7 @@ class ToolsTest {
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = {"read_story", "read_session", "suggest_session", "suggest_scene", "suggest_person", "add_to_suggestion"})
+	@ValueSource(strings = {"read_story", "read_session", "suggest_session", "suggest_scene", "suggest_person", "suggest_changes", "add_to_suggestion"})
 	void somebody_elses_is_not_found(String tool) {
 		var suggestion = read(answer(claude, "suggest_session", with(SESSION, "storyId", id(story))), "$.suggestionId");
 		var input = switch (tool) {
@@ -308,6 +313,7 @@ class ToolsTest {
 			case "suggest_session" -> with(SESSION, "storyId", id(story));
 			case "suggest_scene" -> Map.<String, Object>of("sessionId", session.value().toString(), "scene", scene("Mine"));
 			case "suggest_person" -> Map.<String, Object>of("storyId", id(story), "person", person("Spy"));
+			case "suggest_changes" -> Map.<String, Object>of("storyId", id(story), "secrets", List.of(Map.of("id", ship.toString(), "readAs", "abc", "text", "Mine")));
 			case "add_to_suggestion" -> Map.<String, Object>of("suggestionId", suggestion, "people", List.of(person("Spy")));
 			default -> throw new IllegalArgumentException(tool);
 		};
@@ -327,6 +333,91 @@ class ToolsTest {
 
 		answer(claude, "suggest_scene", with(wrong, "people", List.of(person("Mira"))));
 		assertThat(inbox.cards(gm)).hasSize(1);
+	}
+
+	@Test
+	void a_whole_review_is_one_suggestion_that_changes_only_what_it_names() {
+		var review = Map.<String, Object>of("storyId", id(story),
+				"people", List.of(Map.of("id", ann.toString(), "readAs", annAsRead(), "wants", "A way out", "sheet", Map.of("body", "5"), "reason", "She had no aim.")),
+				"scenes", List.of(Map.of("id", pier.toString(), "readAs", pierAsRead(), "place", "Docks", "moments", List.of("A gull."))),
+				"rewordings", List.of(Map.of("id", ship.toString(), "now", "empty", "instead", "full of rats"),
+						Map.of("id", session.value().toString(), "now", "It rains.", "instead", "It pours.")));
+
+		var answer = answer(claude, "suggest_changes", review);
+
+		assertThat(this.<String>read(answer, "$.title")).isEqualTo("6 changes");
+		assertThat(this.<String>read(answer(claude, "suggest_changes", review), "$.suggestionId")).isEqualTo(read(answer, "$.suggestionId"));
+		var waiting = answer(claude, "list_waiting_suggestions", Map.of());
+		assertThat(this.<List<Integer>>read(waiting, "$.suggestions[*].changes")).containsExactly(6);
+		assertThat(this.<List<String>>read(waiting, "$.suggestions[0].about")).containsExactly("Ann", "a secret", "Friday", "The pier");
+		assertThat(worlds.view(gm, story).people().getFirst().wants()).isEmpty();
+
+		var opened = inbox.open(gm, new SuggestionId(UUID.fromString(read(answer, "$.suggestionId")))).comparison();
+		keeping.keepChanges(gm, new SuggestionId(UUID.fromString(read(answer, "$.suggestionId"))),
+				opened.standings().stream().map(standing -> standing.change().id()).toList(), opened.seen());
+		assertThat(worlds.view(gm, story).people().getFirst()).satisfies(person -> {
+			assertThat(person.wants()).isEqualTo("A way out");
+			assertThat(person.name()).isEqualTo("Ann");
+			assertThat(person.sheet()).isEqualTo(Map.of("body", "5"));
+		});
+		assertThat(worlds.view(gm, story).secrets().getFirst().text()).isEqualTo("The ship is full of rats.");
+		assertThat(scripts.view(gm, session).opening()).isEqualTo("It pours.");
+		assertThat(scripts.view(gm, session).scenes().getFirst()).satisfies(scene -> {
+			assertThat(scene.place()).isEqualTo("Docks");
+			assertThat(scene.moments()).containsExactly("A gull.");
+			assertThat(scene.readAloud()).containsExactly("Rain.");
+		});
+	}
+
+	@Test
+	void what_was_read_is_handed_back_so_that_an_edit_in_between_is_noticed() {
+		var read = pierAsRead();
+		var pierNow = scripts.view(gm, session).scenes().getFirst();
+		scripts.rewriteScene(gm, session, pier, new NewScene(pierNow.name(), "Quay 9", pierNow.mood(), pierNow.readAloud(), pierNow.lookCloser(), pierNow.notes(),
+				pierNow.people(), pierNow.secrets(), pierNow.moments(), pierNow.fight()), pierNow.version());
+
+		var answer = answer(claude, "suggest_changes", Map.of("storyId", id(story),
+				"story", Map.of("readAs", read(answer(claude, "read_story", Map.of("storyId", id(story))), "$.readAs"), "tone", "Loud"),
+				"secrets", List.of(Map.of("id", ship.toString(), "readAs", read(answer(claude, "read_story", Map.of("storyId", id(story))),
+						"$.secrets[0].readAs"), "text", "The ship is full.")),
+				"sessions", List.of(Map.of("id", session.value().toString(), "readAs", read(answer(claude, "read_session",
+						Map.of("sessionId", session.value().toString())), "$.session.readAs"), "opening", "It pours.")),
+				"scenes", List.of(Map.of("id", pier.toString(), "readAs", read, "place", "Docks", "moments", List.of("A gull.")))));
+
+		assertThat(inbox.open(gm, new SuggestionId(UUID.fromString(read(answer, "$.suggestionId")))).comparison().standings())
+				.extracting(standing -> standing.change().field(), Standing::state)
+				.containsExactly(tuple(Field.TONE, State.FITS), tuple(Field.SECRET, State.FITS), tuple(Field.OPENING, State.FITS),
+						tuple(Field.PLACE, State.CHANGED_SINCE), tuple(Field.MOMENTS, State.FITS));
+	}
+
+	@Test
+	void an_assistant_that_does_not_say_what_it_read_is_told_to() {
+		var wanting = Map.<String, Object>of("id", ann.toString(), "wants", "Out");
+
+		assertThat(refusal(claude, "suggest_changes", Map.of("storyId", id(story), "people", List.of(wanting)))).contains("readAs");
+		assertThat(refusal(claude, "suggest_changes", Map.of("storyId", id(story), "people", List.of(with(wanting, "readAs", "")))))
+				.contains("\"readAs\"", "the person \"Ann\"", "read_story");
+		assertThat(inbox.cards(gm)).isEmpty();
+	}
+
+	@Test
+	void a_change_that_does_not_fit_is_explained() {
+		var missing = Map.<String, Object>of("storyId", id(story), "rewordings", List.of(Map.of("id", ship.toString(), "now", "The boat", "instead", "The ship")));
+		assertThat(refusal(claude, "suggest_changes", missing)).contains("\"The boat\"", "exactly");
+		assertThat(refusal(claude, "suggest_changes", Map.of("storyId", id(story)))).contains("nothing to change");
+		assertThat(refusal(claude, "suggest_changes", Map.of("storyId", id(story), "people", List.of(Map.of("id", pier.toString(), "readAs", pierAsRead(), "wants", "Out")))))
+				.contains("the scene \"The pier\"");
+		assertThat(refusal(claude, "suggest_changes", Map.of("storyId", id(story), "scenes", List.of(Map.of("id", pier.toString(), "readAs", pierAsRead(), "fight", Map.of("map", Map.of()))))))
+				.contains("map");
+		assertThat(inbox.cards(gm)).isEmpty();
+	}
+
+	@Test
+	void nothing_in_a_change_counts_as_left_out() throws Exception {
+		var scene = with(with(with(Map.of("id", pier.toString(), "readAs", pierAsRead(), "place", "Docks"), "mood", null), "readAloud", null), "fight", null);
+
+		assertThat(sent("suggest_changes", with(with(with(Map.of("storyId", id(story)), "story", null), "people", null), "scenes", List.of(scene))))
+				.contains("\"isError\":false", "1 change");
 	}
 
 	@Test
@@ -449,6 +540,14 @@ class ToolsTest {
 	}
 
 	/** Without the client, which leaves out every null by itself. */
+	private String annAsRead() {
+		return read(answer(claude, "read_story", Map.of("storyId", id(story))), "$.people[0].readAs");
+	}
+
+	private String pierAsRead() {
+		return read(answer(claude, "read_session", Map.of("sessionId", session.value().toString())), "$.session.scenes[0].readAs");
+	}
+
 	private String sent(String tool, Map<String, Object> input) throws Exception {
 		return send(new JsonMapper().writeValueAsString(Map.of("jsonrpc", "2.0", "id", 1, "method", "tools/call",
 				"params", Map.of("name", tool, "arguments", input)))).body();

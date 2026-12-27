@@ -19,3 +19,5 @@ One decision per file. A changed decision gets a new record that replaces the ol
 - [015 - Steps of a fight are taken back from stored states](015-steps-of-a-fight-are-taken-back.md)
 - [016 - Game masters bring their own AI](016-game-masters-bring-their-own-ai.md)
 - [017 - A story owns its language](017-a-story-owns-its-language.md)
+- [018 - Assistants suggest changes](018-assistants-suggest-changes.md)
+- [019 - Places have air](019-places-have-air.md)

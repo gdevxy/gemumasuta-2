@@ -9,7 +9,7 @@ Anthropic does not allow a Claude subscription to be used from inside another ap
 
 ## Decision
 - The connection goes the other way. The assistant reaches into Gemumasuta over MCP at `/mcp`, and the GM's own subscription pays for it.
-- It can read the GM's stories and suggest additions, never change or remove anything. What it suggests waits outside the story, in the context `suggestion`, until the GM keeps or discards it in Gemumasuta.
+- It can read the GM's stories and suggest additions and, since [018](018-assistants-suggest-changes.md), changes. It never changes or removes anything itself. What it suggests waits outside the story, in the context `suggestion`, until the GM keeps or discards it in Gemumasuta.
 - What does not fit is refused with an explanation instead of repaired, because an assistant can try again.
 - Access is issued by Spring's authorization server inside the application, with the OAuth authorization code flow and PKCE.
 - Assistants do not register, because MCP deprecates that (Dynamic Client Registration). Each publishes a document about itself, and the address of the document is its client id (OAuth Client ID Metadata Documents).

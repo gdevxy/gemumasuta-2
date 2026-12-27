@@ -9,6 +9,7 @@ import ch.gdevxy.gemumasuta.suggestion.domain.Contents;
 import ch.gdevxy.gemumasuta.suggestion.domain.Contents.SessionHead;
 import ch.gdevxy.gemumasuta.suggestion.domain.Contents.StoryHead;
 import ch.gdevxy.gemumasuta.suggestion.domain.Kind;
+import ch.gdevxy.gemumasuta.suggestion.domain.Part;
 import ch.gdevxy.gemumasuta.world.Worlds;
 import ch.gdevxy.gemumasuta.world.Worlds.NewPerson;
 import ch.gdevxy.gemumasuta.world.Worlds.NewWorld;
@@ -41,18 +42,33 @@ class Fitting {
 				each("Scene", contents.scenes(), NewScene::name, scripts::check));
 	}
 
-	private StoryHead fit(GameKey game, StoryHead story) {
-		return part("The story", () -> {
-			var tidy = worlds.check(new NewWorld(game, null, story.title(), story.premise(), story.tone(), List.of(), List.of(), List.of()));
-			return new StoryHead(tidy.title(), tidy.premise(), tidy.tone());
+	/** @return the part as it would be kept */
+	Part fit(GameKey game, Part part) {
+		return part(part.target().inWords(), () -> switch (part.target().subject()) {
+			case STORY -> part.with(checked(game, part.toStory()));
+			case PERSON -> part.with(worlds.check(game, part.toPerson()));
+			case SECRET -> part.with(worlds.check(part.toSecret()));
+			case SESSION -> part.with(checked(part.toSession()));
+			case SCENE -> part.with(scripts.check(part.toScene()));
 		});
 	}
 
+	private StoryHead fit(GameKey game, StoryHead story) {
+		return part("The story", () -> checked(game, story));
+	}
+
 	private SessionHead fit(SessionHead session) {
-		return part("The session", () -> {
-			var tidy = scripts.check(new NewSession(null, session.title(), session.recap(), session.opening(), session.timeline(), List.of()));
-			return new SessionHead(tidy.title(), tidy.recap(), tidy.opening(), tidy.timeline());
-		});
+		return part("The session", () -> checked(session));
+	}
+
+	private StoryHead checked(GameKey game, StoryHead story) {
+		var tidy = worlds.check(new NewWorld(game, null, story.title(), story.premise(), story.tone(), List.of(), List.of(), List.of()));
+		return new StoryHead(tidy.title(), tidy.premise(), tidy.tone());
+	}
+
+	private SessionHead checked(SessionHead session) {
+		var tidy = scripts.check(new NewSession(null, session.title(), session.recap(), session.opening(), session.timeline(), List.of()));
+		return new SessionHead(tidy.title(), tidy.recap(), tidy.opening(), tidy.timeline());
 	}
 
 	private static <T> List<T> each(String what, List<T> parts, Function<T, String> name, UnaryOperator<T> fit) {
@@ -65,11 +81,11 @@ class Fitting {
 		return name == null || name.isBlank() || name.length() > LONGEST_NAME ? what + " " + number : "%s \"%s\"".formatted(what, name.strip());
 	}
 
-	private static <T> T part(String what, Supplier<T> fit) {
+	static <T> T part(String what, Supplier<T> fit) {
 		try {
 			return fit.get();
 		} catch (InvalidInputException e) {
-			throw new InvalidInputException(what + ": " + e.getMessage());
+			throw new InvalidInputException(Character.toUpperCase(what.charAt(0)) + what.substring(1) + ": " + e.getMessage());
 		}
 	}
 }

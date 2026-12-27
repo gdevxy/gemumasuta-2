@@ -7,7 +7,9 @@ import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
+import ch.gdevxy.gemumasuta.shared.StaleVersionException;
 import ch.gdevxy.gemumasuta.world.WorldView.Attack;
+import ch.gdevxy.gemumasuta.world.WorldView.CampaignView;
 import ch.gdevxy.gemumasuta.world.WorldView.Line;
 import ch.gdevxy.gemumasuta.world.WorldView.Origin;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
@@ -147,6 +149,36 @@ class WorldsTest {
 		var world = worlds.view(gm, campaign);
 		assertThat(world.people()).extracting(PersonView::id).containsExactly(marta.id());
 		assertThat(world.secrets()).containsExactly(secret);
+	}
+
+	@Test
+	void a_revision_changes_what_it_is_given_and_refuses_an_old_version() {
+		var marta = person(UUID.randomUUID(), Map.of());
+		var secret = new SecretView(UUID.randomUUID(), "The well is dry.");
+		var campaign = worlds.create(gm, world(List.of(marta), List.of(secret)));
+		var portrait = UUID.randomUUID();
+		worlds.givePortrait(gm, campaign, marta.id(), portrait);
+		var read = worlds.view(gm, campaign);
+		var version = read.people().getFirst().version();
+
+		worlds.revise(gm, campaign, "Dry Neon", "A loud job", "Awake", read.campaign().version());
+		worlds.revise(gm, campaign, person(marta.id(), Map.of("body", "6")), version);
+		worlds.revise(gm, campaign, new SecretView(secret.id(), "The well is deep."));
+
+		var revised = worlds.view(gm, campaign);
+		assertThat(revised.campaign()).isEqualTo(new CampaignView(campaign, GameKey.SHADOWRUN, read.campaign().language(), "Dry Neon", "A loud job", "Awake",
+				read.campaign().players(), read.campaign().version() + 1));
+		assertThat(revised.people()).singleElement().satisfies(person -> {
+			assertThat(person.sheet()).isEqualTo(Map.of("body", "6"));
+			assertThat(person.portraitId()).isEqualTo(portrait);
+		});
+		assertThat(revised.secrets()).containsExactly(new SecretView(secret.id(), "The well is deep."));
+		assertThatExceptionOfType(StaleVersionException.class)
+				.isThrownBy(() -> worlds.revise(gm, campaign, "Mine", "", "", read.campaign().version()));
+		assertThatExceptionOfType(StaleVersionException.class).isThrownBy(() -> worlds.revise(gm, campaign, marta, version));
+		assertNotFound(() -> worlds.revise(stranger, campaign, "Mine", "", "", 1));
+		assertNotFound(() -> worlds.revise(stranger, campaign, marta, version + 1));
+		assertNotFound(() -> worlds.revise(stranger, campaign, secret));
 	}
 
 	@Test

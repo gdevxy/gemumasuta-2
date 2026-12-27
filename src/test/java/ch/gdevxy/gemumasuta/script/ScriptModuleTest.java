@@ -24,6 +24,7 @@ import ch.gdevxy.gemumasuta.script.application.ScriptService;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
+import ch.gdevxy.gemumasuta.shared.StaleVersionException;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.CampaignRemoved;
 import ch.gdevxy.gemumasuta.world.WorldView;
@@ -373,6 +374,29 @@ class ScriptModuleTest {
 		assertThat(scripts.cards(gm, campaign)).containsExactly(new SessionCard(session, 1, "Friday", 2));
 		assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> scripts.addScene(stranger, session, draft("Mine")));
 		assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> scripts.cards(stranger, campaign));
+	}
+
+	@Test
+	void all_sessions_of_a_campaign_are_read_with_their_scenes() {
+		var friday = session("Friday", "The booth", "The dock");
+		var saturday = session("Saturday");
+
+		assertThat(scripts.all(gm, campaign)).containsExactly(friday, saturday);
+		assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> scripts.all(stranger, campaign));
+	}
+
+	@Test
+	void rewriting_the_head_from_another_context_leaves_the_scenes_alone() {
+		var written = session("Friday", "The booth", "The dock");
+		var head = new Scripts.NewSession(campaign, "Saturday", "Before", "It snows.", List.of(new Hour("22:00", "The van leaves")), null);
+
+		var rewritten = scripts.rewrite(gm, written.id(), head, written.version());
+
+		assertThat(rewritten.title()).isEqualTo("Saturday");
+		assertThat(rewritten.scenes()).isEqualTo(written.scenes());
+		assertThat(scripts.view(gm, written.id())).isEqualTo(rewritten);
+		assertThatExceptionOfType(StaleVersionException.class).isThrownBy(() -> scripts.rewrite(gm, written.id(), head, written.version()));
+		assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> scripts.rewrite(stranger, written.id(), head, rewritten.version()));
 	}
 
 	@Test

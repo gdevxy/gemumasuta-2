@@ -8,6 +8,7 @@ import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.shared.StaleVersionException;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -31,6 +32,12 @@ public record Suggestion(SuggestionId id, GmId gm, Kind kind, GameKey game, Lang
 		var contents = unpacking.unpack(parcel == null ? Parcel.EMPTY : parcel);
 		return new Suggestion(SuggestionId.random(), gm, meant.kind(), meant.game(), language, meant.campaign(), meant.session(),
 				contents, unpacking.names(), from, at, 1).checked();
+	}
+
+	/** Of what already exists. */
+	public static Suggestion arrived(GmId gm, Meant meant, List<Change> changes, String from, Instant at) {
+		return new Suggestion(SuggestionId.random(), gm, meant.kind(), meant.game(), null, meant.campaign(), null, Contents.of(changes), Map.of(), from, at, 1)
+				.notTooLong();
 	}
 
 	public Suggestion add(Parcel parcel, Known known) {
@@ -61,7 +68,23 @@ public record Suggestion(SuggestionId id, GmId gm, Kind kind, GameKey game, Lang
 			case SESSION -> contents.session().title();
 			case SCENE -> contents.scenes().getFirst().name();
 			case PERSON -> contents.people().getFirst().name();
+			case CHANGES -> contents.changes().size() == 1 ? "1 change" : contents.changes().size() + " changes";
 		};
+	}
+
+	/** What the changes are about, in the order of the story. Empty for everything else. */
+	public List<String> about() {
+		var targets = contents.changes().stream().map(Change::target).distinct().toList();
+		var secrets = targets.stream().filter(target -> target.subject() == Subject.SECRET).count();
+		return targets.stream().map(target -> switch (target.subject()) {
+			case STORY -> "the story itself";
+			case SECRET -> secrets == 1 ? "a secret" : secrets + " secrets";
+			case PERSON, SESSION, SCENE -> target.name();
+		}).distinct().toList();
+	}
+
+	public Comparison comparedWith(Story story) {
+		return Comparison.of(contents.changes(), story);
 	}
 
 	/** Somebody or something it refers to was removed since, and will be left out. */
@@ -75,6 +98,10 @@ public record Suggestion(SuggestionId id, GmId gm, Kind kind, GameKey game, Lang
 
 	private Suggestion checked() {
 		contents.check(kind);
+		return notTooLong();
+	}
+
+	private Suggestion notTooLong() {
 		if (length() > LONGEST) {
 			throw new InvalidInputException("The suggestion is too long: %d characters, and %d is the most. Suggest the rest on its own"
 					.formatted(length(), LONGEST));

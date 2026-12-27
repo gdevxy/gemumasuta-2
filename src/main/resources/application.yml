@@ -17,7 +17,8 @@ spring:
         These are the stories of a game master who plays in person.
         Call how_to_write before you write anything.
         You can only suggest: everything waits in Gemumasuta until the game master keeps it there.
-        For a story or a session, suggest it first, then add its people and scenes one at a time with add_to_suggestion.
+        To correct or improve what a story already has, read it with read_story and read_session, then put your whole review into one call of suggest_changes.
+        For a new story or a new session, suggest it first, then add its people and scenes one at a time with add_to_suggestion.
         Always give the game master the link you get back.
   datasource:
     url: ${DATABASE_URL}

@@ -37,10 +37,13 @@ test('what was added meanwhile joins the changes that were already made', () => 
 })
 
 test('what comes along is counted without the thing itself', () => {
-  const card: SuggestionCard = { id: 'x', kind: 'PERSON', from: 'Claude', at: '', game: 'shadowrun-6e', title: 'Mira', campaignId: 'harmon', language: null, story: 'The Harmon Files', people: 1, secrets: 1, scenes: 0 }
+  const card: SuggestionCard = { id: 'x', kind: 'PERSON', from: 'Claude', at: '', game: 'shadowrun-6e', title: 'Mira', campaignId: 'harmon', language: null, story: 'The Harmon Files', people: 1, secrets: 1, scenes: 0, changes: 0, about: [] }
   expect(bringsOf(card)).toBe('brings 1 secret')
   expect(bringsOf({ ...card, secrets: 0 })).toBe('')
   expect(bringsOf({ ...card, kind: 'STORY', people: 5, secrets: 1, scenes: 3 })).toBe('brings 5 people, 1 secret and 3 scenes')
+  expect(bringsOf({ ...card, kind: 'CHANGES', changes: 1, about: ['Ann'] })).toBe('to Ann')
+  expect(bringsOf({ ...card, kind: 'CHANGES', changes: 9, about: ['the story itself', 'Ann', 'Friday', 'The pier'] })).toBe('to the story itself, Ann, Friday and The pier')
+  expect(bringsOf({ ...card, kind: 'CHANGES', changes: 9, about: ['the story itself', 'Ann', 'Friday', 'The pier', 'The van'] })).toBe('to the story itself, Ann, Friday and 2\u00a0more')
 })
 
 test('rewording a scene forgets nobody who was left out', () => {

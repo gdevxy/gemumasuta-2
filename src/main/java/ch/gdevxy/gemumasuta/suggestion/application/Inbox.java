@@ -4,6 +4,8 @@ import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
+import ch.gdevxy.gemumasuta.suggestion.domain.Comparison;
+import ch.gdevxy.gemumasuta.suggestion.domain.Kind;
 import ch.gdevxy.gemumasuta.suggestion.domain.Known;
 import ch.gdevxy.gemumasuta.suggestion.domain.Suggestion;
 import ch.gdevxy.gemumasuta.suggestion.domain.SuggestionId;
@@ -27,6 +29,7 @@ public class Inbox {
 
 	private final Suggestions suggestions;
 	private final Worlds worlds;
+	private final KnownStories stories;
 
 	/** Newest first, without those whose story was removed a moment ago. */
 	@Transactional(readOnly = true)
@@ -47,10 +50,11 @@ public class Inbox {
 	public Opened open(GmId gm, SuggestionId id) {
 		var suggestion = read(gm, id);
 		if (suggestion.campaign() == null) {
-			return new Opened(suggestion, suggestion.language(), suggestion.isIncomplete(Known.NOTHING));
+			return new Opened(suggestion, suggestion.language(), suggestion.isIncomplete(Known.NOTHING), null);
 		}
 		var story = worlds.view(gm, suggestion.campaign());
-		return new Opened(suggestion, story.campaign().language(), suggestion.isIncomplete(KnownStories.knownIn(story)));
+		return new Opened(suggestion, story.campaign().language(), suggestion.isIncomplete(KnownStories.knownIn(story)),
+				suggestion.kind() == Kind.CHANGES ? suggestion.comparedWith(stories.whole(gm, story)) : null);
 	}
 
 	public void discard(GmId gm, SuggestionId id) {
@@ -90,7 +94,8 @@ public class Inbox {
 	/**
 	 * @param language of its story, null when nobody chose one
 	 * @param incomplete somebody or something it refers to was removed since, and will be left out
+	 * @param comparison of changes with the story right now, null for everything else
 	 */
-	public record Opened(Suggestion suggestion, Language language, boolean incomplete) {
+	public record Opened(Suggestion suggestion, Language language, boolean incomplete, Comparison comparison) {
 	}
 }

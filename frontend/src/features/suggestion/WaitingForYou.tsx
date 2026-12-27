@@ -61,7 +61,7 @@ export function WaitingForStory() {
     <section aria-label={HEADING} className="gutter relative z-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line bg-sheet py-2.5">
       <p className="min-w-0 flex-1 basis-40 wrap-anywhere sm:flex-initial">
         {here.length === 1
-          ? <>{first.from} suggests <strong>{first.title}</strong> for this story.</>
+          ? <>{first.from} suggests <strong>{first.title}</strong> {first.kind === 'CHANGES' ? 'to' : 'for'} this story.</>
           : <><strong>{here.length} suggestions</strong> are waiting for this story.</>}
       </p>
       {here.length === 1 ? <ReadIt card={first} /> : <ButtonLink to="/">See them</ButtonLink>}

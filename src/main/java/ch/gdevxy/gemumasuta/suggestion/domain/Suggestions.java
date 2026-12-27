@@ -25,9 +25,9 @@ public interface Suggestions {
 	Optional<Suggestion> lock(GmId gm, SuggestionId id);
 
 	/** One that still waits and arrived with exactly this, whatever was added to it since. */
-	Optional<Suggestion> findSame(GmId gm, Meant meant, Parcel parcel);
+	Optional<Suggestion> findSame(GmId gm, Meant meant, Delivery delivery);
 
-	void add(Suggestion suggestion, Meant meant, Parcel parcel);
+	void add(Suggestion suggestion, Meant meant, Delivery delivery);
 
 	boolean wasAdded(Suggestion suggestion, Parcel addition);
 

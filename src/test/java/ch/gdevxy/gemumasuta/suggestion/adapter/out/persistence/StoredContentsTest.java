@@ -14,13 +14,20 @@ import ch.gdevxy.gemumasuta.script.PieceKind;
 import ch.gdevxy.gemumasuta.script.PieceState;
 import ch.gdevxy.gemumasuta.script.Room;
 import ch.gdevxy.gemumasuta.script.Scripts.NewScene;
+import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.script.SessionView.FightView;
 import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.script.Thing;
 import ch.gdevxy.gemumasuta.shared.Language;
+import ch.gdevxy.gemumasuta.suggestion.domain.Change;
 import ch.gdevxy.gemumasuta.suggestion.domain.Contents;
 import ch.gdevxy.gemumasuta.suggestion.domain.Contents.SessionHead;
 import ch.gdevxy.gemumasuta.suggestion.domain.Contents.StoryHead;
+import ch.gdevxy.gemumasuta.suggestion.domain.Entry;
+import ch.gdevxy.gemumasuta.suggestion.domain.Field;
+import ch.gdevxy.gemumasuta.suggestion.domain.Rows;
+import ch.gdevxy.gemumasuta.suggestion.domain.Subject;
+import ch.gdevxy.gemumasuta.suggestion.domain.Target;
 import ch.gdevxy.gemumasuta.world.WorldView.Attack;
 import ch.gdevxy.gemumasuta.world.WorldView.Line;
 import ch.gdevxy.gemumasuta.world.WorldView.SecretView;
@@ -58,6 +65,21 @@ class StoredContentsTest {
 			   "playerSpots": [{"x": 8, "y": 7}]}}],
 			 "names": {"Ann": "00000000-0000-0000-0000-000000000001", "debt": "00000000-0000-0000-0000-000000000002"}}""";
 
+	private static final String FIRST_CHANGES = """
+			{"people": [], "secrets": [], "scenes": [], "names": {}, "changes": [
+			 {"id": "00000000-0000-0000-0000-000000000003", "target": {"subject": "SCENE", "id": "00000000-0000-0000-0000-000000000004",
+			   "session": "00000000-0000-0000-0000-000000000005", "name": "The pier"},
+			  "field": "READ_ALOUD", "entry": 1, "entries": ["aaaaaaaa", "bbbbbbbb"], "before": [["Rain."]], "after": [["Snow."]], "unread": true, "reason": "It is winter."},
+			 {"id": "00000000-0000-0000-0000-000000000006", "target": {"subject": "PERSON", "id": "00000000-0000-0000-0000-000000000001", "session": null, "name": "Ann"},
+			  "field": "SHEET", "entry": null, "entries": null, "before": [], "after": [["body", "4"]], "unread": false, "reason": ""}]}""";
+
+	private static final List<Change> CHANGES = List.of(
+			new Change(UUID.fromString("00000000-0000-0000-0000-000000000003"), new Target(Subject.SCENE, UUID.fromString("00000000-0000-0000-0000-000000000004"),
+					new SessionId(UUID.fromString("00000000-0000-0000-0000-000000000005")), "The pier"), Field.READ_ALOUD, new Entry(1, List.of("aaaaaaaa", "bbbbbbbb")), Rows.of("Rain."), Rows.of("Snow."), true,
+					"It is winter."),
+			new Change(UUID.fromString("00000000-0000-0000-0000-000000000006"), new Target(Subject.PERSON, ANN, null, "Ann"), Field.SHEET, null,
+					new Rows(List.of()), new Rows(List.of(List.of("body", "4"))), false, ""));
+
 	private static final Contents CONTENTS = new Contents(new StoryHead("Cold Harbour", "A ship", "Wet"),
 			List.of(new NewPerson(ANN, "Ann", "Smuggler", true, "Out", "Water", "Tall", "Low", "You again.",
 					List.of(new Line("Ship", "What ship?", "Fast")), List.of(new Line("Debt", "Fine.", "Slow")), "Where", Map.of("body", "4"),
@@ -87,6 +109,15 @@ class StoredContentsTest {
 		var written = json.writeValueAsString(StoredContents.of(CONTENTS, Map.of("Ann", ANN, "debt", DEBT), null));
 
 		assertThat(json.readTree(written)).isEqualTo(json.readTree(FIRST_VERSION));
+	}
+
+	@Test
+	void changes_of_the_first_version_are_read_and_written_the_same() {
+		var changes = new Contents(null, null, null, null, null, CHANGES);
+
+		assertThat(json.readValue(FIRST_CHANGES, StoredContents.class).toContents()).isEqualTo(changes);
+		assertThat(json.readTree(json.writeValueAsString(StoredContents.of(changes, Map.of(), null))).path("changes"))
+				.isEqualTo(json.readTree(FIRST_CHANGES).path("changes"));
 	}
 
 	@Test

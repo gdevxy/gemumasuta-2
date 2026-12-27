@@ -5,6 +5,7 @@ import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.shared.persistence.JsonColumns;
+import ch.gdevxy.gemumasuta.suggestion.domain.Delivery;
 import ch.gdevxy.gemumasuta.suggestion.domain.Kind;
 import ch.gdevxy.gemumasuta.suggestion.domain.Load;
 import ch.gdevxy.gemumasuta.suggestion.domain.Meant;
@@ -50,7 +51,7 @@ class JdbcSuggestions implements Suggestions {
 	@Override
 	public List<Summary> summaries(GmId gm) {
 		return jdbc.sql("""
-				SELECT id, kind, game, content ->> 'language' AS language, campaign_id, title, assistant, arrived_at, names, people, secrets, scenes
+				SELECT id, kind, game, content ->> 'language' AS language, campaign_id, title, assistant, arrived_at, names, people, secrets, scenes, changes, about
 				FROM suggestion.waiting WHERE owner_id = :owner ORDER BY arrived_at DESC, id""")
 				.param("owner", gm.value()).query(JdbcSuggestions::summary).list();
 	}
@@ -72,23 +73,24 @@ class JdbcSuggestions implements Suggestions {
 	}
 
 	@Override
-	public Optional<Suggestion> findSame(GmId gm, Meant meant, Parcel parcel) {
+	public Optional<Suggestion> findSame(GmId gm, Meant meant, Delivery delivery) {
 		return jdbc.sql("SELECT * FROM suggestion.waiting WHERE owner_id = :owner AND fingerprint = :fingerprint")
-				.param("owner", gm.value()).param("fingerprint", fingerprints.of(meant, parcel)).query(this::read).optional();
+				.param("owner", gm.value()).param("fingerprint", fingerprints.of(meant, delivery)).query(this::read).optional();
 	}
 
 	@Override
-	public void add(Suggestion suggestion, Meant meant, Parcel parcel) {
+	public void add(Suggestion suggestion, Meant meant, Delivery delivery) {
 		withContents(suggestion, """
 				INSERT INTO suggestion.waiting (id, owner_id, campaign_id, session_id, kind, game, title, assistant, arrived_at, fingerprint,
-					content, names, people, secrets, scenes, length, version)
+					content, names, people, secrets, scenes, changes, about, length, version)
 				VALUES (:id, :owner, :campaign, :session, :kind, :game, :title, :assistant, :at, :fingerprint,
-					:content, :names, :people, :secrets, :scenes, :length, :version)""")
+					:content, :names, :people, :secrets, :scenes, :changes, :about, :length, :version)""")
+				.param("changes", suggestion.contents().changes().size()).param("about", suggestion.about().toArray(String[]::new))
 				.param("campaign", suggestion.campaign() == null ? null : suggestion.campaign().value())
 				.param("session", suggestion.session() == null ? null : suggestion.session().value())
 				.param("kind", suggestion.kind().name()).param("game", suggestion.game().value()).param("title", suggestion.title())
 				.param("assistant", suggestion.from()).param("at", suggestion.at().atOffset(ZoneOffset.UTC))
-				.param("fingerprint", fingerprints.of(meant, parcel))
+				.param("fingerprint", fingerprints.of(meant, delivery))
 				.update();
 	}
 
@@ -152,7 +154,8 @@ class JdbcSuggestions implements Suggestions {
 
 	private static Summary summary(ResultSet row, int index) throws SQLException {
 		return new Summary(id(row), kind(row), game(row), language(row), campaign(row), row.getString("title"), row.getString("assistant"), at(row),
-				List.of((String[]) row.getArray("names").getArray()), row.getInt("people"), row.getInt("secrets"), row.getInt("scenes"));
+				List.of((String[]) row.getArray("names").getArray()), row.getInt("people"), row.getInt("secrets"), row.getInt("scenes"),
+				row.getInt("changes"), List.of((String[]) row.getArray("about").getArray()));
 	}
 
 	private static SuggestionId id(ResultSet row) throws SQLException {

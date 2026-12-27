@@ -3,6 +3,7 @@ package ch.gdevxy.gemumasuta.world;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.Language;
+import ch.gdevxy.gemumasuta.world.WorldView.CampaignView;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
 import ch.gdevxy.gemumasuta.world.WorldView.SecretView;
 import java.util.List;
@@ -10,7 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-/** How other contexts read and extend a world. Unknown or foreign campaigns are NotFoundException. */
+/** How other contexts read, extend and revise a world. Unknown or foreign campaigns are NotFoundException. */
 public interface Worlds {
 
 	/** Newest first. */
@@ -26,6 +27,15 @@ public interface Worlds {
 
 	/** The secret keeps the id given here. */
 	SecretView add(GmId gm, CampaignId campaign, SecretView secret);
+
+	/** Everything else about the campaign stays. An old version is a StaleVersionException. */
+	CampaignView revise(GmId gm, CampaignId campaign, String title, String premise, String tone, long readVersion);
+
+	/** The person with this id becomes the one given here, and keeps their portrait. An old version is a StaleVersionException. */
+	PersonView revise(GmId gm, CampaignId campaign, NewPerson person, long readVersion);
+
+	/** The secret with this id gets the text given here. */
+	SecretView revise(GmId gm, CampaignId campaign, SecretView secret);
 
 	/**
 	 * Refuses what {@link #create} would refuse. Stores nothing.
@@ -69,5 +79,11 @@ public interface Worlds {
 	record NewPerson(UUID id, String name, String role, boolean group, String wants, String fears, String look,
 			String voice, String hello, List<WorldView.Line> ask, List<WorldView.Line> push, String never,
 			Map<String, String> sheet, List<WorldView.Skill> skills, List<WorldView.Attack> attacks, String gear) {
+
+		public static NewPerson of(PersonView person) {
+			return new NewPerson(person.id(), person.name(), person.role(), person.group(), person.wants(), person.fears(), person.look(),
+					person.voice(), person.hello(), person.ask(), person.push(), person.never(), person.sheet(), person.skills(),
+					person.attacks(), person.gear());
+		}
 	}
 }

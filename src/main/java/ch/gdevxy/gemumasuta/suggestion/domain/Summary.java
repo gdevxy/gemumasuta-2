@@ -12,7 +12,8 @@ import java.util.List;
  * @param language of a new story, null when nobody chose one, and for whatever belongs to an existing story
  * @param campaign null for a new story
  * @param names what the assistant calls the people and secrets brought along
+ * @param about what the changes are about, empty for everything else
  */
 public record Summary(SuggestionId id, Kind kind, GameKey game, Language language, CampaignId campaign, String title, String from, Instant at,
-		List<String> names, int people, int secrets, int scenes) {
+		List<String> names, int people, int secrets, int scenes, int changes, List<String> about) {
 }

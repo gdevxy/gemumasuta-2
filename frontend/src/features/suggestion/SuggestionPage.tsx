@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { hasStatus } from '@/api/client'
-import type { Game, GameKey, Id, Kept, Suggestion, World } from '@/api/contract'
+import type { Game, GameKey, Id, Suggestion, World } from '@/api/contract'
 import { useGames } from '@/api/ruleset'
 import { useDiscardSuggestion, useKeepSuggestion, useSuggestion } from '@/api/suggestion'
 import { useWorld } from '@/api/world'
@@ -12,8 +12,9 @@ import { Backdrop, Button, ButtonLink, EditableText, EmptyState, ErrorNote, Game
 import { dayOf } from '@/ui/days'
 import { useKeptInTab } from '@/ui/useKeptInTab'
 import { PersonPreview } from '@/writing/PersonPreview'
-import { caughtUp, leftOut, newsOf, opened, partsToKeep, putBack, type Reading, reworded, scenesOf } from './model'
+import { addressOf, caughtUp, leftOut, newsOf, opened, partsToKeep, putBack, type Reading, reworded, scenesOf } from './model'
 import { type Editing, People, Scenes, Secrets, SessionWords, SubjectScene } from './Parts'
+import { Review } from './Review'
 
 export function SuggestionPage() {
   const { suggestionId = '' } = useParams()
@@ -32,7 +33,9 @@ export function SuggestionPage() {
   return (
     <Frame game={game.key} world={world.data}>
       <StoryLanguage language={suggestion.data.language ?? world.data?.campaign.language}>
-        <Read key={suggestionId} suggestion={suggestion.data} world={world.data} game={game} />
+        {suggestion.data.kind === 'CHANGES' && world.data
+          ? <Review key={suggestionId} suggestion={suggestion.data} world={world.data} game={game} />
+          : <Read key={suggestionId} suggestion={suggestion.data} world={world.data} game={game} />}
       </StoryLanguage>
     </Frame>
   )
@@ -69,13 +72,7 @@ const Gone = () => (
   </Frame>
 )
 
-const addressOf = ({ campaignId, sessionId, sceneId, personId }: Kept) => {
-  if (sessionId && sceneId) return `/sessions/${sessionId}/scenes/${sceneId}`
-  if (personId) return `/campaigns/${campaignId}/people/${personId}`
-  return sessionId ? `/sessions/${sessionId}` : `/campaigns/${campaignId}`
-}
-
-const HEADINGS = { STORY: 'A new story', SESSION: 'A new session', SCENE: 'A new scene', PERSON: 'Somebody new' }
+const HEADINGS = { STORY: 'A new story', SESSION: 'A new session', SCENE: 'A new scene', PERSON: 'Somebody new', CHANGES: '' }
 
 function Read({ suggestion, world, game }: { suggestion: Suggestion; world: World | undefined; game: Game }) {
   const { id, kind, from, at, incomplete } = suggestion

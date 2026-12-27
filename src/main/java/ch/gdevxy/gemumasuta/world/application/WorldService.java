@@ -7,6 +7,7 @@ import ch.gdevxy.gemumasuta.shared.Inputs;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.WorldView;
+import ch.gdevxy.gemumasuta.world.WorldView.CampaignView;
 import ch.gdevxy.gemumasuta.world.WorldView.Origin;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
 import ch.gdevxy.gemumasuta.world.WorldView.SecretView;
@@ -78,6 +79,24 @@ class WorldService implements Worlds {
 	@Override
 	public SecretView add(GmId gm, CampaignId campaign, SecretView secret) {
 		return secretService.add(gm, campaign, given(secret.id()), secret.text());
+	}
+
+	@Override
+	public CampaignView revise(GmId gm, CampaignId id, String title, String premise, String tone, long readVersion) {
+		var campaign = finder.toChange(gm, id);
+		var revised = campaign.revise(campaign.game(), CampaignDetails.written(title, premise, tone, campaign.details().players(), null), readVersion);
+		campaigns.update(revised);
+		return Views.of(revised);
+	}
+
+	@Override
+	public PersonView revise(GmId gm, CampaignId campaign, NewPerson person, long readVersion) {
+		return peopleService.revise(gm, campaign, given(person.id()), profile(person), readVersion);
+	}
+
+	@Override
+	public SecretView revise(GmId gm, CampaignId campaign, SecretView secret) {
+		return secretService.rewrite(gm, campaign, given(secret.id()), secret.text());
 	}
 
 	@Override

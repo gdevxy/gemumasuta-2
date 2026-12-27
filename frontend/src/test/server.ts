@@ -8,6 +8,8 @@ import type {
   Blow,
   Campaign,
   CampaignCard,
+  Change,
+  ChangeField,
   Combatant,
   Condition,
   Connection,
@@ -134,6 +136,36 @@ const DRAFTS = {
   },
 }
 
+/** Where a change is written, and what each cell of a row is there. A single text has no cells. */
+const PLACES: Partial<Record<ChangeField, { key: string; cells?: string[] }>> = {
+  TONE: { key: 'tone' },
+  WANTS: { key: 'wants' },
+  SECRET: { key: 'text' },
+  TIMELINE: { key: 'timeline', cells: ['at', 'what'] },
+  PLACE: { key: 'place' },
+  MOOD: { key: 'mood' },
+  READ_ALOUD: { key: 'readAloud', cells: [] },
+  SCENE_PEOPLE: { key: 'people', cells: [] },
+  LOOK_CLOSER: { key: 'lookCloser', cells: ['what', 'text'] },
+}
+
+function rewrite(target: object, { field, row, after }: Change) {
+  const stored = target as Record<string, unknown>
+  if (field === 'SHEET') {
+    for (const [key = '', value] of after) stored.sheet = { ...(stored.sheet as object), [key]: value }
+    return
+  }
+  const place = PLACES[field]
+  if (!place) throw new Error(`The fake server cannot change ${field} yet`)
+  const { key, cells } = place
+  if (!cells) {
+    stored[key] = after[0]?.[0]
+    return
+  }
+  const entries = after.map((texts) => (cells.length === 0 ? texts[0] : Object.fromEntries(cells.map((cell, index) => [cell, texts[index]]))))
+  stored[key] = row ? (stored[key] as unknown[]).map((entry, index) => (index === row.at ? entries[0] : entry)) : entries
+}
+
 const asSentence = (text: string) => (/[.!?"]$/.test(text) ? text : `${text}.`)
 
 const copy = <T>(value: T): T => structuredClone(value)
@@ -242,12 +274,43 @@ export function createFakeServer({
     return session
   }
 
-  const cardOf = ({ id, kind, from, at, game, campaignId, language, story, session, people, secrets, scenes }: Suggestion): SuggestionCard => ({
+  const changesOf = ({ changed }: Suggestion) => changed.flatMap(({ changes }) => changes)
+  const titleOf = (count: number) => (count === 1 ? '1 change' : `${count} changes`)
+  const cardOf = (suggestion: Suggestion): SuggestionCard => cardWith(suggestion, changesOf(suggestion).length)
+  const cardWith = ({ id, kind, from, at, game, campaignId, language, story, session, people, secrets, scenes, changed }: Suggestion, changes: number): SuggestionCard => ({
     id, kind, from, at, game, campaignId, language,
-    title: { STORY: story?.title, SESSION: session?.title, SCENE: scenes[0]?.name, PERSON: people[0]?.name }[kind] ?? '',
+    title: { STORY: story?.title, SESSION: session?.title, SCENE: scenes[0]?.name, PERSON: people[0]?.name, CHANGES: titleOf(changes) }[kind] ?? '',
     story: worlds.get(campaignId ?? '')?.campaign.title ?? null,
     people: people.length, secrets: secrets.length, scenes: scenes.length,
+    changes, about: [...new Set(changed.map(({ subject, name }) => ({ STORY: 'the story itself', SECRET: 'a secret', PERSON: name, SESSION: name, SCENE: name })[subject]))],
   })
+
+  function keepChanges(id: Id | undefined, sent: { changes: Id[]; seen: number }): Kept {
+    const suggestion = known(suggestions, id)
+    const world = known(worlds, suggestion.campaignId ?? undefined)
+    if (sent.seen !== suggestion.seen) throw new Refusal(409, 'Stale version')
+    if (sent.changes.length === 0) throw new Refusal(422, 'Choose at least one change to keep')
+    const touched = suggestion.changed.filter(({ changes }) => changes.some((change) => sent.changes.includes(change.id)))
+    for (const thing of touched) {
+      const target = {
+        STORY: () => world.campaign,
+        PERSON: () => among(world.people, thing.id),
+        SECRET: () => among(world.secrets, thing.id),
+        SESSION: () => known(sessions, thing.id),
+        SCENE: () => among(known(sessions, thing.sessionId ?? undefined).scenes, thing.id),
+      }[thing.subject]()
+      for (const change of thing.changes) if (sent.changes.includes(change.id)) rewrite(target, change)
+    }
+    suggestions.delete(suggestion.id)
+    const [only] = touched
+    const alone = touched.length === 1 ? only : undefined
+    return {
+      campaignId: world.campaign.id,
+      sessionId: alone?.subject === 'SESSION' ? alone.id : (alone?.sessionId ?? null),
+      personId: alone?.subject === 'PERSON' ? alone.id : null,
+      sceneId: alone?.subject === 'SCENE' ? alone.id : null,
+    }
+  }
 
   function keep(id: Id | undefined, sent: SuggestedParts & { version: number }): Kept {
     const { kind, game, sessionId, version, language, ...suggestion } = known(suggestions, id)
@@ -705,6 +768,7 @@ export function createFakeServer({
     ['GET', '/suggestions', () => [...suggestions.values()].map(cardOf).sort((one, other) => other.at.localeCompare(one.at))],
     ['GET', '/suggestions/:id', ({ id }) => known(suggestions, id)],
     ['POST', '/suggestions/:id/keep', ({ id }, sent: SuggestedParts & { version: number }) => keep(id, sent)],
+    ['POST', '/suggestions/:id/keep-changes', ({ id }, sent: { changes: Id[]; seen: number }) => keepChanges(id, sent)],
     ['DELETE', '/suggestions/:id', ({ id }) => void suggestions.delete(known(suggestions, id).id)],
 
     ['POST', '/campaigns/:id/pictures', (_, picture: Uint8Array<ArrayBuffer>) => ({ id: hang(picture) })],

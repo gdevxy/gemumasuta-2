@@ -6,13 +6,16 @@ import ch.gdevxy.gemumasuta.world.CampaignId;
 import java.util.List;
 import java.util.UUID;
 
-/** How other contexts read and extend a script. Unknown or foreign sessions are NotFoundException. */
+/** How other contexts read, extend and rewrite a script. Unknown or foreign sessions are NotFoundException. */
 public interface Scripts {
 
 	/** By number. */
 	List<SessionCard> cards(GmId gm, CampaignId campaign);
 
 	SessionView view(GmId gm, SessionId session);
+
+	/** Every session of the campaign with its scenes, by number. */
+	List<SessionView> all(GmId gm, CampaignId campaign);
 
 	/** Keeps the session from being removed until the transaction ends, for those who store something about it. */
 	void hold(GmId gm, SessionId session);
@@ -25,6 +28,12 @@ public interface Scripts {
 
 	/** Puts the scene at the end of the session, without people and secrets the campaign does not have. */
 	SceneView addScene(GmId gm, SessionId session, NewScene scene);
+
+	/** Rewrites what is written before the scenes. Those stay as they are, whatever is given. An old version is a StaleVersionException. */
+	SessionView rewrite(GmId gm, SessionId session, NewSession head, long readVersion);
+
+	/** Without people and secrets the campaign does not have. An old version is a StaleVersionException. */
+	SceneView rewriteScene(GmId gm, SessionId session, UUID scene, NewScene text, long readVersion);
 
 	/** Refuses when the session has as many scenes as it can have. Stores nothing. */
 	void checkRoomForScene(GmId gm, SessionId session);
@@ -46,5 +55,10 @@ public interface Scripts {
 	record NewScene(String name, String place, Mood mood, List<String> readAloud,
 			List<Detail> lookCloser, List<Detail> notes, List<UUID> people, List<UUID> secrets, List<String> moments,
 			SessionView.FightView fight) {
+
+		public static NewScene of(SceneView scene) {
+			return new NewScene(scene.name(), scene.place(), scene.mood(), scene.readAloud(), scene.lookCloser(), scene.notes(), scene.people(),
+					scene.secrets(), scene.moments(), scene.fight());
+		}
 	}
 }

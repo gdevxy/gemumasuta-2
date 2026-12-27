@@ -424,7 +424,7 @@ class SuggestionModuleTest {
 		assertThat(inbox.cards(gm)).singleElement().satisfies(card -> {
 			assertThat(card.story()).isEqualTo("Wet Neon");
 			assertThat(card.summary()).isEqualTo(new Summary(suggested.id(), Kind.SESSION, GameKey.SHADOWRUN, null, story, "The Long Night", "Claude",
-					suggested.at(), List.of("Mira", "Jonas", "debt"), 2, 1, 1));
+					suggested.at(), List.of("Mira", "Jonas", "debt"), 2, 1, 1, 0, List.of()));
 		});
 	}
 
