@@ -4,6 +4,7 @@ import static ch.gdevxy.gemumasuta.identity.adapter.in.web.AssistantFlow.CLAUDE;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ch.gdevxy.gemumasuta.TestDatabase;
+import ch.gdevxy.gemumasuta.bookshelf.Bookshelf;
 import ch.gdevxy.gemumasuta.identity.PublishedDocuments;
 import ch.gdevxy.gemumasuta.identity.application.SignIn;
 import ch.gdevxy.gemumasuta.identity.domain.Account;
@@ -29,6 +30,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.modulith.test.ApplicationModuleTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.filter.FormContentFilter;
 
@@ -38,6 +40,7 @@ import org.springframework.web.filter.FormContentFilter;
 @Import({TestDatabase.class, PublishedDocuments.class, TimeForLimits.class, AssistantDoorTest.BehindTheDoor.class})
 @ActiveProfiles("test")
 @TestPropertySource(properties = "spring.ai.mcp.server.enabled=false")
+@MockitoBean(types = Bookshelf.class)
 class BodyLimitTest {
 
 	private static final String FORM = "application/x-www-form-urlencoded";

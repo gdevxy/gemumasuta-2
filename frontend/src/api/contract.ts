@@ -30,11 +30,13 @@ export interface SignInOptions { providers: ('google' | 'github')[]; local: bool
 /* Connections: assistants the GM lets into their stories.
  * GET    /connections                               -> Connection[]     newest first
  * GET    /connections/question?state=               -> ConnectionQuestion   404 when it is not yours or was answered
+ * PUT    /connections/{id}           { books }      -> Connection       whether it may read the GM's books
  * DELETE /connections/{id}                          -> 204
+ * POST   /oauth2/authorize           (not under /api) the answer as a form: `scope=stories` allows, and `books=true` with it lets it read the books
  * GET    /oauth2/continue            PUBLIC (not under /api) goes on where signing in interrupted a question, or to /
  */
-export interface Connection { id: Id; assistant: string; host: string; since: string; lastUsed: string }
-export interface ConnectionQuestion { assistant: string; host: string; onThisComputer: boolean }
+export interface Connection { id: Id; assistant: string; host: string; since: string; lastUsed: string; books?: boolean /* missing from an older backend */ }
+export interface ConnectionQuestion { assistant: string; host: string; onThisComputer: boolean; hasBooks?: boolean /* missing from an older backend */ }
 
 /* Your own AI: the keys a GM brings, and which one paints and which one writes. A key itself is never answered.
  * GET    /ai                                        -> AiSources
@@ -115,8 +117,10 @@ export interface PersonDraft {
   wants: string; fears: string; look: string; voice: string
   hello: string; ask: Line[]; push: Line[]; never: string
   sheet: Record<string, string>; skills: { name: string; level: string }[]; attacks: { name: string; effect: string }[]; gear: string
+  source?: PageRef | null /* the page of a book they come from */
 }
-export interface Person extends PersonDraft { id: Id; portraitId: Id | null; version: number }
+/** `source` survives a PUT that leaves it out, and is null when the GM no longer has the book. */
+export interface Person extends PersonDraft { id: Id; portraitId: Id | null; source: PageRef | null; version: number }
 export interface Secret { id: Id; text: string }
 export type Origin = 'WRITTEN' | 'FOLLOWS' | 'INVENTED'
 export interface Fact { id: Id; text: string; origin: Origin }
@@ -192,6 +196,7 @@ export interface Room { name: string; x: number; y: number; w: number; h: number
  * POST   /evenings/{id}/cues         { sceneId, cue: CueDraft } -> Evening
  * POST   /evenings/{id}/cues/{id}/keep              -> Evening          it happened: logged, and note becomes a fact
  * DELETE /evenings/{id}/cues/{id}                   -> Evening
+ * POST   /evenings/{id}/cues/{id}/finds/{id}/keep   -> Evening          they took it: logged. Once is enough, a second time changes nothing
  * POST   /evenings/{id}/log          { text }       -> Evening
  * POST   /evenings/{id}/battle       { sceneId }    -> Battle           starts the scene's fight, or returns it
  * GET    /battles/{id}                              -> Battle
@@ -223,7 +228,9 @@ export interface Evening {
   id: Id; sessionId: Id; currentSceneId: Id | null; visited: Id[]; hour: number
   readUpTo: Record<Id, number>; learned: Id[] /* in any session so far */; cues: Cue[]; log: string[]; battleId: Id | null
 }
-export interface CueDraft { prompt: string; read: string; lines: { who: string; say: string; how: string }[]; note: string }
+/** `finds` is what is there to be taken, at most eight. Missing from an older backend means none. */
+export interface CueDraft { prompt: string; read: string; lines: { who: string; say: string; how: string }[]; note: string; finds?: Find[] }
+export interface Find { id: Id; name: string; amount: string; about: string; page: PageRef | null /* null is made up */; kept: boolean }
 /** `sceneId` is null once the scene was removed: what was improvised there still happened. */
 export interface Cue extends CueDraft { id: Id; sceneId: Id | null; kept: boolean }
 export interface Battle {
@@ -268,12 +275,28 @@ export interface TableView {
  * POST   /assistant/gaps             { sessionId }  -> { gaps: { question, why, suggestion }[] }   an empty suggestion leaves the answer to the GM
  * POST   /assistant/aftermath        { sessionId, told } -> { moves: { personId: Id | null; text: string }[] }
  * POST   /assistant/next-session     { sessionId, moves: string[] } -> NewSession     recap, opening and scenes
+ * POST   /assistant/look-up          { game, question, campaignId } -> BookAnswer   what the GM's books say. campaignId may be null, and gives the
+ *                                                                       language of the story. 422 when the question is empty
+ * POST   /assistant/from-book        { campaignId, bookId, page, name } -> PersonDraft   somebody on that page, or running on to the next one.
+ *                                                                       `name` may be empty when the page has only one. 422 when nobody is found there
  */
 export interface Outline {
   title: string; premise: string; tone: string
   secrets: Secret[]
   people: (PersonDraft & { id: Id })[]
   session: NewSession
+}
+/**
+ * In the app's own words. `answer` is empty when the books say nothing about it, and `pages` are then the nearest ones, or none.
+ * `steps` is how it is done, in order. `rolls` is what is rolled against what. `table` is the small part of a table that matters.
+ */
+export interface BookAnswer {
+  answer: string
+  steps: { text: string; pages: number[] }[]
+  rolls: { who: string; roll: string; against: string; pages: number[] }[]
+  table: { head: string[]; rows: string[][]; pages: number[] } | null
+  exceptions: { text: string; pages: number[] }[]
+  pages: PageRef[] /* `pages` above are places in this list */
 }
 
 /* Suggestions: what an assistant wrote, waiting for the GM to decide.
@@ -342,3 +365,58 @@ export interface Kept { campaignId: Id; sessionId: Id | null; personId: Id | nul
  * POST   /samples/{key}                             -> { campaignId, sessionId }      a copy the GM owns
  */
 export interface Sample { key: string; game: GameKey; title: string; line: string }
+
+/* Books: what a GM brings to their own shelf. Nobody else ever sees that they have it.
+ * GET    /books                                     -> Shelf            by game and title
+ * POST   /books/uploads              NewBook        -> Upload           422 over 300 MB, over 40 books, or without `mine`. The same file again
+ *                                                                       goes on with the upload that is open. 409 when it is on the shelf already
+ * GET    /books/uploads                             -> Upload[]         those that were not finished, kept for a week
+ * PUT    /books/uploads/{id}/pieces/{number}   application/octet-stream -> Upload   exactly the bytes of that piece. Sending one twice is fine
+ * POST   /books/uploads/{id}/finish                 -> Book             Safe to repeat: whoever asks again gets the same Book, for as long as it is on
+ *                                                                       the shelf. While it is still being done the answer waits for it, up to 80
+ *                                                                       seconds, then 409 with reason BEING_FINISHED: ask again.
+ *                                                                       409 with reason PIECES_MISSING: read the upload again and send what is `wanted`.
+ *                                                                       409 with reason ALREADY_THERE: this book is on the shelf already (also from
+ *                                                                       POST /books/uploads).
+ *                                                                       422 when it is no PDF, is locked, has over 2,000 pages or is not the announced
+ *                                                                       file; the upload is gone then.
+ *                                                                       404 when the upload was given up or refused before, or its book was removed.
+ * DELETE /books/uploads/{id}                        -> 204
+ * PUT    /books/{id}                 BookWords      -> Book             the last write wins
+ * DELETE /books/{id}                                -> 204
+ * GET    /books/{id}/file                           -> application/pdf  answers ranges, never cached by others
+ * GET    /books/{id}/cover                          -> image/jpeg       404 until it is there
+ * GET    /books/{id}/contents                       -> Chapter[]        the book's own bookmarks, or its headings
+ * GET    /books/search?game=&q=&book=&limit=        -> Found            `book` is optional. Without AI, answers while the GM types
+ * GET    /books/{id}/pages/{page}/marks?q=          -> Mark[]           where the words stand on the page
+ * PUT    /books/{id}/place           { page }       -> 204              where the GM stopped reading
+ * GET    /campaigns/{id}/pins                       -> Pin[]            pages a story keeps at hand, in the order they were pinned
+ * POST   /campaigns/{id}/pins        { bookId, page, title } -> Pin[]   the same page again changes its title
+ * DELETE /campaigns/{id}/pins/{id}                  -> Pin[]
+ */
+export type BookKind = 'RULES' | 'CREATURES' | 'EQUIPMENT' | 'ADVENTURE' | 'OTHER'
+export interface BookWords { game: GameKey; title: string; kind: BookKind; language: Language | null }
+/** `sha256` is the fingerprint of the whole file in small hexadecimal letters. `mine` confirms that it is the GM's own copy. */
+export interface NewBook extends BookWords { size: number; sha256: string; mine: boolean }
+/** Pieces are `pieceSize` bytes, the last one shorter, counted from 0. `wanted` are those to send: a few are enough for a file that is known. */
+/** `reason` in the problem of a 409 of /books. */
+export type ConflictReason = 'ALREADY_THERE' | 'PIECES_MISSING' | 'BEING_FINISHED'
+export interface Upload extends BookWords { id: Id; size: number; sha256: string; pieceSize: number; wanted: number[]; since: string }
+/**
+ * READING: can be opened, and searched up to `read`. READY: every page that could be read is. PICTURES: there is hardly any text to search.
+ * FAILED: it can be opened, but not searched.
+ */
+export type BookState = 'READING' | 'READY' | 'PICTURES' | 'FAILED'
+export interface Book extends BookWords { id: Id; size: number; pages: number; read: number; state: BookState; place: number; cover: boolean; added: string }
+export interface Shelf { books: Book[]; most: number /* a GM can have */ }
+/** Pages count from 1 in the file. `printed` is the number on the paper, null when there is none. */
+export interface PageRef { bookId: Id; book: string; page: number; printed: string | null }
+export interface Chapter { title: string; page: number; printed: string | null; chapters: Chapter[] }
+export type PassageKind = 'TEXT' | 'TABLE' | 'CREATURE'
+/** `path` are the headings above it, outermost first. `words` is an excerpt, cut into what matches and what does not. */
+export interface Passage extends PageRef { id: Id; kind: PassageKind; heading: string; path: string[]; words: { text: string; hit: boolean }[] }
+/** `meant` is what was looked for instead, when nothing had the words as typed. `reading` are books that are not searched to the end yet. */
+export interface Found { passages: Passage[]; more: boolean; meant: string | null; reading: number }
+/** In parts of the page, from 0 to 1, from its top left corner. */
+export interface Mark { x: number; y: number; width: number; height: number }
+export interface Pin extends PageRef { id: Id; title: string }

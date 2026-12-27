@@ -21,7 +21,7 @@ class AnswersTest {
 	private static final String SORRY = "Something went wrong in Gemumasuta. Try again later.";
 
 	private final Answers answers = new Answers(new JsonMapper());
-	private final McpTransportContext signedIn = new Caller(new GmId(UUID.randomUUID()), "Claude", null).asContext();
+	private final McpTransportContext signedIn = new Caller(new GmId(UUID.randomUUID()), "Claude", null, false).asContext();
 
 	@Test
 	void an_unexpected_failure_tells_nothing_about_the_inside(CapturedOutput log) {

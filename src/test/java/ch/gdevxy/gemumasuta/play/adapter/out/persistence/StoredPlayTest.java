@@ -2,7 +2,9 @@ package ch.gdevxy.gemumasuta.play.adapter.out.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ch.gdevxy.gemumasuta.bookshelf.Bookshelf.Place;
 import ch.gdevxy.gemumasuta.play.EveningView.Spoken;
+import ch.gdevxy.gemumasuta.play.domain.Find;
 import ch.gdevxy.gemumasuta.play.domain.LogEntry;
 import ch.gdevxy.gemumasuta.play.domain.Side;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Derived;
@@ -41,6 +43,19 @@ class StoredPlayTest {
 	}
 
 	@Test
+	void an_evening_with_things_to_be_taken_is_read() {
+		var evening = json.readValue("""
+				{"hour": 0, "cues": [{"id": "00000000-0000-0000-0000-000000000001", "scene": null, "prompt": "", "read": "Open.", "lines": [], "note": "",
+				  "finds": [{"id": "00000000-0000-0000-0000-000000000001", "name": "Kettle", "amount": "1", "about": "Hot.",
+				    "book": "00000000-0000-0000-0000-000000000001", "page": 7, "kept": true},
+				   {"id": "00000000-0000-0000-0000-000000000001", "name": "Button", "amount": "", "about": "", "book": null, "page": null, "kept": false}],
+				  "kept": false}]}""", StoredEvening.class).toState();
+
+		assertThat(evening.cues().getFirst().words().finds()).containsExactly(new Find(ONE, "Kettle", "1", "Hot.", new Place(ONE, 7), true),
+				new Find(ONE, "Button", "", "", null, false));
+	}
+
+	@Test
 	void missing_collections_are_empty() {
 		var evening = json.readValue("{\"hour\": 0, \"cues\": [{\"prompt\": \"\", \"read\": \"\", \"note\": \"\", \"kept\": false}]}", StoredEvening.class).toState();
 		var battle = json.readValue("""
@@ -52,6 +67,7 @@ class StoredPlayTest {
 		assertThat(evening.learned()).isEmpty();
 		assertThat(evening.log()).isEmpty();
 		assertThat(evening.cues().getFirst().words().lines()).isEmpty();
+		assertThat(evening.cues().getFirst().words().finds()).isEmpty();
 		assertThat(battle.map().pieces()).isEmpty();
 		assertThat(battle.hadTheirTurn()).isEmpty();
 		assertThat(battle.combatants().getFirst().damage()).isEmpty();

@@ -6,12 +6,17 @@ import ch.gdevxy.gemumasuta.assistant.domain.Drafts.Move;
 import ch.gdevxy.gemumasuta.assistant.domain.Drafts.PersonDraft;
 import ch.gdevxy.gemumasuta.assistant.domain.Drafts.Question;
 import ch.gdevxy.gemumasuta.assistant.domain.Drafts.Spoken;
+import ch.gdevxy.gemumasuta.assistant.domain.Excerpts;
+import ch.gdevxy.gemumasuta.assistant.domain.Excerpts.Excerpt;
+import ch.gdevxy.gemumasuta.assistant.domain.Figures;
 import ch.gdevxy.gemumasuta.assistant.domain.Handles;
 import ch.gdevxy.gemumasuta.assistant.domain.SecretChances.AtRisk;
 import ch.gdevxy.gemumasuta.assistant.domain.SessionPlan;
 import ch.gdevxy.gemumasuta.assistant.domain.SessionPlan.ScenePlan;
 import ch.gdevxy.gemumasuta.assistant.domain.WriterUnavailableException;
 import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers;
+import ch.gdevxy.gemumasuta.bookshelf.PageRef;
+import ch.gdevxy.gemumasuta.play.EveningView.Find;
 import ch.gdevxy.gemumasuta.ruleset.Battlefield.Scenery;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
@@ -23,21 +28,26 @@ import ch.gdevxy.gemumasuta.script.Mood;
 import ch.gdevxy.gemumasuta.script.Scripts.NewScene;
 import ch.gdevxy.gemumasuta.script.SessionView.FightView;
 import ch.gdevxy.gemumasuta.script.Spot;
+import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.world.WorldView;
 import ch.gdevxy.gemumasuta.world.WorldView.Attack;
 import ch.gdevxy.gemumasuta.world.WorldView.Line;
 import ch.gdevxy.gemumasuta.world.WorldView.Skill;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /** Holds an answer against the contract: repairs what it can, drops what it cannot, and rejects what is then empty. */
 public final class Repair {
 
 	public static final int MOST_SCENES = 7;
+	private static final int MOST_FINDS = 8;
 	private static final int USUAL_PLAYERS = 4;
+	private static final int MOST_OTHERS = 12;
 
 	private final Handles handles;
 	private final SheetRepair sheets;
@@ -57,15 +67,41 @@ public final class Repair {
 	}
 
 	public PersonDraft person(Answers.Person raw) {
+		return person(raw, needed(raw.hello(), Clean.LONG), null);
+	}
+
+	/** Keeps only what the page can support. Whatever has a number of its own is left out, and is then missing for everybody to see. */
+	public PersonDraft fromBook(Answers.FromBook raw, String who, Excerpts excerpts) {
+		var found = Clean.list(raw.people(), 1, person -> isBlank(person.name()) ? null : person);
+		if (found.isEmpty()) {
+			throw new InvalidInputException(who.isEmpty() ? "Nobody is described on this page. Try the page where the description begins."
+					: "This page does not describe %s. Try the page where the description begins.".formatted(who));
+		}
+		var others = Clean.list(raw.others(), MOST_OTHERS, name -> excerpts.all().stream().anyMatch(excerpt -> excerpt.says(name)) ? Clean.text(name, Clean.NAME) : null);
+		if (who.isEmpty() && !others.isEmpty()) {
+			throw new InvalidInputException("There are several on this page: %s. Say which one you mean."
+					.formatted(Stream.concat(Stream.of(Clean.text(found.getFirst().name(), Clean.NAME)), others.stream()).distinct().collect(Collectors.joining(", "))));
+		}
+		var page = BookPage.of(excerpts, raw.from());
+		var draft = person(found.getFirst(), Clean.text(found.getFirst().hello(), Clean.LONG), page.at());
+		return new PersonDraft(draft.name(), page.supported(draft.role()), draft.group(), page.supported(draft.wants()), page.supported(draft.fears()),
+				page.supported(draft.look()), page.supported(draft.voice()), page.supported(draft.hello()), List.of(), List.of(), page.supported(draft.never()),
+				draft.sheet().entrySet().stream().filter(value -> page.supports(value.getValue())).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)),
+				draft.skills().stream().filter(skill -> page.supports(skill.name() + " " + skill.level())).toList(),
+				draft.attacks().stream().filter(attack -> page.supports(attack.name() + " " + attack.effect())).toList(),
+				page.supported(draft.gear()), draft.source());
+	}
+
+	private PersonDraft person(Answers.Person raw, String hello, PageRef source) {
 		return new PersonDraft(needed(raw.name(), Clean.NAME), Clean.text(raw.role(), Clean.NAME), raw.group(),
 				Clean.text(raw.wants(), Clean.SHORT), Clean.text(raw.fears(), Clean.SHORT), Clean.text(raw.look(), Clean.LONG),
-				Clean.text(raw.voice(), Clean.LONG), Clean.spoken(needed(raw.hello(), Clean.LONG), Clean.LONG), lines(raw.ask()), lines(raw.push()),
+				Clean.text(raw.voice(), Clean.LONG), Clean.spoken(hello, Clean.LONG), lines(raw.ask()), lines(raw.push()),
 				Clean.text(raw.never(), Clean.SHORT), sheets.repair(raw.sheet()),
 				Clean.list(raw.skills(), 12, skill -> isBlank(skill.name()) || isBlank(skill.level()) ? null
 						: new Skill(Clean.text(skill.name(), Clean.NAME), Clean.text(skill.level(), Clean.NAME))),
-				Clean.list(raw.attacks(), 6, attack -> isBlank(attack.name()) ? null
-						: new Attack(Clean.text(attack.name(), Clean.NAME), Clean.text(attack.effect(), Clean.SHORT))),
-				Clean.text(raw.gear(), Clean.SHORT));
+				Clean.list(raw.attacks(), 12, attack -> isBlank(attack.name()) ? null
+						: new Attack(Clean.text(attack.name(), Clean.NAME), Clean.text(attack.effect(), Clean.LONG))),
+				Clean.text(raw.gear(), Clean.SHORT), source);
 	}
 
 	private static List<Line> lines(List<Answers.Line> raw) {
@@ -149,11 +185,20 @@ public final class Repair {
 								Clean.text(scene.fight(), Clean.SHORT)))));
 	}
 
-	public static CueDraft cue(String prompt, Answers.Cue raw) {
+	public static CueDraft cue(String prompt, Answers.Cue raw, Excerpts excerpts) {
 		return new CueDraft(prompt, needed(raw.read(), Clean.LONG),
 				Clean.list(raw.lines(), 4, line -> isBlank(line.who()) || isBlank(line.say()) ? null
 						: new Spoken(Clean.text(line.who(), Clean.NAME), Clean.spoken(line.say(), Clean.LONG), Clean.text(line.how(), Clean.SHORT))),
-				Clean.text(raw.note(), Clean.SHORT));
+				Clean.text(raw.note(), Clean.SHORT),
+				Clean.list(raw.finds(), MOST_FINDS, find -> isBlank(find.name()) ? null : find(find, excerpts)));
+	}
+
+	/** Names a page only when the thing stands there, and what is said about it has no other numbers. Everything else is made up. */
+	private static Find find(Answers.Find raw, Excerpts excerpts) {
+		var about = Clean.text(raw.about(), Clean.SHORT);
+		var page = isBlank(raw.from()) || isBlank(raw.inBook()) ? null
+				: excerpts.saying(raw.inBook(), raw.from()).filter(excerpt -> excerpt.figures().containsAll(Figures.in(about))).map(Excerpt::at).orElse(null);
+		return new Find(UUID.randomUUID(), Clean.text(raw.name(), Clean.NAME), Clean.text(raw.amount(), Clean.NAME), about, page, false);
 	}
 
 	public List<Gap> gaps(Answers.Gaps raw, List<AtRisk> atRisk) {

@@ -129,7 +129,7 @@ class AnswerSchemaTest {
 		AiAccess access = mock();
 		when(access.open(GM, Job.WRITING)).thenReturn(Optional.of(factory.open(ApiKey.typed("not-a-real-key-00004f2a"))));
 		var enough = Duration.ofSeconds(20);
-		try (var writer = new ClientWriters(access, new AssistantSettings(1, enough, enough, 1)).of(GM).orElseThrow()) {
+		try (var writer = new ClientWriters(access, new AssistantSettings(1, enough, enough, enough, 1)).of(GM).orElseThrow()) {
 			var failure = catchThrowable(() -> writer.write(new Assignment<>(answer, Effort.QUICK, 4_000, "Be brief", "Say something")));
 			assertThat(failure).isInstanceOf(WriterUnavailableException.class);
 		}

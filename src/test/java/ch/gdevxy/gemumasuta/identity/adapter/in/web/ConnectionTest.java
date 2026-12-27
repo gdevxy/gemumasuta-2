@@ -6,14 +6,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import ch.gdevxy.gemumasuta.bookshelf.Bookshelf;
 import ch.gdevxy.gemumasuta.identity.IdentityTest;
 import ch.gdevxy.gemumasuta.identity.application.SignIn;
 import ch.gdevxy.gemumasuta.identity.domain.Account;
@@ -21,16 +24,23 @@ import ch.gdevxy.gemumasuta.identity.domain.Connections;
 import ch.gdevxy.gemumasuta.identity.domain.ExternalIdentity;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import com.jayway.jsonpath.JsonPath;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.session.FindByIndexNameSessionRepository;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.util.LinkedMultiValueMap;
 
 @IdentityTest
 @Import(TimeForLimits.class)
@@ -48,6 +58,8 @@ class ConnectionTest {
 	FindByIndexNameSessionRepository<?> sessions;
 	@MockitoSpyBean
 	GuestList guests;
+	@Autowired
+	Bookshelf bookshelf;
 
 	private AssistantFlow assistant;
 	private GmId gm;
@@ -58,6 +70,81 @@ class ConnectionTest {
 		assistant = new AssistantFlow(http);
 		gm = account("Nova", "nova@example.org");
 		other = account("Kestrel", "kestrel@example.org");
+	}
+
+	@ParameterizedTest
+	@CsvSource(delimiter = '|', nullValues = "missing", value = {"true | true", "false | false", "missing | false", "yes | false", "TRUE | false"})
+	void books_are_read_only_after_a_clear_yes(String answer, boolean allowed) throws Exception {
+		var more = new LinkedMultiValueMap<String, String>();
+		Optional.ofNullable(answer).ifPresent(books -> more.add("books", books));
+		var state = assistant.askFor(clientOf(CLAUDE), CLAUDE, gm);
+
+		var tokens = assistant.allow(clientOf(CLAUDE), state, gm, more);
+
+		assertThat(connections.using(tokens.access()).orElseThrow().books()).isEqualTo(allowed);
+		http.perform(get("/api/connections").with(user(gm.value().toString()))).andExpect(jsonPath("$[0].books").value(allowed));
+	}
+
+	@Test
+	void two_answers_about_books_are_no_yes() throws Exception {
+		var more = new LinkedMultiValueMap<String, String>();
+		more.addAll("books", List.of("true", "true"));
+
+		var tokens = assistant.allow(clientOf(CLAUDE), assistant.askFor(clientOf(CLAUDE), CLAUDE, gm), gm, more);
+
+		assertThat(connections.using(tokens.access()).orElseThrow().books()).isFalse();
+	}
+
+	@Test
+	void books_are_allowed_and_closed_later_at_once_and_for_renewed_access_too() throws Exception {
+		var tokens = assistant.connect(CLAUDE, gm);
+
+		change(gm, "{\"books\": true}").andExpect(status().isOk()).andExpect(jsonPath("$.books").value(true)).andExpect(jsonPath("$.assistant").value("Claude"));
+		assertThat(connections.using(tokens.access()).orElseThrow().books()).isTrue();
+
+		var renewed = AssistantFlow.tokens(assistant.renew(clientOf(CLAUDE), tokens.refresh()));
+		assertThat(connections.using(renewed.access()).orElseThrow().books()).isTrue();
+
+		change(gm, "{\"books\": false}").andExpect(jsonPath("$.books").value(false));
+		assertThat(connections.using(renewed.access()).orElseThrow().books()).isFalse();
+	}
+
+	@Test
+	void only_its_game_master_decides_what_a_connection_may_read() throws Exception {
+		var tokens = assistant.connect(CLAUDE, gm);
+
+		change(other, "{\"books\": true}").andExpect(status().isNotFound());
+		change(gm, "{}").andExpect(status().isBadRequest());
+		http.perform(put("/api/connections/{id}", connections.of(gm).getFirst().id()).header("Authorization", "Bearer " + tokens.access()).with(csrf())
+				.contentType(MediaType.APPLICATION_JSON).content("{\"books\": true}")).andExpect(status().isUnauthorized());
+
+		assertThat(connections.using(tokens.access()).orElseThrow().books()).isFalse();
+	}
+
+	@Test
+	void an_answered_question_cannot_be_answered_differently_about_books() throws Exception {
+		var state = assistant.askFor(clientOf(CLAUDE), CLAUDE, gm);
+		connections.answerBooks(other, state, true);
+		var tokens = assistant.allow(clientOf(CLAUDE), state, gm);
+
+		connections.answerBooks(gm, state, true);
+
+		assertThat(connections.using(tokens.access()).orElseThrow().books()).isFalse();
+	}
+
+	@Test
+	void the_question_says_whether_there_are_books_to_ask_about() throws Exception {
+		when(bookshelf.hasBooks(gm)).thenReturn(true);
+		var mine = assistant.askFor(clientOf(CLAUDE), CLAUDE, gm);
+		var theirs = assistant.askFor(clientOf(CLAUDE), CLAUDE, other);
+
+		http.perform(get("/api/connections/question").queryParam("state", mine).with(user(gm.value().toString()))).andExpect(jsonPath("$.hasBooks").value(true));
+		http.perform(get("/api/connections/question").queryParam("state", theirs).with(user(other.value().toString()))).andExpect(jsonPath("$.hasBooks").value(false));
+	}
+
+	private ResultActions change(GmId who, String body) throws Exception {
+		return http.perform(put("/api/connections/{id}", connections.of(gm).getFirst().id()).with(user(who.value().toString())).with(csrf())
+				.contentType(MediaType.APPLICATION_JSON).content(body));
 	}
 
 	@Test

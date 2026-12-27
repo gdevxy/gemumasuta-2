@@ -45,6 +45,7 @@ class AssistantDoor {
 	private static final String ASSISTANT = "assistant";
 	private static final String CONNECTION = "connection";
 	private static final String LANGUAGE = "language";
+	private static final String BOOKS = "books";
 
 	@Bean
 	@Order(2)
@@ -72,7 +73,7 @@ class AssistantDoor {
 
 	private static OAuth2AuthenticatedPrincipal caller(Connections connections, SignIn signIn, String token) {
 		var connection = connections.using(token).orElseThrow(() -> new BadOpaqueTokenException("Unknown or expired"));
-		var about = new HashMap<String, Object>(Map.of(ASSISTANT, connection.assistant(), CONNECTION, connection.id()));
+		var about = new HashMap<String, Object>(Map.of(ASSISTANT, connection.assistant(), CONNECTION, connection.id(), BOOKS, connection.books()));
 		Optional.ofNullable(signIn.account(connection.gm()).language()).ifPresent(language -> about.put(LANGUAGE, language));
 		return new DefaultOAuth2AuthenticatedPrincipal(connection.gm().value().toString(), about, List.of());
 	}

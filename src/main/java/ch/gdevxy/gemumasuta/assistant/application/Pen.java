@@ -3,6 +3,7 @@ package ch.gdevxy.gemumasuta.assistant.application;
 import ch.gdevxy.gemumasuta.assistant.domain.Assignment;
 import ch.gdevxy.gemumasuta.assistant.domain.Writer;
 import ch.gdevxy.gemumasuta.assistant.domain.WriterUnavailableException;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
@@ -14,16 +15,40 @@ class Pen {
 	static final int MOST_ATTEMPTS = 2;
 
 	private final Writer writer;
+	private final int reserved;
+	private final boolean mayDoMore;
 	private final AtomicInteger charged = new AtomicInteger();
 
 	<T, R> R write(Assignment<T> assignment, Function<T, R> repair) {
 		try {
 			return attempt(assignment, repair);
 		} catch (WriterUnavailableException e) {
-			if (!e.worthRepeating()) {
+			if (!e.worthRepeating() || charged.get() >= reserved) {
 				throw e;
 			}
 			return attempt(assignment, repair);
+		}
+	}
+
+	/** Whether the day has room for calls that the work can do without. */
+	boolean mayDoMore() {
+		return mayDoMore;
+	}
+
+	<T, R> R writeOnce(Assignment<T> assignment, Function<T, R> repair) {
+		return attempt(assignment, repair);
+	}
+
+	/**
+	 * For what helps but is not needed. Nothing is repeated, and nothing goes wrong.
+	 *
+	 * @param repair answers null for what is of no use
+	 */
+	<T, R> Optional<R> tryOnce(Assignment<T> assignment, Function<T, R> repair) {
+		try {
+			return mayDoMore ? Optional.ofNullable(attempt(assignment, repair)) : Optional.empty();
+		} catch (WriterUnavailableException _) {
+			return Optional.empty();
 		}
 	}
 

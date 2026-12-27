@@ -11,6 +11,7 @@ import ch.gdevxy.gemumasuta.ruleset.GameSystem.TurnOrder;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -126,6 +127,34 @@ class EveningTest {
 	}
 
 	@Test
+	void what_they_took_is_told_once() {
+		evening.improvise(story.scene(BOOTH), Improvisation.written("They search him", "His pockets are full.", List.of(), "",
+				List.of(Find.written("Brass key", "", "It is warm.", null), Find.written("Coins", "12", "", null))));
+		var cue = evening.cues().getLast();
+		var key = cue.words().finds().getFirst().id();
+		var coins = cue.words().finds().getLast().id();
+
+		evening.keepFind(cue.id(), coins);
+		evening.keepFind(cue.id(), coins);
+		evening.keepFind(cue.id(), key);
+
+		assertThat(log()).containsExactly("They took: Coins (12).", "They took: Brass key.");
+		assertThat(evening.cues().getLast().words().finds()).allMatch(Find::kept);
+		assertThat(evening.cues().getLast().kept()).isFalse();
+		assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> evening.keepFind(cue.id(), UUID.randomUUID()));
+	}
+
+	@Test
+	void things_to_be_taken_have_a_name_and_are_few() {
+		var find = Find.written("Coin", "", "", null);
+
+		refused(() -> Find.written(" ", "1", "", null));
+		refused(() -> Find.written("Coin", "", "x".repeat(1_001), null));
+		refused(() -> Improvisation.written("", "", List.of(), "", Collections.nCopies(9, find)));
+		assertThat(Improvisation.written("", "", List.of(), "", List.of(find)).finds()).containsExactly(find);
+	}
+
+	@Test
 	void own_notes_are_kept_as_typed() {
 		evening.note("  Ana owes Bob 50 nuyen ");
 
@@ -149,7 +178,7 @@ class EveningTest {
 	}
 
 	private UUID improvise(String prompt, String read, String note) {
-		evening.improvise(story.scene(BOOTH), Improvisation.written(prompt, read, List.of(), note));
+		evening.improvise(story.scene(BOOTH), Improvisation.written(prompt, read, List.of(), note, List.of()));
 		return evening.cues().getLast().id();
 	}
 

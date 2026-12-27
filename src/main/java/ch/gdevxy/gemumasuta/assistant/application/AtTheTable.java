@@ -1,6 +1,8 @@
 package ch.gdevxy.gemumasuta.assistant.application;
 
+import ch.gdevxy.gemumasuta.assistant.application.Consultation.Shelf;
 import ch.gdevxy.gemumasuta.assistant.domain.Drafts.CueDraft;
+import ch.gdevxy.gemumasuta.assistant.domain.Excerpts;
 import ch.gdevxy.gemumasuta.assistant.domain.Story;
 import ch.gdevxy.gemumasuta.assistant.domain.prompt.CuePrompt;
 import ch.gdevxy.gemumasuta.assistant.domain.prompt.ReplyPrompt;
@@ -21,12 +23,17 @@ public class AtTheTable {
 
 	private final Library library;
 	private final Allowance allowance;
+	private final Consultation consultation;
 
 	public CueDraft cue(GmId gm, SessionId session, UUID sceneId, String whatHappened) {
 		Story story = library.session(gm, session);
 		SceneView scene = story.scene(sceneId);
 		String request = Request.atTheTable(whatHappened, "Say what the players just did. A few words are enough.");
-		return allowance.spend(gm, 1, pen -> pen.write(CuePrompt.of(story, scene, request), raw -> Repair.cue(request, raw)));
+		Shelf shelf = consultation.atTheTable(gm, story, scene, request);
+		return allowance.spend(gm, 1, shelf.calls(), pen -> {
+			Excerpts excerpts = consultation.open(shelf, pen);
+			return pen.write(CuePrompt.of(story, scene, request, excerpts), raw -> Repair.cue(request, raw, excerpts));
+		});
 	}
 
 	public Line reply(GmId gm, SessionId session, UUID sceneId, UUID personId, String said) {

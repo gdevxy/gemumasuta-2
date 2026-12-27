@@ -65,6 +65,53 @@ describe("edge worker", () => {
     fetchSpy.mockRestore();
   });
 
+  it("asks for a part of a book and hands it on untouched", async () => {
+    const headers = {
+      "Content-Range": "bytes 10-13/9000",
+      "Content-Type": "application/pdf",
+      "Cache-Control": "private, no-cache, no-transform",
+      ETag: '"a-fingerprint"',
+      "X-Content-Type-Options": "nosniff",
+    };
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response("part", { status: 206, headers }));
+
+    const response = await worker.fetch(
+      new Request("https://www.gemumasuta.com/api/books/1/file", {
+        headers: { Range: "bytes=10-13", "If-Range": '"a-fingerprint"' },
+      }),
+      env,
+    );
+
+    const forwarded = forwardedRequest(fetchSpy);
+    expect(forwarded.headers.get("Range")).toBe("bytes=10-13");
+    expect(forwarded.headers.get("If-Range")).toBe('"a-fingerprint"');
+    expect(response.status).toBe(206);
+    for (const [name, value] of Object.entries(headers)) {
+      expect(response.headers.get(name)).toBe(value);
+    }
+    expect(await response.text()).toBe("part");
+    fetchSpy.mockRestore();
+  });
+
+  it("says that a part does not exist, as the backend does", async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(
+        new Response(null, { status: 416, headers: { "Content-Range": "bytes */9000" } }),
+      );
+
+    const response = await worker.fetch(
+      new Request("https://www.gemumasuta.com/api/books/1/file", { headers: { Range: "bytes=9000-" } }),
+      env,
+    );
+
+    expect(response.status).toBe(416);
+    expect(response.headers.get("Content-Range")).toBe("bytes */9000");
+    fetchSpy.mockRestore();
+  });
+
   it.each([
     ["https://backend.internal/", "https://www.gemumasuta.com/"],
     ["http://backend.internal/", "https://www.gemumasuta.com/"],

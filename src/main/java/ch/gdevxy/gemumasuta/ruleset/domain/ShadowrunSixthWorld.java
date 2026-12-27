@@ -11,6 +11,7 @@ import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.DamageTrack;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Derived;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Initiative;
+import ch.gdevxy.gemumasuta.ruleset.CreatureSigns;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.SheetSection;
@@ -75,6 +76,13 @@ public class ShadowrunSixthWorld implements GameRules {
 	private static final List<String> CONDITIONS = List.of("Blinded", "Burning", "Confused", "Corrosive", "Dazed", "Deafened", "Frightened",
 			"Hobbled", "Immobilized", "Invisible", "Nauseated", "Panicked", "Poisoned", "Prone", "Stunned", "Zapped");
 
+	private static final CreatureSigns CREATURES = new CreatureSigns(List.of(
+			"\\bB\\s*\\|?\\s+A\\s*\\|?\\s+R\\s*\\|?\\s+S\\s*\\|?\\s+W\\s*\\|?\\s+L\\s*\\|?\\s+I\\s*\\|?\\s+C\\b|\\bK\\s*\\|?\\s+G\\s*\\|?\\s+R\\s*\\|?\\s+S\\s*\\|?\\s+W\\s*\\|?\\s+L\\s*\\|?\\s+I\\s*\\|?\\s+C\\b",
+			"(?i)\\b(condition monitor|zustandsmonitor|moniteur de condition)\\b",
+			"(?i)\\b(initiative)\\b[^\\n]{0,20}\\d+\\s*\\+\\s*\\d+\\s*[dw]6?",
+			"(?i)\\b(defense rating|verteidigungswert|score défensif|dr)\\s*:?\\s*\\d+",
+			"(?i)\\b(skills|fertigkeiten|compétences)\\s*:?\\s*\\p{L}+[^\\n]{0,30}\\d"), 3);
+
 	private static final GameSystem SYSTEM = new GameSystem(GameKey.SHADOWRUN, "Shadowrun, Sixth World",
 			"Megacorporations, magic and people who work in the shadows, in the 2080s", false,
 			List.of(
@@ -122,5 +130,10 @@ public class ShadowrunSixthWorld implements GameRules {
 
 	private static String dice(int count) {
 		return count == 1 ? "1 die" : count + " dice";
+	}
+
+	@Override
+	public CreatureSigns creatureSigns() {
+		return CREATURES;
 	}
 }

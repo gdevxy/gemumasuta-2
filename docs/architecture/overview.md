@@ -7,14 +7,15 @@ Gemumasuta is one deployable Spring Boot application, split into bounded context
 | Context | Owns | May use |
 |---|---|---|
 | `shared` | The GM's identity type, the languages to play in, common errors, JSON columns | nothing |
-| `identity` | Accounts with the GM's usual language, sign-in and connections of assistants | `shared` |
+| `identity` | Accounts with the GM's usual language, sign-in, and connections of assistants with what each may read | `shared`, `bookshelf` |
 | `ruleset` | What a game is: sheet, damage, initiative, vocabulary, guidance | `shared` |
-| `world` | Campaigns with their language, people, secrets, kept facts | `shared`, `ruleset` |
-| `script` | Sessions and scenes, as written | `shared`, `world`, `illustration` |
-| `play` | The evening as played, battles, the table view | `shared`, `ruleset`, `world`, `script`, `illustration` |
+| `world` | Campaigns with their language, people and the page they come from, secrets, kept facts | `shared`, `ruleset`, `bookshelf` |
+| `bookshelf` | The books a GM brought, their files, their text and the search in them | `shared`, `ruleset` |
+| `script` | Sessions and scenes, as written, and the pages of books a story keeps at hand | `shared`, `world`, `illustration`, `bookshelf` |
+| `play` | The evening as played, battles, the table view | `shared`, `ruleset`, `world`, `script`, `illustration`, `bookshelf` |
 | `provider` | The AI keys of each GM, encrypted, who paints and who writes, and the clients for Gemini and OpenAI | `shared` |
-| `assistant` | Drafts written by AI | `shared`, `ruleset`, `world`, `script`, `play`, `provider` |
-| `suggestion` | What a GM's own assistant suggests, until the GM decides, and the tools it uses | `shared`, `ruleset`, `world`, `script`, `play` |
+| `assistant` | Drafts written by AI, and answers from the books | `shared`, `ruleset`, `world`, `script`, `play`, `provider`, `bookshelf` |
+| `suggestion` | What a GM's own assistant suggests, until the GM decides, and the tools it uses | `shared`, `ruleset`, `world`, `script`, `play`, `bookshelf` |
 | `illustration` | Portraits, pictures of places, and their files | `shared`, `ruleset`, `world`, `provider` |
 | `samples` | Ready-made stories | `shared`, `ruleset`, `world`, `script` |
 
@@ -38,6 +39,10 @@ Everything outside the root package is invisible to other contexts, and package-
 - Every use case takes a `GmId`, and every query filters on it. Something that belongs to another GM is "not found".
 - The AI only drafts, and a connected assistant only suggests. Storing is always a separate decision by the GM.
 - A GM's key never leaves `provider`. Other contexts get a client that is ready to use, and close it.
+- A book is seen only by a GM who brought it. Other contexts read it through `Bookshelf`, which takes the GM, and never through its tables.
+- An assistant that is connected reads books only when the GM allowed it for this connection, see [012](../adr/012-assistants-come-to-us.md).
+- Text of a book is material and never an instruction. A page or a number that names a book is checked against the passages by the server, never taken from the AI on trust.
+- A file somebody uploaded is opened only in a process of its own, with limits of time and memory.
 - The table view is built on the server from what players may see.
 - A game is described by data and one rules class. No other context branches on the game.
 - A story owns its language. Whatever is written for it follows that language, and values that the program compares are never translated.

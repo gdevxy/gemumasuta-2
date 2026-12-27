@@ -109,13 +109,27 @@ public final class Evening {
 
 	/** @return what the campaign should remember from now on */
 	public Optional<String> keep(UUID cueId) {
-		var cue = cues.stream().filter(other -> other.id().equals(cueId)).findFirst().orElseThrow(() -> new NotFoundException("Text"));
+		var cue = cue(cueId);
 		if (cue.kept()) {
 			return Optional.empty();
 		}
 		cues.set(cues.indexOf(cue), cue.keep());
 		tell(cue.words().asItHappened());
 		return Optional.of(cue.words().note()).filter(note -> !note.isEmpty());
+	}
+
+	/** They took it. Doing it again changes nothing. */
+	public void keepFind(UUID cueId, UUID findId) {
+		var cue = cue(cueId);
+		var find = cue.find(findId);
+		if (!find.kept()) {
+			cues.set(cues.indexOf(cue), cue.with(find.keep()));
+			tell(find.asItHappened());
+		}
+	}
+
+	private Cue cue(UUID id) {
+		return cues.stream().filter(cue -> cue.id().equals(id)).findFirst().orElseThrow(() -> new NotFoundException("Text"));
 	}
 
 	public void discard(UUID cueId) {

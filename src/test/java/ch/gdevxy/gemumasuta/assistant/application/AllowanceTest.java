@@ -33,7 +33,7 @@ class AllowanceTest {
 
 	private final Purse ledger = new Purse();
 	private final Script writer = new Script();
-	private final Allowance allowance = new Allowance(writer, ledger, new AssistantSettings(DAILY, Duration.ZERO, Duration.ZERO, 2));
+	private final Allowance allowance = new Allowance(writer, ledger, new AssistantSettings(DAILY, Duration.ZERO, Duration.ZERO, Duration.ZERO, 2));
 
 	@Test
 	void an_answer_costs_one_call_and_the_rest_of_the_reservation_comes_back() {
@@ -118,6 +118,48 @@ class AllowanceTest {
 		assertThat(left).isEqualTo(DAILY - 1);
 		assertThat(allowance.leftToday(GM)).isZero();
 		assertThatThrownBy(() -> ask(1)).isInstanceOf(DailyLimitReachedException.class);
+	}
+
+	@Test
+	void work_goes_on_without_what_it_can_do_without_when_the_day_is_nearly_used_up() {
+		ledger.used = DAILY - 3;
+		writer.answers("hint", "yes");
+		assertThat(helped()).isEqualTo("hint yes");
+		assertThat(ledger.used).isEqualTo(DAILY - 1);
+
+		ledger.used = DAILY - 2;
+		writer.answers("yes");
+		assertThat(helped()).isEqualTo("nothing yes");
+		assertThat(ledger.used).isEqualTo(DAILY - 1);
+		assertThatThrownBy(this::helped).isInstanceOf(DailyLimitReachedException.class);
+	}
+
+	@Test
+	void every_answer_promised_for_today_can_be_had_with_help() {
+		int left = allowance.leftToday(GM);
+		int had = 0;
+		while (allowance.leftToday(GM) > 0) {
+			writer.answers.clear();
+			writer.answers("hint", "yes", "spare");
+			assertThat(helped()).isNotBlank();
+			had++;
+		}
+
+		assertThat(had).isBetween(left / 2, left);
+	}
+
+	@Test
+	void nothing_is_repeated_beyond_what_was_reserved() {
+		ledger.used = DAILY - 2;
+		writer.answers("words", WriterUnavailableException.unusable(), "too much");
+
+		assertThatThrownBy(() -> allowance.spend(GM, 1, 2, pen -> pen.writeOnce(assignment(), word -> word) + pen.write(assignment(), answer -> answer)))
+				.isInstanceOf(WriterUnavailableException.class);
+		assertThat(ledger.used).isEqualTo(DAILY);
+	}
+
+	private String helped() {
+		return allowance.spend(GM, 1, 1, pen -> pen.tryOnce(assignment(), hint -> hint).orElse("nothing") + " " + pen.write(assignment(), answer -> answer));
 	}
 
 	@Test

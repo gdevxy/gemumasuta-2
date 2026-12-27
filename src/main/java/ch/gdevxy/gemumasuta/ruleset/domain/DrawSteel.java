@@ -12,6 +12,7 @@ import ch.gdevxy.gemumasuta.ruleset.Battlefield.Pool;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.DamageTrack;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Derived;
+import ch.gdevxy.gemumasuta.ruleset.CreatureSigns;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.SheetField;
@@ -72,6 +73,15 @@ public class DrawSteel implements GameRules {
 
 			Avoid glossy skin, plastic or wooden textures, pin-up poses, raised weapons, symmetrical studio light, \
 			lettering, logos, frames and any resemblance to existing characters, creatures or actors.""";
+
+	private static final CreatureSigns CREATURES = new CreatureSigns(List.of(
+			"(?i)\\blevel \\d+ (minion|horde|platoon|elite|leader|solo)\\b",
+			"\\bEV\\s*:?\\s*\\d+",
+			"(?i)\\bstamina\\s*:?\\s*\\d+|\\b\\d+\\s+stamina\\b",
+			"(?i)\\bfree strike\\b",
+			"(?i)\\bstability\\b",
+			"(?i)\\bmight\\s*[+\u2212\u2013-]?\\s*\\d[\\s\\S]{0,40}\\bagility\\s*[+\u2212\u2013-]?\\s*\\d",
+			"(?i)\\bspeed\\s*:?\\s*\\d+|\\b\\d+\\s+speed\\b"), 4);
 
 	private static final GameSystem SYSTEM = new GameSystem(GameKey.DRAW_STEEL, "Draw Steel",
 			"Heroes who stand together, monsters who fight dirty, and a world worth the trouble", false,
@@ -158,5 +168,10 @@ public class DrawSteel implements GameRules {
 
 	private static SheetField characteristic(String name) {
 		return number(name.toLowerCase(Locale.ROOT), name, -5, 5);
+	}
+
+	@Override
+	public CreatureSigns creatureSigns() {
+		return CREATURES;
 	}
 }

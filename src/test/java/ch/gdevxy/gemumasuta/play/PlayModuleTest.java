@@ -11,10 +11,12 @@ import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -25,6 +27,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import ch.gdevxy.gemumasuta.TestDatabase;
+import ch.gdevxy.gemumasuta.bookshelf.Bookshelf;
+import ch.gdevxy.gemumasuta.bookshelf.Bookshelf.Place;
+import ch.gdevxy.gemumasuta.bookshelf.PageRef;
 import ch.gdevxy.gemumasuta.illustration.MapPictures;
 import ch.gdevxy.gemumasuta.illustration.MapPictures.Area;
 import ch.gdevxy.gemumasuta.illustration.PictureUsers;
@@ -87,6 +92,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Timeout(60)
 class PlayModuleTest {
 
+	private static final String FINDS = "{\"sceneId\": \"%s\", \"cue\": {\"read\": \"It opens.\", \"finds\": [%s]}}";
+
 	@MockitoBean
 	Worlds worlds;
 	@MockitoBean
@@ -95,6 +102,8 @@ class PlayModuleTest {
 	Rulesets rulesets;
 	@MockitoBean
 	MapPictures pictures;
+	@MockitoBean
+	Bookshelf bookshelf;
 	@Autowired
 	PictureUsers users;
 	@Autowired
@@ -184,6 +193,40 @@ class PlayModuleTest {
 				.andExpect(jsonPath("$.log", contains("They search the locker. The locker holds a notebook.")));
 
 		verify(worlds).remember(gm, campaign, "The locker holds a notebook", Origin.INVENTED);
+	}
+
+	@Test
+	void things_to_be_taken_are_taken_one_by_one() throws Exception {
+		var book = UUID.randomUUID();
+		when(bookshelf.find(eq(gm), any())).thenAnswer(call -> call.<List<Place>>getArgument(1).stream().filter(place -> place.book().equals(book))
+				.map(place -> new PageRef(book, "Kettles", place.page(), "12")).toList());
+		var id = start();
+		var cue = improviseFinds(id, """
+				{"id": "%s", "name": "Kettle", "amount": "2", "about": "Whistles.", "page": {"bookId": "%s", "book": "Anything", "page": 14, "printed": "x"}, "kept": true},
+				{"name": "Lid", "page": {"bookId": "%s", "book": "Not theirs", "page": 1, "printed": null}}""".formatted(book, book, UUID.randomUUID()));
+		var finds = evenings.of(gm, session).orElseThrow().cues().getLast().finds();
+
+		assertThat(finds).extracting(EveningView.Find::kept).containsExactly(false, false);
+		assertThat(finds).extracting(EveningView.Find::page).containsExactly(new PageRef(book, "Kettles", 14, "12"), null);
+
+		atOnce(6, _ -> () -> evenings.keepFind(gm, id, cue, finds.getFirst().id()));
+		send(gm, post("/api/evenings/{id}/cues/{cue}/finds/{find}/keep", id, cue, finds.getFirst().id()))
+				.andExpect(jsonPath("$.cues[-1].finds[*].kept", contains(true, false)))
+				.andExpect(jsonPath("$.log", contains("They took: Kettle (2).")));
+		send(gm, post("/api/evenings/{id}/cues/{cue}/finds/{find}/keep", id, cue, UUID.randomUUID())).andExpect(status().isNotFound());
+
+		when(bookshelf.find(eq(gm), any())).thenReturn(List.of());
+		assertThat(evenings.of(gm, session).orElseThrow().cues().getLast().finds().getFirst().page()).isNull();
+	}
+
+	@Test
+	void things_to_be_taken_are_checked_when_they_arrive() throws Exception {
+		var id = start();
+		for (var wrong : List.of("null", "{\"amount\": \"1\"}", "{\"name\": \"x\"},".repeat(8) + "{\"name\": \"x\"}")) {
+			send(gm, post("/api/evenings/{id}/cues", id), FINDS.formatted(BOOTH, wrong)).andExpect(status().isUnprocessableContent());
+		}
+		improvise(id, "");
+		assertThat(evenings.of(gm, session).orElseThrow().cues().getLast().finds()).isEmpty();
 	}
 
 	@Test
@@ -302,7 +345,7 @@ class PlayModuleTest {
 		var evening = start();
 		var battle = fight(evening);
 		var who = "\"combatantId\": \"%s\"".formatted(combatant(battle, "Ana"));
-		var cue = improvise(evening, "Secret");
+		var cue = improviseFinds(evening, "{\"name\": \"Key\"}");
 		var scene = "{\"sceneId\": \"%s\"}".formatted(BOOTH);
 		var before = evenings.of(gm, session);
 
@@ -317,6 +360,7 @@ class PlayModuleTest {
 				send(stranger, post("/api/evenings/{id}/cues", evening), "{\"sceneId\": \"%s\", \"cue\": {\"read\": \"x\"}}".formatted(BOOTH)),
 				send(stranger, post("/api/evenings/{id}/cues/{cue}/keep", evening, cue)),
 				send(stranger, delete("/api/evenings/{id}/cues/{cue}", evening, cue)),
+				send(stranger, post("/api/evenings/{id}/cues/{cue}/finds/{find}/keep", evening, cue, evenings.of(gm, session).orElseThrow().cues().getLast().finds().getFirst().id())),
 				send(stranger, post("/api/evenings/{id}/log", evening), "{\"text\": \"x\"}"),
 				send(stranger, post("/api/evenings/{id}/battle", evening), scene),
 				send(stranger, get("/api/battles/{id}", battle)),
@@ -526,6 +570,10 @@ class PlayModuleTest {
 		return id(send(gm, post("/api/evenings/{id}/cues", evening), """
 				{"sceneId": "%s", "cue": {"prompt": "They search the locker", "read": "It opens.",
 				 "lines": [{"who": "Guard", "say": "Hey!", "how": "loud"}], "note": "%s"}}""".formatted(BOOTH, note)), "$.cues[-1].id");
+	}
+
+	private UUID improviseFinds(UUID evening, String finds) throws Exception {
+		return id(send(gm, post("/api/evenings/{id}/cues", evening), FINDS.formatted(BOOTH, finds)), "$.cues[-1].id");
 	}
 
 	private ResultActions command(UUID battle, String command, String body) throws Exception {

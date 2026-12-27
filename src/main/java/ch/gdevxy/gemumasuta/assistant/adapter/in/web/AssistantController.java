@@ -3,8 +3,10 @@ package ch.gdevxy.gemumasuta.assistant.adapter.in.web;
 import ch.gdevxy.gemumasuta.assistant.application.Afterwards;
 import ch.gdevxy.gemumasuta.assistant.application.AtTheTable;
 import ch.gdevxy.gemumasuta.assistant.application.Availability;
+import ch.gdevxy.gemumasuta.assistant.application.FromBooks;
 import ch.gdevxy.gemumasuta.assistant.application.Preparation;
 import ch.gdevxy.gemumasuta.assistant.domain.Drafts.Answer;
+import ch.gdevxy.gemumasuta.assistant.domain.Drafts.BookAnswer;
 import ch.gdevxy.gemumasuta.assistant.domain.Drafts.CueDraft;
 import ch.gdevxy.gemumasuta.assistant.domain.Drafts.Gap;
 import ch.gdevxy.gemumasuta.assistant.domain.Drafts.Move;
@@ -39,6 +41,7 @@ class AssistantController {
 	private final Preparation preparation;
 	private final AtTheTable atTheTable;
 	private final Afterwards afterwards;
+	private final FromBooks fromBooks;
 
 	record Status(boolean available, int leftToday) {
 	}
@@ -77,6 +80,13 @@ class AssistantController {
 	}
 
 	record NextSessionRequest(@NotNull UUID sessionId, List<String> moves) {
+	}
+
+	/** @param campaignId null outside of a story */
+	record LookUpRequest(@NotNull GameKey game, String question, UUID campaignId) {
+	}
+
+	record FromBookRequest(@NotNull UUID campaignId, @NotNull UUID bookId, int page, String name) {
 	}
 
 	@GetMapping
@@ -127,6 +137,16 @@ class AssistantController {
 	@PostMapping("/next-session")
 	SessionDraft nextSession(GmId gm, @Valid @RequestBody NextSessionRequest request) {
 		return afterwards.nextSession(gm, new SessionId(request.sessionId()), orEmpty(request.moves()));
+	}
+
+	@PostMapping("/look-up")
+	BookAnswer lookUp(GmId gm, @Valid @RequestBody LookUpRequest request) {
+		return fromBooks.lookUp(gm, request.game(), request.campaignId() == null ? null : new CampaignId(request.campaignId()), request.question());
+	}
+
+	@PostMapping("/from-book")
+	PersonDraft fromBook(GmId gm, @Valid @RequestBody FromBookRequest request) {
+		return fromBooks.person(gm, new CampaignId(request.campaignId()), request.bookId(), request.page(), request.name());
 	}
 
 	private static <T> List<T> orEmpty(List<T> list) {

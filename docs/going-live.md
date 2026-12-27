@@ -30,7 +30,7 @@ Google and GitHub need no change: the addresses they send people back to are the
 |---|---|
 | `DATABASE_URL` | `jdbc:postgresql://<host>:<port>/<database>`. Railway's own `DATABASE_URL` lacks `jdbc:` and contains the password, so build it from the parts |
 | `DATABASE_USERNAME`, `DATABASE_PASSWORD` | |
-| `R2_ACCESS_KEY`, `R2_SECRET_KEY` | The keys to the private bucket for pictures. The application refuses to start without them |
+| `R2_ACCESS_KEY`, `R2_SECRET_KEY` | The keys to the private bucket for pictures and books. The application refuses to start without them |
 | `INVITED_EMAILS` | Who may sign in, separated by commas. Nobody when it is missing, everybody with `*`. Whoever is removed is signed out, and their assistants lose access |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | The same as version 1. A provider without an id is not offered |
 | `AI_KEYS_SECRET` | Encrypts the AI keys that game masters add. Make it with `openssl rand -base64 32`, and keep a copy in a safe place outside Railway. The application refuses to start without it |
@@ -56,6 +56,29 @@ For an installation that still has `GEMINI_API_KEY`, in this order:
 Tell the invited game masters: until they add a key of their own, they have no writing help and nothing is painted for them.
 Google may ask for billing before a Gemini key paints, and OpenAI may ask for a verified organisation.
 Their stories and portraits stay.
+
+## Bringing books to the table
+
+Books need no new variable, but they need room.
+Look at these on Railway before the version with books is deployed:
+
+- **Bucket keys**: books lie in `gemumasuta-pictures` below `books/`, with the keys that exist already. The keys must allow multipart uploads, which "Object Read & Write" does.
+- **Bucket rule, needed**: the bucket must have a lifecycle rule that aborts incomplete multipart uploads. Cloudflare gives buckets one that does it after 7 days, so look whether it is still there, and set it to 8 days. The application ends its own uploads after 7 days, and the rule is for what it lost. Without the rule such pieces stay forever and take up storage. Commands that set the rules replace all of them, so name the ones you want to keep.
+- **Memory**: a book is opened in a second process with at most 384 MB for its objects, about 500 MB altogether. There is never more than one: a book that arrives goes first, and reading goes on after it. Measured in the Docker image with 2 GB, while one book of 290 MB was read, another was added and somebody searched a full shelf without a pause: 550 MB at rest and 911 MB at most. Give the service 2 GB. `gemumasuta.bookshelf.reader.memory` changes the limit of the second process.
+- **Temporary disk**: there are never more than four copies of a book in the temporary directory, 1.3 GB with the largest books, however many are waiting. The reader may use 256 MB beside them, and the pieces that are arriving 32 MB for each game master who is sending. 2 GB are plenty. What a killed process left behind is cleared at the next start.
+- **Database**: a book of 500 pages takes about 17 MB of the database. A full shelf of 40 such books is about 700 MB. The migration switches on the extensions `unaccent` and `pg_trgm`, which come with PostgreSQL. The user of the application needs no superuser for that, but has to own the database or have the right `CREATE` on it.
+
+After the deployment, add a book, open it in the middle and look something up in it.
+A restart during the reading only makes it pause.
+
+## Sleeping
+
+The service sleeps on Railway when it has sent nothing for 5 to 10 minutes, and everything it sends to the database counts.
+This is switched on at Railway itself (`sleepApplication`, called "Serverless" there) and not in `railway.json`, so nobody sees it in the repository.
+So nothing in it may ask the database at short intervals: no timers of less than an hour, and no connections that are kept alive.
+While a book is read every page is stored, which keeps the service awake until the book is done.
+Waking is a start: reading goes on after the last page that was stored, after at most 2 minutes when the turn of the reader that is gone has not run out, and what is cleaned up every hour is done at once.
+Somebody has to open Gemumasuta for that, because the service does not wake by itself.
 
 ## Every time after that
 
@@ -85,4 +108,5 @@ The port has to be the one in `gemumasuta.identity.public-address`.
 
 | What | Why it can wait |
 |---|---|
-| Deleting an account | Only invited people have one. It must exist before `INVITED_EMAILS` becomes `*` |
+| Deleting an account | Only invited people have one. It must exist before `INVITED_EMAILS` becomes `*`. It has to take the books off the shelf one by one, as removing a book does, so that files without an owner are deleted |
+| Reading books again | Only needed when a later version recognises more on a page than this one |

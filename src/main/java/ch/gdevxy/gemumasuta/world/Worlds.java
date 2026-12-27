@@ -31,7 +31,7 @@ public interface Worlds {
 	/** Everything else about the campaign stays. An old version is a StaleVersionException. */
 	CampaignView revise(GmId gm, CampaignId campaign, String title, String premise, String tone, long readVersion);
 
-	/** The person with this id becomes the one given here, and keeps their portrait. An old version is a StaleVersionException. */
+	/** The person with this id becomes the one given here, and keeps their portrait and where they come from. An old version is a StaleVersionException. */
 	PersonView revise(GmId gm, CampaignId campaign, NewPerson person, long readVersion);
 
 	/** The secret with this id gets the text given here. */

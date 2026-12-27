@@ -8,4 +8,5 @@ gemumasuta:
     local-sign-in: true
     invited: "*"
   illustration.storage.directory: target/pictures
+  bookshelf.storage.directory: target/books
   provider.secret: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=

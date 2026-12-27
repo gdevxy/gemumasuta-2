@@ -19,4 +19,7 @@ public interface Rulesets {
 
 	/** Never fails on an incomplete sheet: missing values fall back to an average person. */
 	CombatProfile combatProfile(GameKey key, Map<String, String> sheet);
+
+	/** How creatures look in books, one for each game. */
+	List<CreatureSigns> creatureSigns();
 }

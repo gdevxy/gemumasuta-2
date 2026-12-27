@@ -327,7 +327,7 @@ class ReviewTest {
 	private static Story story(List<String> readAloud) {
 		var world = new WorldView(new CampaignView(STORY, GameKey.SHADOWRUN, null, "Wet Neon", "A quiet job", "Tired", List.of(), 1),
 				List.of(new PersonView(ANN, "Ann", "Smuggler", false, "Money", "", "", "", "", List.of(), List.of(), "", Map.of("body", "4", "agility", "2"),
-						List.of(), List.of(), "", null, 2)),
+						List.of(), List.of(), "", null, null, 2)),
 				List.of(new SecretView(DEBT, "Ann owes money.")), List.of());
 		var pier = new SceneView(PIER, "The pier", "", Mood.STREET, null, readAloud, List.of(), List.of(new Detail("Tide", "It turns at the full moon.")),
 				List.of(ANN), List.of(), List.of(), null, 3);

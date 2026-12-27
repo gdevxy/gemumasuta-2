@@ -16,6 +16,7 @@ spring:
       instructions: >-
         These are the stories of a game master who plays in person.
         Call how_to_write before you write anything.
+        The game master may have brought rulebooks: before you rely on a rule, a number or a price, look it up with search_books, and read on with read_book_page.
         You can only suggest: everything waits in Gemumasuta until the game master keeps it there.
         To correct or improve what a story already has, read it with read_story and read_session, then put your whole review into one call of suggest_changes.
         For a new story or a new session, suggest it first, then add its people and scenes one at a time with add_to_suggestion.
@@ -24,6 +25,14 @@ spring:
     url: ${DATABASE_URL}
     username: ${DATABASE_USERNAME}
     password: ${DATABASE_PASSWORD}
+    # The service sleeps when it sends nothing for some minutes, and a connection that is kept alive counts as sending.
+    # Without idle ones there is also none that died while it slept.
+    hikari:
+      keepalive-time: 0
+      minimum-idle: 0
+      idle-timeout: 120000
+      # Preparing machine code takes longer than any query here.
+      connection-init-sql: SET jit = off
   docker.compose.enabled: false
   modulith:
     detection-strategy: explicitly-annotated
@@ -38,6 +47,8 @@ spring:
   session.jdbc:
     initialize-schema: never
     table-name: identity.web_session
+    # SessionCleanUp does it.
+    cleanup-cron: "-"
 
 server:
   servlet.session:
@@ -79,6 +90,7 @@ gemumasuta:
       image-model: gpt-image-2.6-flare
   assistant:
     daily-calls: ${AI_DAILY_CALLS:240}
+    glance-timeout: 4s
     quick-timeout: 20s
     careful-timeout: 120s
     parallel-calls: 6

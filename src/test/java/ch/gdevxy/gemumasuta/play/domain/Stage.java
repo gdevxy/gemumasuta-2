@@ -102,6 +102,6 @@ public final class Stage {
 	}
 
 	private static PersonView person(UUID id, String name) {
-		return new PersonView(id, name, "", false, "", "", "", "", "", List.of(), List.of(), "", Map.of(), List.of(), List.of(new Attack("Pistol", "3P")), "", null, 1);
+		return new PersonView(id, name, "", false, "", "", "", "", "", List.of(), List.of(), "", Map.of(), List.of(), List.of(new Attack("Pistol", "3P")), "", null, null, 1);
 	}
 }

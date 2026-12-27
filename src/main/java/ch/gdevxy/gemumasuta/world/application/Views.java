@@ -1,5 +1,6 @@
 package ch.gdevxy.gemumasuta.world.application;
 
+import ch.gdevxy.gemumasuta.bookshelf.PageRef;
 import ch.gdevxy.gemumasuta.world.WorldView.CampaignView;
 import ch.gdevxy.gemumasuta.world.WorldView.FactView;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
@@ -20,11 +21,11 @@ final class Views {
 				details.players(), campaign.version());
 	}
 
-	static PersonView of(Person person) {
+	static PersonView of(Person person, PageRef source) {
 		var profile = person.profile();
 		return new PersonView(person.id(), profile.name(), profile.role(), profile.group(), profile.wants(),
 				profile.fears(), profile.look(), profile.voice(), profile.hello(), profile.ask(), profile.push(),
-				profile.never(), profile.sheet(), profile.skills(), profile.attacks(), profile.gear(), person.portrait(), person.version());
+				profile.never(), profile.sheet(), profile.skills(), profile.attacks(), profile.gear(), person.portrait(), source, person.version());
 	}
 
 	static SecretView of(Secret secret) {

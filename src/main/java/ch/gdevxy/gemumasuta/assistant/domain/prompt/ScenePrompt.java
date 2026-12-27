@@ -2,6 +2,7 @@ package ch.gdevxy.gemumasuta.assistant.domain.prompt;
 
 import ch.gdevxy.gemumasuta.assistant.domain.Assignment;
 import ch.gdevxy.gemumasuta.assistant.domain.Effort;
+import ch.gdevxy.gemumasuta.assistant.domain.Excerpts;
 import ch.gdevxy.gemumasuta.assistant.domain.SessionPlan;
 import ch.gdevxy.gemumasuta.assistant.domain.SessionPlan.ScenePlan;
 import ch.gdevxy.gemumasuta.assistant.domain.Story;
@@ -26,11 +27,16 @@ public final class ScenePrompt {
 			"fight" is a list with one fight if the plan gives this scene a fight, and otherwise an empty list.
 			""";
 
+	private static final String CONSULTED = """
+			When a passage in <books> describes what you write about, such as this kind of danger, test or thing, use its numbers and names of equipment as they are.
+			Where the passages do not fit the request or the story, ignore them.
+			""" + BookMaterial.ABOUT;
+
 	private ScenePrompt() {
 	}
 
-	public static Assignment<Scene> asked(Story story, String brief) {
-		return assignment(story, NEW, List.of(), Quoted.block("request", brief));
+	public static Assignment<Scene> asked(Story story, String brief, Excerpts excerpts) {
+		return assignment(story, excerpts.isEmpty() ? NEW : NEW + CONSULTED, List.of(), BookMaterial.of(excerpts) + Quoted.block("request", brief));
 	}
 
 	public static Assignment<Scene> planned(Story story, SessionPlan plan, ScenePlan scene) {

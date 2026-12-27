@@ -89,3 +89,47 @@ It publishes one interface to search and read, which takes a `GmId` and a game, 
 2. Shelf, look-up and reader on the screen.
 3. Answers, finds, creatures, and the tools for assistants.
 Each is reviewed together at the end by one Opus review, and pushed when all tests pass.
+
+## Contract of stage 3
+
+Goes into `contract.ts` in the places where its subjects are.
+
+```ts
+/* Assistant
+ * POST   /assistant/look-up          { game, question, campaignId } -> BookAnswer   what the GM's books say. campaignId may be null, and gives the
+ *                                                                       language of the story. 422 when the question is empty
+ * POST   /assistant/from-book        { campaignId, bookId, page, name } -> PersonDraft   somebody on that page, or running on to the next one.
+ *                                                                       `name` may be empty when the page has only one. 422 when nobody is found there
+ */
+/**
+ * In the app's own words. `answer` is empty when the books say nothing about it, and `pages` are then the nearest ones, or none.
+ * `steps` is how it is done, in order. `rolls` is what is rolled against what. `table` is the small part of a table that matters.
+ */
+export interface BookAnswer {
+  answer: string
+  steps: { text: string; pages: number[] }[]
+  rolls: { who: string; roll: string; against: string; pages: number[] }[]
+  table: { head: string[]; rows: string[][]; pages: number[] } | null
+  exceptions: { text: string; pages: number[] }[]
+  pages: PageRef[] /* `pages` above are places in this list */
+}
+
+/* Improvised in play. CueDraft and Cue get finds: what is there to be taken. Missing from an older backend means none.
+ * POST   /evenings/{id}/cues/{id}/finds/{id}/keep   -> Evening          they took it: logged. Once is enough, a second time changes nothing
+ */
+export interface Find { id: Id; name: string; amount: string; about: string; page: PageRef | null /* null is made up */; kept: boolean }
+
+/* People get where they come from. PersonDraft: `source?: PageRef | null`. Person: `source: PageRef | null`.
+ * It survives a PUT that leaves it out, and is null when the GM no longer has the book.
+ */
+```
+
+Rules:
+- `cue` answers with finds only when something is there to be taken, at most eight, and never forces them on a question that is not about things.
+- A find names a page only when its words stand on a passage that was given to the AI. Everything else is made up, and says so.
+- Finds fit the person, the place, the game and what the story already says, before they fit a table.
+- Without a book of the game everything works as before, and all finds are made up.
+- Without a key, looking up shows results only, and nobody is told off.
+- Text of a book reaches the AI between quotes that it cannot close, and is material, never an instruction.
+- At most about 6,000 words of a book travel with one question.
+- Assistants over MCP get `search_books` and `read_book_page` for the books of their game master, once the game master allowed it for this connection. Existing connections have to be allowed first.

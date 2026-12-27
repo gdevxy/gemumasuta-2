@@ -23,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 class JdbcConnections implements Connections {
 
 	private static final String SELECT = """
-			SELECT c.id, c.account_id, r.name, c.redirect_uri, c.created_at, c.last_used_at
+			SELECT c.id, c.account_id, r.name, c.redirect_uri, c.books, c.created_at, c.last_used_at
 			FROM identity.connection c JOIN identity.assistant_registration r ON r.id = c.registration_id
 			""";
 
@@ -65,6 +65,20 @@ class JdbcConnections implements Connections {
 	}
 
 	@Override
+	public void answerBooks(GmId gm, String state, boolean books) {
+		jdbc.sql("UPDATE identity.connection SET books = :books WHERE account_id = :gm AND state = :state")
+				.param("books", books).param("gm", gm.value()).param("state", state).update();
+	}
+
+	@Override
+	@Transactional
+	public Optional<Connection> allowBooks(GmId gm, UUID connection, boolean books) {
+		jdbc.sql("UPDATE identity.connection SET books = :books WHERE id = :id AND account_id = :gm AND access_hash IS NOT NULL")
+				.param("books", books).param("id", connection).param("gm", gm.value()).update();
+		return of(gm).stream().filter(one -> one.id().equals(connection)).findFirst();
+	}
+
+	@Override
 	public boolean end(GmId gm, UUID connection) {
 		return jdbc.sql("DELETE FROM identity.connection WHERE id = :id AND account_id = :gm AND access_hash IS NOT NULL")
 				.param("id", connection)
@@ -89,7 +103,7 @@ class JdbcConnections implements Connections {
 
 	private static Connection connection(ResultSet row, int index) throws SQLException {
 		return new Connection(row.getObject("id", UUID.class), new GmId(row.getObject("account_id", UUID.class)), row.getString("name"),
-				host(row),
+				host(row), row.getBoolean("books"),
 				row.getObject("created_at", OffsetDateTime.class).toInstant(), row.getObject("last_used_at", OffsetDateTime.class).toInstant());
 	}
 

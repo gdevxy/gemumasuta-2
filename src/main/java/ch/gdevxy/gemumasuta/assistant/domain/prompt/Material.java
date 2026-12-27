@@ -139,7 +139,9 @@ final class Material {
 	private static String happened(Cue cue) {
 		return "- " + safe(cue.prompt()) + ": " + safe(cue.read()) + cue.lines().stream()
 				.map(line -> " " + safe(line.who()) + " said: \"" + safe(line.say()) + "\"").collect(Collectors.joining())
-				+ (cue.note().isBlank() ? "" : " (Since then: " + safe(cue.note()) + ")") + "\n";
+				+ (cue.note().isBlank() ? "" : " (Since then: " + safe(cue.note()) + ")")
+				+ (cue.finds().isEmpty() ? "" : " (There to be taken: " + cue.finds().stream().map(find -> safe(find.name() + " " + find.amount()))
+						.collect(Collectors.joining(", ")) + ")") + "\n";
 	}
 
 	/** Every scene of a session being written, so that each one fits the others. */

@@ -18,6 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import ch.gdevxy.gemumasuta.TestDatabase;
+import ch.gdevxy.gemumasuta.bookshelf.Bookshelf;
 import ch.gdevxy.gemumasuta.illustration.PictureUsers;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.script.application.ScriptService;
@@ -72,6 +73,8 @@ class ScriptModuleTest {
 
 	@MockitoBean
 	Worlds worlds;
+	@MockitoBean
+	Bookshelf bookshelf;
 	@Autowired
 	MockMvc mvc;
 	@Autowired
@@ -462,7 +465,7 @@ class ScriptModuleTest {
 	}
 
 	private static PersonView person(UUID id) {
-		return new PersonView(id, "Someone", "", false, "", "", "", "", "", List.of(), List.of(), "", Map.of(), List.of(), List.of(), "", null, 1);
+		return new PersonView(id, "Someone", "", false, "", "", "", "", "", List.of(), List.of(), "", Map.of(), List.of(), List.of(), "", null, null, 1);
 	}
 
 	private ResultActions send(GmId as, MockHttpServletRequestBuilder request) throws Exception {

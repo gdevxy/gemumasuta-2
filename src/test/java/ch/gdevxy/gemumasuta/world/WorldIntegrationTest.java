@@ -1,6 +1,7 @@
 package ch.gdevxy.gemumasuta.world;
 
 import ch.gdevxy.gemumasuta.TestDatabase;
+import ch.gdevxy.gemumasuta.bookshelf.OpenBooks;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -16,7 +17,7 @@ import org.springframework.test.context.ActiveProfiles;
 @Retention(RetentionPolicy.RUNTIME)
 @ApplicationModuleTest(mode = BootstrapMode.DIRECT_DEPENDENCIES)
 @AutoConfigureMockMvc
-@Import({TestDatabase.class, RemovalWitness.class})
+@Import({TestDatabase.class, RemovalWitness.class, OpenBooks.class})
 @ActiveProfiles("test")
 @interface WorldIntegrationTest {
 }

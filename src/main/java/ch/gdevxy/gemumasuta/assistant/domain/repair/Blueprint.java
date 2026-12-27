@@ -53,7 +53,7 @@ public record Blueprint(WorldView world, SessionPlan plan, Map<UUID, List<UUID>>
 		return new PersonView(id, Clean.text(raw.name(), Clean.NAME), Clean.text(raw.role(), Clean.NAME), raw.group(),
 				Clean.text(raw.wants(), Clean.SHORT), Clean.text(raw.fears(), Clean.SHORT), Clean.text(raw.look(), Clean.LONG),
 				Clean.text(raw.voice(), Clean.LONG), "", List.of(), List.of(), Clean.text(raw.never(), Clean.SHORT), Map.of(), List.of(), List.of(), "",
-				null, 0);
+				null, null, 0);
 	}
 
 	private static <T> Map<String, T> byHandle(List<T> raw, Function<T, String> handle, Function<T, String> content, int most) {

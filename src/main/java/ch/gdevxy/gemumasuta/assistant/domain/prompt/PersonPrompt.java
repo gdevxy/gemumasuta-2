@@ -2,6 +2,7 @@ package ch.gdevxy.gemumasuta.assistant.domain.prompt;
 
 import ch.gdevxy.gemumasuta.assistant.domain.Assignment;
 import ch.gdevxy.gemumasuta.assistant.domain.Effort;
+import ch.gdevxy.gemumasuta.assistant.domain.Excerpts;
 import ch.gdevxy.gemumasuta.assistant.domain.Handles;
 import ch.gdevxy.gemumasuta.assistant.domain.Story;
 import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers.Person;
@@ -25,11 +26,16 @@ public final class PersonPrompt {
 			What they know comes out under "push", never under "ask". What they do not know, they may be wrong about.
 			""";
 
+	private static final String CONSULTED = """
+			When a passage in <books> describes what you write about, such as this kind of person, use its numbers and names of equipment as they are.
+			Where the passages do not fit the request or the story, ignore them.
+			""" + BookMaterial.ABOUT;
+
 	private PersonPrompt() {
 	}
 
-	public static Assignment<Person> asked(Story story, String brief) {
-		return assignment(story, NEW, Quoted.block("request", brief));
+	public static Assignment<Person> asked(Story story, String brief, Excerpts excerpts) {
+		return assignment(story, excerpts.isEmpty() ? NEW : NEW + CONSULTED, BookMaterial.of(excerpts) + Quoted.block("request", brief));
 	}
 
 	public static Assignment<Person> sketched(GameSystem game, Blueprint blueprint, PersonView person) {

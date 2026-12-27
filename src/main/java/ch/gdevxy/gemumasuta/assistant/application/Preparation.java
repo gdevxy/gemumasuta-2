@@ -1,5 +1,6 @@
 package ch.gdevxy.gemumasuta.assistant.application;
 
+import ch.gdevxy.gemumasuta.assistant.application.Consultation.Shelf;
 import ch.gdevxy.gemumasuta.assistant.domain.Drafts.Answer;
 import ch.gdevxy.gemumasuta.assistant.domain.Drafts.Gap;
 import ch.gdevxy.gemumasuta.assistant.domain.Drafts.Outline;
@@ -43,6 +44,7 @@ public class Preparation {
 	private final Rulesets rulesets;
 	private final Allowance allowance;
 	private final SideBySide sideBySide;
+	private final Consultation consultation;
 
 	/** @param language null for the language of the idea */
 	public List<Question> questions(GmId gm, GameKey key, Language language, String idea) {
@@ -82,13 +84,17 @@ public class Preparation {
 	public PersonDraft person(GmId gm, CampaignId campaign, String brief) {
 		Story story = library.campaign(gm, campaign);
 		String request = Request.optional(brief);
-		return allowance.spend(gm, 1, pen -> pen.write(PersonPrompt.asked(story, request), repairFor(story)::person));
+		Shelf shelf = consultation.before(gm, story, request);
+		return allowance.spend(gm, 1, shelf.calls(),
+				pen -> pen.write(PersonPrompt.asked(story, request, consultation.open(shelf, pen)), repairFor(story)::person));
 	}
 
 	public NewScene scene(GmId gm, SessionId session, String brief) {
 		Story story = library.session(gm, session);
 		String request = Request.optional(brief);
-		return allowance.spend(gm, 1, pen -> pen.write(ScenePrompt.asked(story, request), raw -> repairFor(story).scene(raw)));
+		Shelf shelf = consultation.before(gm, story, request);
+		return allowance.spend(gm, 1, shelf.calls(),
+				pen -> pen.write(ScenePrompt.asked(story, request, consultation.open(shelf, pen)), raw -> repairFor(story).scene(raw)));
 	}
 
 	public List<Gap> gaps(GmId gm, SessionId session) {

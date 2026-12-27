@@ -14,15 +14,17 @@ import org.springframework.web.servlet.function.ServerRequest;
  *
  * @param assistant what the assistant calls itself
  * @param usualLanguage what the game master usually plays in, null when they never chose
+ * @param books whether the game master lets it read their books
  */
-record Caller(GmId gm, String assistant, Language usualLanguage) {
+record Caller(GmId gm, String assistant, Language usualLanguage, boolean books) {
 
 	private static final String KEY = "caller";
 
 	static Caller of(ServerRequest request) {
 		if (request.principal().orElse(null) instanceof Authentication authentication
 				&& authentication.getPrincipal() instanceof OAuth2AuthenticatedPrincipal principal) {
-			return new Caller(new GmId(UUID.fromString(authentication.getName())), principal.getAttribute("assistant"), principal.getAttribute("language"));
+			return new Caller(new GmId(UUID.fromString(authentication.getName())), principal.getAttribute("assistant"), principal.getAttribute("language"),
+					Boolean.TRUE.equals(principal.getAttribute("books")));
 		}
 		throw new IllegalStateException("An assistant came in without access");
 	}

@@ -4,9 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
+import ch.gdevxy.gemumasuta.bookshelf.OpenBooks;
+import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.Language;
 import com.jayway.jsonpath.JsonPath;
 import java.io.UnsupportedEncodingException;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,6 +42,9 @@ class WorldApiTest {
 
 	private String gm;
 	private String stranger;
+	@Autowired
+	private OpenBooks books;
+
 	private String campaign;
 	private String person;
 	private String secret;
@@ -107,6 +115,32 @@ class WorldApiTest {
 		assertThat(send(gm, HttpMethod.PUT, ann, person("Ann", "Yellow", ""))).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
 		assertThat(send(gm, HttpMethod.DELETE, ann, "")).hasStatus(HttpStatus.NO_CONTENT);
 		assertThat(send(gm, HttpMethod.DELETE, ann, "")).hasStatus(HttpStatus.NOT_FOUND);
+	}
+
+	@Test
+	void somebody_from_a_book_keeps_the_page_until_the_book_is_gone() {
+		var kettles = books.add(new GmId(UUID.fromString(gm)), new GameKey("paranoia-perfect"), Language.ENGLISH, "Kettles", List.of(OpenBooks.text("Bot", "It beeps.")));
+		var met = send(gm, HttpMethod.POST, campaign + "/people", person("Bot", "Red", source(kettles, 1)));
+		var bot = campaign + "/people/" + read(met, "$.id");
+
+		assertThat(this.<Map<String, Object>>read(met, "$.source")).isEqualTo(Map.of("bookId", kettles.toString(), "book", "Kettles", "page", 1, "printed", "p1"));
+		assertThat(this.<String>read(send(gm, HttpMethod.PUT, bot, person("Bot 2", "Red", ", \"version\": 0")), "$.source.book")).isEqualTo("Kettles");
+		assertThat(this.<String>read(send(gm, HttpMethod.PUT, bot, person("Bot 3", "Red", source(UUID.randomUUID(), 1) + ", \"version\": 1")), "$.source.book")).isEqualTo("Kettles");
+		assertThat(this.<List<String>>read(get(gm, campaign), "$.people[*].source.book")).containsExactly("Kettles");
+
+		books.remove(kettles);
+		assertThat(this.<Object>read(get(gm, campaign), "$.people[1].source")).isNull();
+	}
+
+	@Test
+	void a_page_of_somebody_elses_book_is_no_source() {
+		var kettles = books.add(new GmId(UUID.fromString(stranger)), new GameKey("paranoia-perfect"), Language.ENGLISH, "Kettles", List.of(OpenBooks.text("Bot", "It beeps.")));
+
+		assertThat(this.<Object>read(send(gm, HttpMethod.POST, campaign + "/people", person("Bot", "Red", source(kettles, 1))), "$.source")).isNull();
+	}
+
+	private static String source(UUID book, int page) {
+		return ", \"source\": {\"bookId\": \"%s\", \"book\": \"x\", \"page\": %d, \"printed\": null}".formatted(book, page);
 	}
 
 	@Test

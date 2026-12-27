@@ -12,6 +12,7 @@ import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.DamageTrack;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Derived;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Initiative;
+import ch.gdevxy.gemumasuta.ruleset.CreatureSigns;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.SheetField;
@@ -82,6 +83,14 @@ public class FifthEdition implements GameRules {
 			Avoid glossy skin, plastic or wooden textures, pin-up poses, raised weapons, symmetrical studio light, \
 			lettering, logos, frames and any resemblance to existing characters, creatures or actors.""";
 
+	private static final CreatureSigns CREATURES = new CreatureSigns(List.of(
+			"(?i)\\b(tiny|small|medium|large|huge|gargantuan|winzige?r?|kleine?r?|mittelgroße?r?|große?r?|riesige?r?|gigantische?r?|très petite?|petite?|moyenne?|grande?|énorme|gigantesque)\\b[^\\n.]{3,80},",
+			"(?i)\\b(ac|armor class|rk|rüstungsklasse|ca|classe d.armure)\\s*:?\\s*\\d{1,2}\\b",
+			"(?i)\\b(hp|hit points|tp|trefferpunkte|pv|points de vie)\\s*:?\\s*\\d{1,3}\\s*\\(\\s*\\d+\\s*[dw]\\s*\\d+",
+			"(?i)\\b(speed|bewegungsrate|vitesse)\\s*:?\\s*\\d+([.,]\\d)? ?(ft|m\\b)",
+			"(?i)\\b(str|stä|for)\\b[\\s\\S]{0,60}\\b(dex|ges)\\b[\\s\\S]{0,60}\\b(con|kon)\\b",
+			"(?i)\\b(challenge|cr|herausforderungsgrad|hg|dangerosité|fp|facteur de puissance)\\s*:?\\s*\\d+(/\\d)?\\s*\\("), 4);
+
 	private static final GameSystem SYSTEM = new GameSystem(GameKey.FIFTH_EDITION, "Fifth Edition",
 			"Old roads, older ruins and something with too many teeth. Compatible with fifth edition", false,
 			List.of(
@@ -144,5 +153,10 @@ public class FifthEdition implements GameRules {
 
 	private static String[] challenges() {
 		return Stream.concat(Stream.of("0", "1/8", "1/4", "1/2"), IntStream.rangeClosed(1, 30).mapToObj(String::valueOf)).toArray(String[]::new);
+	}
+
+	@Override
+	public CreatureSigns creatureSigns() {
+		return CREATURES;
 	}
 }

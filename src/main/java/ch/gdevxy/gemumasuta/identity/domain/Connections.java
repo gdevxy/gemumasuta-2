@@ -16,6 +16,12 @@ public interface Connections {
 	/** Empty when the access has expired or its connection has ended. Notes the use, at most once a minute. */
 	Optional<Connection> using(String accessToken);
 
+	/** Part of the answer to a question, and without effect once it was answered. */
+	void answerBooks(GmId gm, String state, boolean books);
+
+	/** Counts at once, also for access that was issued before. Empty when there is no such connection of this game master. */
+	Optional<Connection> allowBooks(GmId gm, UUID connection, boolean books);
+
 	/** @return false when there is no such connection of this game master */
 	boolean end(GmId gm, UUID connection);
 

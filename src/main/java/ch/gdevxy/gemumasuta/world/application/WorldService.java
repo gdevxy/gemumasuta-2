@@ -42,6 +42,7 @@ class WorldService implements Worlds {
 	private final SecretService secretService;
 	private final FactService factService;
 	private final Rulesets rulesets;
+	private final Sources sources;
 
 	@Override
 	@Transactional(readOnly = true)
@@ -56,7 +57,7 @@ class WorldService implements Worlds {
 	public WorldView view(GmId gm, CampaignId id) {
 		var campaign = finder.toRead(gm, id);
 		return new WorldView(Views.of(campaign),
-				people.all(campaign).stream().map(Views::of).toList(),
+				sources.views(gm, people.all(campaign)),
 				secrets.all(campaign).stream().map(Views::of).toList(),
 				facts.all(campaign).stream().map(Views::of).toList());
 	}
@@ -73,7 +74,7 @@ class WorldService implements Worlds {
 
 	@Override
 	public PersonView add(GmId gm, CampaignId campaign, NewPerson person) {
-		return peopleService.add(gm, campaign, given(person.id()), profile(person));
+		return peopleService.add(gm, campaign, given(person.id()), profile(person), null);
 	}
 
 	@Override
@@ -91,7 +92,7 @@ class WorldService implements Worlds {
 
 	@Override
 	public PersonView revise(GmId gm, CampaignId campaign, NewPerson person, long readVersion) {
-		return peopleService.revise(gm, campaign, given(person.id()), profile(person), readVersion);
+		return peopleService.revise(gm, campaign, given(person.id()), profile(person), null, readVersion);
 	}
 
 	@Override
@@ -167,7 +168,7 @@ class WorldService implements Worlds {
 	}
 
 	private void addPeople(Campaign campaign, List<NewPerson> newPeople) {
-		newPeople.forEach(person -> peopleService.add(campaign, given(person.id()), profile(person)));
+		newPeople.forEach(person -> peopleService.add(campaign, given(person.id()), profile(person), null));
 	}
 
 	private void addSecrets(Campaign campaign, List<SecretView> newSecrets) {

@@ -1,6 +1,7 @@
 package ch.gdevxy.gemumasuta.ruleset.application;
 
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
+import ch.gdevxy.gemumasuta.ruleset.CreatureSigns;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
@@ -39,6 +40,11 @@ class SupportedGames implements Rulesets {
 	@Override
 	public CombatProfile combatProfile(GameKey key, Map<String, String> sheet) {
 		return rules(key).combatProfile(new Sheet(sheet));
+	}
+
+	@Override
+	public List<CreatureSigns> creatureSigns() {
+		return games.stream().map(GameRules::creatureSigns).toList();
 	}
 
 	private GameRules rules(GameKey key) {

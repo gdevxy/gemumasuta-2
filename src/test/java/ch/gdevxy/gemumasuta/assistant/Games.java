@@ -4,6 +4,7 @@ import ch.gdevxy.gemumasuta.ruleset.Battlefield.Measure;
 import ch.gdevxy.gemumasuta.ruleset.Battlefield.Scenery;
 import ch.gdevxy.gemumasuta.ruleset.Battlefield;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
+import ch.gdevxy.gemumasuta.ruleset.CreatureSigns;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.FieldKind;
@@ -84,5 +85,10 @@ public final class Games implements Rulesets {
 	@Override
 	public CombatProfile combatProfile(GameKey key, Map<String, String> sheet) {
 		throw new UnsupportedOperationException();
+	}
+
+	@Override
+	public List<CreatureSigns> creatureSigns() {
+		return List.of();
 	}
 }

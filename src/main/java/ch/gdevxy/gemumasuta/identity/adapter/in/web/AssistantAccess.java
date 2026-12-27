@@ -3,6 +3,8 @@ package ch.gdevxy.gemumasuta.identity.adapter.in.web;
 import ch.gdevxy.gemumasuta.identity.application.AssistantRights;
 import ch.gdevxy.gemumasuta.identity.application.KnownAssistants;
 import ch.gdevxy.gemumasuta.identity.domain.AccessAddress;
+import ch.gdevxy.gemumasuta.identity.domain.Connections;
+import ch.gdevxy.gemumasuta.shared.GmId;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -11,6 +13,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 import org.springframework.cache.support.NoOpCache;
@@ -38,6 +41,9 @@ import org.springframework.security.oauth2.server.authorization.authentication.O
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2AuthorizationCodeRequestAuthenticationException;
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2AuthorizationCodeRequestAuthenticationProvider;
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2AuthorizationCodeRequestAuthenticationToken;
+import org.springframework.security.oauth2.server.authorization.authentication.OAuth2AuthorizationConsentAuthenticationContext;
+import org.springframework.security.oauth2.server.authorization.authentication.OAuth2AuthorizationConsentAuthenticationProvider;
+import org.springframework.security.oauth2.server.authorization.authentication.OAuth2AuthorizationConsentAuthenticationToken;
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2RefreshTokenAuthenticationProvider;
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2TokenSingleUseRegistry;
 import org.springframework.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
@@ -61,6 +67,7 @@ class AssistantAccess {
 	private static final String METADATA = "/.well-known/oauth-authorization-server";
 	private static final String RESOURCE = "resource";
 	private static final String ISSUER = "iss";
+	private static final String BOOKS = "books";
 	private static final String INVALID_TARGET = "invalid_target";
 	private static final Pattern CODE_CHALLENGE = Pattern.compile("[A-Za-z0-9_-]{43}");
 	private static final int LARGEST_BODY = 16 * 1024;
@@ -68,7 +75,7 @@ class AssistantAccess {
 	@Bean
 	@Order(1)
 	SecurityFilterChain assistantAccessChain(HttpSecurity http, IdentitySettings settings, KnownAssistants assistants,
-			OAuth2AuthorizationService authorizations, AccessTokens tokens, SecurityProblems problems) {
+			OAuth2AuthorizationService authorizations, Connections connections, AccessTokens tokens, SecurityProblems problems) {
 		var publicAddress = settings.publicAddress();
 		Assert.hasText(publicAddress, "gemumasuta.identity.public-address has to say where the browser sees the application");
 		var refresh = new RefreshWithoutSecret(assistants);
@@ -90,7 +97,7 @@ class AssistantAccess {
 								.authorizationResponseHandler((_, response, answer) -> allow(response, (OAuth2AuthorizationCodeRequestAuthenticationToken) answer, publicAddress))
 								.errorResponseHandler((_, response, failure) -> refuse(response, failure, assistants, publicAddress))
 								.authorizationCodeRequestAuthenticationValidator(asked -> check(asked, publicAddress + AssistantDoor.PATH))
-								.authenticationProviders(providers -> providers.forEach(AssistantAccess::alwaysAsk)))
+								.authenticationProviders(providers -> providers.forEach(provider -> ask(provider, connections))))
 						.tokenEndpoint(token -> token.authenticationProviders(providers -> providers.forEach(AssistantAccess::letTheDatabaseDecide))))
 				.addFilterAfter((request, response, chain) -> refuseForeignAnswers(answers, publicAddress, (HttpServletRequest) request, (HttpServletResponse) response, chain),
 						HeaderWriterFilter.class)
@@ -173,10 +180,19 @@ class AssistantAccess {
 		return state != null && state.chars().anyMatch(Character::isISOControl);
 	}
 
-	private static void alwaysAsk(Object provider) {
+	private static void ask(Object provider, Connections connections) {
 		if (provider instanceof OAuth2AuthorizationCodeRequestAuthenticationProvider question) {
 			question.setAuthorizationConsentRequired(_ -> true);
+		} else if (provider instanceof OAuth2AuthorizationConsentAuthenticationProvider answer) {
+			answer.setAuthorizationConsentCustomizer(given -> keepAnswerAboutBooks(given, connections));
 		}
+	}
+
+	/** A page that does not ask about books does not send this, and then it is a no. */
+	private static void keepAnswerAboutBooks(OAuth2AuthorizationConsentAuthenticationContext given, Connections connections) {
+		OAuth2AuthorizationConsentAuthenticationToken answer = given.getAuthentication();
+		connections.answerBooks(new GmId(UUID.fromString(given.getAuthorization().getPrincipalName())), answer.getState(),
+				"true".equals(answer.getAdditionalParameters().get(BOOKS)));
 	}
 
 	/** Spring notices a second use only in memory and for minutes. The database notices it always, so it has the only say. */

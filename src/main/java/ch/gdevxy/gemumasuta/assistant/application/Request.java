@@ -10,6 +10,7 @@ final class Request {
 	private static final int LONGEST = 10_000;
 	/** As much as an evening can keep. */
 	private static final int LONGEST_AT_THE_TABLE = 1_000;
+	private static final int LONGEST_NAME = 200;
 	private static final int MOST_ANSWERS = 10;
 	private static final int LONGEST_QUESTION = 500;
 	private static final int LONGEST_ANSWER = 1_000;
@@ -29,6 +30,14 @@ final class Request {
 
 	static String atTheTable(String text, String missing) {
 		return present(limited(text, LONGEST_AT_THE_TABLE), missing);
+	}
+
+	static String question(String text) {
+		return present(limited(text, LONGEST_QUESTION), "Ask something about the rules. A few words are enough.");
+	}
+
+	static String name(String text) {
+		return limited(text, LONGEST_NAME);
 	}
 
 	static List<Answer> answers(List<Answer> answers) {

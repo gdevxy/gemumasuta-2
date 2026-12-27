@@ -84,7 +84,14 @@ public final class Answers {
 	public record Spot(int x, int y) {
 	}
 
-	public record Cue(String read, List<Spoken> lines, String note) {
+	public record Cue(String read, List<Spoken> lines, String note, List<Find> finds) {
+	}
+
+	/**
+	 * @param from the handle of the passage that describes it, or empty
+	 * @param inBook what the passage calls it, word for word, or empty
+	 */
+	public record Find(String name, String amount, String about, String from, String inBook) {
 	}
 
 	public record Spoken(String who, String say, String how) {
@@ -103,5 +110,39 @@ public final class Answers {
 	}
 
 	public record Move(String person, String text) {
+	}
+
+	public record SearchWords(List<String> searches) {
+	}
+
+	/** What to look for in books of another language. */
+	public record BookWords(List<String> request, List<PersonWords> people) {
+	}
+
+	public record PersonWords(String person, List<String> words) {
+	}
+
+	/** @param from handles of the passages it rests on, here and below */
+	public record BookAnswer(String answer, List<String> from, List<Said> steps, List<Roll> rolls, List<Table> table, List<Said> exceptions) {
+	}
+
+	public record Said(String text, List<String> from) {
+	}
+
+	public record Roll(String who, String roll, String against, List<String> from) {
+	}
+
+	public record Table(List<String> head, List<Row> rows, List<String> from) {
+	}
+
+	public record Row(List<String> cells) {
+	}
+
+	/**
+	 * @param people the one who was asked for, or nobody
+	 * @param others the names of those who also begin on the page
+	 * @param from handles of the passages that describe the one
+	 */
+	public record FromBook(List<Person> people, List<String> others, List<String> from) {
 	}
 }

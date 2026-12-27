@@ -1,5 +1,8 @@
 package ch.gdevxy.gemumasuta.assistant.domain.repair;
 
+import static ch.gdevxy.gemumasuta.assistant.Passages.excerpts;
+import static ch.gdevxy.gemumasuta.assistant.Passages.page;
+import static ch.gdevxy.gemumasuta.assistant.Passages.passage;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -7,18 +10,22 @@ import ch.gdevxy.gemumasuta.assistant.BerthNine;
 import ch.gdevxy.gemumasuta.assistant.Games;
 import ch.gdevxy.gemumasuta.assistant.Written;
 import ch.gdevxy.gemumasuta.assistant.domain.Drafts.PersonDraft;
+import ch.gdevxy.gemumasuta.assistant.domain.Excerpts;
 import ch.gdevxy.gemumasuta.assistant.domain.SecretChances;
 import ch.gdevxy.gemumasuta.assistant.domain.SessionPlan.ScenePlan;
 import ch.gdevxy.gemumasuta.assistant.domain.WriterUnavailableException;
 import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers;
+import ch.gdevxy.gemumasuta.play.EveningView.Find;
 import ch.gdevxy.gemumasuta.script.Detail;
 import ch.gdevxy.gemumasuta.script.Mood;
 import ch.gdevxy.gemumasuta.script.Scripts.NewScene;
 import ch.gdevxy.gemumasuta.script.SessionView.FightView;
 import ch.gdevxy.gemumasuta.script.Spot;
+import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.world.WorldView.Line;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
 import ch.gdevxy.gemumasuta.world.WorldView.Skill;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -59,6 +66,73 @@ class RepairTest {
 		assertThat(person.sheet()).containsOnly(java.util.Map.entry("body", "3"));
 		assertThat(person.hello()).isEqualTo("C'est vous\u00A0?");
 		assertThat(person.skills()).containsExactly(new Skill("Discrétion", "9"));
+	}
+
+	private static final Excerpts BESTIARY = excerpts(passage(12, "Boiler Wight", "Body 5, agility 3. Steam 4P. It guards 2 kettles."),
+			passage(13, "Boiler Wight", "Skills: Scalding 9."), passage(13, "Tin Cat", "Body 1. Claw 7P."));
+
+	private static Answers.Person wight(String body, String agility, String steam, String scalding) {
+		return new Answers.Person("Boiler Wight", "A spirit", false, "To guard 2 kettles.", "Cold. It has died 40 times.", "Steam.", "", "", List.of(new Answers.Line("x", "Invented.", "")), List.of(), "",
+				List.of(new Answers.SheetValue("body", body), new Answers.SheetValue("agility", agility), new Answers.SheetValue("magic", "6"), new Answers.SheetValue("size", "3")),
+				List.of(new Answers.Skill("Scalding", scalding)), List.of(new Answers.Attack("Steam", steam), new Answers.Attack("Claw", "7P")), "");
+	}
+
+	@Test
+	void somebody_from_a_book_has_only_numbers_of_the_book() {
+		var person = repair.fromBook(new Answers.FromBook(List.of(wight("5", "8", "4P", "9")), List.of(), List.of("b1")), "", BESTIARY);
+
+		assertThat(person.sheet()).containsOnly(java.util.Map.entry("body", "5"));
+		assertThat(person.skills()).containsExactly(new Skill("Scalding", "9"));
+		assertThat(person.attacks()).extracting("name").containsExactly("Steam");
+		assertThat(person.wants()).isEqualTo("To guard 2 kettles.");
+		assertThat(person.fears()).isEqualTo("Cold.");
+		assertThat(person.hello()).isEmpty();
+		assertThat(person.ask()).isEmpty();
+		assertThat(person.source()).isEqualTo(page(12));
+	}
+
+	@Test
+	void nobody_on_the_page_is_explained() {
+		assertThatThrownBy(() -> repair.fromBook(new Answers.FromBook(List.of(), List.of(), List.of()), "", BESTIARY))
+				.isInstanceOf(InvalidInputException.class).hasMessageContaining("Nobody is described");
+		assertThatThrownBy(() -> repair.fromBook(new Answers.FromBook(List.of(), List.of(), List.of()), "Ada", BESTIARY))
+				.isInstanceOf(InvalidInputException.class).hasMessageContaining("does not describe Ada");
+	}
+
+	@Test
+	void whoever_names_nobody_on_a_page_with_several_is_asked() {
+		var several = new Answers.FromBook(List.of(wight("5", "3", "4P", "9")), List.of("Tin Cat", "Somebody Invented"), List.of("b1"));
+
+		assertThatThrownBy(() -> repair.fromBook(several, "", BESTIARY)).isInstanceOf(InvalidInputException.class)
+				.hasMessage("There are several on this page: Boiler Wight, Tin Cat. Say which one you mean.");
+		assertThat(repair.fromBook(several, "the wight", BESTIARY).name()).isEqualTo("Boiler Wight");
+	}
+
+	@Test
+	void somebody_without_a_passage_is_not_from_the_book() {
+		assertThatThrownBy(() -> repair.fromBook(new Answers.FromBook(List.of(wight("5", "3", "4P", "9")), List.of(), List.of("b9")), "", BESTIARY))
+				.isInstanceOf(WriterUnavailableException.class);
+	}
+
+	@Test
+	void a_thing_names_a_page_only_when_the_book_has_it_with_these_numbers() {
+		var shop = excerpts(passage(3, "Copper Kettle", "Holds 4 cups and costs 5 marks."));
+
+		var finds = Repair.cue("They search", new Answers.Cue("It opens.", List.of(), "", List.of(
+				new Answers.Find("Kupferkessel", "3", "Kostet 5 Mark.", "b1", "copper kettle"), new Answers.Find("Golden kettle", "1", "Costs 500 marks.", "b1", "Copper Kettle"),
+				new Answers.Find("Silver spoon", "", "Shiny.", "b1", "silver spoon"), new Answers.Find("Button", "", "", "", ""), new Answers.Find(" ", "1", "", "", ""))), shop).finds();
+
+		assertThat(finds).extracting(Find::page).containsExactly(page(3), null, null, null);
+		assertThat(finds).extracting(Find::name).containsExactly("Kupferkessel", "Golden kettle", "Silver spoon", "Button");
+		assertThat(finds).extracting(Find::id).doesNotHaveDuplicates().doesNotContainNull();
+		assertThat(finds).noneMatch(Find::kept);
+	}
+
+	@Test
+	void at_most_eight_things_are_there_to_be_taken() {
+		var many = new Answers.Cue("It opens.", List.of(), "", Collections.nCopies(20, new Answers.Find("Button", "", "", "", "")));
+
+		assertThat(Repair.cue("x", many, Excerpts.NONE).finds()).hasSize(8);
 	}
 
 	@Test

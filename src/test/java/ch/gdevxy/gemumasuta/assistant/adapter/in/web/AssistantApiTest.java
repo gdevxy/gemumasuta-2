@@ -29,6 +29,7 @@ import ch.gdevxy.gemumasuta.assistant.domain.Writer;
 import ch.gdevxy.gemumasuta.assistant.domain.WriterUnavailableException;
 import ch.gdevxy.gemumasuta.assistant.domain.Writers;
 import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers;
+import ch.gdevxy.gemumasuta.bookshelf.Bookshelf;
 import ch.gdevxy.gemumasuta.play.Evenings;
 import ch.gdevxy.gemumasuta.provider.AiProvider;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
@@ -77,7 +78,7 @@ class AssistantApiTest {
 			Answers.Sketch.class, Written.SKETCH,
 			Answers.Person.class, Written.PERSON,
 			Answers.Scene.class, Written.SCENE,
-			Answers.Cue.class, new Answers.Cue("The line goes dead.", List.of(), "They know"),
+			Answers.Cue.class, new Answers.Cue("The line goes dead.", List.of(), "They know", List.of()),
 			Answers.Line.class, new Answers.Line("Tuna", "Not this one.", "A lie"),
 			Answers.Gaps.class, new Answers.Gaps(List.of(new Answers.Gap("Who pays?", "", "Ines")), List.of()),
 			Answers.Aftermath.class, new Answers.Aftermath(List.of(new Answers.Move("p1", "She waits."))),
@@ -90,6 +91,7 @@ class AssistantApiTest {
 	@MockitoBean Worlds worlds;
 	@MockitoBean Scripts scripts;
 	@MockitoBean Evenings evenings;
+	@MockitoBean Bookshelf bookshelf;
 
 	private final Writer writer = mock();
 	private GmId gm;

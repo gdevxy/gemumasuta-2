@@ -41,7 +41,7 @@ class AssistantServer {
 	}
 
 	@Bean
-	List<SyncToolSpecification> assistantTools(ReadingTools reading, SuggestingTools suggesting) {
-		return Stream.concat(reading.all().stream(), suggesting.all().stream()).toList();
+	List<SyncToolSpecification> assistantTools(ReadingTools reading, BookTools books, SuggestingTools suggesting) {
+		return Stream.of(reading.all(), books.all(), suggesting.all()).flatMap(List::stream).toList();
 	}
 }

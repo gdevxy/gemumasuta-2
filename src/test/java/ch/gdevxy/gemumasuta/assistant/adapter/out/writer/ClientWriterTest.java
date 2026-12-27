@@ -66,7 +66,7 @@ class ClientWriterTest {
 	}
 
 	@ParameterizedTest
-	@CsvSource({"QUICK, LOW", "CAREFUL, MEDIUM", "DEEP, HIGH"})
+	@CsvSource({"GLANCE, LOW", "QUICK, LOW", "CAREFUL, MEDIUM", "DEEP, HIGH"})
 	void the_effort_decides_how_long_it_thinks(Effort effort, AiClient.Thinking thinking) {
 		client.answers("{\"topic\":\"Rain\",\"say\":\"Still raining.\",\"how\":\"\"}");
 
@@ -174,6 +174,17 @@ class ClientWriterTest {
 		assertThat(writers(PLENTY).of(stranger)).isEmpty();
 	}
 
+	@Test
+	void what_others_wait_for_has_a_short_time_of_its_own() {
+		client.answers("{\"topic\":\"Rain\",\"say\":\"Still raining.\",\"how\":\"\"}");
+		when(access.open(GM, Job.WRITING)).thenReturn(Optional.of(client));
+
+		try (var writer = new ClientWriters(access, new AssistantSettings(1, Duration.ZERO, PLENTY, PLENTY, 1)).of(GM).orElseThrow()) {
+			assertThat(catchThrowableOfType(WriterUnavailableException.class, () -> writer.write(reply(Effort.GLANCE)))).isNotNull();
+			assertThat(writer.write(reply(Effort.QUICK)).topic()).isEqualTo("Rain");
+		}
+	}
+
 	private static Assignment<Answers.Line> reply(Effort effort) {
 		return new Assignment<>(Answers.Line.class, effort, 4_000, "Be brief", STORY);
 	}
@@ -188,7 +199,7 @@ class ClientWriterTest {
 	}
 
 	private ClientWriters writers(Duration timeout) {
-		return new ClientWriters(access, new AssistantSettings(1, timeout, timeout, 1));
+		return new ClientWriters(access, new AssistantSettings(1, timeout, timeout, timeout, 1));
 	}
 
 	private static class FakeClient implements AiClient {

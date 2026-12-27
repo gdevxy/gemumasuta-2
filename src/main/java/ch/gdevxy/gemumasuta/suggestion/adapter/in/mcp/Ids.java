@@ -24,6 +24,10 @@ final class Ids {
 		return new SuggestionId(read(id, "a suggestion", "list_waiting_suggestions"));
 	}
 
+	static UUID book(String id) {
+		return read(id, "a book", "search_books");
+	}
+
 	private static UUID read(String id, String what, String where) {
 		try {
 			return UUID.fromString(id.strip());

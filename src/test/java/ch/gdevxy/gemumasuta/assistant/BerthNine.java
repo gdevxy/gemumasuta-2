@@ -3,6 +3,7 @@ package ch.gdevxy.gemumasuta.assistant;
 import ch.gdevxy.gemumasuta.assistant.domain.Story;
 import ch.gdevxy.gemumasuta.play.EveningView;
 import ch.gdevxy.gemumasuta.play.EveningView.Cue;
+import ch.gdevxy.gemumasuta.play.EveningView.Find;
 import ch.gdevxy.gemumasuta.play.EveningView.Spoken;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.script.Detail;
@@ -57,7 +58,7 @@ public final class BerthNine {
 									new Line("The money", "Half now. Half when it's warm and brea... when it's delivered. I'm sorry. It has been a long day.", "Let the silence sit")),
 							List.of(new Line("They're kind to her",
 									"His name is Elias. He's my father. They told me he was dead, and I believed them for eleven years.", "Slow down")),
-							"That she is afraid he deserved it.", Map.of("metatype", "Human", "body", "2"), List.of(), List.of(), "Commlink, a child's drawing of a tower", null, 1),
+							"That she is afraid he deserved it.", Map.of("metatype", "Human", "body", "2"), List.of(), List.of(), "Commlink, a child's drawing of a tower", null, null, 1),
 					new PersonView(TOLLIVER, "Tolliver Okafor", "Night foreman", false, "Eleven quiet shifts, then his pension",
 							"Being the one who knew and said nothing", "An ork the size of a door, reading glasses on a cord, a flask of soup under one arm.",
 							"Slow and courteous. Talks about boilers when he's nervous.",
@@ -66,17 +67,17 @@ public final class BerthNine {
 									"He hears what he just said")),
 							List.of(new Line("They ask him to help", "I've been writing it down. Every Sunday, every delivery. It's in my locker. I kept thinking someone would come and ask.", "")),
 							"That he once put his hand on the door of Row Fourteen and heard something knock back.", Map.of("metatype", "Ork", "body", "7"),
-							List.of(new Skill("Engineering", "11")), List.of(new Attack("Stun baton", "5S")), "Stun baton, a locker key", null, 1),
+							List.of(new Skill("Engineering", "11")), List.of(new Attack("Stun baton", "5S")), "Stun baton, a locker key", null, null, 1),
 					new PersonView(VENN, "Dr. Venn", "Company physician", false, "Someone to ask her what she does here", "Having to answer",
 							"An elf in a spotless coat, coffee gone cold in her hand.", "Clinical. Corrects small mistakes to avoid large ones.",
 							"If you open that, he dies. If you ask me, he might not.",
 							List.of(new Line("Who is in there", "The patient is male, sixty-one, and stable. He signed a consent form. It is not a very good signature.", "She knows it was forged")),
 							List.of(new Line("They ask her to come along", "Nobody has asked me to go anywhere in nine years. Give me one minute. No. Don't. I'll use it.", "")),
-							"That he has been awake twice, and both times asked for his daughter.", Map.of("metatype", "Elf"), List.of(), List.of(), "Medkit, a keycard to every door", null, 1),
+							"That he has been awake twice, and both times asked for his daughter.", Map.of("metatype", "Elf"), List.of(), List.of(), "Medkit, a keycard to every door", null, null, 1),
 					new PersonView(GUARD, "Meridian guard", "Three on the loading floor", true, "To get through the night", "Paperwork",
 							"Rain jackets over cheap armour. One is doing a crossword.", "Bored, then very loud.", "Oi. Berth's closed.", List.of(), List.of(),
 							"That they've been told to shoot the doctor first.", Map.of("metatype", "Human", "rating", "3"),
-							List.of(), List.of(new Attack("Heavy pistol", "3P")), "Heavy pistol, a pen", null, 1)),
+							List.of(), List.of(new Attack("Heavy pistol", "3P")), "Heavy pistol, a pen", null, null, 1)),
 			List.of(new SecretView(CARGO, "The cargo is a living man, Elias Koh"), new SecretView(DAUGHTER, "Ines is his daughter"),
 					new SecretView(SOLD, "Meridian knows the truck will be stolen tonight")),
 			List.of(new FactView(id(41), "Tolliver's locker holds six years of notes", Origin.INVENTED)));
@@ -102,8 +103,8 @@ public final class BerthNine {
 
 	public static final EveningView EVENING = new EveningView(id(51), SESSION, YARD, List.of(BAR, YARD), 0, Map.of(BAR, 3, YARD, 1), List.of(DAUGHTER),
 			List.of(new Cue(id(52), BAR, "They order Ines some food", "The noodles arrive. She eats all of them without looking at them.",
-							List.of(new Spoken("Ines Marrow", "I forgot that was a thing people did.", "")), "Ines trusts them a little", true),
-					new Cue(id(53), BAR, "They set fire to the bar", "The curtains go up.", List.of(), "The bar is gone", false)),
+							List.of(new Spoken("Ines Marrow", "I forgot that was a thing people did.", "")), "Ines trusts them a little", List.of(new Find(id(54), "Noodle voucher", "1", "Good for one bowl.", null, true)), true),
+					new Cue(id(53), BAR, "They set fire to the bar", "The curtains go up.", List.of(), "The bar is gone", List.of(), false)),
 			List.of("Ines hired them, half the money now", "Psalm got her to say Elias is her father"), null);
 
 	public static final Story STORY = new Story(Games.SHADOWRUN, WORLD, Optional.of(SCRIPT), Optional.of(EVENING),

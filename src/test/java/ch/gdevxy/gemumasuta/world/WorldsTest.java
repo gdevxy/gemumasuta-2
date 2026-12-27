@@ -47,7 +47,7 @@ class WorldsTest {
 		assertThat(world.campaign().title()).isEqualTo("Wet Neon");
 		assertThat(world.campaign().players()).containsExactly("Ana", "Bo");
 		assertThat(world.people()).extracting(PersonView::id).containsExactly(marta.id(), guard.id());
-		assertThat(world.people().getFirst()).usingRecursiveComparison().ignoringFields("portraitId", "version").isEqualTo(marta);
+		assertThat(world.people().getFirst()).usingRecursiveComparison().ignoringFields("portraitId", "source", "version").isEqualTo(marta);
 		assertThat(world.secrets()).containsExactly(secret);
 		assertThat(world.facts()).isEmpty();
 	}
@@ -143,7 +143,7 @@ class WorldsTest {
 		var marta = person(UUID.randomUUID(), Map.of("body", "4"));
 		var secret = new SecretView(UUID.randomUUID(), "The well is dry.");
 
-		assertThat(worlds.add(gm, campaign, marta)).usingRecursiveComparison().ignoringFields("portraitId", "version").isEqualTo(marta);
+		assertThat(worlds.add(gm, campaign, marta)).usingRecursiveComparison().ignoringFields("portraitId", "source", "version").isEqualTo(marta);
 		assertThat(worlds.add(gm, campaign, secret)).isEqualTo(secret);
 
 		var world = worlds.view(gm, campaign);

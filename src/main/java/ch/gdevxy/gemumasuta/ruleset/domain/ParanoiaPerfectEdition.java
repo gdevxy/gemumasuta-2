@@ -11,6 +11,7 @@ import ch.gdevxy.gemumasuta.ruleset.Battlefield.Measure;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.DamageTrack;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Derived;
+import ch.gdevxy.gemumasuta.ruleset.CreatureSigns;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.SheetSection;
@@ -78,6 +79,14 @@ public class ParanoiaPerfectEdition implements GameRules {
 
 	private static final List<String> CONDITIONS = List.of("Confused", "On fire", "Prone", "Radioactive", "Stunned", "Stuck", "Under arrest");
 
+	private static final CreatureSigns CREATURES = new CreatureSigns(List.of(
+			"(?i)\\b(security )?clearance\\s*:?\\s*(infrared|red|orange|yellow|green|blue|indigo|violet|ultraviolet)\\b",
+			"(?i)\\bviolence\\s*:?\\s*[+-]?\\d",
+			"(?i)\\bbrains\\s*:?\\s*[+-]?\\d",
+			"(?i)\\bchutzpah\\s*:?\\s*[+-]?\\d",
+			"(?i)\\bmechanics\\s*:?\\s*[+-]?\\d",
+			"(?i)\\b(moxie|wounds|health)\\s*:?\\s*\\d"), 3);
+
 	private static final GameSystem SYSTEM = new GameSystem(GameKey.PARANOIA, "Paranoia, Perfect Edition",
 			"A happy underground city, a helpful Computer and traitors everywhere", false,
 			List.of(
@@ -112,5 +121,10 @@ public class ParanoiaPerfectEdition implements GameRules {
 		sheet.text("moxie").ifPresent(moxie -> numbers.add(new Derived("Moxie", moxie)));
 		sheet.text("mutantPower").ifPresent(power -> numbers.add(new Derived("Mutant power", power)));
 		return List.copyOf(numbers);
+	}
+
+	@Override
+	public CreatureSigns creatureSigns() {
+		return CREATURES;
 	}
 }

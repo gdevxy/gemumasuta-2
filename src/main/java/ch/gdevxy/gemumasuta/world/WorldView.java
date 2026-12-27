@@ -1,5 +1,6 @@
 package ch.gdevxy.gemumasuta.world;
 
+import ch.gdevxy.gemumasuta.bookshelf.PageRef;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.shared.Language;
 import java.util.List;
@@ -14,10 +15,18 @@ public record WorldView(CampaignView campaign, List<PersonView> people, List<Sec
 			List<String> players, long version) {
 	}
 
-	/** @param group true for a kind of person met several at a time, such as a guard */
+	/**
+	 * @param group true for a kind of person met several at a time, such as a guard
+	 * @param source the page of a book they come from, null for everybody else and when the game master no longer has the book
+	 */
 	public record PersonView(UUID id, String name, String role, boolean group, String wants, String fears, String look,
 			String voice, String hello, List<Line> ask, List<Line> push, String never, Map<String, String> sheet,
-			List<Skill> skills, List<Attack> attacks, String gear, UUID portraitId, long version) {
+			List<Skill> skills, List<Attack> attacks, String gear, UUID portraitId, PageRef source, long version) {
+
+		/** For somebody who may not know which books the game master has. */
+		public PersonView withoutSource() {
+			return new PersonView(id, name, role, group, wants, fears, look, voice, hello, ask, push, never, sheet, skills, attacks, gear, portraitId, null, version);
+		}
 	}
 
 	/** Exact words for a topic, and how to say them. */

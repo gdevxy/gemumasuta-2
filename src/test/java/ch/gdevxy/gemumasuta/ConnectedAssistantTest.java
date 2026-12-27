@@ -4,10 +4,13 @@ import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import ch.gdevxy.gemumasuta.bookshelf.OpenBooks;
 import ch.gdevxy.gemumasuta.identity.PublishedDocuments;
 import ch.gdevxy.gemumasuta.identity.adapter.in.web.AssistantFlow;
 import ch.gdevxy.gemumasuta.identity.adapter.in.web.AssistantFlow.Tokens;
+import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.Language;
 import com.jayway.jsonpath.JsonPath;
 import io.modelcontextprotocol.client.McpClient;
 import io.modelcontextprotocol.client.McpSyncClient;
@@ -45,7 +48,7 @@ import tools.jackson.databind.json.JsonMapper;
 /** An assistant with access that was really issued, through the real door of a running server. */
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
-@Import({TestDatabase.class, PublishedDocuments.class})
+@Import({TestDatabase.class, PublishedDocuments.class, OpenBooks.class})
 @ActiveProfiles("test")
 class ConnectedAssistantTest {
 
@@ -66,6 +69,8 @@ class ConnectedAssistantTest {
 	private JsonMapper json;
 	@Autowired
 	private JdbcClient database;
+	@Autowired
+	private OpenBooks books;
 
 	private AssistantFlow flow;
 	private GmId gm;
@@ -146,6 +151,25 @@ class ConnectedAssistantTest {
 		assertThat(refused.headers().firstValue("WWW-Authenticate")).get().asString()
 				.contains("resource_metadata=\"http://localhost/.well-known/oauth-protected-resource/mcp\"");
 		assertThat(flow.renew(clientId, renewed.refresh()).getStatus()).isEqualTo(400);
+	}
+
+	@Test
+	void an_assistant_reads_books_only_while_its_game_master_allows_it() throws Exception {
+		var kettles = books.add(gm, GameKey.SHADOWRUN, Language.ENGLISH, "Kettles", List.of(OpenBooks.text("Whistling", "Roll 2d6.")));
+		var connection = "/connections/" + api("GET", "/connections", null).get(0).get("id").asString();
+		var question = Map.<String, Object>of("game", "shadowrun-6e", "words", "whistling");
+		try (var claude = client(tokens)) {
+			assertThatThrownBy(() -> call(claude, "search_books", question)).hasMessageContaining("My AI");
+
+			api("PUT", connection, Map.of("books", true));
+			assertThat(JsonPath.<List<String>>read(call(claude, "search_books", question), "$.passages[*].text")).containsExactly("Roll 2d6.");
+			assertThat(call(claude, "read_book_page", Map.of("game", "shadowrun-6e", "bookId", kettles.toString(), "page", 1))).contains("Roll 2d6.");
+
+			api("PUT", connection, Map.of("books", false));
+			assertThatThrownBy(() -> call(claude, "search_books", question)).hasMessageContaining("My AI");
+		} finally {
+			books.remove(kettles);
+		}
 	}
 
 	/** Assistants offer to read a stream. They get one whole answer, and no for a stream that stays open. */

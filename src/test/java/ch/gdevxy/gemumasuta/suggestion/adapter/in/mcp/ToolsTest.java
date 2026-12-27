@@ -5,8 +5,11 @@ import static org.assertj.core.api.Assertions.tuple;
 import static org.awaitility.Awaitility.await;
 
 import ch.gdevxy.gemumasuta.TestDatabase;
+import ch.gdevxy.gemumasuta.bookshelf.Bookshelf.Place;
+import ch.gdevxy.gemumasuta.bookshelf.OpenBooks;
 import ch.gdevxy.gemumasuta.play.EveningView;
 import ch.gdevxy.gemumasuta.play.application.EveningService;
+import ch.gdevxy.gemumasuta.play.domain.Find;
 import ch.gdevxy.gemumasuta.play.domain.Improvisation;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.script.Mood;
@@ -30,6 +33,8 @@ import ch.gdevxy.gemumasuta.world.WorldView.SecretView;
 import ch.gdevxy.gemumasuta.world.Worlds;
 import ch.gdevxy.gemumasuta.world.Worlds.NewPerson;
 import ch.gdevxy.gemumasuta.world.Worlds.NewWorld;
+import ch.gdevxy.gemumasuta.world.application.PeopleService;
+import ch.gdevxy.gemumasuta.world.domain.Profile;
 import com.jayway.jsonpath.JsonPath;
 import io.modelcontextprotocol.client.McpClient;
 import io.modelcontextprotocol.client.McpSyncClient;
@@ -93,7 +98,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /** Over HTTP with a real client, because who is calling has to arrive in a tool through the transport. */
 @ApplicationModuleTest(mode = BootstrapMode.ALL_DEPENDENCIES, webEnvironment = WebEnvironment.RANDOM_PORT)
-@Import({TestDatabase.class, ToolsTest.Door.class})
+@Import({TestDatabase.class, ToolsTest.Door.class, OpenBooks.class})
 @ActiveProfiles("test")
 @TestInstance(TestInstance.Lifecycle.PER_METHOD)
 @ExtendWith(OutputCaptureExtension.class)
@@ -130,11 +135,16 @@ class ToolsTest {
 	private TransactionTemplate transaction;
 	@Autowired
 	private JdbcClient jdbc;
+	@Autowired
+	private OpenBooks books;
+	@Autowired
+	private PeopleService people;
 
 	private CampaignId story;
 	private SessionId session;
 	private UUID pier;
 	private McpSyncClient claude;
+	private McpSyncClient librarian;
 
 	@BeforeEach
 	void a_story_that_is_being_played() {
@@ -145,6 +155,7 @@ class ToolsTest {
 		session = written.id();
 		pier = written.scenes().getFirst().id();
 		claude = client(gm, "Claude");
+		librarian = client(gm, "Claude", true);
 	}
 
 	@AfterEach
@@ -156,7 +167,7 @@ class ToolsTest {
 	void no_tool_can_change_or_remove() {
 		var tools = claude.listTools().tools();
 
-		assertThat(tools).extracting(Tool::name).containsExactlyInAnyOrder("list_stories", "read_story", "read_session", "how_to_write",
+		assertThat(tools).extracting(Tool::name).containsExactlyInAnyOrder("list_stories", "read_story", "read_session", "how_to_write", "search_books", "read_book_page",
 				"list_waiting_suggestions", "suggest_story", "suggest_session", "suggest_scene", "suggest_person", "suggest_changes", "add_to_suggestion");
 		assertThat(tools).allSatisfy(tool -> {
 			var reads = !tool.name().startsWith("suggest_") && !tool.name().startsWith("add_");
@@ -172,6 +183,7 @@ class ToolsTest {
 		assertThat(claude.getServerInfo().name()).isEqualTo("Gemumasuta");
 		assertThat(claude.getServerInstructions()).isEqualTo("These are the stories of a game master who plays in person. "
 				+ "Call how_to_write before you write anything. "
+				+ "The game master may have brought rulebooks: before you rely on a rule, a number or a price, look it up with search_books, and read on with read_book_page. "
 				+ "You can only suggest: everything waits in Gemumasuta until the game master keeps it there. "
 				+ "To correct or improve what a story already has, read it with read_story and read_session, then put your whole review into one call of suggest_changes. "
 				+ "For a new story or a new session, suggest it first, then add its people and scenes one at a time with add_to_suggestion. "
@@ -232,6 +244,68 @@ class ToolsTest {
 		assertThat(this.<List<String>>read(answer, "$.sheet[*].fields[*].key")).contains("body", "metatype");
 		assertThat(this.<List<String>>read(answer, "$.map.things[?(@.kind == 'LIGHT')].looks[*]")).containsExactly("NEON", "FIRE");
 		assertThat(refusal(claude, "how_to_write", Map.of("game", "Chess!"))).contains("Chess!", "shadowrun-6e", "paranoia-perfect");
+	}
+
+	@Test
+	void books_of_the_game_master_are_searched_and_read_a_page_at_a_time() {
+		var kettles = books.add(gm, GameKey.SHADOWRUN, Language.ENGLISH, "Kettles", 3, List.of(OpenBooks.text("Whistling", "Roll 2d6.")),
+				List.of(OpenBooks.text("Mending", "Mending. " + "word ".repeat(5_000)), OpenBooks.text("Tea", "Hot.")));
+		books.add(stranger, GameKey.SHADOWRUN, Language.ENGLISH, "Secret spoons", List.of(OpenBooks.text("Whistling spoons", "Whistling.")));
+
+		var found = answer(librarian, "search_books", Map.of("game", "shadowrun-6e", "words", "whistling"));
+		assertThat(this.<List<String>>read(found, "$.books[*].title")).containsExactly("Kettles");
+		assertThat(this.<Boolean>read(found, "$.books[0].readToTheEnd")).isFalse();
+		assertThat(this.<List<String>>read(found, "$.passages[*].text")).containsExactly("Roll 2d6.");
+		assertThat(this.<Integer>read(found, "$.passages[0].page")).isEqualTo(1);
+		var mending = answer(librarian, "search_books", Map.of("game", "shadowrun-6e", "words", "mending"));
+		assertThat(this.<Boolean>read(mending, "$.passages[0].cut")).isTrue();
+		assertThat(this.<String>read(mending, "$.passages[0].text")).hasSize(1_500);
+
+		var page = answer(librarian, "read_book_page", Map.of("game", "shadowrun-6e", "bookId", kettles.toString(), "page", 2));
+		assertThat(this.<String>read(page, "$.passages[0].text")).hasSize(12_000);
+		assertThat(this.<List<Object>>read(page, "$.passages")).hasSize(1);
+		assertThat(this.<List<String>>read(answer(librarian, "search_books", Map.of("game", "paranoia-perfect", "words", "whistling")), "$.books")).isEmpty();
+	}
+
+	@Test
+	void whoever_may_not_read_books_learns_how_to_change_that_and_nothing_about_the_books() {
+		var kettles = books.add(gm, GameKey.SHADOWRUN, Language.ENGLISH, "Secret kettles", List.of(OpenBooks.text("Whistling", "Roll 2d6."))).toString();
+		worlds.create(gm, new NewWorld(GameKey.SHADOWRUN, null, "Steam", "", "", List.of(), List.of(), List.of()));
+		var page = Map.<String, Object>of("game", "shadowrun-6e", "bookId", kettles, "page", 1);
+
+		assertThat(refusal(claude, "search_books", Map.of("game", "shadowrun-6e", "words", "whistling"))).contains("My AI").doesNotContain("kettles", "2d6");
+		assertThat(refusal(claude, "read_book_page", page)).contains("My AI").doesNotContain("kettles", "2d6");
+		assertThat(refusal(claude, "read_book_page", with(page, "bookId", UUID.randomUUID().toString()))).isEqualTo(refusal(claude, "read_book_page", page));
+	}
+
+	@Test
+	void where_somebody_or_something_is_from_is_told_only_to_whoever_may_read_books() {
+		var kettles = books.add(gm, GameKey.SHADOWRUN, Language.ENGLISH, "Secret kettles", List.of(OpenBooks.text("Whistling", "Roll 2d6.")));
+		var place = new Place(kettles, 1);
+		var before = worlds.view(gm, story).people().getFirst();
+		people.revise(gm, story, ann, new Profile("Ann", "", false, "", "", "", "", "", List.of(), List.of(), "", Map.of(), List.of(), List.of(), ""), place, before.version());
+		var evening = evenings.start(gm, session).id();
+		var cue = evenings.improvise(gm, evening, pier, Improvisation.written("They search", "It opens.", List.of(), "", List.of(Find.written("Kettle", "1", "Hot.", place)))).cues().getLast();
+		evenings.keep(gm, evening, cue.id());
+
+		var asked = Map.<String, Object>of("sessionId", session.value().toString());
+		assertThat(this.<String>read(answer(librarian, "read_story", Map.of("storyId", id(story))), "$.people[0].source.book")).isEqualTo("Secret kettles");
+		assertThat(this.<Map<String, Object>>read(answer(librarian, "read_story", Map.of("storyId", id(story))), "$.people[0].source")).containsOnlyKeys("bookId", "book", "page", "printed");
+		assertThat(this.<String>read(answer(librarian, "read_session", asked), "$.played.improvised[0].finds[0].page.book")).isEqualTo("Secret kettles");
+		assertThat(answer(claude, "read_story", Map.of("storyId", id(story)))).contains("Ann").doesNotContain("Secret kettles", kettles.toString());
+		assertThat(answer(claude, "read_session", asked)).contains("Kettle").doesNotContain("Secret kettles", kettles.toString());
+	}
+
+	@Test
+	void a_book_of_somebody_else_or_a_page_that_is_not_there_is_not_found() {
+		var kettles = books.add(gm, GameKey.SHADOWRUN, Language.ENGLISH, "Kettles", List.of(OpenBooks.text("Whistling", "Roll 2d6."))).toString();
+		var spy = client(stranger, "Claude", true);
+
+		assertThat(this.<List<Object>>read(answer(spy, "search_books", Map.of("game", "shadowrun-6e", "words", "whistling")), "$.passages")).isEmpty();
+		assertThat(refusal(spy, "read_book_page", Map.of("game", "shadowrun-6e", "bookId", kettles, "page", 1))).contains("not found");
+		assertThat(refusal(librarian, "read_book_page", Map.of("game", "shadowrun-6e", "bookId", kettles, "page", 2))).contains("not found");
+		assertThat(refusal(librarian, "read_book_page", Map.of("game", "shadowrun-6e", "bookId", "Kettles", "page", 1))).contains("search_books");
+		assertThat(refusal(librarian, "search_books", Map.of("game", "shadowrun-6e", "words", " "))).contains("What to look for");
 	}
 
 	@Test
@@ -571,13 +645,17 @@ class ToolsTest {
 	}
 
 	private UUID improvised(UUID evening, String prompt, String read) {
-		return evenings.improvise(gm, evening, pier, new Improvisation(prompt, read, List.of(), "")).cues().stream()
+		return evenings.improvise(gm, evening, pier, new Improvisation(prompt, read, List.of(), "", List.of())).cues().stream()
 				.filter(cue -> cue.read().equals(read)).map(EveningView.Cue::id).findFirst().orElseThrow();
 	}
 
 	private McpSyncClient client(GmId who, String assistant) {
+		return client(who, assistant, false);
+	}
+
+	private McpSyncClient client(GmId who, String assistant, boolean books) {
 		var transport = HttpClientStreamableHttpTransport.builder("http://localhost:" + port).endpoint("/mcp")
-				.httpRequestCustomizer((request, _, _, _, _) -> request.header("X-Caller", who.value() + " " + assistant)).build();
+				.httpRequestCustomizer((request, _, _, _, _) -> request.header("X-Caller", who.value() + " " + assistant).header("X-Books", String.valueOf(books))).build();
 		var client = McpClient.sync(transport).build();
 		client.initialize();
 		clients.add(client);
@@ -662,9 +740,14 @@ class ToolsTest {
 		@Override
 		protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
 			var caller = request.getHeader("X-Caller").split(" ");
-			var principal = new DefaultOAuth2AuthenticatedPrincipal(caller[0], caller.length == 2 ? Map.of("assistant", caller[1]) : Map.of("assistant", caller[1], "language", Language.of(caller[2])), AuthorityUtils.NO_AUTHORITIES);
+			var principal = new DefaultOAuth2AuthenticatedPrincipal(caller[0], about(caller, Boolean.parseBoolean(request.getHeader("X-Books"))), AuthorityUtils.NO_AUTHORITIES);
 			SecurityContextHolder.setContext(new SecurityContextImpl(new TestingAuthenticationToken(principal, "", AuthorityUtils.NO_AUTHORITIES)));
 			chain.doFilter(request, response);
+		}
+
+		private static Map<String, Object> about(String[] caller, boolean books) {
+			return caller.length == 2 ? Map.of("assistant", caller[1], "books", books)
+					: Map.of("assistant", caller[1], "books", books, "language", Language.of(caller[2]));
 		}
 	}
 }

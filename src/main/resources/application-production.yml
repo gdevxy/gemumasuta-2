@@ -14,3 +14,9 @@ gemumasuta:
     name: gemumasuta-pictures
     access-key: ${R2_ACCESS_KEY:}
     secret-key: ${R2_SECRET_KEY:}
+  bookshelf.storage.bucket:
+    endpoint: https://8377711659499fd311a7f677fa37955d.r2.cloudflarestorage.com
+    name: gemumasuta-pictures
+    prefix: books/
+    access-key: ${R2_ACCESS_KEY:}
+    secret-key: ${R2_SECRET_KEY:}

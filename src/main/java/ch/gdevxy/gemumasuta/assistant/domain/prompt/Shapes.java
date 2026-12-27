@@ -101,7 +101,11 @@ final class Shapes {
 				- skills: 3 to 6 things they are good at, by the names the game uses. "level" is short, in the game's usual notation.
 				- attacks: only if they would really fight. "effect" is short, in the game's usual notation.
 				- sheet: pairs of key and value. Use only these keys, with values that suit an ordinary person of this kind, and leave out what does not apply:
-				""" + game.sheet().stream().flatMap(section -> section.fields().stream()).map(Shapes::field).collect(Collectors.joining());
+				""" + fields(game);
+	}
+
+	static String fields(GameSystem game) {
+		return game.sheet().stream().flatMap(section -> section.fields().stream()).map(Shapes::field).collect(Collectors.joining());
 	}
 
 	private static String field(SheetField field) {

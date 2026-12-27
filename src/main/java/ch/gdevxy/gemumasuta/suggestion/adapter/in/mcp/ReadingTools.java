@@ -97,14 +97,14 @@ class ReadingTools {
 		var campaign = world.campaign();
 		var read = Story.of(world);
 		return new WholeStory(id, campaign.game(), campaign.language(), campaign.title(), campaign.premise(), campaign.tone(), campaign.players(), read.readAs(id.value()),
-				world.people().stream().map(person -> new Person(person, read.readAs(person.id()))).toList(),
+				world.people().stream().map(person -> new Person(caller.books() ? person : person.withoutSource(), read.readAs(person.id()))).toList(),
 				world.secrets().stream().map(secret -> new Secret(secret.id(), secret.text(), known.contains(secret.id()), read.readAs(secret.id()))).toList(),
 				world.facts(), scripts.cards(caller.gm(), id));
 	}
 
 	private Session session(Caller caller, SessionInput input) {
 		var id = Ids.session(input.sessionId());
-		return new Session(Written.of(scripts.view(caller.gm(), id)), evenings.of(caller.gm(), id).map(Played::of).orElse(null));
+		return new Session(Written.of(scripts.view(caller.gm(), id)), evenings.of(caller.gm(), id).map(evening -> Played.of(evening, caller.books())).orElse(null));
 	}
 
 	private Waiting waiting(Caller caller) {
@@ -164,8 +164,8 @@ class ReadingTools {
 	/** Without what was improvised but not kept, because that never happened. */
 	record Played(List<UUID> scenesVisited, List<UUID> secretsPlayersKnow, List<String> log, List<Cue> improvised) {
 
-		static Played of(EveningView evening) {
-			return new Played(evening.visited(), evening.learned(), evening.log(), evening.cues().stream().filter(Cue::kept).toList());
+		static Played of(EveningView evening, boolean books) {
+			return new Played(evening.visited(), evening.learned(), evening.log(), evening.cues().stream().filter(Cue::kept).map(cue -> books ? cue : cue.withoutPages()).toList());
 		}
 	}
 

@@ -56,7 +56,7 @@ class Answers {
 		} catch (InvalidInputException e) {
 			return said(e.getMessage(), true);
 		} catch (NotFoundException e) {
-			return said(e.getMessage() + ". It may be gone, or the id is wrong. Look it up again with list_stories, read_story or list_waiting_suggestions", true);
+			return said(e.getMessage() + ". It may be gone, or the id is wrong. Look it up again with list_stories, read_story, search_books or list_waiting_suggestions", true);
 		} catch (Exception e) {
 			log.warn("The tool {} failed: {}", tool, e.getClass().getName());
 			return said(Failures.SORRY, true);

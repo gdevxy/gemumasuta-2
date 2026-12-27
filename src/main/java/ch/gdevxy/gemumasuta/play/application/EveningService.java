@@ -37,6 +37,7 @@ public class EveningService implements Evenings {
 	private final BattleRepository battles;
 	private final TableAnnouncer tables;
 	private final EveningViews views;
+	private final FindPages findPages;
 
 	@Override
 	@Transactional(readOnly = true)
@@ -99,12 +100,17 @@ public class EveningService implements Evenings {
 	}
 
 	public EveningView improvise(GmId gm, UUID id, UUID scene, Improvisation words) {
-		return change(gm, id, (evening, story) -> evening.improvise(story.scene(scene), words));
+		var checked = words.withPagesFrom(findPages.known(gm, words.finds()).keySet());
+		return change(gm, id, (evening, story) -> evening.improvise(story.scene(scene), checked));
 	}
 
 	public EveningView keep(GmId gm, UUID id, UUID cue) {
 		return change(gm, id, (evening, _) -> evening.keep(cue)
 				.ifPresent(fact -> worlds.remember(gm, evening.campaign(), fact, Origin.INVENTED)));
+	}
+
+	public EveningView keepFind(GmId gm, UUID id, UUID cue, UUID find) {
+		return change(gm, id, (evening, _) -> evening.keepFind(cue, find));
 	}
 
 	public EveningView discardCue(GmId gm, UUID id, UUID cue) {

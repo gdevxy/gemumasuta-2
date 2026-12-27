@@ -75,14 +75,18 @@ class ClientWriter implements Writer {
 
 	private static Thinking thinking(Effort effort) {
 		return switch (effort) {
-			case QUICK -> Thinking.LOW;
+			case GLANCE, QUICK -> Thinking.LOW;
 			case CAREFUL -> Thinking.MEDIUM;
 			case DEEP -> Thinking.HIGH;
 		};
 	}
 
 	private Duration timeout(Effort effort) {
-		return effort == Effort.QUICK ? settings.quickTimeout() : settings.carefulTimeout();
+		return switch (effort) {
+			case GLANCE -> settings.glanceTimeout();
+			case QUICK -> settings.quickTimeout();
+			case CAREFUL, DEEP -> settings.carefulTimeout();
+		};
 	}
 
 	/** Logs only what kind of failure it was, because its message may quote the story. */

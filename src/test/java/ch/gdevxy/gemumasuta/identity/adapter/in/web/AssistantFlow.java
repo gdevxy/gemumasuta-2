@@ -16,6 +16,8 @@ import java.util.Base64;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /** Walks the way an assistant takes to get access to a game master's stories. */
@@ -49,7 +51,11 @@ public class AssistantFlow {
 	}
 
 	public Tokens allow(String clientId, String state, GmId gm) throws Exception {
-		var location = answer(clientId, state, gm);
+		return allow(clientId, state, gm, new LinkedMultiValueMap<>());
+	}
+
+	Tokens allow(String clientId, String state, GmId gm, MultiValueMap<String, String> more) throws Exception {
+		var location = answer(clientId, state, gm, more);
 		var redirectUri = location.substring(0, location.indexOf('?'));
 		var response = exchange(clientId, parameter(location, "code"), redirectUri, VERIFIER);
 		if (response.getStatus() != 200) {
@@ -65,8 +71,13 @@ public class AssistantFlow {
 
 	/** @return where the browser goes after "Allow" */
 	String answer(String clientId, String state, GmId gm) throws Exception {
+		return answer(clientId, state, gm, new LinkedMultiValueMap<>());
+	}
+
+	/** @param more fields of the form */
+	String answer(String clientId, String state, GmId gm, MultiValueMap<String, String> more) throws Exception {
 		return http.perform(post("/oauth2/authorize").with(user(gm.value().toString()))
-						.param("client_id", clientId).param("state", state).param("scope", "stories"))
+						.param("client_id", clientId).param("state", state).param("scope", "stories").params(more))
 				.andExpect(status().isFound())
 				.andReturn().getResponse().getRedirectedUrl();
 	}

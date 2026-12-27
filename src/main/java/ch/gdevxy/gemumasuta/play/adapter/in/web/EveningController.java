@@ -1,12 +1,16 @@
 package ch.gdevxy.gemumasuta.play.adapter.in.web;
 
+import ch.gdevxy.gemumasuta.bookshelf.Bookshelf.Place;
+import ch.gdevxy.gemumasuta.bookshelf.PageRef;
 import ch.gdevxy.gemumasuta.play.EveningView;
 import ch.gdevxy.gemumasuta.play.application.BattleService;
 import ch.gdevxy.gemumasuta.play.application.BattleView;
 import ch.gdevxy.gemumasuta.play.application.EveningService;
+import ch.gdevxy.gemumasuta.play.domain.Find;
 import ch.gdevxy.gemumasuta.play.domain.Improvisation;
 import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.Inputs;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import java.util.List;
@@ -76,6 +80,11 @@ class EveningController {
 		return evenings.keep(gm, id, cue);
 	}
 
+	@PostMapping("/evenings/{id}/cues/{cue}/finds/{find}/keep")
+	EveningView keepFind(GmId gm, @PathVariable UUID id, @PathVariable UUID cue, @PathVariable UUID find) {
+		return evenings.keepFind(gm, id, cue, find);
+	}
+
 	@DeleteMapping("/evenings/{id}/cues/{cue}")
 	EveningView discardCue(GmId gm, @PathVariable UUID id, @PathVariable UUID cue) {
 		return evenings.discardCue(gm, id, cue);
@@ -109,11 +118,21 @@ class EveningController {
 			if (cue == null) {
 				throw new InvalidInputException("There is nothing to say yet.");
 			}
-			return Improvisation.written(cue.prompt(), cue.read(), cue.lines(), cue.note());
+			return Improvisation.written(cue.prompt(), cue.read(), cue.lines(), cue.note(),
+					Inputs.list("Things to be taken", cue.finds(), Improvisation.MOST_FINDS).stream().map(FindRequest::toFind).toList());
 		}
 	}
 
-	record CueRequest(String prompt, String read, List<EveningView.Spoken> lines, String note) {
+	/** @param finds null from a screen that knows of none */
+	record CueRequest(String prompt, String read, List<EveningView.Spoken> lines, String note, List<FindRequest> finds) {
+	}
+
+	/** Whatever else the screen says about a find, such as its id, is decided here. */
+	record FindRequest(String name, String amount, String about, PageRef page) {
+
+		Find toFind() {
+			return Find.written(name, amount, about, page == null || page.bookId() == null ? null : new Place(page.bookId(), page.page()));
+		}
 	}
 
 	record Note(String text) {
