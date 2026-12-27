@@ -12,7 +12,7 @@ for (const { name: size, ...viewport } of SIZES) {
       await page.getByRole('button', { name: 'Your menu, Robin' }).click()
       const menu = page.getByRole('menu')
       await expect(menu).toContainText('robin@example.org')
-      await expect(menu.getByRole('menuitem', { name: /^My assistant/ })).toContainText('Not connected')
+      await expect(menu.getByRole('menuitem', { name: /^My AI/ })).toContainText('Paints and writes with Gemini')
       await expect(menu.getByRole('menuitem', { name: 'Credits' })).toBeVisible()
       await expectNoSidewaysScroll(page)
       await expectComfortableTargets(page)

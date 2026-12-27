@@ -11,10 +11,10 @@ import { StoryProvider, useMaybeSession, useStory } from './story'
 /** Sends signed-out visitors to the sign-in screen and back again afterwards. */
 export function SignedIn() {
   const me = useMe()
-  const { pathname, search } = useLocation()
+  const { pathname, search, hash } = useLocation()
   if (me.isError) return <Trouble error={me.error} onRetry={() => void me.refetch()} />
   if (me.isPending) return <Loading />
-  if (!me.data) return <Navigate to="/sign-in" replace state={{ from: pathname + search }} />
+  if (!me.data) return <Navigate to="/sign-in" replace state={{ from: pathname + search + hash }} />
   return (
     <>
       <Outlet />

@@ -50,7 +50,7 @@ class OpenAiClientTest extends ClientContract {
 		assertThat(request.headers().getFirst("Authorization")).isEqualTo("Bearer " + KEY);
 		assertThat(request.body().path("model").asString()).isEqualTo(IMAGE_MODEL);
 		assertThat(request.body().path("prompt").asString()).isEqualTo("A tired foreman");
-		assertThat(request.body().path("size").asString()).isEqualTo("1024x1536");
+		assertThat(request.body().path("size").asString()).isEqualTo("1152x1536");
 		assertThat(request.body().path("quality").asString()).isEqualTo("medium");
 	}
 

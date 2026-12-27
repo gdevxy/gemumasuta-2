@@ -155,7 +155,7 @@ class AllowanceTest {
 		writer.missing = true;
 
 		for (int i = 0; i < 3; i++) {
-			assertThatThrownBy(() -> ask(1)).hasMessage("Add a key in your profile to have things written for you. Everything else works without it.");
+			assertThatThrownBy(() -> ask(1)).hasMessage("Add a key in My AI to have things written for you. Everything else works without it.");
 		}
 		assertThat(ledger.used).isZero();
 	}

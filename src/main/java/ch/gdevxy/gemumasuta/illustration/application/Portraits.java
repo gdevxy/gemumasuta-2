@@ -3,7 +3,6 @@ package ch.gdevxy.gemumasuta.illustration.application;
 import ch.gdevxy.gemumasuta.illustration.domain.Picture;
 import ch.gdevxy.gemumasuta.illustration.domain.PortraitDescription;
 import ch.gdevxy.gemumasuta.illustration.domain.PortraitPainter.Painting;
-import ch.gdevxy.gemumasuta.provider.AiProvider;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
@@ -30,10 +29,9 @@ public class Portraits {
 	private final UploadedPictures uploaded;
 	private final Gallery gallery;
 
-	/** @param wanted who paints, or null for the game master's own choice */
-	public PersonView paint(GmId gm, CampaignId campaign, UUID personId, AiProvider wanted) {
+	public PersonView paint(GmId gm, CampaignId campaign, UUID personId) {
 		var description = describe(gm, campaign, personId);
-		return portray(gm, campaign, personId, studio.paint(gm, wanted, description));
+		return portray(gm, campaign, personId, studio.paint(gm, description));
 	}
 
 	/** Takes a portrait that was made elsewhere. */

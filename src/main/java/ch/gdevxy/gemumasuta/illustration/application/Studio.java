@@ -6,7 +6,6 @@ import ch.gdevxy.gemumasuta.illustration.domain.PaintingLimitReachedException;
 import ch.gdevxy.gemumasuta.illustration.domain.PortraitPainter;
 import ch.gdevxy.gemumasuta.illustration.domain.PortraitPainter.Painting;
 import ch.gdevxy.gemumasuta.illustration.domain.PortraitPainters;
-import ch.gdevxy.gemumasuta.provider.AiProvider;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -27,18 +26,13 @@ class Studio {
 	private final IllustrationSettings settings;
 	private final Map<GmId, Integer> beingPainted = new ConcurrentHashMap<>();
 
-	/** @param wanted who paints, or null for the game master's own choice */
-	Painting paint(GmId gm, AiProvider wanted, String description) {
+	Painting paint(GmId gm, String description) {
 		beingPainted.compute(gm, (_, running) -> oneMore(running));
-		try (var painter = painters.of(gm, wanted).orElseThrow(() -> withoutKey(wanted))) {
+		try (var painter = painters.of(gm).orElseThrow(PaintingFailedException::withoutKey)) {
 			return paintWithinAllowance(gm, painter, description);
 		} finally {
 			beingPainted.computeIfPresent(gm, (_, running) -> running == 1 ? null : running - 1);
 		}
-	}
-
-	private static PaintingFailedException withoutKey(AiProvider wanted) {
-		return wanted == null ? PaintingFailedException.withoutKey() : PaintingFailedException.withoutKeyFor(wanted);
 	}
 
 	private static int oneMore(Integer running) {

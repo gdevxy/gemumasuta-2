@@ -66,23 +66,17 @@ class ClientPainterTest {
 	@Test
 	void without_a_key_there_is_no_painter() {
 		when(access.open(GM, Job.PAINTING)).thenReturn(Optional.empty());
-		when(access.open(GM, AiProvider.OPENAI)).thenReturn(Optional.empty());
 
-		assertThat(painters(PLENTY).of(GM, null)).isEmpty();
-		assertThat(painters(PLENTY).of(GM, AiProvider.OPENAI)).isEmpty();
+		assertThat(painters(PLENTY).of(GM)).isEmpty();
 	}
 
 	@Test
-	void the_key_chosen_for_painting_paints_unless_another_one_is_wanted() {
-		var other = mock(AiClient.class);
+	void the_key_chosen_for_painting_paints() {
 		when(access.open(GM, Job.PAINTING)).thenReturn(Optional.of(client));
-		when(access.open(GM, AiProvider.OPENAI)).thenReturn(Optional.of(other));
 
-		painters(PLENTY).of(GM, null).orElseThrow().close();
+		painters(PLENTY).of(GM).orElseThrow().close();
+
 		verify(client).close();
-
-		painters(PLENTY).of(GM, AiProvider.OPENAI).orElseThrow().close();
-		verify(other).close();
 	}
 
 	@ParameterizedTest
@@ -110,7 +104,7 @@ class ClientPainterTest {
 
 	@Test
 	void a_refused_key_is_named() {
-		assertThat(failureWith(Trouble.KEY_REFUSED)).hasMessage("OpenAI no longer accepts your key. Replace it in your profile.");
+		assertThat(failureWith(Trouble.KEY_REFUSED)).hasMessage("OpenAI no longer accepts your key. Replace it in My AI.");
 	}
 
 	@Test
@@ -140,7 +134,7 @@ class ClientPainterTest {
 			assertThat(request.toString()).contains(DESCRIPTION);
 			switch (provider) {
 				case GEMINI -> assertThat(request.at("/generationConfig/imageConfig/aspectRatio").asString()).isEqualTo("3:4");
-				case OPENAI -> assertThat(request.path("size").asString()).isEqualTo("1024x1536");
+				case OPENAI -> assertThat(request.path("size").asString()).isEqualTo("1152x1536");
 			}
 		}
 	}
@@ -237,7 +231,7 @@ class ClientPainterTest {
 			case OPENAI -> LocalOpenAi.at(address, "a-text-model", "an-image-model");
 		};
 		when(access.open(any(), any(Job.class))).thenReturn(Optional.of(factory.open(ApiKey.typed("not-a-real-key-00004f2a"))));
-		try (var painter = painters(timeout).of(GM, null).orElseThrow()) {
+		try (var painter = painters(timeout).of(GM).orElseThrow()) {
 			return painter.paint(DESCRIPTION);
 		}
 	}
@@ -245,7 +239,7 @@ class ClientPainterTest {
 	private PortraitPainter painter(ImageModel model) {
 		when(client.images()).thenReturn(model);
 		when(access.open(GM, Job.PAINTING)).thenReturn(Optional.of(client));
-		return painters(PLENTY).of(GM, null).orElseThrow();
+		return painters(PLENTY).of(GM).orElseThrow();
 	}
 
 	private ClientPainters painters(Duration timeout) {

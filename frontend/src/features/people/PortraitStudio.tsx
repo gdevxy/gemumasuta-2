@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react'
 import { useAiSources } from '@/api/ai'
 import { isAbort } from '@/api/client'
-import type { AiProvider, Id, Person } from '@/api/contract'
+import type { Id, Person } from '@/api/contract'
 import { usePaintPortrait, usePortraitDescription, useRemovePortrait, useUploadPortrait } from '@/api/illustration'
-import { SourcesLink } from '@/app/SourcesLink'
-import { Busy, Button, ErrorNote, Portrait, UploadPicture } from '@/ui'
+import { KeysLink } from '@/app/KeysLink'
+import { Busy, Button, ErrorNote, UploadPicture } from '@/ui'
 import { CopyDescription } from './CopyDescription'
-import { PaintButton } from './PaintButton'
+import { PortraitFrame } from './PortraitFrame'
 
 export function PortraitStudio({ campaignId, person, save }: { campaignId: Id; person: Person; save: () => Promise<void> }) {
   const sources = useAiSources()
@@ -22,14 +22,14 @@ export function PortraitStudio({ campaignId, person, save }: { campaignId: Id; p
     paint.reset()
     removePortrait.reset()
   }
-  const start = async (provider?: AiProvider) => {
+  const start = async () => {
     const controller = new AbortController()
     running.current = controller
     forgetTrouble()
     setStartedAt(Date.now())
     await save()
     if (controller.signal.aborted) return
-    paint.mutate({ personId: person.id, with: provider, signal: controller.signal }, { onSettled: () => setStartedAt(null) })
+    paint.mutate({ personId: person.id, signal: controller.signal }, { onSettled: () => setStartedAt(null) })
   }
   const stop = () => {
     running.current?.abort()
@@ -55,32 +55,34 @@ export function PortraitStudio({ campaignId, person, save }: { campaignId: Id; p
   const trouble = [paint.error, removePortrait.error].find((error) => error && !isAbort(error))
 
   return (
-    <div className="grid gap-2.5 lg:sticky lg:top-22">
-      <Portrait whole person={person} className="h-[clamp(260px,46vh,360px)] w-full lg:aspect-[3/4] lg:h-auto lg:max-h-[calc(100vh-190px)]" />
-      {startedAt !== null ? (
-        <Busy what="Painting" hint="Everything else can go on." startedAt={startedAt} onStop={stop} />
-      ) : (
-        <div className="flex min-h-[46px] flex-wrap gap-2.5">
-          {!sources.isPending && (
-            <>
-              {sources.data?.painting && (
-                <PaintButton sources={sources.data} label={person.portraitId ? 'Paint again' : 'Paint a portrait'} disabled={undescribed || busy} onPaint={(provider) => void start(provider)} />
-              )}
-              <UploadPicture label="Upload a picture" disabled={removePortrait.isPending} onPicture={bring} onBusy={setBringing} />
-              {keyless && <CopyDescription disabled={undescribed} describe={description} />}
-              {person.portraitId && <Button icon="remove" onClick={remove} disabled={busy}>Remove</Button>}
-            </>
-          )}
-        </div>
-      )}
-      {keyless && (
-        <p className="text-pretty text-mute">
-          <SourcesLink>Paint it with your own key</SourcesLink>, or have it made in the Gemini app or ChatGPT and upload it here.
-        </p>
-      )}
-      {undescribed && <p className="text-mute">Describe what they look like first. The portrait is painted from your words.</p>}
-      {sources.isError && !sources.data && <ErrorNote error={sources.error} title="We can't tell who paints for you" onRetry={() => void sources.refetch()} />}
-      {trouble && startedAt === null && <ErrorNote error={trouble} title="No portrait this time" />}
+    <div className="flex min-w-0 gap-x-7 gap-y-2.5 max-md:flex-col lg:sticky lg:top-22 lg:flex-col">
+      <PortraitFrame person={person} />
+      <div className="grid min-w-0 flex-1 content-start gap-2.5">
+        {startedAt !== null ? (
+          <Busy what="Painting" hint="Everything else can go on." startedAt={startedAt} onStop={stop} />
+        ) : (
+          <div className="flex min-h-[46px] flex-wrap gap-2.5">
+            {!sources.isPending && (
+              <>
+                {sources.data?.painting && (
+                  <Button icon="brush" disabled={undescribed || busy} onClick={() => void start()}>{person.portraitId ? 'Paint again' : 'Paint a portrait'}</Button>
+                )}
+                <UploadPicture label="Upload a picture" disabled={removePortrait.isPending} onPicture={bring} onBusy={setBringing} />
+                {keyless && <CopyDescription disabled={undescribed} describe={description} />}
+                {person.portraitId && <Button icon="remove" onClick={remove} disabled={busy}>Remove</Button>}
+              </>
+            )}
+          </div>
+        )}
+        {keyless && (
+          <p className="text-pretty text-mute">
+            <KeysLink>Paint it with your own key</KeysLink>, or have it made in the Gemini app or ChatGPT and upload it here.
+          </p>
+        )}
+        {undescribed && <p className="text-mute">Describe what they look like first. The portrait is painted from your words.</p>}
+        {sources.isError && !sources.data && <ErrorNote error={sources.error} title="We can't tell who paints for you" onRetry={() => void sources.refetch()} />}
+        {trouble && startedAt === null && <ErrorNote error={trouble} title="No portrait this time" />}
+      </div>
     </div>
   )
 }

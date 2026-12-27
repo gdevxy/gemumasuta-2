@@ -168,8 +168,8 @@ const canReachGoogle = () => fetch('https://generativelanguage.googleapis.com/',
 test.describe('without a key on the real backend', () => {
   test('the sources start empty', async ({ page }) => {
     await localGameMaster(page)
-    await page.goto('/profile#sources')
-    const sources = page.getByRole('region', { name: 'Your picture and writing sources' })
+    await page.goto('/ai#keys')
+    const sources = page.getByRole('region', { name: 'In Gemumasuta' })
     await expect(sources.getByRole('listitem')).toHaveText([/Gemini.*Not connected/s, /OpenAI.*Not connected/s])
     await expect(sources.getByRole('radio')).toHaveCount(0)
     await picture(page, 'real-sources-empty')
@@ -178,7 +178,7 @@ test.describe('without a key on the real backend', () => {
   test('Google refuses a made-up key, and it is not kept', async ({ page }) => {
     test.skip(!(await canReachGoogle()), 'Google cannot be reached from here')
     await localGameMaster(page)
-    await page.goto('/profile#sources')
+    await page.goto('/ai#keys')
     await page.getByRole('button', { name: 'Add a key for Gemini' }).click()
     const field = page.getByLabel('Your Gemini key')
     await field.fill('an-invented-key-that-opens-nothing')

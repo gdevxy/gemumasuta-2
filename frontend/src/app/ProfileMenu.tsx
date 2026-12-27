@@ -1,35 +1,51 @@
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { useAiSources } from '@/api/ai'
 import { useConnections } from '@/api/connection'
-import type { Me } from '@/api/contract'
+import type { Connection, Me } from '@/api/contract'
 import { useMe, useSignOut } from '@/api/identity'
 import { useSavers } from '@/editing'
 import { ButtonLink, classes, Icon, type IconName, useToast, Vignette, VignetteArt } from '@/ui'
 import { MENU, MENU_ITEM } from '@/ui/menu'
+import { whoWorks } from './whoWorks'
 
-/** One more entry of the menu is one more line here. */
-const Entry = ({ to, icon, note, children }: { to: string; icon: IconName; note?: ReactNode; children: ReactNode }) => (
+const Entry = ({ to, icon, children }: { to: string; icon: IconName; children: ReactNode }) => (
   <Menu.Item asChild>
     <Link to={to} className={MENU_ITEM}>
       <span className="text-mute"><Icon name={icon} /></span>
       <span className="flex-1">{children}</span>
-      {note}
     </Link>
   </Menu.Item>
 )
 
-const AssistantState = () => {
+/** Its two lines keep their place while nothing is known yet, so the menu never jumps. */
+const MyAi = () => {
+  const { data: sources } = useAiSources()
   const { data: connections } = useConnections()
-  if (!connections) return null
-  const [latest] = connections
   return (
-    <span className="flex min-w-0 items-center gap-2 text-[15px] font-medium text-mute">
-      {latest && <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-known" />}
-      <span className="max-w-28 truncate">{latest ? latest.assistant : 'Not connected'}</span>
-    </span>
+    <Menu.Item asChild>
+      <Link to="/ai" className={classes(MENU_ITEM, 'items-start! py-2.5')}>
+        <span className="mt-0.5 text-mute"><Icon name="companion" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block">My AI</span>
+          <span className="block text-[15px] leading-[22px] font-medium tracking-[-0.01em] in-data-[game=paranoia-perfect]:text-[14px] text-mute">
+            <span className="block min-h-[22px]">{sources && <>{whoWorks(sources)}<span className="sr-only">.</span></>}</span>
+            <span className="flex min-h-[22px]">{connections && <Connected connections={connections} />}</span>
+          </span>
+        </span>
+      </Link>
+    </Menu.Item>
   )
 }
+
+const Connected = ({ connections: [latest, ...others] }: { connections: Connection[] }) => latest ? (
+  <>
+    <span className="shrink-0 whitespace-pre">Connected to </span>
+    <span className="truncate">{latest.assistant}</span>
+    {others.length > 0 && <span className="shrink-0 whitespace-pre"> and {others.length} more</span>}
+  </>
+) : 'No assistant connected'
 
 const Card = ({ me }: { me: Me }) => (
   <div className="relative isolate grid justify-items-center overflow-hidden rounded-[min(var(--round-panel),14px)] bg-black px-4 pt-6 pb-4 text-center text-white">
@@ -61,11 +77,11 @@ export const ProfileMenu = ({ className }: { className?: string }) => {
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Content align="end" sideOffset={10} collisionPadding={12} loop
-          className={classes(MENU, 'w-[min(330px,calc(100vw-24px))]')}>
+          className={classes(MENU, 'w-[min(344px,calc(100vw-24px))]')}>
           <Card me={me} />
           <Menu.Group className="mt-1.5">
             <Entry to="/profile" icon="person">My profile</Entry>
-            <Entry to="/connect" icon="companion" note={<AssistantState />}>My assistant</Entry>
+            <MyAi />
           </Menu.Group>
           <Menu.Separator className="mx-1.5 my-1.5 h-px bg-line" />
           <Entry to="/credits" icon="scroll">Credits</Entry>

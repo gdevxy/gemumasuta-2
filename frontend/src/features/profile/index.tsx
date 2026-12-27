@@ -1,10 +1,10 @@
 import { useState } from 'react'
+import { Navigate, useLocation } from 'react-router'
 import type { Me, Mood } from '@/api/contract'
 import { explain } from '@/api/client'
 import { useChangeLook, useMe } from '@/api/identity'
 import { PageBar } from '@/app/PageBar'
 import { Backdrop, classes, TextField, useToast, Vignette, VignetteArt, VIGNETTES, vignetteOf } from '@/ui'
-import { Sources } from './Sources'
 
 const LONGEST_NAME = 60
 
@@ -60,13 +60,14 @@ const Profile = ({ me }: { me: Me }) => {
           onBlur={saveName} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur() }} />
       </div>
       <Places me={me} onChoose={(vignette) => save({ name, vignette })} />
-      <Sources />
     </>
   )
 }
 
 export const ProfilePage = () => {
   const { data: me } = useMe()
+  const { hash } = useLocation()
+  if (hash === '#sources') return <Navigate to="/ai#keys" replace />
   return (
     <div className="relative isolate min-h-dvh">
       <Backdrop mood="SKYLINE" tone="quiet" />

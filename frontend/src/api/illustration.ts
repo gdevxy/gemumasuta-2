@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from './client'
-import type { AiProvider, Id, Person } from './contract'
+import type { Id, Person } from './contract'
 import { patchWorld, replaceById } from './world'
 
 export const pictureUrl = (pictureId: Id) => `/api/pictures/${pictureId}`
@@ -11,12 +11,11 @@ function useKeepPerson(campaignId: Id) {
     patchWorld(client, campaignId, (world) => ({ ...world, people: replaceById(world.people, person) }))
 }
 
-/** Paints with the GM's choice, or once `with` another one. */
 export function usePaintPortrait(campaignId: Id) {
   const keep = useKeepPerson(campaignId)
   return useMutation({
-    mutationFn: ({ personId, with: provider, signal }: { personId: Id; with?: AiProvider; signal?: AbortSignal }) =>
-      api.post<Person>(`/campaigns/${campaignId}/people/${personId}/portrait${provider ? `?with=${provider}` : ''}`, undefined, { signal }),
+    mutationFn: ({ personId, signal }: { personId: Id; signal?: AbortSignal }) =>
+      api.post<Person>(`/campaigns/${campaignId}/people/${personId}/portrait`, undefined, { signal }),
     onSuccess: keep,
   })
 }

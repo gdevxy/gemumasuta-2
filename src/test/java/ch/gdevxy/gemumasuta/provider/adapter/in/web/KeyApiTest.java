@@ -166,7 +166,7 @@ class KeyApiTest {
 
 		access.open(gm, Job.PAINTING).orElseThrow();
 		verify(openAi, times(2)).open(new ApiKey(OTHER));
-		access.open(gm, AiProvider.GEMINI).orElseThrow();
+		access.open(gm, Job.WRITING).orElseThrow();
 		verify(gemini, times(2)).open(new ApiKey(KEY));
 	}
 
@@ -191,7 +191,6 @@ class KeyApiTest {
 		}
 		assertThat(access.has(gm, Job.WRITING)).isFalse();
 		assertThat(access.open(gm, Job.WRITING)).isEmpty();
-		assertThat(access.open(gm, AiProvider.GEMINI)).isEmpty();
 	}
 
 	@Test
@@ -202,7 +201,7 @@ class KeyApiTest {
 		sources(somebodyElse).andExpect(jsonPath("$.providers[0].keyEnding").isEmpty()).andExpect(jsonPath("$.painting").isEmpty());
 		assertThat(access.has(gm, Job.PAINTING)).isTrue();
 		assertThat(access.has(somebodyElse, Job.PAINTING)).isFalse();
-		assertThat(access.open(somebodyElse, AiProvider.GEMINI)).isEmpty();
+		assertThat(access.open(somebodyElse, Job.PAINTING)).isEmpty();
 	}
 
 	@Test

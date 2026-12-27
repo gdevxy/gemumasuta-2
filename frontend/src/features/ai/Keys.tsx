@@ -1,6 +1,5 @@
-import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { type FormEvent, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { useLocation } from 'react-router'
 import { type Choice, useAiSources, useChooseSources, useKeepKey, useRemoveKey } from '@/api/ai'
 import { explain } from '@/api/client'
 import type { AiProvider, AiSources } from '@/api/contract'
@@ -13,31 +12,17 @@ const WHERE_KEYS_ARE_MADE: Record<AiProvider, { place: string; address: string; 
   OPENAI: { place: 'OpenAI', address: 'https://platform.openai.com/api-keys', note: 'OpenAI may ask you to verify your organisation before it paints.' },
 }
 
-export function Sources() {
+export function Keys() {
   const sources = useAiSources()
-  const { hash } = useLocation()
-  const heading = useRef<HTMLHeadingElement>(null)
-  useEffect(() => {
-    if (hash === '#sources') heading.current?.focus({ preventScroll: true })
-  }, [hash])
-
+  if (sources.isPending) return <p role="status" className="min-h-43 text-mute">Fetching your keys</p>
+  if (!sources.data) return <ErrorNote error={sources.error} title="Your keys didn't load" onRetry={() => void sources.refetch()} />
   return (
-    <section aria-labelledby="sources" className={classes('mt-14 max-w-[820px]', sources.isPending && 'min-h-dvh')}>
-      <h2 id="sources" ref={heading} tabIndex={-1} className="scroll-mt-6 font-display text-title outline-none">Your picture and writing sources</h2>
-      <p className="mt-1 mb-4 max-w-[680px] text-pretty text-mute">
-        Portraits are painted and texts are written with your own key. Whoever made the key bills you for each use, apart from any subscription you have there.
-      </p>
-      {sources.isPending && <p role="status" className="text-mute">Fetching your sources</p>}
-      {sources.isError && !sources.data && <ErrorNote error={sources.error} title="Your sources didn't load" onRetry={() => void sources.refetch()} />}
-      {sources.data && (
-        <>
-          <ul className="grid gap-2">
-            {sources.data.providers.map((source) => <SourceRow key={source.provider} source={source} sources={sources.data} />)}
-          </ul>
-          <Choices sources={sources.data} />
-        </>
-      )}
-    </section>
+    <>
+      <ul className="grid gap-2">
+        {sources.data.providers.map((source) => <SourceRow key={source.provider} source={source} sources={sources.data} />)}
+      </ul>
+      <Choices sources={sources.data} />
+    </>
   )
 }
 
@@ -50,7 +35,7 @@ function SourceRow({ source, sources }: { source: Source; sources: AiSources }) 
     change.current?.focus()
   }
   return (
-    <li className="rounded-panel bg-panel p-3.5 pl-5">
+    <li className="rounded-panel bg-panel p-3.5 pl-4.5">
       <div className="flex min-h-[46px] flex-wrap items-center gap-x-4 gap-y-3">
         <div className="min-w-0 flex-1 basis-40">
           <h3 className="text-lg font-bold">{name}</h3>
@@ -148,7 +133,7 @@ function Choices({ sources }: { sources: AiSources }) {
   const save = (choice: Partial<Choice>) =>
     choose.mutate({ painting, writing, ...choice }, { onError: (error) => toast(`Not saved. ${explain(error)}`) })
   return (
-    <div className="mt-2 flex flex-wrap gap-x-10 gap-y-4 rounded-panel bg-panel p-5 pt-4">
+    <div className="flex flex-wrap gap-x-10 gap-y-4 rounded-panel bg-panel p-4.5 pt-3.5">
       <Choose legend="Paint with" among={connected} chosen={painting} onChoose={(provider) => save({ painting: provider })} />
       <Choose legend="Write with" among={connected} chosen={writing} onChoose={(provider) => save({ writing: provider })} />
     </div>

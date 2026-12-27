@@ -154,7 +154,6 @@ function aiSources(keys: Partial<Record<AiProvider, string>>) {
   }
   return {
     sources,
-    canPaint: (wanted?: string) => (wanted ? connected().some((provider) => provider === wanted) : sources.painting !== null),
     keep(provider: AiProvider, key: string) {
       if (key.includes('wrong')) throw new Refusal(422, `${NAMES[provider]} doesn't accept this key. Check that you copied all of it and that it may be used.`)
       return setEnding(provider, key.slice(-4))
@@ -271,7 +270,7 @@ export function createFakeServer({
   }
 
   function draft(game: GameKey) {
-    if (!ai.sources.writing) throw new Refusal(503, 'Add a key in your profile to have things written for you. Everything else works without it.')
+    if (!ai.sources.writing) throw new Refusal(503, 'Add a key in My AI to have things written for you. Everything else works without it.')
     if (leftToday === 0) throw new Refusal(429, 'This takes more help than the assistant has left for you today. It starts fresh tomorrow.')
     leftToday -= 1
     return copy(draftsOf(game))
@@ -481,8 +480,8 @@ export function createFakeServer({
       return change(stored, { ...sent, version: sent.version + 1 })
     }],
     ['DELETE', '/campaigns/:id/people/:person', ({ id, person }) => void dropFrom(known(worlds, id).people, person)],
-    ['POST', '/campaigns/:id/people/:person/portrait', ({ id, person, with: wanted }) => {
-      if (!ai.canPaint(wanted)) throw new Refusal(503, 'Add a key in your profile to have portraits painted, or upload a picture you already have.')
+    ['POST', '/campaigns/:id/people/:person/portrait', ({ id, person }) => {
+      if (!ai.sources.painting) throw new Refusal(503, 'Add a key in My AI to have portraits painted, or upload a picture you already have.')
       const stored = among(known(worlds, id).people, person)
       return change(stored, { portraitId: newId('picture'), version: stored.version + 1 })
     }],

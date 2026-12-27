@@ -13,7 +13,7 @@ cd frontend && pnpm install && pnpm dev
 
 Open http://localhost:3000 and sign in locally.
 PostgreSQL starts by itself on port 5433, and pictures are kept in `.local/`.
-For writing help and painted portraits, add your own key for Gemini or OpenAI in your profile. Everything else works without one.
+For writing help and painted portraits, add your own key for Gemini or OpenAI under "My AI" in the menu. Everything else works without one.
 
 ## Settings
 

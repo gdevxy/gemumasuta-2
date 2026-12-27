@@ -34,17 +34,12 @@ const NO_CLEARANCE = { band: '#362a69', onBand: '#fffefa' }
 
 const clearanceOf = (name: string) => CLEARANCES[/-([ROYGBIVU])(?:-|$)/.exec(name)?.[1] ?? ''] ?? NO_CLEARANCE
 
-/** Fills its box with the portrait, or with a card set in type when there is none. `whole` shows a portrait of any shape uncut. */
-export function Portrait({ person, whole = false, className }: { person: Sitter; whole?: boolean; className?: string }) {
+/** Fills its box with the portrait, or with a card set in type when there is none. */
+export function Portrait({ person, className }: { person: Sitter; className?: string }) {
   const Card = CARDS[useWorld().portraits]
   return (
     <span className={classes('@container-[size] relative block overflow-hidden rounded-[min(var(--round-panel),12%)]', className)} aria-hidden="true">
-      {person.portraitId && whole ? (
-        <span className="absolute inset-0 block bg-black">
-          <img src={pictureUrl(person.portraitId)} alt="" className="absolute inset-0 size-full scale-150 object-cover blur-2xl brightness-60" />
-          <img src={pictureUrl(person.portraitId)} alt="" className="relative size-full object-contain" />
-        </span>
-      ) : person.portraitId ? (
+      {person.portraitId ? (
         <img src={pictureUrl(person.portraitId)} alt="" className="size-full object-cover object-[50%_20%]" />
       ) : (
         <Card name={person.name} />

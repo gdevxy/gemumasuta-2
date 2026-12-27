@@ -4,7 +4,6 @@ import ch.gdevxy.gemumasuta.provider.AiAccess;
 import ch.gdevxy.gemumasuta.provider.AiClient;
 import ch.gdevxy.gemumasuta.provider.AiProvider;
 import ch.gdevxy.gemumasuta.provider.Job;
-import ch.gdevxy.gemumasuta.provider.domain.KeyRing;
 import ch.gdevxy.gemumasuta.provider.domain.KeyRings;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import java.util.List;
@@ -27,16 +26,7 @@ class OpenClients implements AiAccess {
 	@Override
 	public Optional<AiClient> open(GmId gm, Job job) {
 		var ring = keyRings.of(gm);
-		return ring.doing(job).flatMap(provider -> open(ring, provider));
-	}
-
-	@Override
-	public Optional<AiClient> open(GmId gm, AiProvider provider) {
-		return open(keyRings.of(gm), provider);
-	}
-
-	private Optional<AiClient> open(KeyRing ring, AiProvider provider) {
-		return Optional.ofNullable(ring.keys().get(provider)).map(key -> factoryOf(provider).open(key));
+		return ring.doing(job).map(provider -> factoryOf(provider).open(ring.keys().get(provider)));
 	}
 
 	ClientFactory factoryOf(AiProvider provider) {

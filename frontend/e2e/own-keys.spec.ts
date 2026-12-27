@@ -15,7 +15,7 @@ const expectWellMade = async (page: Page) => {
   expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target.join(' ')).join(', ')}`)).toEqual([])
 }
 
-const sources = (page: Page) => page.getByRole('region', { name: 'Your picture and writing sources' })
+const sources = (page: Page) => page.getByRole('region', { name: 'In Gemumasuta' })
 const rowOf = (page: Page, name: string) => sources(page).getByRole('listitem').filter({ hasText: name })
 
 for (const { name: size, ...viewport } of SIZES) {
@@ -30,9 +30,9 @@ for (const { name: size, ...viewport } of SIZES) {
 
     test('a key is added, and only its ending is shown', async ({ page }) => {
       await useFakeApi(page, { keys: {} })
-      await page.goto('/profile#sources')
+      await page.goto('/ai#keys')
       await expect(rowOf(page, 'Gemini')).toContainText('Not connected')
-      await expect(sources(page)).toContainText('Whoever made the key bills you for each use, apart from any subscription you have there.')
+      await expect(sources(page)).toContainText('Google or OpenAI bills you for each use, apart from any subscription.')
       await expect(sources(page).getByRole('radio')).toHaveCount(0)
       await expectWellMade(page)
       await picture(page, `sources-empty-${size}`)
@@ -63,7 +63,7 @@ for (const { name: size, ...viewport } of SIZES) {
 
     test('a refused key stays in the field with the reason beneath it', async ({ page }) => {
       await useFakeApi(page)
-      await page.goto('/profile')
+      await page.goto('/ai')
       await page.getByRole('button', { name: 'Replace the key for Gemini' }).click()
       const field = page.getByLabel('Your Gemini key')
       await expect(page.getByRole('link', { name: 'Make a key at Google AI Studio' })).toHaveAttribute('href', 'https://aistudio.google.com/apikey')
@@ -84,7 +84,7 @@ for (const { name: size, ...viewport } of SIZES) {
 
     test('with a second key there is a choice, and removing one asks first', async ({ page }) => {
       const server = await useFakeApi(page)
-      await page.goto('/profile')
+      await page.goto('/ai')
       await page.getByRole('button', { name: 'Add a key for OpenAI' }).click()
       await page.getByLabel('Your OpenAI key').fill(KEY)
       await page.getByRole('button', { name: 'Keep this key' }).click()
@@ -117,20 +117,16 @@ for (const { name: size, ...viewport } of SIZES) {
     })
 
     for (const { game, campaign, person } of STORIES) {
-      test(`a person in ${game} can be painted with the other one`, async ({ page }) => {
+      test(`a person in ${game} is painted at once by the chosen one`, async ({ page }) => {
         const server = await useFakeApi(page, { keys: BOTH })
         await page.goto(`/campaigns/${campaign}/people/${person}`)
+        await expect(page.getByRole('button', { name: 'Paint a portrait' })).toBeEnabled()
+        await picture(page, `unpainted-${game}-${size}`, false)
         await page.getByRole('button', { name: 'Paint a portrait' }).click()
-        const menu = page.getByRole('menu')
-        await expect(menu.getByRole('menuitem')).toHaveText(['Paint with Gemini', 'Paint with OpenAI'])
-        await expectNoSidewaysScroll(page)
-        await expectComfortableTargets(page)
-        await picture(page, `paint-with-${game}-${size}`, false)
-        await menu.getByRole('menuitem', { name: 'Paint with OpenAI' }).click()
         await expect(page.getByRole('button', { name: 'Paint again' })).toBeVisible()
-        expect(server.requests).toContainEqual({ method: 'POST', path: `/campaigns/${campaign}/people/${person}/portrait?with=OPENAI`, body: undefined })
+        expect(server.requests).toContainEqual({ method: 'POST', path: `/campaigns/${campaign}/people/${person}/portrait`, body: undefined })
         await expectWellMade(page)
-        await picture(page, `painted-${game}-${size}`)
+        await picture(page, `painted-${game}-${size}`, false)
       })
 
       test(`a person in ${game} gets a portrait without a key`, async ({ page, context }) => {
@@ -141,7 +137,7 @@ for (const { name: size, ...viewport } of SIZES) {
         await expect(main).toContainText('Paint it with your own key, or have it made in the Gemini app or ChatGPT and upload it here.')
         await expect(main.getByRole('button', { name: /^Paint/ })).toHaveCount(0)
         await expectWellMade(page)
-        await picture(page, `keyless-${game}-${size}`)
+        await picture(page, `keyless-${game}-${size}`, false)
 
         await main.getByLabel('What they look like').fill('Tall, in a wet coat')
         await main.getByRole('button', { name: 'Copy the description' }).click()
@@ -157,50 +153,40 @@ for (const { name: size, ...viewport } of SIZES) {
         await picture(page, `uploaded-wide-${game}-${size}`)
 
         await main.getByRole('link', { name: 'Paint it with your own key' }).click()
-        await expect(page.getByRole('heading', { name: 'Your picture and writing sources' })).toBeInViewport()
+        await expect(page.getByRole('heading', { name: 'In Gemumasuta' })).toBeInViewport()
       })
     }
 
-    test('writing help without a key leads to the profile', async ({ page }) => {
+    test('writing help without a key leads to the keys', async ({ page }) => {
       await useFakeApi(page, { keys: {} })
       for (const [name, path] of [['script', '/sessions/berth-nine'], ['people', '/campaigns/harmon/people']] as const) {
         await page.goto(path)
         if (name === 'people') await page.getByRole('button', { name: 'Write me someone' }).click()
-        const text = page.getByText('Add a key in your profile to have things written for you. Everything can be written by hand.').first()
+        const text = page.getByText('Add a key in My AI to have things written for you. Everything can be written by hand.').first()
         await expect(text).toBeVisible()
         await expectNoSidewaysScroll(page)
         await expectComfortableTargets(page)
         await picture(page, `keyless-${name}-${size}`, name === 'script')
-        await text.getByRole('link', { name: 'Add a key in your profile' }).click()
-        const heading = page.getByRole('heading', { name: 'Your picture and writing sources' })
+        await text.getByRole('link', { name: 'Add a key in My AI' }).click()
+        const heading = page.getByRole('heading', { name: 'In Gemumasuta' })
         await expect(heading).toBeInViewport()
         await expect(heading).toBeFocused()
       }
     })
 
-    test('the evening after without a key leads to the profile too', async ({ page }) => {
+    test('the evening after without a key leads to the keys too', async ({ page }) => {
       await useFakeApi(page, { keys: {} })
       await page.goto('/sessions/berth-nine/play')
       await page.getByRole('button', { name: 'Start the evening' }).click()
       await expect(page.getByRole('navigation', { name: 'Scenes' })).toBeVisible()
       await page.goto('/sessions/berth-nine/afterwards')
-      await expect(page.getByRole('main').getByRole('link', { name: 'Add a key in your profile' })).toHaveAttribute('href', '/profile#sources')
+      await expect(page.getByRole('main').getByRole('link', { name: 'Add a key in My AI' })).toHaveAttribute('href', '/ai#keys')
       await expect(page.getByRole('button', { name: 'Write it down' })).toBeVisible()
       await expectWellMade(page)
       await picture(page, `keyless-afterwards-${size}`)
     })
   })
 }
-
-test('a tall photo from a phone stays whole', async ({ page }) => {
-  await useFakeApi(page, { keys: {} })
-  await page.goto(INES)
-  await page.getByLabel('Upload a picture').setInputFiles(await striped(page, 1000, 4000))
-  const portrait = page.getByRole('main').locator(PORTRAIT)
-  await expect.poll(() => portrait.evaluate((image: HTMLImageElement) => [image.naturalWidth, image.naturalHeight])).toEqual([600, 2400])
-  await expect(portrait).toHaveCSS('object-fit', 'contain')
-  await picture(page, 'uploaded-tall')
-})
 
 test('what is no picture, and one the server refuses, are explained', async ({ page }) => {
   const server = await useFakeApi(page)
@@ -214,13 +200,13 @@ test('what is no picture, and one the server refuses, are explained', async ({ p
 
 test('a key that worked and was revoked is named, and the reason is shown', async ({ page }) => {
   const server = await useFakeApi(page)
-  server.fail('POST', /portrait/, 503, { detail: 'Gemini no longer accepts your key. Replace it in your profile.' })
+  server.fail('POST', /portrait/, 503, { detail: 'Gemini no longer accepts your key. Replace it in My AI.' })
   await page.goto(INES)
   await page.getByRole('button', { name: 'Paint a portrait' }).click()
-  await expect(page.getByRole('alert')).toContainText('Gemini no longer accepts your key. Replace it in your profile.')
+  await expect(page.getByRole('alert')).toContainText('Gemini no longer accepts your key. Replace it in My AI.')
 })
 
-test('with one key a portrait is painted at once', async ({ page }) => {
+test('with one key too, a portrait is painted at once', async ({ page }) => {
   const server = await useFakeApi(page)
   await page.goto(INES)
   await page.getByRole('button', { name: 'Paint a portrait' }).click()
@@ -241,7 +227,7 @@ test('while it is not known who paints, nothing is offered that could fail', asy
 test('a provider that cannot check a key keeps the earlier one', async ({ page }) => {
   const server = await useFakeApi(page)
   server.fail('PUT', /keys/, 503, { detail: 'Gemini could not check your key just now, so it was not kept. Try again in a moment.' })
-  await page.goto('/profile')
+  await page.goto('/ai')
   await page.getByRole('button', { name: 'Replace the key for Gemini' }).click()
   await page.getByLabel('Your Gemini key').fill(KEY)
   await page.keyboard.press('Enter')
@@ -252,7 +238,7 @@ test('a provider that cannot check a key keeps the earlier one', async ({ page }
 
 test('a key never reaches the address or the storage of the browser', async ({ page }) => {
   await useFakeApi(page)
-  await page.goto('/profile')
+  await page.goto('/ai')
   await page.getByRole('button', { name: 'Add a key for OpenAI' }).click()
   await page.getByLabel('Your OpenAI key').fill(KEY)
   await page.keyboard.press('Enter')
@@ -264,7 +250,7 @@ test('a key never reaches the address or the storage of the browser', async ({ p
 test('a choice that is not saved goes back to what it was', async ({ page }) => {
   const server = await useFakeApi(page, { keys: BOTH })
   server.fail('PUT', /choice/, 500)
-  await page.goto('/profile')
+  await page.goto('/ai')
   const write = page.getByRole('group', { name: 'Write with' })
   await write.getByText('OpenAI').click()
   await expect(page.getByText(/^Not saved/)).toBeVisible()
@@ -294,15 +280,15 @@ test('where copying is not allowed the description can be selected', async ({ pa
   await expect(page.getByRole('button', { name: 'Copy the description' })).toBeFocused()
 })
 
-test('an idea is still there after a look at the profile', async ({ page }) => {
+test('an idea is still there after a look at the keys', async ({ page }) => {
   await useFakeApi(page, { keys: {} })
   await page.goto('/new')
   await page.getByRole('button', { name: 'Shadowrun, Sixth World' }).click()
   await page.getByLabel('What is it about?').fill('A truck nobody opens')
   await expectWellMade(page)
   await picture(page, 'keyless-idea')
-  await page.getByRole('link', { name: 'Add a key in your profile' }).click()
-  await expect(page.getByRole('heading', { name: 'Your picture and writing sources' })).toBeInViewport()
+  await page.getByRole('link', { name: 'Add a key in My AI' }).click()
+  await expect(page.getByRole('heading', { name: 'In Gemumasuta' })).toBeInViewport()
   await page.goBack()
   await expect(page.getByLabel('What is it about?')).toHaveValue('A truck nobody opens')
 })
@@ -310,7 +296,7 @@ test('an idea is still there after a look at the profile', async ({ page }) => {
 test('a key that is being tried can no longer be cancelled', async ({ page }) => {
   const server = await useFakeApi(page)
   server.slowDown(/keys/, 1500)
-  await page.goto('/profile')
+  await page.goto('/ai')
   await page.getByRole('button', { name: 'Replace the key for Gemini' }).click()
   const field = page.getByLabel('Your Gemini key')
   await field.fill(KEY)

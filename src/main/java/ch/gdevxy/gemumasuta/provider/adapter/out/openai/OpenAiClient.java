@@ -26,7 +26,7 @@ import org.springframework.ai.openai.OpenAiImageOptions;
 @RequiredArgsConstructor
 class OpenAiClient implements AiClient {
 
-	private static final String PORTRAIT = "1024x1536";
+	private static final String PORTRAIT = "1152x1536";
 	private static final String QUALITY = "medium";
 	private static final Duration TRIAL = Duration.ofSeconds(10);
 

@@ -99,7 +99,7 @@ class ClientWriterTest {
 	void a_refused_key_is_named() {
 		client.failsWith(Trouble.KEY_REFUSED);
 
-		assertThat(failure(writer(PLENTY))).hasMessage("Gemini no longer accepts your key. Replace it in your profile.");
+		assertThat(failure(writer(PLENTY))).hasMessage("Gemini no longer accepts your key. Replace it in My AI.");
 	}
 
 	@Test

@@ -1,10 +1,10 @@
 import { type FormEvent, type ReactNode, useState } from 'react'
 import { type Drafting, useAssistant } from '@/api/assistant'
 import { explain } from '@/api/client'
-import { SourcesLink } from '@/app/SourcesLink'
+import { KeysLink } from '@/app/KeysLink'
 import { Busy, Button, ErrorNote, TextArea } from '@/ui'
 
-export const KeyNeeded = () => <><SourcesLink>Add a key in your profile</SourcesLink> to have things written for you. Everything can be written by hand.</>
+export const KeyNeeded = () => <><KeysLink>Add a key in My AI</KeysLink> to have things written for you. Everything can be written by hand.</>
 
 /** Whether anything can be written for the GM right now, and if not, why. */
 export function useWritingHelp(): { available: boolean; reason: ReactNode } {

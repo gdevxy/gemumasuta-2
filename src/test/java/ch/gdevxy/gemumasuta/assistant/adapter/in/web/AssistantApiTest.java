@@ -251,7 +251,7 @@ class AssistantApiTest {
 		doReturn(Optional.empty()).when(writers).of(gm);
 
 		reply(BerthNine.INES).andExpect(status().isServiceUnavailable())
-				.andExpect(jsonPath("$.detail").value("Add a key in your profile to have things written for you. Everything else works without it."));
+				.andExpect(jsonPath("$.detail").value("Add a key in My AI to have things written for you. Everything else works without it."));
 		helpFor(gm).andExpect(jsonPath("$.available").value(false)).andExpect(jsonPath("$.leftToday").value(39));
 	}
 
@@ -271,7 +271,7 @@ class AssistantApiTest {
 		doThrow(WriterUnavailableException.keyRefused(AiProvider.OPENAI, null)).when(writer).write(any());
 
 		reply(BerthNine.INES).andExpect(status().isServiceUnavailable())
-				.andExpect(jsonPath("$.detail").value("OpenAI no longer accepts your key. Replace it in your profile."));
+				.andExpect(jsonPath("$.detail").value("OpenAI no longer accepts your key. Replace it in My AI."));
 
 		assertThat(ledger.usedToday(gm)).isZero();
 		verify(writer).write(any());

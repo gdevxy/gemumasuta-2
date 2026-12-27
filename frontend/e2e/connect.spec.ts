@@ -46,11 +46,11 @@ for (const { name: size, ...viewport } of SIZES) {
       await useFakeApi(page)
       await page.goto('/')
       await page.getByRole('button', { name: /^Your menu/ }).click()
-      await page.getByRole('menuitem', { name: /^My assistant/ }).click()
-      await expect(page.getByRole('heading', { level: 1, name: 'Connect your assistant' })).toBeVisible()
+      await page.getByRole('menuitem', { name: /^My AI/ }).click()
+      await expect(page.getByRole('heading', { level: 1, name: 'My AI' })).toBeVisible()
       await expect(page.getByText(`${baseURL}/mcp`, { exact: true })).toBeVisible()
       await expect(page.getByText(`claude mcp add --transport http gemumasuta ${baseURL}/mcp`)).toBeVisible()
-      await expect(page.getByText('Nothing is connected yet.')).toBeVisible()
+      await expect(page.getByText('No assistant is connected yet.')).toBeVisible()
       await expectWellMade(page)
       await picture(page, `connect-empty-${size}`)
       await page.getByRole('button', { name: 'Copy the address' }).click()
@@ -61,14 +61,20 @@ for (const { name: size, ...viewport } of SIZES) {
     test('connections are listed and can be removed', async ({ page }) => {
       const server = await useFakeApi(page)
       server.connecting.connections = [...CONNECTIONS]
-      await page.goto('/connect')
+      await page.goto('/ai#assistant')
       const connections = page.getByRole('list', { name: 'Your connections' }).getByRole('listitem')
       await expect(connections).toHaveCount(2)
       await expect(connections.first()).toContainText('OpenCode')
       await expect(connections.first()).toContainText('Connected yesterday, last used today')
       await expect(connections.last()).toContainText('Connected 5 March 2026, last used yesterday')
+      const steps = page.getByText('Copy this address.')
+      await expect(steps).toBeHidden()
       await expectWellMade(page)
       await picture(page, `connect-${size}`)
+      await page.getByText('Connect another assistant').click()
+      await expect(steps).toBeVisible()
+      await expectWellMade(page)
+      await picture(page, `connect-another-${size}`)
 
       await page.getByRole('button', { name: 'Remove Claude' }).click()
       const question = page.getByRole('dialog', { name: 'Remove Claude?' })
@@ -205,10 +211,27 @@ test('an impatient double click answers once, and coming back allows another ans
   await expect.poll(() => answers).toHaveLength(2)
 })
 
+test('the old address of the connections leads to them', async ({ page }) => {
+  await useFakeApi(page)
+  await page.goto('/connect')
+  await expect(page).toHaveURL('/ai#assistant')
+  await expect(page.getByRole('heading', { name: 'In your own assistant' })).toBeFocused()
+})
+
+test('removing the last connection shows how to connect again', async ({ page }) => {
+  const server = await useFakeApi(page)
+  server.connecting.connections = CONNECTIONS.slice(1)
+  await page.goto('/ai')
+  await page.getByRole('button', { name: 'Remove Claude' }).click()
+  await page.getByRole('button', { name: 'Remove it' }).click()
+  await expect(page.getByText('No assistant is connected yet.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Copy the address' })).toBeVisible()
+})
+
 test('a connection that is already gone leaves the list', async ({ page }) => {
   const server = await useFakeApi(page)
   server.connecting.connections = [...CONNECTIONS]
-  await page.goto('/connect')
+  await page.goto('/ai#assistant')
   await page.getByRole('button', { name: 'Remove Claude' }).click()
   server.connecting.connections = CONNECTIONS.slice(0, 1)
   server.fail('DELETE', /connections/, 404)
@@ -220,7 +243,7 @@ test('a connection that is already gone leaves the list', async ({ page }) => {
 test('before the server knows about connections, nothing is connected', async ({ page }) => {
   const server = await useFakeApi(page)
   server.fail('GET', /connections/, 404, { times: 100 })
-  await page.goto('/connect')
-  await expect(page.getByText('Nothing is connected yet.')).toBeVisible()
+  await page.goto('/ai#assistant')
+  await expect(page.getByText('No assistant is connected yet.')).toBeVisible()
   await expect(page.getByRole('alert')).toHaveCount(0)
 })

@@ -55,7 +55,7 @@ Gabriel also decided that a suggestion is accepted in Gemumasuta and not in the 
 
 ### Connecting
 
-1. "Connect your assistant" on the page with all stories opens a page with the address `https://www.gemumasuta.com/mcp`, a button to copy it, and three short steps.
+1. "My AI" in the menu opens a page whose section "In your own assistant" shows the address `https://www.gemumasuta.com/mcp`, a button to copy it, and three short steps.
 2. The GM adds that address to Claude as a custom connector and presses Connect.
 3. The browser opens Gemumasuta. Whoever is signed out signs in first and comes back to the same question.
 4. The GM reads what they allow, and presses "Allow" or "Not now".

@@ -19,15 +19,11 @@ public class PaintingFailedException extends RuntimeException {
 	}
 
 	public static PaintingFailedException withoutKey() {
-		return new PaintingFailedException("Add a key in your profile to have portraits painted, or upload a picture you already have.", true, null);
-	}
-
-	public static PaintingFailedException withoutKeyFor(AiProvider provider) {
-		return new PaintingFailedException("There is no key for %s yet. Add one in your profile.".formatted(provider.title()), true, null);
+		return new PaintingFailedException("Add a key in My AI to have portraits painted, or upload a picture you already have.", true, null);
 	}
 
 	public static PaintingFailedException keyRefused(AiProvider provider, Throwable cause) {
-		return new PaintingFailedException("%s no longer accepts your key. Replace it in your profile.".formatted(provider.title()), true, cause);
+		return new PaintingFailedException("%s no longer accepts your key. Replace it in My AI.".formatted(provider.title()), true, cause);
 	}
 
 	public static PaintingFailedException noCredit(AiProvider provider, Throwable cause) {

@@ -97,7 +97,6 @@ class PortraitTest {
 	PortraitPainters painters;
 
 	private final PortraitPainter painter = mock();
-	private final PortraitPainter other = mock();
 	private GmId gm;
 	private CampaignId campaign;
 	private PersonView person;
@@ -108,9 +107,9 @@ class PortraitTest {
 		campaign = CampaignId.random();
 		person = People.foreman(null);
 		when(rulesets.get(GameKey.SHADOWRUN)).thenReturn(People.SHADOWRUN);
-		reset(painter, other);
-		when(painters.of(any(), any())).thenReturn(Optional.empty());
-		doReturn(Optional.of(painter)).when(painters).of(gm, null);
+		reset(painter);
+		when(painters.of(any())).thenReturn(Optional.empty());
+		doReturn(Optional.of(painter)).when(painters).of(gm);
 		when(painter.paint(any())).thenReturn(new Painting(IMAGE, ImageFormat.PNG));
 		when(worlds.view(any(), any())).thenThrow(new NotFoundException("Campaign"));
 		when(worlds.givePortrait(any(), any(), any(), any())).thenThrow(new NotFoundException("Campaign"));
@@ -271,34 +270,12 @@ class PortraitTest {
 
 	@Test
 	void without_a_key_the_gm_learns_both_ways() throws Exception {
-		doReturn(Optional.empty()).when(painters).of(gm, null);
+		doReturn(Optional.empty()).when(painters).of(gm);
 
 		for (int asked = 0; asked < 4; asked++) {
 			paint().andExpect(status().isServiceUnavailable())
-					.andExpect(jsonPath("$.detail").value("Add a key in your profile to have portraits painted, or upload a picture you already have."));
+					.andExpect(jsonPath("$.detail").value("Add a key in My AI to have portraits painted, or upload a picture you already have."));
 		}
-	}
-
-	@Test
-	void a_portrait_can_be_painted_with_the_other_key() throws Exception {
-		doReturn(Optional.of(other)).when(painters).of(gm, AiProvider.OPENAI);
-		when(other.paint(any())).thenReturn(new Painting(IMAGE, ImageFormat.WEBP));
-
-		as(gm, post(portrait()).param("with", "OPENAI")).andExpect(status().isOk());
-
-		see(person.portraitId()).andExpect(content().contentType("image/webp"));
-		verify(painter, never()).paint(any());
-		verify(other).close();
-	}
-
-	@Test
-	void a_key_that_is_not_there_paints_nothing() throws Exception {
-		as(gm, post(portrait()).param("with", "OPENAI")).andExpect(status().isServiceUnavailable())
-				.andExpect(jsonPath("$.detail").value("There is no key for OpenAI yet. Add one in your profile."));
-		as(gm, post(portrait()).param("with", "SOMEBODY")).andExpect(status().isBadRequest());
-
-		verify(painter, never()).paint(any());
-		assertThat(person.portraitId()).isNull();
 	}
 
 	@Test
@@ -307,7 +284,7 @@ class PortraitTest {
 
 		for (int refused = 0; refused < 4; refused++) {
 			paint().andExpect(status().isServiceUnavailable())
-					.andExpect(jsonPath("$.detail").value("Gemini no longer accepts your key. Replace it in your profile."));
+					.andExpect(jsonPath("$.detail").value("Gemini no longer accepts your key. Replace it in My AI."));
 		}
 		verify(painter, times(4)).paint(any());
 		verify(painter, times(4)).close();
@@ -394,7 +371,7 @@ class PortraitTest {
 		for (int uploaded = 0; uploaded < 4; uploaded++) {
 			upload(gm, png(4, 6)).andExpect(status().isOk());
 		}
-		verify(painters, never()).of(any(), any());
+		verify(painters, never()).of(any());
 
 		paint().andExpect(status().isOk());
 	}

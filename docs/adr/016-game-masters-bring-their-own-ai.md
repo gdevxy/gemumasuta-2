@@ -10,6 +10,7 @@ Some game masters have a key for Gemini, others for OpenAI, and some for neither
 A new context, `provider`, keeps the keys of each game master and knows which one paints and which one writes.
 A key is tried when it is added, and is kept only when its provider knows it.
 Without a choice the oldest key does the work, and removing a key hands its work to the other one.
+The choice holds for every portrait. Choosing again for a single picture was tried and removed on the same day, because it asked every time what had been decided already.
 
 `provider` hands out clients that are ready to use, and never a key.
 `assistant` and `illustration` ask for a client for a game master and a job, use it and close it, so a key cannot end up in their logs, errors or answers.

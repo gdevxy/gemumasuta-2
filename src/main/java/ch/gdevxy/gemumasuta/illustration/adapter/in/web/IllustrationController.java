@@ -6,7 +6,6 @@ import ch.gdevxy.gemumasuta.illustration.application.Portraits;
 import ch.gdevxy.gemumasuta.illustration.application.UploadedPictures;
 import ch.gdevxy.gemumasuta.illustration.domain.PaintingFailedException;
 import ch.gdevxy.gemumasuta.illustration.domain.PaintingLimitReachedException;
-import ch.gdevxy.gemumasuta.provider.AiProvider;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
@@ -27,7 +26,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -52,8 +50,8 @@ class IllustrationController {
 	}
 
 	@PostMapping("/campaigns/{campaign}/people/{person}/portrait")
-	PersonView paint(GmId gm, @PathVariable UUID campaign, @PathVariable UUID person, @RequestParam(name = "with", required = false) AiProvider wanted) {
-		return portraits.paint(gm, new CampaignId(campaign), person, wanted);
+	PersonView paint(GmId gm, @PathVariable UUID campaign, @PathVariable UUID person) {
+		return portraits.paint(gm, new CampaignId(campaign), person);
 	}
 
 	@PutMapping(path = "/campaigns/{campaign}/people/{person}/portrait", consumes = {MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE})

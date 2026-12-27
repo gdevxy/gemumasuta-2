@@ -298,7 +298,7 @@ export interface Kept { campaignId: Id; sessionId: Id | null; personId: Id | nul
 
 /* Illustration
  * GET    /pictures/{id}              PUBLIC         -> image/webp, image/png or image/jpeg, cacheable for ever
- * POST   /campaigns/{id}/people/{id}/portrait?with= -> Person           paints one and gives it to the person. `with` is an AiProvider, or left out for the GM's choice.
+ * POST   /campaigns/{id}/people/{id}/portrait       -> Person           paints one with the GM's choice and gives it to the person.
  *                                                                       503 with what the GM can do about it, 429 once the day is used up
  * PUT    /campaigns/{id}/people/{id}/portrait   JPEG or PNG -> Person   a portrait made elsewhere, at most 8 MB. 422 once the story has 500 of people
  * GET    /campaigns/{id}/people/{id}/portrait/description -> { text }   what the painter is told about the person
