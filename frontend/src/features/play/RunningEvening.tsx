@@ -64,7 +64,7 @@ export const RunningEvening = ({ evening: known }: { evening: Evening }) => {
   const startAgain = () => reset.mutate(undefined, { onError: (error) => toast(explain(error)) })
 
   const fightButton = (at: Scene, className: string) => (at.fight ?? evening.battleId) && (
-    <Button look="go" className={className} disabled={startBattle.isPending} onClick={() => void fight(at)}>
+    <Button look="go" icon="swords" className={className} disabled={startBattle.isPending} onClick={() => void fight(at)}>
       {evening.battleId ? 'Back to the fight' : 'Start the fight'}
     </Button>
   )
@@ -74,7 +74,7 @@ export const RunningEvening = ({ evening: known }: { evening: Evening }) => {
   return (
     <>
       <Backdrop mood={scene?.mood ?? session.scenes[0]?.mood} pictureId={scene?.pictureId} seed={scene?.id} />
-      <main className="gutter grid flex-1 items-start gap-x-[clamp(20px,3.2vw,56px)] pt-4 pb-24 md:grid-cols-[minmax(0,1fr)_300px] min-[74rem]:grid-cols-[210px_minmax(0,1fr)_minmax(290px,350px)] min-[74rem]:pt-5">
+      <main className="gutter grid flex-1 grid-cols-[minmax(0,1fr)] items-start gap-x-[clamp(20px,3.2vw,56px)] pt-4 pb-24 wrap-anywhere md:grid-cols-[minmax(0,1fr)_300px] min-[74rem]:grid-cols-[210px_minmax(0,1fr)_minmax(290px,350px)] min-[74rem]:pt-5">
         <SceneRail evening={evening} scenes={session.scenes} timeline={session.timeline} atOpening={atOpening} hasOpening={hasOpening}
           onOpening={() => setShowingOpening(true)} onScene={enter} onElsewhere={() => places.setOpen(true)} onHour={(hour) => void actions.setHour(hour)} />
         <div className={atOpening ? 'min-w-0 md:col-span-2' : 'min-w-0'}>
@@ -104,7 +104,7 @@ export const RunningEvening = ({ evening: known }: { evening: Evening }) => {
             </SceneStage>}
         </div>
         {!atOpening && (
-          <aside aria-label="At a glance" className="grid gap-7 max-md:mt-9 md:sticky md:top-21 md:max-h-[calc(100dvh-6.25rem)] md:overflow-y-auto md:p-1">
+          <aside aria-label="At a glance" className="grid grid-cols-[minmax(0,1fr)] gap-7 max-md:mt-9 md:sticky md:top-21 md:max-h-[calc(100dvh-6.25rem)] md:overflow-y-auto md:p-1">
             {fightButton(scene, 'w-full min-h-15 font-display text-[27px]! max-md:hidden')}
             <WhosHere voices={voices} here={present(scene)} elsewhere={world.people.filter(({ id }) => !scene.people.includes(id))} onOpen={setPersonId} />
             <Learned items={learnables(world.secrets, session.scenes, evening, scene)} onSet={(secretId, learned) => void actions.setLearned(secretId, learned)} />

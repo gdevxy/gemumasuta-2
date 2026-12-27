@@ -1,6 +1,7 @@
 import { useEvening, useStartEvening } from '@/api/play'
 import { Loading, Trouble } from '@/app/states'
 import { useCurrentSession } from '@/app/story'
+import { useMapAhead } from '@/battleground'
 import { Backdrop, Button, ButtonLink, EmptyState, ErrorNote, StoryText } from '@/ui'
 import { RunningEvening } from './RunningEvening'
 import './play.css'
@@ -9,6 +10,7 @@ export const PlayPage = () => {
   const session = useCurrentSession()
   const evening = useEvening(session.id)
   const start = useStartEvening(session.id)
+  useMapAhead()
 
   if (evening.isError && evening.data === undefined) return <Trouble error={evening.error} onRetry={() => void evening.refetch()} />
   if (evening.isPending) return <Loading />
@@ -29,7 +31,7 @@ export const PlayPage = () => {
           <p className="mt-2 text-lg">Everyone at the table? Your place, what happens and what they learn are kept as you play.</p>
         </header>
         {start.isError && <ErrorNote error={start.error} title="The evening did not start" className="max-w-[680px]" />}
-        <Button look="go" className="min-h-15 justify-self-start px-8! text-xl" disabled={start.isPending} onClick={() => start.mutate()}>Start the evening</Button>
+        <Button look="go" icon="play" className="min-h-15 justify-self-start px-8! text-xl" disabled={start.isPending} onClick={() => start.mutate()}>Start the evening</Button>
       </main>
     </>
   )

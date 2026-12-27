@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { ToStories } from '@/app/PageBar'
 import { ProfileMenu } from '@/app/ProfileMenu'
 import { useOutline, useQuestions } from '@/api/assistant'
 import type { GameKey, Language } from '@/api/contract'
@@ -108,12 +108,10 @@ function Frame({ game = 'shadowrun-6e', quiet = false, onStartOver, children }: 
     <GamePage game={game}>
       <div className="relative isolate flex min-h-dvh flex-col">
         <header className="story-bar gutter relative z-10 flex min-h-[66px] items-center justify-between gap-4">
-          <Link to="/" className="flex min-h-11 items-center font-display text-[25px] text-mute hover:text-ink">
-            Stories
-          </Link>
+          <ToStories className="min-h-13" />
           <div className="flex items-center gap-5">
             {onStartOver && (
-              <Button look="quiet" className="px-0!" onClick={onStartOver}>
+              <Button look="quiet" icon="again" className="px-0!" onClick={onStartOver}>
                 Start over
               </Button>
             )}

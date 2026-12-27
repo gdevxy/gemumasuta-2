@@ -1,25 +1,22 @@
-import type { FormEvent, ReactNode } from 'react'
+import type { FormEvent } from 'react'
 import { useAssistant } from '@/api/assistant'
 import type { Game, Id, Line, Person } from '@/api/contract'
 import { usePersonEditor } from '@/editing'
-import { Busy, Button, Disclosure, Drawer, ErrorNote, Portrait, StoryText, TextField, useToast } from '@/ui'
+import { Busy, Button, Disclosure, Drawer, ErrorNote, type IconName, Portrait, SectionTitle, StoryText, TextField, useToast } from '@/ui'
+import { Truths } from '@/writing/Truths'
 import { Sheet } from './Sheet'
 import type { Replies } from './useReplies'
 import { Spoken } from './Words'
 
-const Lines = ({ title, lines }: { title: string; lines: Line[] }) => lines.length === 0 ? null : (
+const Lines = ({ icon, title, lines }: { icon: IconName; title: string; lines: Line[] }) => lines.length === 0 ? null : (
   <section className="mt-7">
-    <h3 className="mb-2.5 font-display text-heading">{title}</h3>
+    <SectionTitle as="h3" icon={icon} className="mb-2.5 font-display text-heading">{title}</SectionTitle>
     <div className="grid gap-1.5">
       {lines.map((line, index) => (
         <Disclosure key={`${index}${line.topic}`} title={<StoryText>{line.topic}</StoryText>} className="bg-soft!"><Spoken say={line.say} how={line.how} /></Disclosure>
       ))}
     </div>
   </section>
-)
-
-const Aside = ({ label, children }: { label: string; children: ReactNode }) => (
-  <p className="mt-2"><b>{label}</b> {children}</p>
 )
 
 const Ask = ({ person, replies, onKeep }: { person: Person; replies: Replies; onKeep: (line: Line) => void }) => {
@@ -76,14 +73,10 @@ const Contents = ({ person: known, campaignId, game, replies }: Omit<Props, 'onC
       {person.look && <p className="text-read"><StoryText>{person.look}</StoryText></p>}
       {person.voice && <p className="mt-2 text-known"><StoryText>{person.voice}</StoryText></p>}
       {person.hello && <p className="mt-4 font-display text-quote">"<StoryText>{person.hello}</StoryText>"</p>}
-      <Lines title="If they ask about" lines={person.ask} />
+      <Truths person={person} className="mt-6" />
+      <Lines icon="talk" title="If they ask about" lines={person.ask} />
       <Ask person={person} replies={replies} onKeep={keep} />
-      <Lines title="If it gets serious" lines={person.push} />
-      {person.never && <p className="mt-6 text-warn"><b>Never says:</b> <StoryText>{person.never}</StoryText></p>}
-      <div className="mt-6 rounded-panel bg-soft px-4.5 pt-2.5 pb-4">
-        {person.wants && <Aside label="Wants:"><StoryText>{person.wants}</StoryText></Aside>}
-        {person.fears && <Aside label="Fears:"><StoryText>{person.fears}</StoryText></Aside>}
-      </div>
+      <Lines icon="flame" title="If it gets serious" lines={person.push} />
       <Sheet game={game} person={person} />
     </>
   )

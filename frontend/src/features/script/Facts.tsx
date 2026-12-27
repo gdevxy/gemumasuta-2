@@ -2,7 +2,7 @@ import { type FormEvent, useState } from 'react'
 import type { Fact, Id } from '@/api/contract'
 import { useAddFact, useRemoveFact } from '@/api/world'
 import { useRemoval } from '@/editing'
-import { Button, Disclosure, ErrorNote, IconButton, StoryText, TextField } from '@/ui'
+import { Button, Disclosure, ErrorNote, Icon, IconButton, StoryText, TextField } from '@/ui'
 
 export function Facts({ campaignId, facts }: { campaignId: Id; facts: Fact[] }) {
   const { remove, isRemoved } = useRemoval()
@@ -17,7 +17,7 @@ export function Facts({ campaignId, facts }: { campaignId: Id; facts: Fact[] }) 
   }
 
   return (
-    <Disclosure title={`Also true in this world (${visible.length})`}>
+    <Disclosure title={<span className="flex items-center gap-3"><span className="text-mute"><Icon name="world" /></span>Also true in this world ({visible.length})</span>}>
       <ul>
         {visible.map(({ id, text: fact }) => (
           <li key={id} className="flex items-start gap-3 border-b border-line py-1.5">

@@ -8,7 +8,7 @@ import { PersonDrawer } from '@/features/play/PersonDrawer'
 import { useReplies } from '@/features/play/useReplies'
 import { Backdrop, ButtonLink, useToast } from '@/ui'
 import { pictureUrl } from '@/api/illustration'
-import { AreaOnMap, BattleMapView, type MapPlace, tokensOfBattle } from '@/battleground'
+import { AreaOnMap, BattleMapView, type MapPlace, tokensOfBattle, useMapAhead } from '@/battleground'
 import { AimLayer } from './AimLayer'
 import { placeOf } from './aiming'
 import { AreaBar } from './AreaBar'
@@ -115,6 +115,7 @@ const RunningFight = ({ battle: known }: { battle: Battle }) => {
 }
 
 export const FightPage = () => {
+  useMapAhead()
   const { battleId = '' } = useParams()
   const battle = useBattle(battleId)
   if (battle.data) return <RunningFight key={battle.data.id} battle={battle.data} />

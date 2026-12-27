@@ -18,7 +18,7 @@ for (const { name: size, ...viewport } of SIZES) {
       await expectComfortableTargets(page)
       await picture(page, `menu-${size}`, false)
 
-      await menu.getByRole('menuitem', { name: 'My profile' }).click()
+      await menu.getByRole('menuitem', { name: 'My profile, you play in English' }).click()
       await expect(page.getByRole('heading', { level: 1, name: 'Robin' })).toBeVisible()
       await expect(menu).toBeHidden()
       await expectNoSidewaysScroll(page)
@@ -116,7 +116,7 @@ test('signing out and in again starts in the menu, with the keyboard alone', asy
   await page.goto('/credits')
   await page.getByRole('button', { name: /^Your menu/ }).focus()
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('menuitem', { name: 'My profile' })).toBeFocused()
+  await expect(page.getByRole('menuitem', { name: /^My profile/ })).toBeFocused()
   await page.keyboard.press('ArrowUp')
   await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeFocused()
   await page.keyboard.press('Enter')

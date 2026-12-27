@@ -4,7 +4,7 @@ import type { GameKey, SignInOptions } from '@/api/contract'
 import { signInUrl, useLocalSignIn, useMe, useSignInOptions } from '@/api/identity'
 import { Loading } from '@/app/states'
 import { rememberWayBack } from '@/app/wayBack'
-import { Button, classes, ErrorNote, GameFace, SceneArt, worldOf } from '@/ui'
+import { BrandMark, Button, classes, ErrorNote, FullMark, GameFace, Mark, SceneArt, worldOf } from '@/ui'
 
 const PROVIDERS: Record<SignInOptions['providers'][number], string> = { google: 'Google', github: 'GitHub' }
 
@@ -21,8 +21,15 @@ export function SignInPage() {
     <main className="relative isolate flex min-h-dvh items-end overflow-hidden">
       <Worlds />
       <div className="gutter w-full pt-40 pb-[max(6vh,28px)]">
-        <h1 className="font-display text-[clamp(60px,10vw,140px)]">Gemumasuta</h1>
-        <p className="mt-3 max-w-[560px] text-[clamp(20px,1.8vw,25px)] leading-snug">
+        <div className="flex items-center gap-3 roomy:block">
+          <Mark place className="size-17 roomy:hidden" />
+          <div className="relative mb-5 -ml-1 hidden w-fit roomy:block">
+            <span aria-hidden="true" className="absolute -inset-[45%] -z-1 bg-[radial-gradient(closest-side,rgb(6_15_14/.94)_35%,transparent)]" />
+            <FullMark className="size-[clamp(104px,20vmin,208px)]" />
+          </div>
+          <h1 className="font-display text-[clamp(56px,10vw,140px)]">Gemumasuta</h1>
+        </div>
+        <p className="mt-3 max-w-[560px] text-balance text-[clamp(20px,1.8vw,25px)] leading-snug">
           {connecting
             ? 'Sign in to connect your assistant.'
             : 'Write your story, know it by heart, and have an answer ready when your players do something else entirely.'}
@@ -76,13 +83,14 @@ function SignInChoices() {
             key={provider}
             href={signInUrl(provider)}
             onClick={() => from && rememberWayBack(from)}
-            className={`inline-flex min-h-14 items-center px-7 text-lg font-bold transition-colors ${index === 0 ? 'bg-accent text-on-accent hover:bg-accent-strong' : 'bg-ink text-ground hover:bg-mute'}`}
+            className={classes('inline-flex min-h-14 items-center gap-3 px-6 text-lg font-bold transition-colors max-sm:w-full', index === 0 ? 'bg-ink text-ground hover:bg-white' : 'bg-sheet text-ink inset-ring inset-ring-line hover:bg-panel')}
           >
+            <BrandMark of={provider} className="size-6" />
             Sign in with {PROVIDERS[provider]}
           </a>
         ))}
         {localAllowed && (
-          <Button look={providers.length === 0 ? 'go' : 'plain'} className="min-h-14 bg-sheet! px-7 text-lg hover:bg-panel!" disabled={local.isPending} onClick={() => local.mutate()}>
+          <Button look={providers.length === 0 ? 'go' : 'plain'} className={classes('min-h-14 px-6 text-lg max-sm:w-full', providers.length > 0 && 'bg-transparent! px-0! underline decoration-line decoration-2 underline-offset-4 hover:decoration-current')} disabled={local.isPending} onClick={() => local.mutate()}>
             Go on without an account
           </Button>
         )}
@@ -103,10 +111,10 @@ const CENTRED: Partial<Record<GameKey, string>> = { 'draw-steel': 'lg:translate-
 function Worlds() {
   return (
     <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden bg-ground">
-      <SceneArt mood="STREET" className="object-[30%_50%]" />
+      <SceneArt mood="STREET" alive="scene" className="object-[30%_50%]" />
       <div className="absolute inset-0 bg-[linear-gradient(0deg,rgb(6_15_14/.95)_6%,rgb(6_15_14/.7)_45%,rgb(6_15_14/.1)_85%)]" />
       {SLICES.map(({ game, clip }) => (
-        <GameFace key={game} game={game} className={classes('absolute inset-0 overflow-hidden max-lg:bottom-auto max-lg:h-[38%]', clip)}>
+        <GameFace key={game} game={game} className={classes('absolute inset-0 overflow-hidden max-lg:bottom-auto max-lg:h-[min(38%,calc(100%-390px))] max-sm:h-[min(38%,calc(100%-510px))]', clip)}>
           <SceneArt mood={worldOf(game).covers[0]} className={CENTRED[game]} />
         </GameFace>
       ))}

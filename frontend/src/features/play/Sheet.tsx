@@ -1,6 +1,6 @@
 import type { CombatProfile, Game, Person, PersonDraft } from '@/api/contract'
 import { useCombatProfile } from '@/api/ruleset'
-import { classes, StoryText } from '@/ui'
+import { classes, SectionTitle, StoryText } from '@/ui'
 
 export const Facts = ({ facts }: { facts: { label: string; value: string }[] }) => facts.length === 0 ? null : (
   <dl className="mt-3 grid">
@@ -67,9 +67,9 @@ export const Sheet = ({ game, person, level = 3 }: { game: Game; person: PersonD
   const profile = useCombatProfile(game.key, person.sheet)
   return (
     <section>
-      <Title className={classes(level === 3 && 'mt-8', 'font-display text-heading')}>In a fight</Title>
+      <SectionTitle as={Title} icon="swords" className={classes(level === 3 && 'mt-8', 'font-display text-heading')}>In a fight</SectionTitle>
       <Facts facts={[...(profile.data ? factsOfProfile(profile.data) : []), ...factsOfAttacks(person.attacks)]} />
-      <Title className="mt-8 font-display text-heading">Sheet</Title>
+      <SectionTitle as={Title} icon="dice" className="mt-8 font-display text-heading">Sheet</SectionTitle>
       {game.sheet.map((section) => <Section key={section.label} section={section} sheet={person.sheet} Part={Part} />)}
       {person.skills.length > 0 && (
         <section className="mt-5">

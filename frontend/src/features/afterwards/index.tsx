@@ -8,7 +8,7 @@ import { useCreateSession } from '@/api/script'
 import { useAddFact, useRemoveFact } from '@/api/world'
 import { Loading, Trouble } from '@/app/states'
 import { useCurrentSession, useStory } from '@/app/story'
-import { Backdrop, Busy, Button, ButtonLink, EmptyState, ErrorNote, StoryText, TextArea, useToast } from '@/ui'
+import { Backdrop, Busy, Button, ButtonLink, EmptyState, ErrorNote, SectionTitle, StoryText, TextArea, useToast } from '@/ui'
 import { useEveningActions } from '@/features/play/useEveningActions'
 import { Words } from '@/features/play/Words'
 import { KeyNeeded } from '@/writing/WritingHelp'
@@ -20,7 +20,7 @@ import '@/features/play/play.css'
 
 const WhatHappened = ({ log }: { log: string[] }) => (
   <section>
-    <h2 className="near-title">What happened</h2>
+    <SectionTitle icon="scroll" className="near-title">What happened</SectionTitle>
     <ul className="rounded-panel bg-panel px-4.5 py-1.5">
       {log.length === 0 && <li className="py-2.5 text-mute">Nothing yet.</li>}
       {log.map((entry, index) => <li key={index} className="border-b border-line py-2.5 last:border-0"><StoryText>{entry}</StoryText></li>)}
@@ -134,7 +134,7 @@ const PlayedEvening = ({ evening: known }: { evening: Evening }) => {
       <div className="grid items-start gap-x-[4vw] gap-y-8 md:grid-cols-2">
         <WhatHappened log={evening.log} />
         <section>
-          <h2 className="near-title">Anything the app didn't see?</h2>
+          <SectionTitle icon="pen" className="near-title">Anything the app didn't see?</SectionTitle>
           <form onSubmit={submit} className="grid gap-3 rounded-panel bg-panel p-4.5">
             <TextArea label="What else happened" hideLabel value={told} onChange={(text) => { setTold(text); setNoted(false) }}
               placeholder="What they promised, whom they angered, what they took home." />
@@ -146,7 +146,7 @@ const PlayedEvening = ({ evening: known }: { evening: Evening }) => {
       </div>
       {homeless.length > 0 && (
         <section className="mt-11">
-          <h2 className="near-title">From scenes you removed</h2>
+          <SectionTitle icon="place" className="near-title">From scenes you removed</SectionTitle>
           <div className="grid items-start gap-2.5 md:grid-cols-2">
             {homeless.map((cue) => (
               <Words key={cue.id} cue={cue} kept={cue.kept} onKeep={() => void keepCue(cue.id)} onThrowAway={() => void throwAway(cue.id)} />
@@ -155,7 +155,7 @@ const PlayedEvening = ({ evening: known }: { evening: Evening }) => {
         </section>
       )}
       <section className="mt-11">
-        <h2 className="near-title">Meanwhile, the world moves</h2>
+        <SectionTitle icon="world" className="near-title">Meanwhile, the world moves</SectionTitle>
         <div className="grid gap-1.5">
           <p className="rounded-panel bg-panel px-4.5 py-3 text-pretty text-mute">
             {helpless ? <KeyNeeded /> : 'Nothing here is true until you say so.'}
@@ -168,7 +168,7 @@ const PlayedEvening = ({ evening: known }: { evening: Evening }) => {
       </section>
       {!helpless && (
         <section className="mt-7 grid justify-items-start gap-3">
-          <Button look="go" disabled={accepted.length === 0 || nextSession.startedAt !== null} onClick={() => void prepare()}>Prepare session {nextNumber}</Button>
+          <Button look="go" icon="calendar" disabled={accepted.length === 0 || nextSession.startedAt !== null} onClick={() => void prepare()}>Prepare session {nextNumber}</Button>
           {accepted.length === 0 && <p className="rounded-panel bg-panel px-4.5 py-2 text-mute">Make at least one move true first, so that the next session follows from it.</p>}
           {nextSession.startedAt !== null && <div className="w-full"><Busy what={`Writing session ${nextNumber}`} hint="A whole evening takes a minute or two." startedAt={nextSession.startedAt} onStop={nextSession.stop} /></div>}
           {nextSession.startedAt === null && nextSession.error !== null && <ErrorNote className="w-full" error={nextSession.error} title="The next session was not written" onRetry={() => void prepare()} />}
@@ -189,7 +189,7 @@ export const AfterwardsPage = () => {
       <main className="gutter mx-auto w-full max-w-[1180px] flex-1 pt-9 pb-24">
         {evening.data
           ? <PlayedEvening key={evening.data.id} evening={evening.data} />
-          : <EmptyState title="This evening is still ahead" action={<ButtonLink look="go" to={`/sessions/${session.id}/play`}>To the table</ButtonLink>}>
+          : <EmptyState as="h1" title="This evening is still ahead" action={<ButtonLink look="go" to={`/sessions/${session.id}/play`}>To the table</ButtonLink>}>
             Scenes, fights and surprises collect here by themselves while you play.
           </EmptyState>}
       </main>

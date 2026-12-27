@@ -129,7 +129,7 @@ test('a chosen name, vignette and language outlast signing out on the real backe
   const signIn = async () => {
     await page.getByRole('button', { name: 'Go on without an account' }).click()
     await page.getByRole('button', { name: /^Your menu/ }).click()
-    await page.getByRole('menuitem', { name: 'My profile' }).click()
+    await page.getByRole('menuitem', { name: /^My profile/ }).click()
   }
   const saved = () => page.waitForResponse((answer) => answer.url().endsWith('/api/me') && answer.request().method() === 'PUT' && answer.ok())
   await page.goto('/')
@@ -141,18 +141,15 @@ test('a chosen name, vignette and language outlast signing out on the real backe
     await Promise.all([saved(), name.press('Enter')])
     await Promise.all([saved(), page.getByText('The dungeon').click()])
 
+    await Promise.all([saved(), page.getByText('Português').click()])
     await page.getByRole('button', { name: 'Your menu, Vader' }).click()
-    const language = page.getByRole('menuitem', { name: /^I play in/ })
-    await language.click()
-    await Promise.all([saved(), page.getByRole('menuitemradio', { name: 'Português' }).click()])
-    await expect(language).toContainText('Português')
+    await expect(page.getByRole('menuitem', { name: 'My profile, you play in Português' })).toBeVisible()
     await page.getByRole('menuitem', { name: 'Sign out' }).click()
     await page.goto('/')
     await signIn()
     await expect(page.getByRole('heading', { level: 1, name: 'Vader' })).toBeVisible()
     await expect(page.getByRole('radio', { name: 'The dungeon' })).toBeChecked()
-    await page.getByRole('button', { name: 'Your menu, Vader' }).click()
-    await expect(language).toContainText('Português')
+    await expect(page.getByRole('radio', { name: 'Português' })).toBeChecked()
   } finally {
     await page.evaluate(async (look) => {
       const token = /XSRF-TOKEN=([^;]+)/.exec(document.cookie)?.[1] ?? ''

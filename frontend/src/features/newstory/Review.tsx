@@ -5,10 +5,12 @@ import type { Game, Language, Outline, SceneDraft } from '@/api/contract'
 import { useGames } from '@/api/ruleset'
 import { useCreateSession } from '@/api/script'
 import { useCreateCampaign } from '@/api/world'
-import { Button, Disclosure, EditableText, EntryList, ErrorNote, IconButton, KeepBar, Portrait, SceneArt, useToast, useWorld } from '@/ui'
+import { Button, Disclosure, EditableText, EntryList, ErrorNote, IconButton, KeepBar, Icon, Portrait, SceneArt, SectionTitle, useFocusAdded, useToast, useWorld } from '@/ui'
 import { removeAt, replaceAt } from '@/ui/lists'
 import { PersonDetails } from '@/writing/PersonPreview'
+import { FightReady, SceneFacts } from '@/writing/SceneFacts'
 import { SceneDetails } from '@/writing/ScenePreview'
+import { TRUTHS } from '@/writing/behind'
 import { blankPerson, blankScene, campaignOf, sessionOf, type StoryPlan, withoutPerson, withoutSecret } from './model'
 
 export function Review({
@@ -71,14 +73,19 @@ interface PartProps {
 
 function People({ outline, game, onChange, onRemove }: PartProps & { game: Game | undefined; onRemove: (id: string) => void }) {
   const { people } = outline
+  const [list, expectOne] = useFocusAdded<HTMLUListElement>(people.length)
+  const add = () => {
+    expectOne()
+    onChange({ people: [...people, blankPerson()] })
+  }
   return (
     <section className="mt-12">
-      <h2 className="mb-3 font-display text-title">Who is in it</h2>
-      <ul className="grid gap-2.5 md:grid-cols-2">
+      <SectionTitle icon="people" className="mb-3 font-display text-title">Who is in it</SectionTitle>
+      <ul ref={list} className="grid gap-2.5 md:grid-cols-2">
         {people.map((person, index) => {
           const edit = (patch: Partial<typeof person>) => onChange({ people: replaceAt(people, index, { ...person, ...patch }) })
           return (
-            <li key={person.id} className="flex flex-col overflow-hidden rounded-panel bg-panel">
+            <li key={person.id} data-entry className="flex flex-col overflow-hidden rounded-panel bg-panel">
               <div className="flex flex-1 items-start gap-4 pr-1.5">
                 <div className="relative min-h-44 w-[clamp(84px,10vw,130px)] shrink-0 self-stretch">
                   <Portrait person={person} className="absolute! inset-0 rounded-none!" />
@@ -86,8 +93,14 @@ function People({ outline, game, onChange, onRemove }: PartProps & { game: Game 
                 <div className="grid min-w-0 flex-1 gap-1 py-4">
                   <EditableText singleLine label="Name" value={person.name} onChange={(name) => edit({ name })} className="font-display text-[clamp(23px,2.2vw,31px)]" />
                   <EditableText singleLine label="Role" placeholder="Who are they in this story?" value={person.role} onChange={(role) => edit({ role })} className="text-mute" />
-                  <EditableText label="What they want" value={person.wants} onChange={(wants) => edit({ wants })} className="mt-1.5" />
-                  <EditableText label="What they never say" value={person.never} onChange={(never) => edit({ never })} className="text-warn" />
+                  <dl className="mt-1.5 grid gap-2">
+                    {TRUTHS.filter(({ key }) => key !== 'fears').map(({ key, label, field, icon, look }) => (
+                      <div key={key} className="grid gap-0.5">
+                        <dt className="flex items-center gap-1.5 text-[15px] text-mute"><Icon name={icon} size={17} />{label}</dt>
+                        <dd><EditableText label={field} value={person[key]} onChange={(text) => edit({ [key]: text })} className={look} /></dd>
+                      </div>
+                    ))}
+                  </dl>
                 </div>
                 <IconButton icon="remove" label={`Remove ${person.name || 'this person'}`} className="mt-2" onClick={() => onRemove(person.id)} />
               </div>
@@ -100,7 +113,7 @@ function People({ outline, game, onChange, onRemove }: PartProps & { game: Game 
           )
         })}
       </ul>
-      <Button icon="add" className="mt-3" onClick={() => onChange({ people: [...people, blankPerson()] })}>
+      <Button icon="add" className="mt-3" onClick={add}>
         Add a person
       </Button>
     </section>
@@ -109,12 +122,17 @@ function People({ outline, game, onChange, onRemove }: PartProps & { game: Game 
 
 function Secrets({ outline, onChange, onRemove }: PartProps & { onRemove: (id: string) => void }) {
   const { secrets } = outline
+  const [list, expectOne] = useFocusAdded<HTMLUListElement>(secrets.length)
+  const add = () => {
+    expectOne()
+    onChange({ secrets: [...secrets, { id: crypto.randomUUID(), text: '' }] })
+  }
   return (
     <section className="mt-12 max-w-[1000px]">
-      <h2 className="mb-3 font-display text-title">What only you know</h2>
-      <ul className="rounded-panel bg-panel empty:hidden">
+      <SectionTitle icon="lock" className="mb-3 font-display text-title">What only you know</SectionTitle>
+      <ul ref={list} className="rounded-panel bg-panel empty:hidden">
         {secrets.map((secret, index) => (
-          <li key={secret.id} className="flex items-start gap-2 border-b border-line py-1.5 pr-1.5 pl-5 last:border-0">
+          <li key={secret.id} data-entry className="flex items-start gap-2 border-b border-line py-1.5 pr-1.5 pl-5 last:border-0">
             <EditableText
               label={`Secret ${index + 1}`}
               placeholder="Something nobody at the table knows"
@@ -126,7 +144,7 @@ function Secrets({ outline, onChange, onRemove }: PartProps & { onRemove: (id: s
           </li>
         ))}
       </ul>
-      <Button icon="add" className="mt-3" onClick={() => onChange({ secrets: [...secrets, { id: crypto.randomUUID(), text: '' }] })}>
+      <Button icon="add" className="mt-3" onClick={add}>
         Add a secret
       </Button>
     </section>
@@ -141,13 +159,18 @@ function FirstSession({ outline, onChange }: PartProps) {
   const { session } = outline
   const toast = useToast()
   const edit = (patch: Partial<typeof session>) => onChange({ session: { ...session, ...patch } })
+  const [list, expectOne] = useFocusAdded<HTMLUListElement>(session.scenes.length)
+  const addScene = () => {
+    expectOne()
+    edit({ scenes: [...session.scenes, blankScene(front)] })
+  }
   const removeScene = (index: number) => {
     edit({ scenes: removeAt(session.scenes, index) })
     toast('Scene removed', { undo: () => onChange({ session }) })
   }
   return (
     <section className="mt-12">
-      <h2 className="font-display text-title">The first evening</h2>
+      <SectionTitle icon="calendar">The first evening</SectionTitle>
       <div className="mt-3 max-w-[1000px] rounded-panel bg-panel p-5 sm:p-6">
         <EditableText singleLine label="Title of the session" value={session.title} onChange={(title) => edit({ title })} className="font-display text-[clamp(26px,2.6vw,38px)]" />
         <EditableText
@@ -158,18 +181,20 @@ function FirstSession({ outline, onChange }: PartProps) {
           className="mt-2 text-read"
         />
       </div>
-      <ul className="mt-2.5 grid items-start gap-2.5 lg:grid-cols-2">
+      <ul ref={list} className="mt-2.5 grid items-start gap-2.5 lg:grid-cols-2">
         {session.scenes.map((scene, index) => {
           const change = (patch: Partial<typeof scene>) => edit({ scenes: replaceAt(session.scenes, index, { ...scene, ...patch }) })
           return (
-            <li key={index} className="relative overflow-hidden rounded-panel bg-panel">
+            <li key={index} data-entry className="relative overflow-hidden rounded-panel bg-panel">
               <div className="relative h-36 overflow-hidden">
                 <SceneArt mood={scene.mood} seed={scene.name} />
+                {scene.fight && <FightReady className="absolute top-2.5 left-2.5" />}
                 <IconButton icon="remove" label={`Remove ${scene.name || 'this scene'}`} className="absolute top-2 right-2 bg-sheet! text-ink!" onClick={() => removeScene(index)} />
               </div>
               <div className="grid gap-1 p-5">
                 <EditableText singleLine label="Name of the scene" value={scene.name} onChange={(name) => change({ name })} className="font-display text-title" />
                 <EditableText singleLine label="Where it is" value={scene.place} onChange={(place) => change({ place })} className="text-mute" />
+                <SceneFacts scene={scene} className="mt-1.5" />
               </div>
               <Disclosure title="Read aloud" className="bg-transparent">
                 <EntryList items={scene.readAloud} onChange={(readAloud) => change({ readAloud })} blank="" entryName="Paragraph" addLabel="Add a paragraph">
@@ -185,7 +210,7 @@ function FirstSession({ outline, onChange }: PartProps) {
           )
         })}
       </ul>
-      <Button icon="add" className="mt-3" onClick={() => edit({ scenes: [...session.scenes, blankScene(front)] })}>
+      <Button icon="add" className="mt-3" onClick={addScene}>
         Add a scene
       </Button>
     </section>

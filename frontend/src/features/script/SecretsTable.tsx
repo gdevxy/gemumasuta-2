@@ -3,13 +3,13 @@ import { Link } from 'react-router'
 import type { Id, Scene, Secret } from '@/api/contract'
 import { useAddSecret, useRemoveSecret } from '@/api/world'
 import { useRemoval, useSecretEditor } from '@/editing'
-import { Button, classes, EditableText, ErrorNote, IconButton, StoryText, TextField } from '@/ui'
+import { Button, classes, EditableText, ErrorNote, Icon, IconButton, SectionTitle, StoryText, TextField } from '@/ui'
 import { type Chances, chancesOf } from './chances'
 
 export function SecretsTable({ campaignId, sessionId, secrets, scenes }: { campaignId: Id; sessionId: Id; secrets: Secret[]; scenes: Scene[] }) {
   return (
     <div>
-      <h2 className="font-display text-title">Where each secret can come out</h2>
+      <SectionTitle icon="lock">Where each secret can come out</SectionTitle>
       {secrets.length === 0 ? (
         <p className="mt-2 text-mute">What is true, and nobody at the table knows yet? Write it down here, then choose the scenes that can give it away.</p>
       ) : (
@@ -45,12 +45,12 @@ function SecretRow({ campaignId, sessionId, secret, scenes }: Chances & { campai
   }
 
   return (
-    <tr className="border-b border-line align-top last:border-0">
-      <td className="w-1/2 py-3.5 pl-4.5">
+    <tr className="border-b border-line align-top last:border-0 max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_56px]">
+      <td className="py-3.5 pl-4.5 max-sm:pb-1.5 sm:w-1/2">
         <EditableText label="Secret" value={value.text} onChange={(text) => change({ text })} />
       </td>
-      <td className="py-3.5 pl-4 text-right">
-        <ul className="grid gap-0.5">
+      <td className="py-3.5 pl-4 max-sm:col-span-2 max-sm:row-start-2 max-sm:px-4.5 max-sm:pt-0 sm:text-right">
+        <ul className="flex flex-wrap gap-x-4 gap-y-0.5 sm:grid">
           {scenes.map(({ id, name }) => (
             <li key={id}>
               <Link to={`/sessions/${sessionId}/scenes/${id}`} className={classes('wrap-anywhere hover:underline', risky ? 'text-warn' : 'text-mute')}>
@@ -59,9 +59,13 @@ function SecretRow({ campaignId, sessionId, secret, scenes }: Chances & { campai
             </li>
           ))}
         </ul>
-        {risky && <p className="font-bold text-warn">{scenes.length === 0 ? 'No scene gives it away' : 'Only one chance'}</p>}
+        {risky && (
+          <p className="flex items-center gap-1.5 sm:justify-end font-bold text-warn">
+            <Icon name="alert" size={18} />{scenes.length === 0 ? 'No scene gives it away' : 'Only one chance'}
+          </p>
+        )}
       </td>
-      <td className="w-14 py-1.5 pr-1.5 text-right">
+      <td className="w-14 py-1.5 pr-1.5 text-right max-sm:col-start-2 max-sm:row-start-1">
         <IconButton icon="remove" label={`Remove the secret: ${value.text}`} onClick={() => void removeThis()} />
       </td>
     </tr>

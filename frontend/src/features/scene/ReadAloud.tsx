@@ -1,7 +1,7 @@
 import { type ClipboardEvent, type KeyboardEvent, useEffect, useRef } from 'react'
 import type { Person } from '@/api/contract'
 import { EditableSpeech, type Passage, voiceOf } from '@/speech'
-import { Button } from '@/ui'
+import { Button, SectionTitle } from '@/ui'
 import { type Caret, joinWithPrevious, readingTime, paste, split } from './paragraphs'
 
 interface Props {
@@ -55,10 +55,10 @@ export function ReadAloud({ paragraphs, passages, voices, here, onChange }: Prop
   const add = () => apply({ paragraphs: [...paragraphs, ''], caret: { paragraph: paragraphs.length, offset: 0 } })
 
   return (
-    <section className="rounded-panel bg-panel p-5 sm:p-7">
+    <div className="rounded-panel bg-panel p-5 sm:p-7">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4">
-        <h2 className="font-display text-title">Read aloud</h2>
-        <p className="text-mute">{readingTime(paragraphs)}</p>
+        <SectionTitle icon="voice">Read aloud</SectionTitle>
+        {paragraphs.some((text) => text.trim()) && <p className="text-mute">{readingTime(paragraphs)}</p>}
         <p className="mt-1 w-full text-mute">Start a line with a name, like this: Name (how): "Their words." It takes that person's colour, here and when you play. Put what they do in brackets.</p>
       </div>
       <div ref={list} className="grid gap-[.72em] text-read">
@@ -80,6 +80,6 @@ export function ReadAloud({ paragraphs, passages, voices, here, onChange }: Prop
       <Button icon="add" className="mt-5" onClick={add}>
         Add a paragraph
       </Button>
-    </section>
+    </div>
   )
 }

@@ -1,13 +1,13 @@
 import type { Campaign } from '@/api/contract'
 import { useCampaignEditor } from '@/editing'
 import { LanguagePicker } from '@/language'
-import { EditableText } from '@/ui'
+import { EditableText, SectionTitle } from '@/ui'
 
 export function AboutTheStory({ campaign }: { campaign: Campaign }) {
   const { value, change } = useCampaignEditor(campaign)
   return (
     <div className="min-w-0">
-      <h2 className="font-display text-title">About the story</h2>
+      <SectionTitle icon="scroll">About the story</SectionTitle>
       <dl className="mt-3 grid gap-4 rounded-panel bg-panel p-5">
         <div>
           <dt className="text-mute">Title</dt>

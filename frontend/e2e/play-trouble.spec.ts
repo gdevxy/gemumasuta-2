@@ -70,6 +70,17 @@ test('the place in the text, and words that were not decided about, survive a re
   await expect(page.getByRole('article', { name: 'They dance' })).toHaveCount(0)
 })
 
+test('the space key does not read on while a menu is open', async ({ page }) => {
+  await useFakeApi(page)
+  await enterFirstScene(page)
+  await page.getByRole('button', { name: /^Your menu/ }).click()
+  await expect(page.getByRole('menu')).toBeFocused()
+  await page.keyboard.press('Space')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  await expect(paragraphs(page).nth(0)).toHaveAttribute('aria-current', 'step')
+})
+
 test('text is edited where it stands', async ({ page }) => {
   const server = await useFakeApi(page)
   await enterFirstScene(page)

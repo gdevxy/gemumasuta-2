@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { waitingPerson, waitingScene, waitingSession, waitingStory } from '../src/test/data/suggestions'
+import { waitingChanges, waitingChangesIn, waitingPerson, waitingScene, waitingSession, waitingStory } from '../src/test/data/suggestions'
 import { useFakeApi } from './fake'
 import { STORIES } from './helpers'
 
@@ -102,3 +102,20 @@ test('reading what waits', async ({ page }) => {
     await expectAccessible(page, id)
   }
 })
+
+for (const { game, campaign, session } of STORIES) {
+  test(`reading a review of ${game}`, async ({ page }) => {
+    const server = await useFakeApi(page)
+    const world = server.worlds.get(campaign)
+    const evening = server.sessions.get(session)
+    if (!world || !evening) throw new Error('No story')
+    const all = [waitingChangesIn(world, evening), ...(game === 'shadowrun' ? [waitingChanges()] : [])]
+    for (const review of all) {
+      server.suggestions.set(review.id, review)
+      await page.goto(`/suggestions/${review.id}`)
+      await page.getByRole('button', { name: /^Leave out/ }).last().click()
+      await expect(page.getByRole('button', { name: /^Keep \d+ of/ })).toBeVisible()
+      await expectAccessible(page, review.id)
+    }
+  })
+}

@@ -1,7 +1,7 @@
 import type { Id } from '@/api/contract'
 import { useCurrentSession, useStory } from '@/app/story'
 import { useRemoval } from '@/editing'
-import { CheckRow, classes, StoryText } from '@/ui'
+import { CheckRow, classes, Icon, SectionTitle, StoryText } from '@/ui'
 
 function chanceNote(here: boolean, elsewhere: number) {
   if (here && elsewhere === 0) return { text: 'This is the only chance', risky: true }
@@ -17,8 +17,8 @@ export function Secrets({ sceneId, chosen, onChange }: { sceneId: Id; chosen: Id
   const others = scenes.filter(({ id }) => id !== sceneId && !isRemoved(id))
 
   return (
-    <section>
-      <h2 className="mb-3 font-display text-title">What can come out</h2>
+    <div>
+      <SectionTitle icon="lock" className="mb-3 font-display text-title">What can come out</SectionTitle>
       {secrets.length === 0 ? (
         <p className="text-mute">Your story has no secrets yet. Write them down on the script page.</p>
       ) : (
@@ -30,13 +30,15 @@ export function Secrets({ sceneId, chosen, onChange }: { sceneId: Id; chosen: Id
               <li key={id} className="border-b border-line last:border-0">
                 <CheckRow checked={here} onChange={(checked) => onChange(checked ? [...chosen, id] : chosen.filter((other) => other !== id))}>
                   <span className="block leading-snug"><StoryText>{text}</StoryText></span>
-                  <span className={classes('text-[15px]', note.risky ? 'font-bold text-warn' : 'text-mute')}>{note.text}</span>
+                  <span className={classes('flex items-center gap-1.5 text-[15px]', note.risky ? 'font-bold text-warn' : 'text-mute')}>
+                    {note.risky && <Icon name="alert" size={17} />}{note.text}
+                  </span>
                 </CheckRow>
               </li>
             )
           })}
         </ul>
       )}
-    </section>
+    </div>
   )
 }

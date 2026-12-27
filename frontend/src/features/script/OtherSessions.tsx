@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import type { Id, SessionCard } from '@/api/contract'
 import { useCreateSession, useRemoveSession } from '@/api/script'
 import { useStory } from '@/app/story'
-import { Button, Dialog, ErrorNote, IconButton, StoryText } from '@/ui'
+import { Button, Dialog, ErrorNote, IconButton, SectionTitle, StoryText } from '@/ui'
 
 const EMPTY_SESSION = { title: 'Next session', recap: '', opening: '', timeline: [], scenes: [] }
 
@@ -18,7 +18,7 @@ export function OtherSessions({ campaignId, currentId }: { campaignId: Id; curre
 
   return (
     <div className="min-w-0 wrap-anywhere">
-      <h2 className="font-display text-title">Sessions</h2>
+      <SectionTitle icon="calendar">Sessions</SectionTitle>
       <ol className="mt-3 rounded-panel bg-panel">
         {sessions.map((session) => (
           <li key={session.id} className="flex items-center gap-3 border-b border-line py-1 pr-1.5 pl-4.5 last:border-0">

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Id, SceneDraft, Secret } from '@/api/contract'
 import { Told } from '@/speech'
-import { EditableText, SceneArt, StoryText } from '@/ui'
+import { ALONE, classes, EditableText, type IconName, SceneArt, SectionTitle, StoryText } from '@/ui'
 import { replaceAt } from '@/ui/lists'
 import { FightPreview } from './FightPreview'
 import { listed } from './words'
@@ -14,9 +14,9 @@ interface Props {
   onChange?: (scene: SceneDraft) => void
 }
 
-const Part = ({ title, children }: { title: string; children: ReactNode }) => (
+const Part = ({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) => (
   <section className="grid gap-3">
-    <h4 className="font-display text-heading">{title}</h4>
+    <SectionTitle as="h4" icon={icon} className="font-display text-heading">{title}</SectionTitle>
     {children}
   </section>
 )
@@ -57,7 +57,7 @@ export function SceneDetails({ scene, people, secrets, onChange }: Props) {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 wrap-anywhere">
       {here.length > 0 && <p className="text-lg">With {listed(here)}.</p>}
       {lookCloser.length > 0 && (
-        <Part title="If they look closer">
+        <Part icon="look" title="If they look closer">
           <dl className="grid gap-3">
             {lookCloser.map((detail, index) => (
               <div key={index}>
@@ -73,8 +73,8 @@ export function SceneDetails({ scene, people, secrets, onChange }: Props) {
         </Part>
       )}
       {notes.length > 0 && (
-        <Part title="Your notes">
-          <dl className="grid gap-3">
+        <Part icon="unseen" title="Your notes">
+          <dl className={classes('grid gap-3 rounded-panel px-4 py-3.5', ALONE)}>
             {notes.map(({ what, text }, index) => (
               <div key={index}>
                 <dt className="font-bold"><StoryText>{what}</StoryText></dt>
@@ -85,14 +85,14 @@ export function SceneDetails({ scene, people, secrets, onChange }: Props) {
         </Part>
       )}
       {moments.length > 0 && (
-        <Part title="To buy yourself time">
+        <Part icon="hourglass" title="To buy yourself time">
           {moments.map((moment, index) => onChange
             ? <EditableText key={index} label={`Moment ${index + 1} of ${name || 'this scene'}`} value={moment} onChange={(next) => onChange({ ...scene, moments: replaceAt(moments, index, next) })} />
             : <p key={index} className="whitespace-pre-line"><StoryText>{moment}</StoryText></p>)}
         </Part>
       )}
       {revealed.length > 0 && (
-        <Part title="What can come out">
+        <Part icon="lock" title="What can come out">
           <ul className="grid list-disc gap-1 pl-5">
             {revealed.map(({ id, text }) => <li key={id}><StoryText>{text}</StoryText></li>)}
           </ul>

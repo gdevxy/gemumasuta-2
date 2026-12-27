@@ -5,13 +5,13 @@ import { Backdrop } from '@/ui'
 const SRD = 'https://www.dndbeyond.com/srd'
 const CC_BY = 'https://creativecommons.org/licenses/by/4.0/legalcode'
 
-const External = ({ to }: { to: string }) => <a href={to} rel="noreferrer" target="_blank" className="break-all underline underline-offset-4">{to}</a>
+const External = ({ to }: { to: string }) => <a href={to} rel="noreferrer" target="_blank" className="wrap-anywhere underline decoration-line decoration-2 underline-offset-4 hover:decoration-current">{to}</a>
 
 function Credit({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mt-10">
+    <section className="mt-10 grid gap-x-14 gap-y-2 border-t border-line pt-8 lg:grid-cols-[300px_minmax(0,1fr)]">
       <h2 className="font-display text-title">{title}</h2>
-      <div className="mt-2 grid gap-3 text-read text-pretty">{children}</div>
+      <div className="grid max-w-[720px] gap-3 text-read text-pretty">{children}</div>
     </section>
   )
 }
@@ -23,7 +23,7 @@ export function CreditsPage() {
       <Backdrop mood="SKYLINE" tone="quiet" />
       <PageBar />
       <main className="gutter pb-20">
-        <div className="max-w-[820px]">
+        <div className="mx-auto max-w-[1080px]">
           <h1 className="pt-[clamp(8px,3vh,32px)] font-display text-hero">Credits</h1>
           <Credit title="Fifth Edition">
             <p>
@@ -39,6 +39,9 @@ export function CreditsPage() {
           </Credit>
           <Credit title="Every game">
             <p>Gemumasuta contains no rulebooks. You need the rules of your game to play it. The names of games belong to their owners.</p>
+          </Credit>
+          <Credit title="Assistants and accounts">
+            <p>The names and marks of Google, Gemini, OpenAI, ChatGPT, Claude and GitHub belong to their owners, and only show what you are connected to.</p>
           </Credit>
         </div>
       </main>

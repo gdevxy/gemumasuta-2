@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import type { Id, Scene, Session } from '@/api/contract'
 import { Told } from '@/speech'
-import { Button, Dialog, SceneArt, StoryText } from '@/ui'
+import { Button, Dialog, SceneArt, SectionTitle, StoryText } from '@/ui'
 
 const Passage = ({ title, text }: { title: string; text: string }) => text.trim() === '' ? null : (
-  <section className="mb-6 rounded-panel bg-panel p-5 sm:p-6">
-    <h2 className="mb-2 font-display text-title">{title}</h2>
+  <section className="mb-6 max-w-[920px] rounded-panel bg-panel p-5 sm:p-6">
+    <SectionTitle icon="voice" className="mb-2 font-display text-title">{title}</SectionTitle>
     <Told text={text} />
   </section>
 )
@@ -20,8 +20,8 @@ export const Opening = ({ session, started, onScene, onStartAgain }: Props) => {
       <header className="play-title mb-6 pt-[clamp(8px,9vh,90px)]"><h1 className="font-display text-hero"><StoryText>{session.title}</StoryText></h1></header>
       <Passage title="Read this first" text={session.recap} />
       <Passage title={session.recap.trim() ? 'Then begin' : 'Read this first'} text={session.opening} />
-      <h2 className="near-title">{started ? 'Go on in' : 'Where does it start?'}</h2>
-      <ul className="grid gap-2 sm:grid-cols-2">
+      <SectionTitle icon="place" className="near-title">{started ? 'Go on in' : 'Where does it start?'}</SectionTitle>
+      <ul className="grid gap-2 sm:grid-cols-2 min-[90rem]:grid-cols-3">
         {session.scenes.map((scene: Scene) => (
           <li key={scene.id}>
             <button type="button" onClick={() => onScene(scene.id)}

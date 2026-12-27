@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router/dom'
 import { createQueryClient } from '@/api/queryClient'
 import { Providers } from '@/app/Providers'
+import { Landing } from '@/app/landing/leaving'
 import { reloadForNewVersions } from '@/app/newVersion'
 import { createAppRouter } from '@/app/router'
 import { goBackAfterSignIn } from '@/app/wayBack'
@@ -17,5 +18,6 @@ createRoot(root).render(
     <Providers client={createQueryClient()}>
       <RouterProvider router={createAppRouter()} />
     </Providers>
+    <Landing />
   </StrictMode>,
 )

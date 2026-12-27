@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import type { Id, Line, Person } from '@/api/contract'
 import { useRemovePerson } from '@/api/world'
 import { useStory } from '@/app/story'
 import { usePersonEditor, useRemoval } from '@/editing'
-import { Backdrop, Button, ButtonLink, CheckRow, EditableText, EmptyState, EntryList } from '@/ui'
+import { ALONE, Backdrop, Button, ButtonLink, CheckRow, classes, EditableText, EmptyState, EntryList, Icon, type IconName, SectionTitle } from '@/ui'
+import { TRUTHS } from '@/writing/behind'
 import { PortraitStudio } from './PortraitStudio'
 import { Sheet } from './Sheet'
 
@@ -42,11 +42,11 @@ function PersonEditor({ campaignId, person: stored }: { campaignId: Id; person: 
   }
 
   return (
-    <main className="gutter flex-1 pt-6 pb-20">
+    <main className="gutter flex-1 pt-6 pb-20 wrap-anywhere">
       <Backdrop tone="quiet" />
-      <div className="grid items-start gap-x-[4vw] gap-y-8 lg:grid-cols-[minmax(280px,400px)_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-[4vw] gap-y-8 lg:grid-cols-[minmax(280px,400px)_minmax(0,1fr)]">
         <PortraitStudio campaignId={campaignId} person={person} save={flush} />
-        <div className="grid min-w-0 gap-10">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-10">
           <header>
             <h1 className="sr-only">{person.name || 'Somebody'}</h1>
             <EditableText singleLine label="Name" value={person.name} onChange={(name) => change({ name })} className="font-display text-hero" />
@@ -66,33 +66,33 @@ function PersonEditor({ campaignId, person: stored }: { campaignId: Id; person: 
           </section>
 
           <section>
-            <h2 className="mb-3 font-display text-title">Behind the face</h2>
+            <SectionTitle icon="unseen">Behind the face</SectionTitle>
+            <p className="mt-1 mb-3 text-mute">For you alone. It decides what they do when your players surprise you.</p>
             <div className="grid gap-2.5 sm:grid-cols-2">
-              <Truth label="Wants">
-                <EditableText label="What they want" value={person.wants} onChange={(wants) => change({ wants })} className="text-lg" />
-              </Truth>
-              <Truth label="Fears">
-                <EditableText label="What they fear" value={person.fears} onChange={(fears) => change({ fears })} className="text-lg" />
-              </Truth>
-              <Truth label="Never says" className="sm:col-span-2">
-                <EditableText label="What they never say" value={person.never} onChange={(never) => change({ never })} className="text-lg text-warn" />
-              </Truth>
+              {TRUTHS.map(({ key, label, field, icon, look }) => (
+                <div key={key} className={classes('rounded-panel bg-panel p-5 last:sm:col-span-2', ALONE)}>
+                  <h3 className="mb-1 flex items-center gap-2 text-mute"><Icon name={icon} size={19} />{label}</h3>
+                  <EditableText label={field} value={person[key]} onChange={(text) => change({ [key]: text })} className={classes('text-lg', look)} />
+                </div>
+              ))}
             </div>
           </section>
 
           <Lines
+            icon="talk"
             title="If they ask about"
             lines={person.ask}
             onChange={(ask) => change({ ask })}
             topic="The subject"
-            add="Another subject"
+            add="Add a subject"
           />
           <Lines
+            icon="flame"
             title="When it gets serious"
             lines={person.push}
             onChange={(push) => change({ push })}
             topic="What the players do"
-            add="Another turn"
+            add="Add a turn"
           />
 
           <Sheet game={game} person={person} onChange={change} />
@@ -111,22 +111,15 @@ function PersonEditor({ campaignId, person: stored }: { campaignId: Id; person: 
   )
 }
 
-function Truth({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
-  return (
-    <div className={`rounded-panel bg-panel p-5 ${className ?? ''}`}>
-      <h3 className="mb-1 text-mute">{label}</h3>
-      {children}
-    </div>
-  )
-}
-
 function Lines({
+  icon,
   title,
   lines,
   onChange,
   topic,
   add,
 }: {
+  icon: IconName
   title: string
   lines: Line[]
   onChange: (lines: Line[]) => void
@@ -135,7 +128,7 @@ function Lines({
 }) {
   return (
     <section>
-      <h2 className="mb-3 font-display text-title">{title}</h2>
+      <SectionTitle icon={icon} className="mb-3 font-display text-title">{title}</SectionTitle>
       <EntryList items={lines} onChange={onChange} blank={BLANK_LINE} entryName="Line" addLabel={add}>
         {(line, edit) => (
           <>

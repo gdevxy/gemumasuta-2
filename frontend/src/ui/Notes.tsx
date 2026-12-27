@@ -25,10 +25,10 @@ export function ErrorNote({
   )
 }
 
-export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
+export function EmptyState({ title, as: Title = 'h2', children, action }: { title: string; as?: 'h1' | 'h2'; children?: ReactNode; action?: ReactNode }) {
   return (
     <div className="max-w-[680px] rounded-panel bg-panel p-6 sm:p-8">
-      <h2 className="font-display text-title">{title}</h2>
+      <Title className="font-display text-title">{title}</Title>
       {children && <div className="mt-3 text-lg text-mute">{children}</div>}
       {action && <div className="mt-6 flex flex-wrap gap-2.5">{action}</div>}
     </div>

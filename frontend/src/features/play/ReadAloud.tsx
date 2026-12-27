@@ -4,7 +4,9 @@ import { EditableSpeech, type Part, type Passage, voiceOf } from '@/speech'
 import { classes, Portrait, useStoryLanguage } from '@/ui'
 import { scrollMotion } from './motion'
 
-const TAKES_SPACE = 'input, textarea, select, summary, a, button, [role="button"], [role="dialog"], [contenteditable="true"]'
+const TAKES_SPACE = 'input, textarea, select, summary, a, button, [role="button"], [contenteditable="true"]'
+
+const COVERS_THE_PAGE = '[role="dialog"], [role="menu"]'
 
 /** Space goes on reading, unless it means something else where the GM is. */
 export const useSpaceKey = (onSpace: () => void) => {
@@ -13,7 +15,7 @@ export const useSpaceKey = (onSpace: () => void) => {
     const listen = (event: globalThis.KeyboardEvent) => {
       if (event.key !== ' ' || event.repeat || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return
       if (event.target instanceof Element && event.target.closest(TAKES_SPACE)) return
-      if (document.querySelector('[role="dialog"]')) return
+      if (document.querySelector(COVERS_THE_PAGE)) return
       event.preventDefault()
       press()
     }
@@ -81,12 +83,12 @@ export const ReadAloud = ({ passages, voices, read, onRead }: Props) => {
   }
 
   return (
-    <div ref={list} role="group" aria-label="Read aloud" className="grid gap-1 rounded-t-panel bg-panel py-4 pr-4 text-read min-[74rem]:pr-6">
+    <div ref={list} role="group" aria-label="Read aloud" className="grid gap-1 rounded-t-panel bg-panel py-4 text-read">
       {passages.map((passage, index) => (
         <button key={index} type="button" aria-current={index === read ? 'step' : undefined} onKeyUp={(event) => event.key === ' ' && event.preventDefault()}
           onKeyDown={goOnFromParagraph} onClick={() => onRead(index === read ? index + 1 : index)}
-          className={classes('w-full border-l-4 py-2.5 pr-1 pl-4 text-left whitespace-pre-line transition-colors min-[74rem]:pl-5',
-            index === read ? 'border-accent' : 'border-transparent', index < read && 'text-mute')}>
+          className={classes('w-full border-l-4 py-2.5 pr-5 pl-4 text-left whitespace-pre-line transition-colors min-[74rem]:pr-7 min-[74rem]:pl-5',
+            index === read ? 'border-accent bg-soft' : 'border-transparent', index < read && 'text-mute')}>
           <PassageText passage={passage} read={index < read} voice={voiceOf(voices, passage)}
             sameSpeaker={passage.speaker !== null && passage.speaker.name === passages.slice(0, index).findLast(({ speaker }) => speaker)?.speaker?.name} />
           {index < read && <span className="sr-only"> (already read)</span>}

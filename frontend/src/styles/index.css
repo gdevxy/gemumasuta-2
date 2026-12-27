@@ -13,6 +13,8 @@
 @import '@fontsource/grenze/800.css';
 @import './tokens.css';
 
+@custom-variant roomy (@media (width >= 640px) and (height >= 600px));
+
 @theme inline {
   --color-ink: var(--ink);
   --color-mute: var(--mute);
@@ -310,5 +312,33 @@
     inset: auto 10px 7px;
     height: 6px;
     border-radius: 99px;
+  }
+}
+
+/* The mark while it waits: light runs along the circuit, and the dragon breathes. */
+.mark-alive .mark-dragon {
+  animation: mark-breathe 1.5s ease-in-out infinite alternate;
+}
+.mark-alive .mark-light {
+  stroke: var(--accent);
+  stroke-dasharray: 0.3 2;
+  stroke-dashoffset: 0.3;
+  animation: mark-light 1.5s linear infinite;
+}
+.mark-alive .mark-light:nth-of-type(4) {
+  animation-delay: 0.25s;
+}
+.mark-alive .mark-light:nth-of-type(5) {
+  animation-delay: 0.5s;
+}
+@keyframes mark-breathe {
+  from {
+    opacity: 0.55;
+  }
+}
+@keyframes mark-light {
+  70%,
+  to {
+    stroke-dashoffset: -1.1;
   }
 }

@@ -6,6 +6,7 @@ import { useStory } from '@/app/story'
 import { useRemoval } from '@/editing'
 import { Button, classes, Drawer, ErrorNote, Icon, PictureCard, Portrait, SceneArt, StoryText, useWorld } from '@/ui'
 import { moveItem } from '@/ui/lists'
+import { FightReady, SceneFacts } from '@/writing/SceneFacts'
 import { WriteScene } from './WriteScene'
 
 const BLANK: Omit<SceneDraft, 'mood'> = {
@@ -85,11 +86,17 @@ function SceneCard({ sessionId, scene, people, handle }: { sessionId: Id; scene:
       to={`/sessions/${sessionId}/scenes/${scene.id}`}
       art={<SceneArt mood={scene.mood} pictureId={scene.pictureId} seed={scene.id} />}
       title={<StoryText or="Untitled scene">{scene.name}</StoryText>}
-      className="min-h-(--card-height)"
+      className="min-h-(--card-height) pt-14"
       actions={handle}
     >
       {scene.place && <p className="mt-1"><StoryText>{scene.place}</StoryText></p>}
-      {details && <p className="line-clamp-1 text-mute"><StoryText>{details}</StoryText></p>}
+      {details && (
+        <p className="flex items-center gap-1.5 text-mute">
+          <Icon name="look" size={17} />
+          <span className="sr-only">To look at: </span>
+          <span className="line-clamp-1"><StoryText>{details}</StoryText></span>
+        </p>
+      )}
       <div className="mt-2.5 flex flex-wrap items-center gap-1">
         {people.map((person) => (
           <span key={person.id} title={person.name}>
@@ -97,8 +104,9 @@ function SceneCard({ sessionId, scene, people, handle }: { sessionId: Id; scene:
             <span className="sr-only">{person.name}</span>
           </span>
         ))}
-        {scene.fight && <span className="ml-1.5 font-bold text-warn">Fight ready</span>}
+        <SceneFacts scene={scene} className={classes('min-h-11 items-center', people.length > 0 && 'ml-2')} />
       </div>
+      {scene.fight && <FightReady className="absolute top-2.5 left-2.5" />}
     </PictureCard>
   )
 }
@@ -156,7 +164,7 @@ function AddScene({ sessionId, first }: { sessionId: Id; first: boolean }) {
       <h3 className="font-display text-title">{first ? 'Where does it start?' : 'One more place'}</h3>
       <p className="text-mute">A scene is a place or a situation. Your players can walk into it at any time.</p>
       <div className="flex flex-wrap gap-2.5">
-        <Button look="go" icon="pen" onClick={() => setWriting(true)}>
+        <Button look={first ? 'go' : 'plain'} icon="pen" onClick={() => setWriting(true)}>
           Write me a scene
         </Button>
         <Button icon="add" onClick={() => add({ ...BLANK, mood: front })} disabled={addScene.isPending}>

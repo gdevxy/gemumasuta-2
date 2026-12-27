@@ -5,6 +5,7 @@ import { SavingNote, SavingTrouble } from '@/editing'
 import { WaitingForStory } from '@/features/suggestion/WaitingForYou'
 import { classes, StoryText } from '@/ui'
 import { ProfileMenu } from './ProfileMenu'
+import { ToStories } from './PageBar'
 import { Loading, Trouble } from './states'
 import { StoryProvider, useMaybeSession, useStory } from './story'
 
@@ -54,10 +55,8 @@ function StoryBar() {
   const people = `/campaigns/${world.campaign.id}/people`
 
   return (
-    <header className="story-bar gutter sticky z-20 flex flex-wrap items-center gap-x-5 max-sm:-top-13 sm:top-0">
-      <Link to="/" className="flex min-h-13 items-center font-display text-[25px] text-mute hover:text-ink sm:min-h-[66px]">
-        Stories
-      </Link>
+    <header className="story-bar gutter sticky z-20 flex flex-wrap items-center gap-x-3.5 max-sm:-top-13 sm:gap-x-5 sm:top-0">
+      <ToStories className="min-h-13 sm:min-h-[66px]" wordClass="max-sm:sr-only" />
       <Link
         to={sessionId ? `/sessions/${sessionId}` : people}
         className="flex min-h-13 min-w-0 flex-1 items-center font-display text-[25px] sm:min-h-[66px]"

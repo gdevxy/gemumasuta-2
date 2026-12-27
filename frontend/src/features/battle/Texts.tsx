@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import type { Fight } from '@/api/contract'
 import { Told } from '@/speech'
-import { Button, Dialog, Disclosure, StoryText, TextField } from '@/ui'
+import { ALONE, Button, Dialog, Disclosure, StoryText, TextField } from '@/ui'
 
 const Passage = ({ title, text, open = false }: { title: string; text: string; open?: boolean }) => text.trim() === '' ? null : (
-  <Disclosure title={title} defaultOpen={open}><Told text={text} /></Disclosure>
+  <Disclosure title={title} icon="voice" defaultOpen={open}><Told text={text} /></Disclosure>
 )
 
 interface Props { fight: Fight | null; round: number; onEnd: (ending: string) => Promise<unknown> }
@@ -26,11 +26,11 @@ export const Texts = ({ fight, round, onEnd }: Props) => {
       <div className="grid gap-2.5">
         <Passage key={`begin-${begun}`} title="Read to begin" text={fight?.begin ?? ''} open={!begun} />
         <Passage key={`twist-${begun}`} title="Something changes" text={fight?.twist ?? ''} open={begun} />
-        {fight?.plan.trim() && <Disclosure title="How they fight"><p className="whitespace-pre-line"><StoryText>{fight.plan}</StoryText></p></Disclosure>}
+        {fight?.plan.trim() && <Disclosure title="How they fight" icon="unseen" className={ALONE}><p className="whitespace-pre-line"><StoryText>{fight.plan}</StoryText></p></Disclosure>}
       </div>
       <div className="grid gap-2.5">
         {fight?.endings.map(({ when, text }, index) => (
-          <Disclosure key={index} title={<StoryText>{when}</StoryText>}>
+          <Disclosure key={index} icon="voice" title={<StoryText>{when}</StoryText>}>
             <Told text={text} />
             <Button look="go" className="mt-4" onClick={() => setEnding(when)}>It ends like this</Button>
           </Disclosure>

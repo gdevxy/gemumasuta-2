@@ -9,13 +9,13 @@ const BOTH = { GEMINI: '4f2a', OPENAI: '77aa' }
 const LONG_NAME = 'The remarkably talkative assistant of Mister Bartholomew'
 const NOW = new Date().toISOString()
 
-const connection = (assistant: string): Connection => ({ id: assistant, assistant, host: 'claude.ai', since: NOW, lastUsed: NOW })
+const connection = (assistant: string): Connection => ({ id: assistant, assistant, host: assistant === 'ChatGPT' ? 'chatgpt.com' : 'claude.ai', since: NOW, lastUsed: NOW })
 
 const STATES = [
-  { state: 'nothing', keys: {}, assistants: [], recap: 'Nothing paints or writes yet . No assistant connected' },
-  { state: 'one-key', keys: { OPENAI: '77aa' }, assistants: ['Claude'], recap: 'Paints and writes with OpenAI . Connected to Claude' },
-  { state: 'both-keys', keys: BOTH, painting: 'OPENAI', assistants: ['ChatGPT', 'Claude'], recap: 'Paints with OpenAI, writes with Gemini . Connected to ChatGPT and 1 more' },
-  { state: 'long-name', keys: BOTH, painting: 'OPENAI', assistants: [LONG_NAME, 'Claude'], recap: `Paints with OpenAI, writes with Gemini . Connected to ${LONG_NAME} and 1 more` },
+  { state: 'nothing', keys: {}, assistants: [], recap: 'Nothing paints or writes yet. No assistant connected', marks: [] },
+  { state: 'one-key', keys: { OPENAI: '77aa' }, assistants: ['Claude'], recap: 'Paints and writes with OpenAI. Connected to Claude', marks: ['openai', 'claude'] },
+  { state: 'both-keys', keys: BOTH, painting: 'OPENAI', assistants: ['ChatGPT', 'Claude'], recap: 'Paints with OpenAI, writes with Gemini. Connected to ChatGPT and 1 more', marks: ['openai', 'gemini', 'openai'] },
+  { state: 'long-name', keys: BOTH, painting: 'OPENAI', assistants: [LONG_NAME, 'Claude'], recap: `Paints with OpenAI, writes with Gemini. Connected to ${LONG_NAME} and 1 more`, marks: ['openai', 'gemini', 'claude'] },
 ] as const
 
 const arrange = (server: FakeServer, state: (typeof STATES)[number]) => {
@@ -49,7 +49,9 @@ for (const { name: size, ...viewport } of SIZES) {
         await picture(page, `my-ai-${state.state}-${size}`)
 
         const menu = await openMenu(page)
-        await expect(menu.getByRole('menuitem', { name: `My AI ${state.recap}`, exact: true })).toBeVisible()
+        const entry = menu.getByRole('menuitem', { name: `My AI ${state.recap}`, exact: true })
+        await expect(entry).toBeVisible()
+        expect(await entry.locator('[data-brand]').evaluateAll((marks) => marks.map((mark) => mark.getAttribute('data-brand')))).toEqual(state.marks)
         await expectNoSidewaysScroll(page)
         await expectNoViolations(page, { without: ['region'] })
         await picture(page, `my-ai-menu-${state.state}-${size}`, false)
@@ -65,8 +67,8 @@ for (const { name: size, ...viewport } of SIZES) {
         const entry = menu.getByRole('menuitem', { name: /^My AI/ })
         await expect(entry).toContainText('Connected to')
         await expect(menu).toHaveCSS('transform', 'none')
-        const recap = entry.getByText('Paints with OpenAI, writes with Gemini')
-        expect((await recap.boundingBox())?.height, 'the longest recap needs one line').toBe(22)
+        const lines = await entry.locator('[data-brand]').evaluateAll((marks) => marks.map((mark) => Math.round(mark.getBoundingClientRect().top)))
+        expect(new Set(lines).size, 'who paints and who writes share one line').toBe(2)
         await expectNoSidewaysScroll(page)
         await picture(page, `my-ai-menu-${game}-${size}`, false)
       })
@@ -85,6 +87,22 @@ for (const { name: size, ...viewport } of SIZES) {
     })
   })
 }
+
+test('everything fits on a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  arrange(await useFakeApi(page, STATES[2]), STATES[2])
+  await page.goto('/ai')
+  await expect(page.getByRole('list', { name: 'Your connections' })).toBeVisible()
+  for (const name of ['Claude Code', 'ChatGPT', 'Another', 'Claude']) {
+    if (name === 'Claude Code') await page.getByText('Connect another assistant').click()
+    await page.getByRole('group', { name: 'Which one do you use?' }).getByText(name, { exact: true }).click()
+    await expectNoSidewaysScroll(page)
+  }
+  await page.getByRole('button', { name: 'Replace the key for OpenAI' }).click()
+  await expectNoSidewaysScroll(page)
+  await expectComfortableTargets(page)
+  await picture(page, 'my-ai-narrow')
+})
 
 test('the menu says nothing before it knows, and does not jump', async ({ page }) => {
   const server = await useFakeApi(page, STATES[2])
@@ -106,8 +124,6 @@ test('the menu leads to the page with the keyboard alone', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: /^Your menu/ }).focus()
   await page.keyboard.press('Enter')
-  await page.keyboard.press('ArrowDown')
-  await expect(page.getByRole('menuitem', { name: /^I play in/ })).toBeFocused()
   await page.keyboard.press('ArrowDown')
   await expect(page.getByRole('menuitem', { name: /^My AI/ })).toBeFocused()
   await page.keyboard.press('Enter')

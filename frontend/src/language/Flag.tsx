@@ -65,7 +65,7 @@ const FLAGS: Record<Language, ReactNode> = {
   nl: lying('#ae1c28', '#fff', '#21468b'),
 }
 
-/** A flag is a country and not a language, so the name of the language always stands beside it. */
+/** A flag is a country and not a language, so the name of the language always goes with it, at least for those who listen. */
 export const Flag = ({ of, className }: { of: Language; className?: string }) => (
   <svg viewBox="0 0 60 40" aria-hidden="true" data-flag={of} className={classes('h-4 w-6 shrink-0 rounded-[3px] outline-1 -outline-offset-1 outline-ink/35', className)}>
     {FLAGS[of]}

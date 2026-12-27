@@ -44,7 +44,7 @@ export function EditableText({
         value={value}
         onChange={(event) => onChange(singleLine ? event.target.value.replace(/\s*\n\s*/g, ' ') : event.target.value)}
         onKeyDown={leaveOnEnter}
-        className={classes('-mx-1.5 rounded-[min(var(--round-panel),8px)] bg-transparent px-1.5 transition-colors hover:bg-soft focus:bg-soft focus:outline-2 focus:outline-offset-0',
+        className={classes('-mx-1.5 rounded-[min(var(--round-panel),8px)] bg-transparent px-1.5 transition-colors placeholder:underline placeholder:decoration-dashed placeholder:decoration-1 placeholder:underline-offset-4 hover:bg-soft focus:bg-soft focus:outline-2 focus:outline-offset-0',
           ink ? 'text-transparent caret-ink' : 'text-inherit')}
         {...rest}
       />

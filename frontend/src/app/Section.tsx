@@ -1,8 +1,17 @@
 import { type ReactNode, useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
 
-/** `settled` says that nothing on the page will move any more, so that a link to a section ends at the right place. */
-export function Section({ id, title, line, settled, children }: { id: string; title: string; line: string; settled: boolean; children: ReactNode }) {
+interface Props {
+  id: string
+  title: string
+  line: ReactNode
+  /** Says that nothing on the page will move any more, so that a link to a section ends at the right place. */
+  settled?: boolean
+  children: ReactNode
+}
+
+/** One subject of a page about the person: what it is on the left, what can be done on the right. */
+export function Section({ id, title, line, settled = true, children }: Props) {
   const { hash } = useLocation()
   const asked = hash === `#${id}`
   const heading = useRef<HTMLHeadingElement>(null)
@@ -19,7 +28,7 @@ export function Section({ id, title, line, settled, children }: { id: string; ti
         <h2 id={id} ref={heading} tabIndex={-1} className="scroll-mt-6 font-display text-title outline-none">{title}</h2>
         <p className="mt-2 max-w-[620px] text-pretty text-mute">{line}</p>
       </div>
-      <div className="grid content-start gap-2">{children}</div>
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-2">{children}</div>
     </section>
   )
 }

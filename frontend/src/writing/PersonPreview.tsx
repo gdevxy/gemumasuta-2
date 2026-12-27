@@ -1,7 +1,8 @@
 import type { Game, Line, PersonDraft } from '@/api/contract'
 import { Sheet } from '@/features/play/Sheet'
-import { EditableText, Portrait, StoryText } from '@/ui'
+import { EditableText, type IconName, Portrait, SectionTitle, StoryText } from '@/ui'
 import { replaceAt } from '@/ui/lists'
+import { Truths } from './Truths'
 
 interface Props {
   person: PersonDraft
@@ -10,9 +11,9 @@ interface Props {
   onChange?: (person: PersonDraft) => void
 }
 
-const Lines = ({ title, lines, onChange }: { title: string; lines: Line[]; onChange?: (lines: Line[]) => void }) => lines.length === 0 ? null : (
+const Lines = ({ icon, title, lines, onChange }: { icon: IconName; title: string; lines: Line[]; onChange?: (lines: Line[]) => void }) => lines.length === 0 ? null : (
   <section className="grid gap-3">
-    <h4 className="font-display text-heading">{title}</h4>
+    <SectionTitle as="h4" icon={icon} className="font-display text-heading">{title}</SectionTitle>
     <dl className="grid gap-4">
       {lines.map((line, index) => (
         <div key={index}>
@@ -55,12 +56,7 @@ export function PersonPreview({ person, game, onChange }: Props) {
 
 /** Everything about a person apart from their name and role. */
 export function PersonDetails({ person, game, onChange }: Props) {
-  const { look, voice, hello, wants, fears, never, ask, push } = person
-  const truths = [
-    { label: 'Wants', text: wants },
-    { label: 'Fears', text: fears },
-    { label: 'Never says', text: never },
-  ].filter(({ text }) => text.trim())
+  const { look, voice, hello, ask, push } = person
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 wrap-anywhere">
       {onChange
@@ -72,18 +68,9 @@ export function PersonDetails({ person, game, onChange }: Props) {
           {voice && <p className="text-known"><StoryText>{voice}</StoryText></p>}
         </div>
       )}
-      {truths.length > 0 && (
-        <dl className="grid gap-3">
-          {truths.map(({ label, text }) => (
-            <div key={label}>
-              <dt className="text-mute">{label}</dt>
-              <dd><StoryText>{text}</StoryText></dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      <Lines title="If they ask about" lines={ask} onChange={onChange && ((next) => onChange({ ...person, ask: next }))} />
-      <Lines title="When it gets serious" lines={push} onChange={onChange && ((next) => onChange({ ...person, push: next }))} />
+      <Truths person={person} />
+      <Lines icon="talk" title="If they ask about" lines={ask} onChange={onChange && ((next) => onChange({ ...person, ask: next }))} />
+      <Lines icon="flame" title="When it gets serious" lines={push} onChange={onChange && ((next) => onChange({ ...person, push: next }))} />
       {hasNumbers(person) && <Sheet game={game} person={person} level={4} />}
     </div>
   )

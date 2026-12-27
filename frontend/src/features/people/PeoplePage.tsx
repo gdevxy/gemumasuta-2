@@ -5,7 +5,7 @@ import type { Campaign, Id, PersonDraft } from '@/api/contract'
 import { useAddPerson } from '@/api/world'
 import { useStory } from '@/app/story'
 import { useCampaignEditor, useRemoval } from '@/editing'
-import { Backdrop, Button, Drawer, EditableText, ErrorNote, IconButton, PictureCard, Portrait, StoryText, useToast } from '@/ui'
+import { Backdrop, Button, Drawer, EditableText, ErrorNote, IconButton, PictureCard, Portrait, SectionTitle, StoryText, useFocusAdded, useToast } from '@/ui'
 import { removeAt, replaceAt } from '@/ui/lists'
 import { PersonPreview } from '@/writing/PersonPreview'
 import { WriteForMe } from '@/writing/WritingHelp'
@@ -73,10 +73,10 @@ function AddPerson({ campaignId, first }: { campaignId: Id; first: boolean }) {
   return (
     <div className="flex min-h-[240px] flex-col justify-end gap-2.5 rounded-panel bg-panel p-4">
       <h2 className="font-display text-title">{first ? 'Who is in it?' : 'Someone new'}</h2>
-      <Button look="go" onClick={() => setOpen(true)}>
+      <Button look={first ? 'go' : 'plain'} icon="pen" onClick={() => setOpen(true)}>
         Write me someone
       </Button>
-      <Button onClick={() => add(NOBODY)} disabled={addPerson.isPending}>
+      <Button icon="add" onClick={() => add(NOBODY)} disabled={addPerson.isPending}>
         By hand
       </Button>
       {addPerson.isError && !open && <ErrorNote error={addPerson.error} className="p-0!" />}
@@ -110,17 +110,22 @@ function Players({ campaign, word }: { campaign: Campaign; word: string }) {
   const { value, change } = useCampaignEditor(campaign)
   const toast = useToast()
   const { players } = value
+  const [list, expectOne] = useFocusAdded<HTMLUListElement>(players.length)
+  const add = () => {
+    expectOne()
+    change({ players: [...players, ''] })
+  }
   const remove = (index: number) => {
     change({ players: removeAt(players, index) })
     toast('Player removed', { undo: () => change({ players }) })
   }
   return (
     <section className="mt-14 max-w-[900px]">
-      <h2 className="font-display text-title">Your players</h2>
+      <SectionTitle icon="people">Your players</SectionTitle>
       <p className="mt-1 mb-3 text-mute">The names of their {word}, as they appear on the map and in the turn order.</p>
-      <ul className="grid gap-2 sm:grid-cols-2">
+      <ul ref={list} className="grid gap-2 sm:grid-cols-2">
         {players.map((name, index) => (
-          <li key={index} className="flex items-center gap-2 rounded-panel bg-panel py-1.5 pr-1.5 pl-5">
+          <li key={index} data-entry className="flex items-center gap-2 rounded-panel bg-panel py-1.5 pr-1.5 pl-5">
             <EditableText
               singleLine
               label={`Name of player ${index + 1}`}
@@ -133,7 +138,7 @@ function Players({ campaign, word }: { campaign: Campaign; word: string }) {
           </li>
         ))}
       </ul>
-      <Button icon="add" className="mt-3" onClick={() => change({ players: [...players, ''] })}>
+      <Button icon="add" className="mt-3" onClick={add}>
         Add a player
       </Button>
     </section>

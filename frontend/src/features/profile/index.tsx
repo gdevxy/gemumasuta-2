@@ -4,7 +4,9 @@ import type { Me, Mood } from '@/api/contract'
 import { explain } from '@/api/client'
 import { useChangeMe, useMe } from '@/api/identity'
 import { PageBar } from '@/app/PageBar'
-import { Backdrop, classes, TextField, useToast, Vignette, VignetteArt, VIGNETTES, vignetteOf } from '@/ui'
+import { Section } from '@/app/Section'
+import { LanguageChoice, useUsualLanguage } from '@/language'
+import { Backdrop, classes, Icon, TextField, useToast, Vignette, VignetteArt, VIGNETTES, vignetteOf } from '@/ui'
 
 const LONGEST_NAME = 60
 
@@ -25,17 +27,17 @@ const Hero = ({ me }: { me: Me }) => (
 const Places = ({ me, onChoose }: { me: Me; onChoose: (mood: Mood) => void }) => {
   const chosen = vignetteOf(me).mood
   return (
-    <fieldset className="mt-10">
-      <legend className="font-display text-title">Your vignette</legend>
-      <p className="mt-1 mb-4 text-mute">The place behind your initials, wherever you are signed in.</p>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(108px,1fr))] gap-x-1.5 gap-y-5">
+    <fieldset>
+      <legend className="sr-only">Your vignette</legend>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-x-1.5 gap-y-5">
         {VIGNETTES.map(({ mood, name }) => (
-          <label key={mood} className="group/place grid cursor-pointer content-start justify-items-center gap-2 text-center">
+          <label key={mood} className="group/place relative grid cursor-pointer content-start justify-items-center gap-2 text-center">
             <input type="radio" name="vignette" checked={mood === chosen} onChange={() => onChoose(mood)} className="peer sr-only" />
-            <span className={classes('rounded-full p-1.5 transition-shadow peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-(--focus)', mood === chosen && 'shadow-[inset_0_0_0_3px_var(--ink)]')}>
+            <span className={classes('relative rounded-full p-1.5 transition-shadow peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-(--focus)', mood === chosen && 'shadow-[inset_0_0_0_3px_var(--ink)]')}>
               <Vignette of={{ name: me.name, vignette: mood }} className="size-20 transition-transform duration-300 group-hover/place:scale-105" />
+              {mood === chosen && <span className="absolute right-0 bottom-0 grid size-7 place-items-center rounded-full bg-ink text-ground"><Icon name="check" size={18} /></span>}
             </span>
-            <span className={classes('leading-tight', mood === chosen ? 'font-bold' : 'text-mute')}>{name}</span>
+            <span className={classes('leading-tight', mood === chosen ? 'font-bold' : 'text-mute group-hover/place:text-ink')}>{name}</span>
           </label>
         ))}
       </div>
@@ -47,6 +49,8 @@ const Profile = ({ me }: { me: Me }) => {
   const [name, setName] = useState(me.name)
   const rename = useChangeMe()
   const redecorate = useChangeMe()
+  const translate = useChangeMe()
+  const language = useUsualLanguage()
   const toast = useToast()
   const onError = (error: Error) => toast(`Not saved. ${explain(error)}`)
   const saveName = () => {
@@ -56,11 +60,16 @@ const Profile = ({ me }: { me: Me }) => {
   return (
     <>
       <Hero me={me} />
-      <div className="mt-8 max-w-[560px]">
-        <TextField label="Your name" hint="Leave it empty to use the name of your account." maxLength={LONGEST_NAME} autoComplete="nickname" value={name} onChange={setName}
+      <Section id="name" title="Name" line="Leave it empty to use the name of your account.">
+        <TextField label="Your name" hideLabel maxLength={LONGEST_NAME} autoComplete="nickname" value={name} onChange={setName} className="max-w-[560px]"
           onBlur={saveName} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur() }} />
-      </div>
-      <Places me={me} onChoose={(vignette) => redecorate.mutate({ vignette }, { onError })} />
+      </Section>
+      <Section id="language" title="Language" line="New stories are written in it. The ones you have keep theirs.">
+        <LanguageChoice chosen={language} onChoose={(chosen) => translate.mutate({ language: chosen }, { onError })} />
+      </Section>
+      <Section id="vignette" title="Vignette" line="The place behind your initials, wherever you are signed in.">
+        <Places me={me} onChoose={(vignette) => redecorate.mutate({ vignette }, { onError })} />
+      </Section>
     </>
   )
 }

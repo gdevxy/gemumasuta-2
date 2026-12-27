@@ -3,7 +3,7 @@ import type { BattleMap, Fight, Id } from '@/api/contract'
 import { pictureUrl } from '@/api/illustration'
 import { BattleMapView, conditionOf, type MapToken, modelOf, type Spot } from '@/battleground'
 import { Told } from '@/speech'
-import { EditableText, StoryText } from '@/ui'
+import { EditableText, SectionTitle, StoryText } from '@/ui'
 import { replaceAt } from '@/ui/lists'
 
 const standing = (id: string, name: string, { x, y }: Spot, player: boolean): MapToken =>
@@ -82,7 +82,7 @@ export function FightPreview({ fight, people, onChange }: Props) {
   const isShown = (text: string) => change !== undefined || text.trim() !== ''
   return (
     <section aria-labelledby={heading} className="grid grid-cols-[minmax(0,1fr)] gap-4">
-      <h4 id={heading} className="font-display text-heading text-warn">The fight{name && <>: <StoryText>{name}</StoryText></>}</h4>
+      <SectionTitle as="h4" id={heading} icon="swords" className="font-display text-heading text-warn">The fight{name && <>: <StoryText>{name}</StoryText></>}</SectionTitle>
       <BattleMapView map={map} label={`Map: ${name || 'the fight'}`} tokens={tokensOf(fight)} fit="build" picture={map.pictureId && pictureUrl(map.pictureId)} />
       <dl className="grid grid-cols-[minmax(0,1fr)] gap-4">
         <Listed title="Against" items={opponentsOf(fight, people)} />

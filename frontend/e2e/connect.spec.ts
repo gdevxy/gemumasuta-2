@@ -49,13 +49,28 @@ for (const { name: size, ...viewport } of SIZES) {
       await page.getByRole('menuitem', { name: /^My AI/ }).click()
       await expect(page.getByRole('heading', { level: 1, name: 'My AI' })).toBeVisible()
       await expect(page.getByText(`${baseURL}/mcp`, { exact: true })).toBeVisible()
-      await expect(page.getByText(`claude mcp add --transport http gemumasuta ${baseURL}/mcp`)).toBeVisible()
       await expect(page.getByText('No assistant is connected yet.')).toBeVisible()
       await expectWellMade(page)
       await picture(page, `connect-empty-${size}`)
-      await page.getByRole('button', { name: 'Copy the address' }).click()
-      await expect(page.getByText('Address copied')).toBeVisible()
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${baseURL}/mcp`)
+      const copied = async (button: string) => {
+        const step = page.getByRole('listitem').filter({ has: page.getByRole('button', { name: button }) })
+        await step.getByRole('button', { name: button }).click()
+        await expect(step.getByRole('status')).toHaveText('Copied')
+        await expectNoSidewaysScroll(page)
+        return page.evaluate(() => navigator.clipboard.readText())
+      }
+      expect(await copied('Copy the address')).toBe(`${baseURL}/mcp`)
+
+      const steps = page.getByRole('list', { name: /^How to connect/ })
+      await expect(steps.getByRole('link', { name: "Open Claude's connectors" })).toHaveAttribute('href', 'https://claude.ai/customize/connectors')
+      await page.getByText('ChatGPT', { exact: true }).click()
+      await expect(steps.getByRole('link', { name: "Open ChatGPT's plugins" })).toHaveAttribute('href', 'https://chatgpt.com/plugins')
+      await page.getByText('Claude Code', { exact: true }).click()
+      await expect(steps.getByRole('link')).toHaveCount(0)
+      await expectWellMade(page)
+      await picture(page, `connect-claude-code-${size}`)
+      expect(await copied('Copy the command')).toBe(`claude mcp add --transport http gemumasuta ${baseURL}/mcp`)
+      expect(await copied('Copy /mcp')).toBe('/mcp')
     })
 
     test('connections are listed and can be removed', async ({ page }) => {
@@ -67,7 +82,7 @@ for (const { name: size, ...viewport } of SIZES) {
       await expect(connections.first()).toContainText('OpenCode')
       await expect(connections.first()).toContainText('Connected yesterday, last used today')
       await expect(connections.last()).toContainText('Connected 5 March 2026, last used yesterday')
-      const steps = page.getByText('Copy this address.')
+      const steps = page.getByRole('list', { name: 'How to connect Claude' })
       await expect(steps).toBeHidden()
       await expectWellMade(page)
       await picture(page, `connect-${size}`)
@@ -99,10 +114,10 @@ for (const { name: size, ...viewport } of SIZES) {
         'Signed in as Robin',
         'Claude can',
         'read all your stories, with their secrets and what happened in play',
-        'suggest new stories, sessions, scenes and people',
+        'suggest new stories, sessions, scenes and people, and changes to those you have',
         "Claude can't",
-        'change or remove anything',
-        'add anything until you keep it here',
+        'add or change anything until you keep it here',
+        'remove anything',
         'Access goes to claude.ai',
       ]) {
         await expect(main).toContainText(text)
@@ -123,6 +138,7 @@ for (const { name: size, ...viewport } of SIZES) {
       await page.reload()
       await expect(page.getByText('What Claude reads is sent to whoever runs its AI, under your own agreement with them.')).toBeVisible()
       await expect(page.getByRole('main')).not.toContainText('Anthropic')
+      await expect(page.locator('[data-brand]'), 'a name alone earns no mark').toHaveCount(0)
     })
 
     test('an assistant on this computer comes with a warning', async ({ page }) => {
@@ -226,6 +242,20 @@ test('removing the last connection shows how to connect again', async ({ page })
   await page.getByRole('button', { name: 'Remove it' }).click()
   await expect(page.getByText('No assistant is connected yet.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Copy the address' })).toBeVisible()
+})
+
+test('where copying is not allowed the address is selected', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
+  await useFakeApi(page)
+  await page.goto('/ai#assistant')
+  await page.getByRole('button', { name: 'Copy the address' }).click()
+  await expect(page.getByText(/^Copying is not allowed here\. The text is selected/)).toBeVisible()
+  expect(await page.evaluate(() => getSelection()?.toString())).toMatch(/\/mcp$/)
+
+  await page.getByText('Claude Code', { exact: true }).click()
+  await page.getByRole('button', { name: 'Copy the command' }).click()
+  await expect(page.getByText(/^Copying is not allowed here/)).toBeVisible()
+  expect(await page.evaluate(() => getSelection()?.toString())).toMatch(/^claude mcp add --transport http gemumasuta http\S+\/mcp$/)
 })
 
 test('a connection that is already gone leaves the list', async ({ page }) => {

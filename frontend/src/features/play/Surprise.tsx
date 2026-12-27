@@ -41,7 +41,7 @@ export const Surprise = ({ typed, onType, startedAt, error, onAsk, onStop, onNot
         </div>
         <TextField label={helpless ? 'What happened' : 'What happened, or your question'} hideLabel className="flex-1 basis-72" autoComplete="off" value={typed} onChange={onType}
           placeholder={helpless ? 'What happened?' : 'They call the police. Or: what is behind the bar?'} />
-        {!helpless && <Button type="submit" look="go">Help me</Button>}
+        {!helpless && <Button type="submit" look="go" icon="companion">Help me</Button>}
         {(helpless || text) && <Button type={helpless ? 'submit' : 'button'} disabled={!text || noting} onClick={helpless ? undefined : () => void note()}>Just note it</Button>}
       </form>
       {startedAt !== null && <Busy what="The assistant is writing" hint="Go on reading, it will appear right here." startedAt={startedAt} onStop={onStop} />}

@@ -2,10 +2,11 @@ import { defineConfig, devices } from '@playwright/test'
 
 const port = Number(process.env.E2E_PORT ?? 3100)
 
-const built = 'node_modules/.e2e'
+const built = `node_modules/.e2e/${port}`
 
 export default defineConfig({
   testDir: './e2e',
+  outputDir: `test-results/runs/${port}`,
   fullyParallel: true,
   workers: 4,
   timeout: 30_000,

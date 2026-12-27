@@ -3,14 +3,16 @@ import { Link, useNavigate } from 'react-router'
 import type { CampaignCard, Sample } from '@/api/contract'
 import { useCopySample, useSamples } from '@/api/samples'
 import { useCampaigns, useRemoveCampaign } from '@/api/world'
+import { useLandingHold } from '@/app/landing/leaving'
 import { PageBar } from '@/app/PageBar'
 import { LanguageMark } from '@/language'
 import { WaitingForYou } from '@/features/suggestion/WaitingForYou'
-import { Backdrop, Button, ButtonLink, classes, Dialog, ErrorNote, GameFace, IconButton, PictureCard, pick, SceneArt, StoryLanguage, StoryText, useToast, worldOf } from '@/ui'
+import { Backdrop, Button, ButtonLink, classes, Dialog, ErrorNote, GameFace, Icon, IconButton, PictureCard, pick, SceneArt, StoryLanguage, StoryText, useToast, worldOf } from '@/ui'
 
 export function LibraryPage() {
   const campaigns = useCampaigns()
   const [removing, setRemoving] = useState<CampaignCard | null>(null)
+  useLandingHold(campaigns.isPending)
 
   return (
     <div className="relative isolate min-h-dvh">
@@ -73,7 +75,7 @@ function Shelf({ campaigns, onRemove }: { campaigns: CampaignCard[]; onRemove: (
               >
                 <p className={classes('mt-2 line-clamp-3 text-[19px] leading-snug', wide ? 'max-w-[860px]' : 'max-w-[600px]')}><StoryText>{campaign.premise}</StoryText></p>
                 <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-mute">
-                  {campaign.people === 1 ? '1 person' : `${campaign.people} people`}
+                  <span className="inline-flex items-center gap-2"><Icon name="people" size={19} />{campaign.people === 1 ? '1 person' : `${campaign.people} people`}</span>
                   <LanguageMark language={campaign.language} />
                 </p>
               </PictureCard>

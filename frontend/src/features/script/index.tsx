@@ -3,7 +3,7 @@ import type { Id, Session, SessionHead } from '@/api/contract'
 import { useEvening, useStartEvening } from '@/api/play'
 import { useCurrentSession, useStory } from '@/app/story'
 import { useRemoval, useSavers, useSessionEditor } from '@/editing'
-import { Backdrop, Button, EditableText, ErrorNote, worldOf } from '@/ui'
+import { Backdrop, Button, EditableText, ErrorNote, SectionTitle, worldOf } from '@/ui'
 import { AboutTheStory } from './AboutTheStory'
 import { Facts } from './Facts'
 import { Gaps } from './Gaps'
@@ -48,7 +48,7 @@ function Script({ session }: { session: Session }) {
           onChange={(title) => change({ title })}
           className="font-display text-hero"
         />
-        <StartTheEvening sessionId={session.id} />
+        <StartTheEvening sessionId={session.id} ready={scenes.length > 0} />
       </header>
 
       <SceneBoard session={session} scenes={scenes} onReorder={(sceneOrder) => change({ sceneOrder })} />
@@ -70,7 +70,7 @@ function Script({ session }: { session: Session }) {
   )
 }
 
-function StartTheEvening({ sessionId }: { sessionId: Id }) {
+function StartTheEvening({ sessionId, ready }: { sessionId: Id; ready: boolean }) {
   const { data: evening } = useEvening(sessionId)
   const start = useStartEvening(sessionId)
   const savers = useSavers()
@@ -81,7 +81,7 @@ function StartTheEvening({ sessionId }: { sessionId: Id }) {
   }
   return (
     <div className="mt-6 grid justify-items-start gap-4">
-      <Button look="go" className="min-h-14 px-7 text-lg" onClick={() => void open()} disabled={start.isPending}>
+      <Button look={ready ? 'go' : 'plain'} icon="play" className="min-h-14 px-7 text-lg" onClick={() => void open()} disabled={start.isPending}>
         {evening ? 'Go on with the evening' : 'Start the evening'}
       </Button>
       {start.isError && <ErrorNote error={start.error} title="The evening didn't start" />}
@@ -94,7 +94,7 @@ function Opening({ head, first, onChange }: { head: SessionHead; first: boolean;
     <div className="grid content-start gap-7">
       {(!first || head.recap) && (
         <div>
-          <h2 className="mb-2.5 font-display text-title">Last time</h2>
+          <SectionTitle icon="undo" className="mb-2.5 font-display text-title">Last time</SectionTitle>
           <div className="rounded-panel bg-panel p-5 sm:p-6">
             <EditableText
               label="What happened last time"
@@ -107,7 +107,7 @@ function Opening({ head, first, onChange }: { head: SessionHead; first: boolean;
         </div>
       )}
       <div>
-        <h2 className="mb-2.5 font-display text-title">How the evening opens</h2>
+        <SectionTitle icon="voice" className="mb-2.5 font-display text-title">How the evening opens</SectionTitle>
         <div className="rounded-panel bg-panel p-5 sm:p-6">
           <EditableText
             label="How the evening opens"

@@ -1,10 +1,10 @@
 import { useAiSources } from '@/api/ai'
 import { useConnections } from '@/api/connection'
 import { PageBar } from '@/app/PageBar'
+import { Section } from '@/app/Section'
 import { Backdrop } from '@/ui'
 import { Assistant } from './Assistant'
 import { Keys } from './Keys'
-import { Section } from './Section'
 
 export function MyAiPage() {
   const sources = useAiSources()
@@ -23,7 +23,7 @@ export function MyAiPage() {
             <Keys />
           </Section>
           <Section id="assistant" title="In your own assistant" settled={settled}
-            line="Claude or ChatGPT reads your stories and suggests new ones from its own app, paid by the subscription you already have.">
+            line="Claude or ChatGPT reads your stories from its own app, paid by the subscription you already have. It can suggest new ones, and changes to those you have. Nothing changes until you keep it.">
             <Assistant />
           </Section>
         </div>

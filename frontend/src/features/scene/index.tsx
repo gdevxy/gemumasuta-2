@@ -1,10 +1,14 @@
+import type { ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import type { Id, Mood, Scene } from '@/api/contract'
 import { useRemoveScene } from '@/api/script'
 import { useCurrentSession, useStory } from '@/app/story'
+import { useMapAhead } from '@/battleground'
 import { useRemoval, useSceneEditor } from '@/editing'
 import { passagesOf, voicesOf } from '@/speech'
-import { Backdrop, Button, ButtonLink, classes, EditableText, EmptyState, EntryList, SceneArt } from '@/ui'
+import { Backdrop, Button, ButtonLink, classes, EditableText, EmptyState, EntryList, SceneArt, SectionTitle } from '@/ui'
+import { MOODS } from '@/writing/words'
+import { Contents } from './Contents'
 import { FightEditor } from './FightEditor'
 import { withCurrent } from './map'
 import { People } from './People'
@@ -15,6 +19,7 @@ export function ScenePage() {
   const { sceneId } = useParams()
   const session = useCurrentSession()
   const { isRemoved } = useRemoval()
+  useMapAhead()
   const index = session.scenes.findIndex(({ id }) => id === sceneId)
   const scene = session.scenes[index]
 
@@ -51,7 +56,7 @@ function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene:
   }
 
   return (
-    <main className="gutter flex-1 pb-20">
+    <main className="gutter flex-1 pb-20 wrap-anywhere">
       <Backdrop mood={scene.mood} pictureId={scene.pictureId} seed={scene.id} />
       <header className="hero">
         <h1 className="sr-only">{scene.name || 'Untitled scene'}</h1>
@@ -72,11 +77,15 @@ function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene:
         />
       </header>
 
-      <div className="grid items-start gap-x-[3.2vw] gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(300px,370px)]">
-        <div className="grid min-w-0 gap-10">
-          <ReadAloud paragraphs={paragraphs} passages={passages} voices={voices} here={here} onChange={(readAloud) => change({ readAloud })} />
-          <section>
-            <h2 className="mb-3 font-display text-title">If they look closer</h2>
+      <Contents scene={scene} />
+
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-[3.2vw] gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(300px,370px)]">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-10">
+          <Part id="read-aloud">
+            <ReadAloud paragraphs={paragraphs} passages={passages} voices={voices} here={here} onChange={(readAloud) => change({ readAloud })} />
+          </Part>
+          <Part id="look-closer">
+            <SectionTitle icon="look" className="mb-3 font-display text-title">If they look closer</SectionTitle>
             <EntryList
               items={scene.lookCloser}
               onChange={(lookCloser) => change({ lookCloser })}
@@ -91,11 +100,11 @@ function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene:
                 </>
               )}
             </EntryList>
-          </section>
-          <section>
-            <h2 className="font-display text-title">Your notes</h2>
+          </Part>
+          <Part id="notes">
+            <SectionTitle icon="unseen">Your notes</SectionTitle>
             <p className="mt-1 mb-3 text-mute">Tests, tactics, what is really going on. For you alone, never read out.</p>
-            <EntryList items={scene.notes} onChange={(notes) => change({ notes })} blank={{ what: '', text: '' }} entryName="Note" addLabel="Another note">
+            <EntryList alone items={scene.notes} onChange={(notes) => change({ notes })} blank={{ what: '', text: '' }} entryName="Note" addLabel="Add a note">
               {(note, edit) => (
                 <>
                   <EditableText singleLine label="What it is about" value={note.what} onChange={(what) => edit({ ...note, what })} className="font-display text-heading" />
@@ -103,23 +112,25 @@ function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene:
                 </>
               )}
             </EntryList>
-          </section>
-          <section>
-            <h2 className="font-display text-title">To buy yourself time</h2>
+          </Part>
+          <Part id="moments">
+            <SectionTitle icon="hourglass">To buy yourself time</SectionTitle>
             <p className="mt-1 mb-3 text-mute">Small events to read aloud when you need a minute to think. In play, “Buy me time” gives you the next one.</p>
-            <EntryList items={scene.moments} onChange={(moments) => change({ moments })} blank="" entryName="Moment" addLabel="Another moment">
+            <EntryList items={scene.moments} onChange={(moments) => change({ moments })} blank="" entryName="Moment" addLabel="Add a moment">
               {(moment, edit) => <EditableText label="What happens" value={moment} onChange={edit} className="text-lg" />}
             </EntryList>
-          </section>
+          </Part>
         </div>
-        <aside className="grid gap-10">
-          <People chosen={scene.people} voices={voices} onChange={(people) => change({ people })} />
-          <Secrets sceneId={scene.id} chosen={scene.secrets} onChange={(secrets) => change({ secrets })} />
+        <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-10">
+          <Part id="people"><People chosen={scene.people} voices={voices} onChange={(people) => change({ people })} /></Part>
+          <Part id="secrets"><Secrets sceneId={scene.id} chosen={scene.secrets} onChange={(secrets) => change({ secrets })} /></Part>
           <MoodChoice mood={scene.mood} seed={scene.id} onChange={(mood) => change({ mood })} />
         </aside>
       </div>
 
-      <FightEditor fight={scene.fight} people={scene.people} onChange={(fight) => change({ fight })} onPicture={lay} />
+      <Part id="fight" className="mt-14">
+        <FightEditor fight={scene.fight} people={scene.people} onChange={(fight) => change({ fight })} onPicture={lay} />
+      </Part>
 
       <footer className="mt-14 flex flex-wrap items-center gap-2.5">
         <ButtonLink to={`/sessions/${sessionId}`} look="go">
@@ -134,16 +145,16 @@ function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene:
   )
 }
 
-const MOODS: Record<Mood, string> = {
-  STREET: 'Street', INTERIOR: 'Indoors', INDUSTRIAL: 'Industrial', CLINICAL: 'Clinical', OPEN_ROAD: 'Open road', SKYLINE: 'Skyline',
-  TAVERN: 'Tavern', VILLAGE: 'Village', FOREST: 'Forest', MOUNTAINS: 'Mountains', DUNGEON: 'Underground', HALL: 'Great hall',
-}
+/** Can be jumped to, clear of the bar at the top. */
+const Part = ({ id, className, children }: { id: string; className?: string; children: ReactNode }) => (
+  <section id={id} tabIndex={-1} className={classes('min-w-0 scroll-mt-18 outline-none sm:scroll-mt-24', className)}>{children}</section>
+)
 
 function MoodChoice({ mood, seed, onChange }: { mood: Mood; seed: string; onChange: (mood: Mood) => void }) {
   const { moods } = useStory().game.battlefield.scenery
   return (
     <fieldset>
-      <legend className="mb-3 font-display text-title">What it looks like</legend>
+      <legend className="mb-3"><SectionTitle icon="picture">What it looks like</SectionTitle></legend>
       <div className="grid grid-cols-3 gap-1.5">
         {withCurrent(moods, mood).map((option) => (
           <label

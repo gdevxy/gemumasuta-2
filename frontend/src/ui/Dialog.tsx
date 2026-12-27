@@ -2,6 +2,7 @@ import * as Radix from '@radix-ui/react-dialog'
 import { type ReactNode, useRef } from 'react'
 import { classes } from './classes'
 import { IconButton } from './Button'
+import { Icon, type IconName } from './Icon'
 
 interface OverlayProps {
   open: boolean
@@ -73,11 +74,13 @@ export function Drawer({ open, onClose, title, children, cover }: OverlayProps &
 
 export function Disclosure({
   title,
+  icon,
   children,
   defaultOpen = false,
   className,
 }: {
   title: ReactNode
+  icon?: IconName
   children: ReactNode
   defaultOpen?: boolean
   className?: string
@@ -85,7 +88,8 @@ export function Disclosure({
   return (
     <details open={defaultOpen} className={classes('group rounded-panel bg-panel', className)}>
       <summary className="flex min-h-[54px] list-none items-center justify-between gap-3 rounded-panel px-4.5 py-3 text-lg font-bold [&::-webkit-details-marker]:hidden">
-        <span className="min-w-0">{title}</span>
+        {icon && <span className="text-mute"><Icon name={icon} size={20} /></span>}
+        <span className="min-w-0 flex-1">{title}</span>
         <span
           aria-hidden="true"
           className="-mt-1.5 mr-1 size-2.5 shrink-0 rotate-45 border-r-3 border-b-3 border-accent transition-transform group-open:mt-1.5 group-open:-rotate-135"

@@ -1,25 +1,27 @@
 import * as Menu from '@radix-ui/react-dropdown-menu'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useAiSources } from '@/api/ai'
 import { useConnections } from '@/api/connection'
-import { explain } from '@/api/client'
-import type { Connection, Language, Me } from '@/api/contract'
-import { useChangeMe, useMe, useSignOut } from '@/api/identity'
+import type { AiProvider, AiSources, Connection, Me } from '@/api/contract'
+import { useMe, useSignOut } from '@/api/identity'
 import { useSavers } from '@/editing'
-import { Flag, LanguageItems, nameOf, useUsualLanguage } from '@/language'
-import { ButtonLink, classes, Icon, type IconName, useToast, Vignette, VignetteArt } from '@/ui'
+import { Flag, nameOf, useUsualLanguage } from '@/language'
+import { type Brand, brandOfAssistant, BrandMark, ButtonLink, classes, Icon, type IconName, useToast, Vignette, VignetteArt } from '@/ui'
 import { MENU, MENU_ITEM } from '@/ui/menu'
-import { whoWorks } from './whoWorks'
+import { whoIsConnected, whoWorks } from './whoWorks'
 
-const Entry = ({ to, icon, children }: { to: string; icon: IconName; children: ReactNode }) => (
+const Entry = ({ to, icon, label, end, children }: { to: string; icon: IconName; label?: string; end?: ReactNode; children: ReactNode }) => (
   <Menu.Item asChild>
-    <Link to={to} className={MENU_ITEM}>
+    <Link to={to} aria-label={label} className={MENU_ITEM}>
       <span className="grid w-6 place-items-center text-mute"><Icon name={icon} /></span>
       <span className="flex-1">{children}</span>
+      {end}
     </Link>
   </Menu.Item>
 )
+
+const BRANDS: Record<AiProvider, Brand> = { GEMINI: 'gemini', OPENAI: 'openai' }
 
 /** Its two lines keep their place while nothing is known yet, so the menu never jumps. */
 const MyAi = () => {
@@ -31,9 +33,9 @@ const MyAi = () => {
         <span className="mt-0.5 grid w-6 place-items-center text-mute"><Icon name="companion" /></span>
         <span className="min-w-0 flex-1">
           <span className="block">My AI</span>
-          <span className="block text-[15px] leading-[22px] font-medium tracking-[-0.01em] in-data-[game=paranoia-perfect]:text-[14px] text-mute">
-            <span className="block min-h-[22px]">{sources && <>{whoWorks(sources)}<span className="sr-only">.</span></>}</span>
-            <span className="flex min-h-[22px]">{connections && <Connected connections={connections} />}</span>
+          <span className="mt-1 block text-[15px] leading-6 font-semibold tracking-[-0.01em] in-data-[game=paranoia-perfect]:text-[14px]">
+            <span className="block min-h-6">{sources && <><span className="sr-only">{whoWorks(sources)}. </span><Workers sources={sources} /></>}</span>
+            <span className="block min-h-6">{connections && <><span className="sr-only">{whoIsConnected(connections)}</span><Connected connections={connections} /></>}</span>
           </span>
         </span>
       </Link>
@@ -41,13 +43,38 @@ const MyAi = () => {
   )
 }
 
-const Connected = ({ connections: [latest, ...others] }: { connections: Connection[] }) => latest ? (
-  <>
-    <span className="shrink-0 whitespace-pre">Connected to </span>
-    <span className="truncate">{latest.assistant}</span>
-    {others.length > 0 && <span className="shrink-0 whitespace-pre"> and {others.length} more</span>}
-  </>
-) : 'No assistant connected'
+const LINE = 'flex h-6 items-center gap-1.5'
+
+const Workers = ({ sources: { providers, painting, writing } }: { sources: AiSources }) => {
+  const nameOfSource = (chosen: AiProvider) => providers.find(({ provider }) => provider === chosen)?.name
+  const work: { by: AiProvider; icons: IconName[] }[] = painting === writing && painting
+    ? [{ by: painting, icons: ['brush', 'pen'] }]
+    : [...(painting ? [{ by: painting, icons: ['brush' as const] }] : []), ...(writing ? [{ by: writing, icons: ['pen' as const] }] : [])]
+  if (work.length === 0) return <span aria-hidden="true" className={classes(LINE, 'font-medium text-mute')}><Icon name="lock" size={16} />No key yet</span>
+  return (
+    <span aria-hidden="true" className="flex gap-4">
+      {work.map(({ by, icons }) => (
+        <span key={by} className={LINE}>
+          <span className="flex gap-1 text-mute">{icons.map((icon) => <Icon key={icon} name={icon} size={16} />)}</span>
+          <BrandMark of={BRANDS[by]} className="size-4" />{nameOfSource(by)}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+const Connected = ({ connections: [latest, ...others] }: { connections: Connection[] }) => {
+  if (!latest) return <span aria-hidden="true" className={classes(LINE, 'font-medium text-mute')}><Icon name="plug" size={16} />No assistant yet</span>
+  const brand = brandOfAssistant(latest)
+  return (
+    <span aria-hidden="true" className={LINE}>
+      <span className="text-known"><Icon name="plug" size={16} /></span>
+      {brand && <BrandMark of={brand} className="size-4" />}
+      <span className="truncate">{latest.assistant}</span>
+      {others.length > 0 && <span className="shrink-0 rounded-full bg-soft px-1.5 text-[13px] leading-5 text-mute">+{others.length}</span>}
+    </span>
+  )
+}
 
 const Card = ({ me }: { me: Me }) => (
   <div className="relative isolate grid justify-items-center overflow-hidden rounded-[min(var(--round-panel),14px)] bg-black px-4 pt-6 pb-4 text-center text-white">
@@ -59,46 +86,12 @@ const Card = ({ me }: { me: Me }) => (
   </div>
 )
 
-const MyLanguage = ({ language, returned, onOpen }: { language: Language; returned: boolean; onOpen: () => void }) => {
-  const entry = useRef<HTMLDivElement>(null)
-  useEffect(() => { if (returned) entry.current?.focus({ preventScroll: true }) }, [returned])
-  return (
-    <Menu.Item ref={entry} aria-haspopup="menu" aria-expanded={false} className={MENU_ITEM}
-      onSelect={(event) => { event.preventDefault(); onOpen() }}
-      onKeyDown={(event) => { if (event.key === 'ArrowRight') onOpen() }}>
-      <Flag of={language} />
-      <span className="flex-1">I play in</span>
-      <span lang={language} className="font-medium text-mute">{nameOf(language)}</span>
-      <span className="-mr-1 text-mute"><Icon name="forward" size={16} /></span>
-    </Menu.Item>
-  )
-}
-
-/** Takes the place of the whole menu, so that nothing moves and there is room for a finger on every language. */
-const ChooseLanguage = ({ language, onChoose, onBack }: { language: Language; onChoose: (language: Language) => void; onBack: () => void }) => (
-  <div className="animate-[fade_.2s]" onKeyDown={(event) => { if (event.key === 'ArrowLeft') onBack() }}>
-    <Menu.Item className={MENU_ITEM} onSelect={(event) => { event.preventDefault(); onBack() }}>
-      <span className="grid w-6 place-items-center text-mute"><Icon name="back" /></span>
-      I play in<span className="sr-only">, back to your menu</span>
-    </Menu.Item>
-    <Menu.Separator className="mx-1.5 my-1.5 h-px bg-line" />
-    <LanguageItems label="I play in" chosen={language} onChoose={onChoose} staysOpen />
-    <p className="px-3 pt-2 pb-1.5 text-[15px] leading-snug text-pretty text-mute">New stories are written in it. The ones you have keep theirs.</p>
-  </div>
-)
-
-type View = 'menu' | 'languages' | 'returned'
-
 /** Everything about the person, not about a story. */
 export const ProfileMenu = ({ className }: { className?: string }) => {
   const { data: me } = useMe()
   const savers = useSavers()
   const signOut = useSignOut()
-  const changeMe = useChangeMe()
   const language = useUsualLanguage()
-  const panel = useRef<HTMLDivElement>(null)
-  const [view, setView] = useState<View>('menu')
-  const [height, setHeight] = useState('')
   const toast = useToast()
   if (me === undefined) return null
   if (me === null) return <ButtonLink to="/sign-in" icon="person" className={className}>Sign in</ButtonLink>
@@ -107,40 +100,23 @@ export const ProfileMenu = ({ className }: { className?: string }) => {
     await savers.flush()
     signOut.mutate(undefined, { onError: () => toast("Signing out didn't work. Try again.") })
   }
-  const openLanguages = () => {
-    if (panel.current) setHeight(getComputedStyle(panel.current).height)
-    setView('languages')
-  }
-  const goBack = () => setView('returned')
-  const choose = (chosen: Language) => {
-    goBack()
-    if (chosen !== me.language) changeMe.mutateAsync({ language: chosen }).catch((error: unknown) => toast(`Not saved. ${explain(error)}`))
-  }
   return (
-    <Menu.Root modal={false} onOpenChange={(open) => { if (open) setView('menu') }}>
+    <Menu.Root modal={false}>
       <Menu.Trigger aria-label={`Your menu, ${me.name}`} className={classes('group/me grid size-11 shrink-0 place-items-center rounded-full', className)}>
         <Vignette of={me} className="size-10 transition-transform duration-300 group-hover/me:scale-108 group-data-[state=open]/me:scale-108" />
       </Menu.Trigger>
       <Menu.Portal>
-        <Menu.Content ref={panel} align="end" sideOffset={10} collisionPadding={12} loop style={view === 'languages' ? { minHeight: height } : undefined}
-          onEscapeKeyDown={(event) => { if (view !== 'languages') return; event.preventDefault(); goBack() }}
-          className={classes(MENU, 'w-[min(344px,calc(100vw-24px))]')}>
-          {view === 'languages' ? <ChooseLanguage language={language} onChoose={choose} onBack={goBack} /> : (
-            <>
-              <Card me={me} />
-              <Menu.Group className="mt-1.5">
-                <Entry to="/profile" icon="person">My profile</Entry>
-                <MyLanguage language={language} returned={view === 'returned'} onOpen={openLanguages} />
-                <MyAi />
-              </Menu.Group>
-              <Menu.Separator className="mx-1.5 my-1.5 h-px bg-line" />
-              <Entry to="/credits" icon="scroll">Credits</Entry>
-              <Menu.Separator className="mx-1.5 my-1.5 h-px bg-line" />
-              <Menu.Item className={classes(MENU_ITEM, 'text-warn')} disabled={signOut.isPending} onSelect={() => void leave()}>
-                <span className="grid w-6 place-items-center"><Icon name="leave" /></span>Sign out
-              </Menu.Item>
-            </>
-          )}
+        <Menu.Content align="end" sideOffset={10} collisionPadding={12} loop className={classes(MENU, 'w-[min(344px,calc(100vw-24px))]')}>
+          <Card me={me} />
+          <Menu.Group className="mt-1.5">
+            <Entry to="/profile" icon="person" label={`My profile, you play in ${nameOf(language)}`} end={<Flag of={language} className="h-5! w-7.5!" />}>My profile</Entry>
+            <MyAi />
+          </Menu.Group>
+          <Menu.Separator className="mx-1.5 my-1.5 h-px bg-line" />
+          <Entry to="/credits" icon="scroll">Credits</Entry>
+          <Menu.Item className={classes(MENU_ITEM, 'text-warn')} disabled={signOut.isPending} onSelect={() => void leave()}>
+            <span className="grid w-6 place-items-center"><Icon name="leave" /></span>Sign out
+          </Menu.Item>
         </Menu.Content>
       </Menu.Portal>
     </Menu.Root>

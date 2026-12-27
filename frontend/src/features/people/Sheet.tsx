@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react'
 import type { Game, GameKey, Person, SheetField } from '@/api/contract'
 import { useCombatProfile } from '@/api/ruleset'
 import { initiativeText, trackText } from '@/features/play/Sheet'
-import { classes, EditableText, EntryList, ErrorNote, Select } from '@/ui'
+import { classes, EditableText, EntryList, ErrorNote, SectionTitle, Select } from '@/ui'
 
 export function Sheet({ game, person, onChange }: { game: Game; person: Person; onChange: (patch: Partial<Person>) => void }) {
   const setField = (key: string, text: string) => {
@@ -12,7 +12,7 @@ export function Sheet({ game, person, onChange }: { game: Game; person: Person; 
   return (
     <section className="grid gap-8">
       <div>
-        <h2 className="font-display text-title">Sheet</h2>
+        <SectionTitle icon="dice">Sheet</SectionTitle>
         {!game.checkedAgainstRulebook && <p className="mt-1 text-mute">The numbers here haven't been compared with the rulebook yet, so keep the book at hand.</p>}
         <div className="mt-4 grid gap-6">
           {game.sheet.map(({ label, fields }) => (
@@ -32,7 +32,7 @@ export function Sheet({ game, person, onChange }: { game: Game; person: Person; 
 
       <div>
         <h3 className="mb-2 font-display text-heading">Skills</h3>
-        <EntryList items={person.skills} onChange={(skills) => onChange({ skills })} blank={{ name: '', level: '' }} entryName="Skill" addLabel="Another skill">
+        <EntryList items={person.skills} onChange={(skills) => onChange({ skills })} blank={{ name: '', level: '' }} entryName="Skill" addLabel="Add a skill">
           {(skill, edit) => (
             <div className="grid gap-x-5 gap-y-1 sm:grid-cols-2">
               <EditableText singleLine label="Good at" value={skill.name} onChange={(name) => edit({ ...skill, name })} className="font-bold" />
@@ -44,7 +44,7 @@ export function Sheet({ game, person, onChange }: { game: Game; person: Person; 
 
       <div>
         <h3 className="mb-2 font-display text-heading">Attacks</h3>
-        <EntryList items={person.attacks} onChange={(attacks) => onChange({ attacks })} blank={{ name: '', effect: '' }} entryName="Attack" addLabel="Another attack">
+        <EntryList items={person.attacks} onChange={(attacks) => onChange({ attacks })} blank={{ name: '', effect: '' }} entryName="Attack" addLabel="Add an attack">
           {(attack, edit) => (
             <div className="grid gap-x-5 gap-y-1 sm:grid-cols-2">
               <EditableText singleLine label="With what" value={attack.name} onChange={(name) => edit({ ...attack, name })} className="font-bold" />
@@ -127,7 +127,7 @@ function InAFight({ game, sheet }: { game: GameKey; sheet: Record<string, string
   const { initiative, numbers, tracks } = profile
   return (
     <div>
-      <h3 className="mb-2 font-display text-heading">What that means in a fight</h3>
+      <SectionTitle as="h3" icon="swords" className="mb-2 font-display text-heading">What that means in a fight</SectionTitle>
       <dl className="grid gap-x-8 rounded-panel bg-panel px-5 py-2 sm:grid-cols-2">
         {initiative && <Number label="Initiative" value={initiativeText(initiative)} />}
         {numbers.map(({ label, value }) => (

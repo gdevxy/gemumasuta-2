@@ -201,7 +201,7 @@ for (const { name, width, height } of [{ name: 'mouse', width: 1440, height: 900
 test('notes for the game master are kept apart from what players notice', async ({ page }) => {
   const server = await useFakeApi(page)
   await page.goto(FLOOR)
-  await page.getByRole('button', { name: 'Another note' }).click()
+  await page.getByRole('button', { name: 'Add a note' }).click()
   await page.getByLabel('What it is about').last().fill('The alarm')
   await page.getByLabel('What to remember').last().fill('Two guards come after three rounds.')
   await saved(page)
@@ -213,7 +213,7 @@ test('notes for the game master are kept apart from what players notice', async 
 test('a skill is written down and shown beside the person in play', async ({ page }) => {
   await useFakeApi(page)
   await page.goto('/campaigns/harmon/people/tolliver')
-  await page.getByRole('button', { name: 'Another skill' }).click()
+  await page.getByRole('button', { name: 'Add a skill' }).click()
   await page.getByLabel('Good at').last().fill('Close combat')
   await page.getByLabel('How good').last().fill('12, 14 with a baton')
   await saved(page)

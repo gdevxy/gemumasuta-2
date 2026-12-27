@@ -15,7 +15,9 @@ const MoveRow = ({ move, person, onChange, onAccept, onTakeBack, onDrop }: Omit<
   const isTrue = move.factId !== null
   return (
     <li className="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-x-4 gap-y-1 overflow-hidden rounded-panel bg-panel sm:grid-cols-[84px_minmax(0,1fr)_auto]">
-      <Portrait person={person ?? { name: 'The world' }} className="h-27 w-full self-stretch max-sm:row-span-2 max-sm:h-36" />
+      {person
+        ? <Portrait person={person} className="h-27 w-full self-stretch max-sm:row-span-2 max-sm:h-36" />
+        : <span className="grid h-full min-h-20 place-items-center bg-soft text-mute max-sm:row-span-2"><Icon name="world" size={34} /></span>}
       {isTrue
         ? <p className="py-3 pr-4 text-lg"><StoryText>{move.text}</StoryText></p>
         : <EditableText className="py-3 pr-4 text-lg" label="What happens" value={move.text} onChange={(text) => onChange({ ...move, text })} />}

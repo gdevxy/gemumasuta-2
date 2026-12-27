@@ -61,6 +61,7 @@ for (const { name: size, ...viewport } of SIZES) {
           await page.goto(path)
           const signs = page.getByText(written, { exact: true })
           await expect(signs.first()).toBeAttached()
+          await page.evaluate(() => document.fonts.ready)
           const cutOff = await signs.evaluateAll((all) => all.filter((sign) => {
             const text = document.createRange()
             text.selectNodeContents(sign)

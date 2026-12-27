@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import type { Id } from '@/api/contract'
 import { useStory } from '@/app/story'
 import { useRemoval } from '@/editing'
-import { Button, CheckRow, Drawer, IconButton, Portrait, StoryText } from '@/ui'
+import { Button, CheckRow, Drawer, IconButton, Portrait, SectionTitle, StoryText } from '@/ui'
 
 export function People({ chosen, voices, onChange }: { chosen: Id[]; voices: ReadonlyMap<string, string>; onChange: (people: Id[]) => void }) {
   const { world } = useStory()
@@ -14,8 +14,8 @@ export function People({ chosen, voices, onChange }: { chosen: Id[]; voices: Rea
   const toggle = (id: Id, present: boolean) => onChange(present ? [...chosen, id] : chosen.filter((other) => other !== id))
 
   return (
-    <section>
-      <h2 className="mb-3 font-display text-title">Who's here</h2>
+    <div>
+      <SectionTitle icon="people" className="mb-3 font-display text-title">Who's here</SectionTitle>
       <ul className="grid gap-1.5">
         {here.map((person) => (
           <li key={person.id} style={{ borderColor: voices.get(person.id) }} className="flex items-center overflow-hidden rounded-panel border-r-6 border-transparent bg-panel">
@@ -32,7 +32,7 @@ export function People({ chosen, voices, onChange }: { chosen: Id[]; voices: Rea
       </ul>
       {here.length === 0 && <p className="text-mute">Nobody yet.</p>}
       <Button icon="add" className="mt-3" onClick={() => setChoosing(true)}>
-        Someone else
+        {here.length === 0 ? 'Add someone' : 'Someone else'}
       </Button>
       <Drawer open={choosing} onClose={() => setChoosing(false)} title="Who's here?">
         {everyone.length === 0 ? (
@@ -57,6 +57,6 @@ export function People({ chosen, voices, onChange }: { chosen: Id[]; voices: Rea
           </ul>
         )}
       </Drawer>
-    </section>
+    </div>
   )
 }

@@ -2,28 +2,48 @@ import { useState, type ReactNode } from 'react'
 import type { Detail, Evening, Id, Person, Scene } from '@/api/contract'
 import { useSceneEditor } from '@/editing'
 import { passagesOf, Told, voicesOf } from '@/speech'
-import { Button, Disclosure, EditableText, StoryText } from '@/ui'
+import { ALONE, Button, classes, Disclosure, EditableText, Icon, SectionTitle, StoryText } from '@/ui'
 import { minutesToRead, readInScene } from './evening'
 import { EditReadAloud, ReadAloud } from './ReadAloud'
 
 const minutesText = (minutes: number) => (minutes === 0.5 ? 'half a minute' : `${minutes} min`)
 
-const Details = ({ title, details, editing, onChange }: {
-  title: string; details: Detail[]; editing: boolean; onChange: (details: Detail[]) => void
+/** `alone` is for the GM's eyes, and looks nothing like what is read out. */
+const Details = ({ title, details, alone = false, editing, onChange }: {
+  title: string; details: Detail[]; alone?: boolean; editing: boolean; onChange: (details: Detail[]) => void
 }) => details.length === 0 ? null : (
   <section className="mt-9">
-    <h2 className="near-title">{title}</h2>
+    <SectionTitle icon={alone ? 'unseen' : 'look'} className="near-title">
+      {title}{alone && <small className="ml-2.5 inline-block font-(family-name:--font-text) text-[17px] font-semibold text-mute">for you alone</small>}
+    </SectionTitle>
     <div className="grid gap-1.5">
       {details.map(({ what, text }, index) => editing
-        ? <div key={index} className="rounded-panel bg-panel px-4.5 py-4">
+        ? <div key={index} className={classes('rounded-panel bg-panel px-4.5 py-4', alone && ALONE)}>
           <b className="text-lg"><StoryText>{what}</StoryText></b>
-          <EditableText className="mt-1 text-read" label={`${title}: ${what}`} value={text}
+          <EditableText className={classes('mt-1', alone ? 'text-lg' : 'text-read')} label={`${title}: ${what}`} value={text}
             onChange={(next) => onChange(details.map((other, at) => (at === index ? { ...other, text: next } : other)))} />
         </div>
-        : <Disclosure key={index} title={<StoryText>{what}</StoryText>}><Told text={text} /></Disclosure>)}
+        : <Disclosure key={index} title={<StoryText>{what}</StoryText>} className={alone ? ALONE : undefined}>
+          {alone ? <p className="text-lg whitespace-pre-line"><StoryText>{text}</StoryText></p> : <Told text={text} />}
+        </Disclosure>)}
     </div>
   </section>
 )
+
+/** Where the GM is in the reading: a line for the corner of the eye, and the count. */
+const Progress = ({ read, of }: { read: number; of: number }) => {
+  const done = read >= of
+  return (
+    <>
+      <span aria-hidden="true" className="absolute inset-x-0 -top-px h-[3px] bg-line">
+        <span className={classes('block h-full transition-[width] duration-300', done ? 'bg-known' : 'bg-accent')} style={{ width: `${(read / of) * 100}%` }} />
+      </span>
+      <p className={classes('ml-auto flex items-center gap-1.5 text-[15px] font-semibold tabular-nums', done ? 'text-known' : 'text-mute max-sm:sr-only')}>
+        {done ? <><Icon name="check" size={18} />All read</> : <>{read + 1} of {of}</>}
+      </p>
+    </>
+  )
+}
 
 interface Props {
   sessionId: Id
@@ -46,7 +66,10 @@ export const SceneStage = ({ sessionId, scene: known, evening, onRead, onMoment,
   const read = readInScene(evening, scene)
   const passages = passagesOf(scene.readAloud, here, everyone)
   const voices = voicesOf(passages)
-  const canReadOn = !editing && read < scene.readAloud.length
+  const written = scene.readAloud.some((text) => text.trim())
+  const reading = !editing && written
+  const canReadOn = reading && read < scene.readAloud.length
+  const hasMoments = scene.moments.length > 0
 
   const toggleEditing = () => {
     if (editing) editor.change(({ readAloud }) => ({ readAloud: readAloud.filter((text) => text.trim() !== '') }))
@@ -57,28 +80,36 @@ export const SceneStage = ({ sessionId, scene: known, evening, onRead, onMoment,
     <section aria-label={scene.name}>
       <header className="play-title mb-6 pt-[clamp(4px,13dvh,150px)]">
         <h1 className="font-display text-hero"><StoryText>{scene.name}</StoryText></h1>
-        <p className="mt-2 text-lg">{scene.place && <><StoryText>{scene.place}</StoryText>. </>}About {minutesText(minutesToRead(scene.readAloud))} to read</p>
+        <p className="mt-2 text-lg">{scene.place && <><StoryText>{scene.place}</StoryText>{written && '. '}</>}{written && `About ${minutesText(minutesToRead(scene.readAloud))} to read`}</p>
       </header>
       {people}
       <div>
         {editing
           ? <EditReadAloud paragraphs={scene.readAloud} passages={passages} voices={voices} here={here} onChange={(readAloud) => editor.change({ readAloud })} />
-          : scene.readAloud.length > 0 && <ReadAloud passages={passages} voices={voices} read={read} onRead={onRead} />}
-        {(canReadOn || scene.moments.length > 0) && (
-          <div className="sticky bottom-0 z-10 flex flex-wrap gap-2.5 rounded-b-panel border-t border-line bg-sheet px-4 py-3">
-            {canReadOn && <Button look="go" onClick={() => onRead(read + 1)}>Read, next</Button>}
-            {scene.moments.length > 0 && <Button onClick={onMoment}>Buy me time</Button>}
+          : written
+            ? <ReadAloud passages={passages} voices={voices} read={read} onRead={onRead} />
+            : <p className={classes('rounded-t-panel bg-panel p-5 text-lg text-mute', !hasMoments && 'rounded-b-panel')}>Nothing to read here yet. Tell it in your own words, or write it now.</p>}
+        {(reading || hasMoments) && (
+          <div className={classes('z-10 flex flex-wrap items-center gap-2.5 rounded-b-panel border-t border-line bg-sheet px-4 py-3', canReadOn || hasMoments ? 'sticky bottom-0' : 'relative')}>
+            {canReadOn && (
+              <Button look="go" aria-keyshortcuts="Space" onClick={() => onRead(read + 1)}>
+                Read, next
+                <kbd aria-hidden="true" className="hidden rounded-[min(var(--round-panel),6px)] border border-current/50 px-1.5 text-[13px] leading-5 font-semibold lg:pointer-fine:inline">Space</kbd>
+              </Button>
+            )}
+            {hasMoments && <Button icon="hourglass" onClick={onMoment}>Buy me time</Button>}
+            {reading && <Progress read={read} of={scene.readAloud.length} />}
           </div>
         )}
       </div>
       <div className="mt-3 mb-6 flex flex-wrap gap-2.5">
         {fight}
-        <Button className="bg-panel!" onClick={toggleEditing} aria-pressed={editing}>{editing ? 'Done editing' : 'Edit the text'}</Button>
-        {!editing && read > 0 && <Button className="bg-panel!" onClick={() => onRead(0)}>Read it again</Button>}
+        <Button icon={editing ? 'check' : 'pen'} className="bg-panel!" onClick={toggleEditing} aria-pressed={editing}>{editing ? 'Done editing' : written ? 'Edit the text' : 'Write the text'}</Button>
+        {reading && read > 0 && <Button icon="again" className="bg-panel!" onClick={() => onRead(0)}>Read it again</Button>}
       </div>
       {children}
       <Details title="If they look closer" details={scene.lookCloser} editing={editing} onChange={(lookCloser) => editor.change({ lookCloser })} />
-      <Details title="Your notes" details={scene.notes} editing={editing} onChange={(notes) => editor.change({ notes })} />
+      <Details alone title="Your notes" details={scene.notes} editing={editing} onChange={(notes) => editor.change({ notes })} />
     </section>
   )
 }

@@ -1,5 +1,5 @@
 export { Flag } from './Flag'
-export { LanguageItems } from './LanguageItems'
+export { LanguageChoice } from './LanguageChoice'
 export { LanguageMark } from './LanguageMark'
 export { LanguagePicker } from './LanguagePicker'
 export { nameOf } from './languages'

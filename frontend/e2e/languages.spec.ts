@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { waitingStory } from '../src/test/data/suggestions'
 import { useFakeApi } from './fake'
 import { expectComfortableTargets, expectNoSidewaysScroll, picture, SIZES, STORIES } from './helpers'
@@ -11,13 +11,10 @@ const openMenu = async (page: Page) => {
   await page.getByRole('button', { name: /^Your menu/ }).click()
   return page.getByRole('menu')
 }
-const openLanguages = async (page: Page) => {
-  const menu = await openMenu(page)
-  await menu.getByRole('menuitem', { name: /^I play in/ }).click()
-  return menu
+const chooseLanguage = async (page: Page, language: string) => {
+  await page.goto('/profile')
+  await page.getByText(language, { exact: true }).click()
 }
-
-const placeOf = async (menu: Locator) => Object.values((await menu.boundingBox()) ?? {}).map(Math.round)
 
 /** Nothing of the menu is unreadable or unreachable for assistive technology. */
 const expectAccessible = async (page: Page, part: string) => {
@@ -30,33 +27,39 @@ for (const { name: size, ...viewport } of SCREENS) {
     test.use({ viewport })
 
     for (const { game, session } of STORIES) {
-      test(`a language is chosen in the menu of ${game}, and nothing jumps`, async ({ page }) => {
+      test(`the menu of ${game} shows the language at a glance`, async ({ page }) => {
         const server = await useFakeApi(page)
         await page.goto(`/sessions/${session}`)
         const menu = await openMenu(page)
-        const entry = menu.getByRole('menuitem', { name: /^I play in/ })
-        await expect(entry).toHaveText('I play inEnglish')
-        await expect(menu.getByRole('menuitem', { name: /^My AI/ })).toContainText('No assistant connected')
+        const entry = menu.getByRole('menuitem', { name: 'My profile, you play in English' })
+        await expect(entry.locator('[data-flag=en]')).toBeInViewport()
         await expect(menu).toHaveCSS('transform', 'none')
-        await picture(page, `language-menu-${game}-${size}`, false)
-        await expectAccessible(page, '[role=menu]')
-        const before = await placeOf(menu)
-
-        await entry.click()
-        await expect(menu.getByRole('menuitemradio')).toHaveText(ALL)
-        await expect(menu.getByRole('menuitemradio', { name: 'English' })).toBeChecked()
-        expect(await placeOf(menu)).toEqual(before)
         await expectComfortableTargets(page)
         await expectNoSidewaysScroll(page)
-        await picture(page, `language-choice-${game}-${size}`, false)
+        await picture(page, `language-menu-${game}-${size}`, false)
         await expectAccessible(page, '[role=menu]')
 
-        await menu.getByRole('menuitemradio', { name: 'Português' }).click()
-        await expect(entry).toHaveText('I play inPortuguês')
-        expect(await placeOf(menu)).toEqual(before)
+        await entry.click()
+        const languages = page.getByRole('group', { name: 'I play in' })
+        await expect(languages.getByRole('radio')).toHaveCount(ALL.length)
+        for (const name of ALL) await expect(languages.getByRole('radio', { name })).toBeAttached()
+        await expect(languages.getByRole('radio', { name: 'English' })).toBeChecked()
+        await languages.getByText('Português').click()
+        await expect(languages.getByRole('radio', { name: 'Português' })).toBeChecked()
+        await expect((await openMenu(page)).getByRole('menuitem', { name: 'My profile, you play in Português' })).toBeVisible()
         await expect.poll(() => server.requests.filter(({ method }) => method === 'PUT').map(({ body }) => body)).toEqual([{ name: 'Robin', vignette: null, language: 'pt' }])
       })
     }
+
+    test('the languages are chosen in the profile', async ({ page }) => {
+      await useFakeApi(page)
+      await page.goto('/profile')
+      await expect(page.getByText('New stories are written in it. The ones you have keep theirs.')).toBeVisible()
+      await expectNoSidewaysScroll(page)
+      await expectComfortableTargets(page)
+      await picture(page, `language-choice-${size}`)
+      await expectAccessible(page, 'main')
+    })
 
     test('the language of a new story is seen and changed on the way', async ({ page }) => {
       await useFakeApi(page)
@@ -150,47 +153,32 @@ test.describe('a browser that asks for French', () => {
 
   test('is offered French, and nothing is saved until it is chosen', async ({ page }) => {
     const server = await useFakeApi(page)
-    await page.goto('/')
-    await expect((await openMenu(page)).getByRole('menuitem', { name: /^I play in/ })).toHaveText('I play inFrançais')
+    await page.goto('/profile')
+    await expect(page.getByRole('radio', { name: 'Français' })).toBeChecked()
+    await expect((await openMenu(page)).getByRole('menuitem', { name: 'My profile, you play in Français' })).toBeVisible()
     expect(server.requests.filter(({ method }) => method === 'PUT')).toEqual([])
   })
 })
 
 test('the choice works with the keyboard alone', async ({ page }) => {
   await useFakeApi(page)
-  await page.goto('/')
-  const press = async (...pressed: string[]) => { for (const key of pressed) await page.keyboard.press(key) }
-  const entry = page.getByRole('menuitem', { name: /^I play in/ })
-  await page.getByRole('button', { name: /^Your menu/ }).focus()
-  await press('Enter', 'ArrowDown')
-  await expect(entry).toBeFocused()
-  await press('ArrowRight')
-  await expect(page.getByRole('menuitemradio', { name: 'English' })).toBeFocused()
-  await press('ArrowDown')
-  await expect(page.getByRole('menuitemradio', { name: 'Français' })).toBeFocused()
-  await press('Escape')
-  await expect(entry).toBeFocused()
-  await expect(entry).toContainText('English')
-  await press('Enter')
-  await expect(page.getByRole('menuitemradio', { name: 'English' })).toBeFocused()
-  await press('n')
-  await expect(page.getByRole('menuitemradio', { name: 'Nederlands' })).toBeFocused()
-  await press('Enter')
-  await expect(entry).toBeFocused()
-  await expect(entry).toContainText('Nederlands')
-  await press('Escape')
-  await expect(page.getByRole('menu')).toBeHidden()
-  await expect(page.getByRole('button', { name: /^Your menu/ })).toBeFocused()
+  await page.goto('/profile')
+  await page.getByLabel('Your name').focus()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('radio', { name: 'English' })).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('radio', { name: 'Français' })).toBeFocused()
+  await expect(page.getByRole('radio', { name: 'Français' })).toBeChecked()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('radio', { name: 'The tavern' })).toBeFocused()
 })
 
 test('a language that is not saved goes back, and says so', async ({ page }) => {
   const server = await useFakeApi(page)
   server.fail('PUT', /^\/me$/, 500)
-  await page.goto('/')
-  const menu = await openLanguages(page)
-  await menu.getByRole('menuitemradio', { name: 'Italiano' }).click()
+  await chooseLanguage(page, 'Italiano')
   await expect(page.getByText(/^Not saved/)).toBeVisible()
-  await expect(menu.getByRole('menuitem', { name: /^I play in/ })).toContainText('English')
+  await expect(page.getByRole('radio', { name: 'English' })).toBeChecked()
 })
 
 test('the language and the rest of the profile never undo each other', async ({ page }) => {
@@ -199,8 +187,7 @@ test('the language and the rest of the profile never undo each other', async ({ 
   await page.getByText('The dungeon').click()
   await page.getByLabel('Your name').fill('Vader')
   await page.getByLabel('Your name').press('Enter')
-  await (await openLanguages(page)).getByRole('menuitemradio', { name: 'Español' }).click()
-  await page.keyboard.press('Escape')
+  await page.getByText('Español').click()
   await page.getByText('The tavern').click()
   await expect(page.getByRole('radio', { name: 'The tavern' })).toBeChecked()
   await expect.poll(() => server.requests.filter(({ method }) => method === 'PUT')).toHaveLength(4)
@@ -208,23 +195,19 @@ test('the language and the rest of the profile never undo each other', async ({ 
   await page.reload()
   await expect(page.getByRole('heading', { level: 1, name: 'Vader' })).toBeVisible()
   await expect(page.getByRole('radio', { name: 'The tavern' })).toBeChecked()
-  await expect((await openMenu(page)).getByRole('menuitem', { name: /^I play in/ })).toContainText('Español')
+  await expect(page.getByRole('radio', { name: 'Español' })).toBeChecked()
 })
 
 test('two quick choices end with the last one, everywhere', async ({ page }) => {
   const server = await useFakeApi(page)
   server.slowDown(/^\/me$/, 300)
-  await page.goto('/profile')
-  await expect(page.getByText('The dungeon')).toBeVisible()
-  await (await openLanguages(page)).getByRole('menuitemradio', { name: 'Español' }).click()
-  await page.getByRole('menuitem', { name: /^I play in/ }).click()
-  await page.getByRole('menuitemradio', { name: 'Deutsch' }).click()
-  await page.keyboard.press('Escape')
+  await chooseLanguage(page, 'Español')
+  await page.getByText('Deutsch').click()
   await page.getByText('The dungeon').click()
   const sent = () => server.requests.filter(({ method }) => method === 'PUT').map(({ body }) => body)
   await expect.poll(sent).toHaveLength(3)
   expect(sent().at(-1)).toEqual({ name: 'Robin', vignette: 'DUNGEON', language: 'de' })
-  await expect((await openMenu(page)).getByRole('menuitem', { name: /^I play in/ })).toContainText('Deutsch')
+  await expect((await openMenu(page)).getByRole('menuitem', { name: 'My profile, you play in Deutsch' })).toBeVisible()
 })
 
 const languagesSent = (requests: { method: string; path: string; body: unknown }[], path: RegExp) =>
@@ -239,9 +222,8 @@ const answerAll = async (page: Page) => {
 
 test('nobody has to touch the language: an English example still becomes a French story', async ({ page }) => {
   const server = await useFakeApi(page, { stories: false })
-  await page.goto('/')
-  await (await openLanguages(page)).getByRole('menuitemradio', { name: 'Français' }).click()
-  await page.keyboard.press('Escape')
+  await chooseLanguage(page, 'Français')
+  await page.getByRole('link', { name: 'Stories' }).click()
   await page.getByRole('link', { name: 'New story' }).click()
   await page.getByRole('button', { name: 'Shadowrun, Sixth World' }).click()
   await page.getByRole('list', { name: 'Examples' }).getByRole('button').first().click()

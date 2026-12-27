@@ -103,7 +103,8 @@ function WrittenIn({ asked, language, picker, error, onAskAgain }: { asked: Lang
 
 function Steps({ plan, current, onOpen }: { plan: StoryPlan; current: number; onOpen: (index: number) => void }) {
   return (
-    <ol className="mb-4 flex gap-1.5" aria-label="Questions">
+    <div className="mb-4 flex flex-wrap items-center gap-x-4">
+    <ol className="flex gap-1.5" aria-label="Questions">
       {plan.questions.map(({ question }, index) => {
         const answered = Boolean(plan.answers[index])
         return (
@@ -123,6 +124,8 @@ function Steps({ plan, current, onOpen }: { plan: StoryPlan; current: number; on
         )
       })}
     </ol>
+    {current < plan.questions.length && <p className="text-lg font-semibold tabular-nums">{current + 1} of {plan.questions.length}</p>}
+    </div>
   )
 }
 
