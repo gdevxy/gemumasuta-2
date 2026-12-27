@@ -120,6 +120,25 @@ test('a paused book waits for the GM and lets the others pass', async () => {
   await vi.waitFor(() => expect(arrived).toEqual(['Ropes', 'Tides']))
 })
 
+test('a book that is not wanted leaves the screen only when this browser has forgotten it, and the server is told even when the page closes', async () => {
+  const store = memory()
+  let forgotten = () => {}
+  const slow = { ...store, forget: (key: string) => new Promise<void>((resolve) => { forgotten = () => { store.kept.delete(key); resolve() } }) }
+  const dropped: unknown[] = []
+  const { sending, stageOf, sent } = setUp({ store: slow, change: { piece: () => new Promise(() => undefined), drop: (...told) => { dropped.push(told); return Promise.resolve() } } })
+  await sending.add([{ file: fileOf('Tides'), words: words('Tides') }])
+  await vi.waitFor(() => expect(stageOf('Tides')).toBe('sending'))
+  await vi.waitFor(() => expect(store.kept.values().next().value?.sha256).toBeTruthy())
+  const gone = sending.drop(sending.getState()[0]?.key ?? '')
+  await Promise.resolve()
+  expect(stageOf('Tides')).toBeDefined()
+  forgotten()
+  await gone
+  expect(sending.getState()).toEqual([])
+  expect(dropped).toEqual([[expect.any(String), { keepalive: true }]])
+  expect(sent).toEqual([])
+})
+
 test('a file is written once, and what happens to it is noted beside it', async () => {
   const store = memory()
   const keep = vi.spyOn(store, 'keep')

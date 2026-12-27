@@ -132,6 +132,7 @@ test.describe('my books', () => {
     await ropes.getByRole('button', { name: "Don't add it: Ropes" }).click()
     await page.getByRole('dialog').getByRole('button', { name: "Don't add it" }).click()
     await expect(ropes).toHaveCount(0)
+    await expect.poll(() => server.library.uploads.size).toBe(1)
     await page.reload()
     await expect(tides.getByText('Paused')).toBeVisible()
     open = true

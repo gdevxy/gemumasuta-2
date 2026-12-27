@@ -33,4 +33,4 @@ export const openUpload = (book: NewBook, options?: RequestOptions) => api.post<
 export const sendPiece = (uploadId: Id, number: number, piece: ArrayBuffer, options: { signal?: AbortSignal; onProgress?: (sent: number) => void }) =>
   send(`/books/uploads/${uploadId}/pieces/${number}`, piece, options)
 export const finishUpload = (uploadId: Id, options?: RequestOptions) => api.post<Book>(`/books/uploads/${uploadId}/finish`, undefined, options)
-export const dropUpload = (uploadId: Id) => api.delete(`/books/uploads/${uploadId}`)
+export const dropUpload = (uploadId: Id, options?: RequestOptions) => api.delete(`/books/uploads/${uploadId}`, options)

@@ -23,6 +23,12 @@ const answerTo = <T>(request: IDBRequest<T>) => new Promise<T>((resolve, reject)
   request.onerror = () => reject(request.error ?? new Error('Not kept'))
 })
 
+/** An answer alone does not outlive a page that closes at once. */
+const written = (store: IDBObjectStore) => new Promise<void>((resolve, reject) => {
+  store.transaction.oncomplete = () => resolve()
+  store.transaction.onabort = () => reject(store.transaction.error ?? new Error('Not kept'))
+})
+
 const open = () => {
   const request = indexedDB.open(DATABASE, 2)
   request.onupgradeneeded = () => {
@@ -66,7 +72,7 @@ export const browserStore: FileStore = {
     if (await answerTo(notes.getKey(note.key))) await answerTo(notes.put(note))
   }).catch(() => undefined),
   forget: (key) => within('readwrite', async (notes, files) => {
-    await Promise.all([answerTo(notes.delete(key)), answerTo(files.delete(key))])
+    await Promise.all([answerTo(notes.delete(key)), answerTo(files.delete(key)), written(notes)])
   }).catch(() => undefined),
 }
 
@@ -79,5 +85,5 @@ export const keepsNothing: FileStore = {
 }
 
 export const forgetAllFiles = () => within('readwrite', async (notes, files) => {
-  await Promise.all([answerTo(notes.clear()), answerTo(files.clear())])
+  await Promise.all([answerTo(notes.clear()), answerTo(files.clear()), written(notes)])
 }).catch(() => undefined)

@@ -26,7 +26,7 @@ export interface Backend {
   open: (book: NewBook, options?: RequestOptions) => Promise<Upload>
   piece: (uploadId: Id, number: number, piece: ArrayBuffer, options: { signal?: AbortSignal; onProgress?: (sent: number) => void }) => Promise<Upload>
   finish: (uploadId: Id, options?: RequestOptions) => Promise<Book>
-  drop: (uploadId: Id) => Promise<unknown>
+  drop: (uploadId: Id, options?: RequestOptions) => Promise<unknown>
 }
 
 /** Makes sure that two windows never send the same book. Answers how to let go, or null when another window has it. */
@@ -78,6 +78,7 @@ export class Sending {
   private loads: Load[] = []
   private view: Parcel[] = []
   private readonly listeners = new Set<() => void>()
+  private readonly dropped = new Set<string>()
   private running: { key: string; stop: AbortController } | null = null
   private wake: (() => void) | null = null
   private begun: Promise<void> | null = null
@@ -158,7 +159,7 @@ export class Sending {
   readonly goOn = (key: string) => {
     const load = this.find(key)
     if (load?.stage === 'offline') return this.wake?.()
-    if (load?.stage !== 'paused' && load?.stage !== 'refused') return
+    if (this.dropped.has(key) || (load?.stage !== 'paused' && load?.stage !== 'refused')) return
     this.change(key, { stage: 'waiting', why: null })
     this.note(key)
     void this.work()
@@ -176,13 +177,16 @@ export class Sending {
     void this.work()
   }
 
+  /** Leaves the screen once this browser has forgotten it, so that it does not come back when the page closes right after. */
   readonly drop = async (key: string) => {
     const load = this.find(key)
-    if (!load) return
-    this.take(key)
+    if (!load || this.dropped.has(key)) return
+    this.dropped.add(key)
+    this.change(key, { stage: 'paused', secondsLeft: null, why: null })
     this.interrupt(key)
     await this.options.store.forget(key)
-    if (load.upload) await this.options.backend.drop(load.upload.id).catch(() => undefined)
+    this.take(key)
+    if (load.upload) await this.options.backend.drop(load.upload.id, { keepalive: true }).catch(() => undefined)
   }
 
   readonly online = () => this.wake?.()
@@ -374,7 +378,7 @@ export class Sending {
     const load = this.find(key)
     if (!load) return
     const file = await this.options.store.keep({ ...this.noteOf(load), file: original })
-    if (!this.find(key)) return this.options.store.forget(key)
+    if (!this.find(key) || this.dropped.has(key)) return this.options.store.forget(key)
     if (this.find(key)?.file === original) this.change(key, { file })
   }
 
