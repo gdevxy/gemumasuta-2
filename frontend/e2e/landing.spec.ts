@@ -26,20 +26,20 @@ for (const { name: size, ...viewport } of SIZES) {
 test('a page that is ready is not kept waiting', async ({ page }) => {
   await useFakeApi(page)
   await page.addInitScript(() => {
-    const seen = window as unknown as { ready: number; gone: number }
-    new MutationObserver(() => {
-      if (!seen.ready && document.querySelector('main article')) seen.ready = performance.now()
-      if (seen.ready && !seen.gone && !document.getElementById('landing')) seen.gone = performance.now()
-    }).observe(document, { childList: true, subtree: true })
+    const seen = window as unknown as { leaving: number[] }
+    seen.leaving = []
+    const animate = Element.prototype.animate
+    Element.prototype.animate = function (...how) {
+      const animation = animate.apply(this, how)
+      if (this.closest('#landing')) seen.leaving.push(Number(animation.effect?.getComputedTiming().endTime))
+      return animation
+    }
   })
   await page.goto('/')
   await expect(landing(page)).toHaveCount(0)
-  const waited = await page.evaluate(() => {
-    const { ready, gone } = window as unknown as { ready: number; gone: number }
-    return gone - ready
-  })
-  expect(waited).toBeGreaterThan(0)
-  expect(waited).toBeLessThan(900)
+  const leaving = await page.evaluate(() => (window as unknown as { leaving: number[] }).leaving)
+  expect(leaving.length).toBeGreaterThan(0)
+  expect(Math.max(...leaving)).toBeLessThanOrEqual(400)
 })
 
 test('going from page to page does not bring it back', async ({ page }) => {
