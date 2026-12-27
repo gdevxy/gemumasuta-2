@@ -25,3 +25,15 @@ export function useRemoveConnection() {
     onSuccess: () => client.invalidateQueries({ queryKey: keys.connections }),
   })
 }
+
+/** One change after the other, so that the last word counts, and it is said even when the page closes. */
+export function useLetReadBooks(id: Id) {
+  const client = useQueryClient()
+  return useMutation({
+    scope: { id: `books-${id}` },
+    mutationFn: (books: boolean) => api.put<Connection>(`/connections/${id}`, { books }, { keepalive: true }),
+    onMutate: () => client.cancelQueries({ queryKey: keys.connections }),
+    onSuccess: (changed) => client.setQueryData<Connection[]>(keys.connections, (all) => all?.map((connection) => (connection.id === changed.id ? changed : connection))),
+    onError: () => client.invalidateQueries({ queryKey: keys.connections }),
+  })
+}

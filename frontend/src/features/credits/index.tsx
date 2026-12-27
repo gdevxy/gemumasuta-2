@@ -3,6 +3,7 @@ import { PageBar } from '@/app/PageBar'
 import { Backdrop } from '@/ui'
 
 const SRD = 'https://www.dndbeyond.com/srd'
+const APACHE = 'https://www.apache.org/licenses/LICENSE-2.0'
 const CC_BY = 'https://creativecommons.org/licenses/by/4.0/legalcode'
 
 const External = ({ to }: { to: string }) => <a href={to} rel="noreferrer" target="_blank" className="wrap-anywhere underline decoration-line decoration-2 underline-offset-4 hover:decoration-current">{to}</a>
@@ -38,10 +39,18 @@ export function CreditsPage() {
             </p>
           </Credit>
           <Credit title="Every game">
-            <p>Gemumasuta contains no rulebooks. You need the rules of your game to play it. The names of games belong to their owners.</p>
+            <p>Gemumasuta brings no rulebooks of its own. You need the rules of your game to play it. The names of games belong to their owners.</p>
+            <p>The books on your shelf are copies you own and added yourself. Only you can open them, and nobody else learns that they are yours.</p>
           </Credit>
           <Credit title="Assistants and accounts">
             <p>The names and marks of Google, Gemini, OpenAI, ChatGPT, Claude and GitHub belong to their owners, and only show what you are connected to.</p>
+          </Credit>
+          <Credit title="Showing your books">
+            <p>
+              Pages are shown with PDF.js by the Mozilla Foundation and its contributors, under the Apache License 2.0, available at <External to={APACHE} />.
+              Its letters and decoders come with it: the Foxit fonts by the PDFium authors, the Liberation fonts under the SIL Open Font License, the character maps by Adobe, and OpenJPEG, JBIG2 and QCMS.
+            </p>
+            <p>Files are recognised with noble-hashes by Paul Miller, under the MIT License.</p>
           </Credit>
         </div>
       </main>

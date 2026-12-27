@@ -75,6 +75,7 @@ export const harmonFiles: World = {
       attacks: [],
       gear: "Commlink, credstick, a child's drawing of a tower",
       portraitId: null,
+      source: null,
       version: 1,
     },
     {
@@ -134,6 +135,7 @@ export const harmonFiles: World = {
       attacks: [{ name: 'Stun baton', effect: '6 dice, 5S' }],
       gear: 'Stun baton, a radio he hates, a locker key',
       portraitId: null,
+      source: null,
       version: 1,
     },
     {
@@ -193,6 +195,7 @@ export const harmonFiles: World = {
       attacks: [],
       gear: 'Medkit, a keycard to every door',
       portraitId: null,
+      source: null,
       version: 1,
     },
     {
@@ -252,6 +255,7 @@ export const harmonFiles: World = {
       attacks: [{ name: 'Light pistol', effect: '7 dice, 2P' }],
       gear: 'Control rig, light pistol, lucky gloves',
       portraitId: null,
+      source: null,
       version: 1,
     },
     {
@@ -306,6 +310,7 @@ export const harmonFiles: World = {
       attacks: [{ name: 'Shotgun', effect: '8 dice, 4P' }],
       gear: 'Shotgun, a photograph of two young men',
       portraitId: null,
+      source: null,
       version: 1,
     },
     {
@@ -355,6 +360,7 @@ export const harmonFiles: World = {
       attacks: [],
       gear: 'A dock tag, wired to his wrist',
       portraitId: null,
+      source: null,
       version: 1,
     },
     {
@@ -393,6 +399,7 @@ export const harmonFiles: World = {
       attacks: [{ name: 'Heavy pistol', effect: '7 dice, 3P' }, { name: 'Baton', effect: '6 dice, 3S' }],
       gear: 'Heavy pistol, baton, armour jacket',
       portraitId: null,
+      source: null,
       version: 1,
     },
     {
@@ -431,6 +438,7 @@ export const harmonFiles: World = {
       attacks: [{ name: 'Rented pistol', effect: '5 dice, 3P' }],
       gear: 'Rented pistol, a thermos, a list of names',
       portraitId: null,
+      source: null,
       version: 1,
     },
   ],

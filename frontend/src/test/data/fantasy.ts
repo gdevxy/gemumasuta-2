@@ -8,7 +8,7 @@ type Told = typeof nightMill | typeof nineSaints
 /** What the backend answers for these games. */
 export const fantasyGames = games as Game[]
 
-const peopleOf = ({ campaign }: Told) => campaign.people.map((person) => ({ ...person, portraitId: null, version: 1 }) as unknown as Person)
+const peopleOf = ({ campaign }: Told) => campaign.people.map((person) => ({ ...person, portraitId: null, source: null, version: 1 }) as unknown as Person)
 
 const scenesOf = ({ session }: Told) => session.scenes.map(({ fight, ...scene }) => ({
   ...scene,

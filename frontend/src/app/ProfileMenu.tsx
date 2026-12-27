@@ -5,7 +5,10 @@ import { useAiSources } from '@/api/ai'
 import { useConnections } from '@/api/connection'
 import type { AiProvider, AiSources, Connection, Me } from '@/api/contract'
 import { useMe, useSignOut } from '@/api/identity'
+import { useShelf } from '@/api/books'
 import { useSavers } from '@/editing'
+import { forgetWhatWasLookedUp } from '@/features/books/remembered'
+import { forgetWhatWasOnItsWay } from '@/features/books/sending/onTheirWay'
 import { Flag, nameOf, useUsualLanguage } from '@/language'
 import { type Brand, brandOfAssistant, BrandMark, ButtonLink, classes, Icon, type IconName, useToast, Vignette, VignetteArt } from '@/ui'
 import { MENU, MENU_ITEM } from '@/ui/menu'
@@ -42,6 +45,8 @@ const MyAi = () => {
     </Menu.Item>
   )
 }
+
+const MyBooks = () => useShelf().data && <Entry to="/books" icon="books">My books</Entry>
 
 const LINE = 'flex h-6 items-center gap-1.5'
 
@@ -99,6 +104,8 @@ export const ProfileMenu = ({ className }: { className?: string }) => {
   const leave = async () => {
     await savers.flush()
     signOut.mutate(undefined, { onError: () => toast("Signing out didn't work. Try again.") })
+    forgetWhatWasLookedUp()
+    await forgetWhatWasOnItsWay()
   }
   return (
     <Menu.Root modal={false}>
@@ -111,6 +118,7 @@ export const ProfileMenu = ({ className }: { className?: string }) => {
           <Menu.Group className="mt-1.5">
             <Entry to="/profile" icon="person" label={`My profile, you play in ${nameOf(language)}`} end={<Flag of={language} className="h-5! w-7.5!" />}>My profile</Entry>
             <MyAi />
+            <MyBooks />
           </Menu.Group>
           <Menu.Separator className="mx-1.5 my-1.5 h-px bg-line" />
           <Entry to="/credits" icon="scroll">Credits</Entry>

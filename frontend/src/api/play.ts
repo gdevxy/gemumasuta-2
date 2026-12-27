@@ -68,6 +68,7 @@ export function useEveningCommands(eveningId: Id) {
     ),
     addCue: useEveningCommand(eveningId, (cue: { sceneId: Id; cue: CueDraft }) => api.post(`${path}/cues`, cue)),
     keepCue: useEveningCommand(eveningId, (cueId: Id) => api.post(`${path}/cues/${cueId}/keep`)),
+    keepFind: useEveningCommand(eveningId, ({ cueId, findId }: { cueId: Id; findId: Id }) => api.post(`${path}/cues/${cueId}/finds/${findId}/keep`)),
     removeCue: useEveningCommand(eveningId, (cueId: Id) => api.delete<Evening>(`${path}/cues/${cueId}`)),
     note: useEveningCommand(eveningId, (text: string) => api.post(`${path}/log`, { text })),
   }

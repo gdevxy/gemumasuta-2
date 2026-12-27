@@ -1,4 +1,4 @@
-import type { CueDraft, Evening, Id, Scene, Secret } from '@/api/contract'
+import type { Cue, CueDraft, Evening, Find, Id, Scene, Secret } from '@/api/contract'
 
 const WORDS_PER_MINUTE = 125
 
@@ -57,6 +57,25 @@ export const learning = (secretId: Id, learned: boolean) => (evening: Evening): 
 export const keepingCue = (cueId: Id) => (evening: Evening): Evening => ({
   ...evening, cues: evening.cues.map((cue) => (cue.id === cueId ? { ...cue, kept: true } : cue)),
 })
+
+export const keepingFind = (cueId: Id, findId: Id) => (evening: Evening): Evening => ({
+  ...evening,
+  cues: evening.cues.map((cue) => (cue.id === cueId ? { ...cue, finds: cue.finds?.map((find) => (find.id === findId ? { ...find, kept: true } : find)) } : cue)),
+})
+
+/** What is still there to be taken. */
+export const leftIn = ({ finds = [] }: Pick<CueDraft, 'finds'>): Find[] => finds.filter(({ kept }) => !kept)
+
+/** Who was lying there when a fight ended. */
+export interface AfterFight { sceneId: Id; lying: string[] }
+
+export const searchFor = (names: string[]) => {
+  const others = names.slice(0, -1)
+  return `What do they find on ${[...(others.length > 0 ? [others.join(', ')] : []), ...names.slice(-1)].join(' and ')}?`
+}
+
+/** Asked again in the same words, there is only one answer to what somebody carries. */
+export const answeredBefore = (cues: Cue[], sceneId: Id, prompt: string) => cues.findLast((cue) => cue.sceneId === sceneId && cue.prompt === prompt)
 
 export const withoutCue = (cueId: Id) => (evening: Evening): Evening => ({
   ...evening, cues: evening.cues.filter(({ id }) => id !== cueId),

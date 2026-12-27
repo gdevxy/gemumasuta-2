@@ -4,6 +4,7 @@ import type {
   Area,
   PieceState,
   Battle,
+  BookAnswer,
   BattleMap,
   Blow,
   Campaign,
@@ -18,6 +19,7 @@ import type {
   Mood,
   Evening,
   Fact,
+  Find,
   GameKey,
   Id,
   Kept,
@@ -42,10 +44,13 @@ import type {
   TableView,
   World,
 } from '../api/contract'
+import { type Method, type Params, Raw, Refusal, type Route } from './answers'
 import { fantasyStories } from './data/fantasy'
 import { combatProfile, games, samples } from './data/games'
 import { afterLunch, lostProperty, perfectDay, reportThemselves, smileQuota, theFrownInquiry } from './data/paranoia'
 import { berthNine, buyTheCompany, harmonFiles, morningAfter, theNinthFloor, tolliversFlat } from './data/shadowrun'
+import { fromBooks, isAboutThings, isExplained, nobodyYet } from './data/fromBooks'
+import { fakeLibrary } from './library'
 
 export interface FakeServerOptions {
   signedIn?: boolean
@@ -54,42 +59,32 @@ export interface FakeServerOptions {
   keys?: Partial<Record<AiProvider, string>>
   /** Starts with the Shadowrun and the Paranoia story, or with nothing. */
   stories?: boolean
+  /** Starts with six books, with an empty shelf, or as a server that knows nothing about books. */
+  books?: 'some' | 'none' | 'unknown'
+  /** False for a server from before books were asked questions. */
+  answers?: boolean
+  /** Bytes in a piece of a book that is sent. */
+  pieceSize?: number
 }
 
 export interface FakeResponse {
   status: number
   contentType: string
   body: string
-}
-
-type Method = 'GET' | 'POST' | 'PUT' | 'DELETE'
-type Params = Record<string, string>
-type Handler = (params: Params, body: never) => unknown
-
-class Refusal extends Error {
-  readonly status: number
-
-  constructor(status: number, detail?: string) {
-    super(detail)
-    this.status = status
-  }
-}
-
-/** For answers that are not JSON. */
-class Raw {
-  readonly contentType: string
-  readonly body: string
-
-  constructor(contentType: string, body: string) {
-    this.contentType = contentType
-    this.body = body
-  }
+  /** Instead of `body`, for what is not text. */
+  bytes?: Uint8Array<ArrayBuffer>
+  headers?: Record<string, string>
 }
 
 /** What the assistant writes for games without drafts of their own is borrowed, their story is not. */
 const draftsOf = (game: GameKey) => {
   const own = fantasyStories.find(({ world }) => world.campaign.game === game)
   return own ? { ...DRAFTS['shadowrun-6e'], world: own.world, session: own.session } : DRAFTS[game === 'paranoia-perfect' ? game : 'shadowrun-6e']
+}
+
+const onTheBody = {
+  read: 'Everything they carried fits on one coat, spread out on the floor. It is less than you hoped, and one thing more than you expected.',
+  lines: [], note: 'Whoever sent them will ask where these things are.',
 }
 
 const PUBLIC = ['/sign-in-options', '/sign-in/local', '/table/', '/pictures/']
@@ -206,6 +201,9 @@ export function createFakeServer({
   signInOptions = { providers: ['google', 'github'], local: true },
   keys = { GEMINI: '4f2a' },
   stories = true,
+  books,
+  answers = true,
+  pieceSize,
 }: FakeServerOptions = {}) {
   let me: Me | null = signedIn ? { name: 'Robin', email: 'robin@example.org', vignette: null, language: null } : null
   let nextId = 1
@@ -227,6 +225,7 @@ export function createFakeServer({
   const pictures = new Map<Id, Uint8Array<ArrayBuffer>>()
 
   const ai = aiSources(keys)
+  const library = fakeLibrary({ books, pieceSize })
 
   const newId = (kind: string) => `${kind}-new-${nextId++}`
 
@@ -260,7 +259,7 @@ export function createFakeServer({
   function addWorld({ people, secrets, ...head }: NewCampaign): World {
     const world: World = {
       campaign: { ...head, id: newId('campaign'), version: 1 },
-      people: people.map((person) => ({ ...copy(person), portraitId: null, version: 1 })),
+      people: people.map((person) => ({ ...copy(person), portraitId: null, source: person.source ?? null, version: 1 })),
       secrets: copy(secrets),
       facts: [],
     }
@@ -318,7 +317,7 @@ export function createFakeServer({
     const world = suggestion.campaignId === null
       ? addWorld({ game, title: '', premise: '', tone: '', ...sent.story, language, players: [], people: [], secrets: [] })
       : known(worlds, suggestion.campaignId)
-    world.people.push(...sent.people.map((person) => ({ ...copy(person), portraitId: null, version: 1 })))
+    world.people.push(...sent.people.map((person) => ({ ...copy(person), portraitId: null, source: person.source ?? null, version: 1 })))
     world.secrets.push(...sent.secrets)
     const campaignId = world.campaign.id
     const kept: Kept = { campaignId, sessionId, personId: kind === 'PERSON' ? sent.people[0]?.id ?? null : null, sceneId: null }
@@ -338,6 +337,28 @@ export function createFakeServer({
     if (leftToday === 0) throw new Refusal(429, 'This takes more help than the assistant has left for you today. It starts fresh tomorrow.')
     leftToday -= 1
     return copy(draftsOf(game))
+  }
+
+  /** `from` is where a find stands, as long as the GM has that book. */
+  const findsIn = (game: GameKey): Find[] => fromBooks[game].finds.map(({ from, ...find }) => ({ ...find, id: newId('find'), page: from && library.pageOf(from.book, from.heading), kept: false }))
+
+  function lookUp({ game, question }: { game: GameKey; question: string }): BookAnswer {
+    if (!question.trim()) throw new Refusal(422, 'Ask something first.')
+    draft(game)
+    const { answer, places } = fromBooks[game]
+    const pages = places.map(({ book, heading }) => library.pageOf(book, heading))
+    if (isExplained(question) && pages.every((page) => page !== null)) return { ...copy(answer), pages }
+    const near = question.split(/\s+/).filter((word) => word.length > 3).flatMap((word) => library.search({ game, q: word, limit: '2' }).passages)
+    const nearest = new Map(near.map(({ bookId, book, page, printed }) => [`${bookId} ${page}`, { bookId, book, page, printed }]))
+    return { answer: '', steps: [], rolls: [], table: null, exceptions: [], pages: [...nearest.values()].slice(0, 3) }
+  }
+
+  function somebodyFrom({ campaignId, bookId, page, name }: { campaignId: Id; bookId: Id; page: number; name: string }): PersonDraft {
+    const { campaign } = known(worlds, campaignId)
+    const found = library.onPage(bookId, page).find(({ kind, heading }) => kind === 'CREATURE' && (name.trim() === '' || heading.toLowerCase() === name.trim().toLowerCase()))
+    draft(campaign.game)
+    if (!found) throw new Refusal(422, name.trim() ? `${name.trim()} isn't on this page.` : 'Nobody is described on this page.')
+    return { ...nobodyYet, ...copy(fromBooks[campaign.game].creatures[found.heading] ?? {}), name: found.heading, source: found.ref }
   }
 
   function condition(combatant: Combatant): Condition {
@@ -507,7 +528,9 @@ export function createFakeServer({
   const change = <T extends object>(target: T, patch: Partial<T>) => Object.assign(target, patch)
   const dropFrom = <T extends { id: Id }>(items: T[], id: Id | undefined) => items.splice(items.indexOf(among(items, id)), 1)
 
-  const routes: [Method, string, Handler][] = [
+  const routes: Route[] = [
+    ...library.routes,
+
     ['GET', '/me', () => me],
     ['PUT', '/me', (_, { name, vignette, language }: { name: string; vignette: Mood | null; language?: Language | null }) => {
       if (!me) throw new Refusal(401, 'Signed out')
@@ -522,7 +545,11 @@ export function createFakeServer({
 
     ['GET', '/campaigns', () => [...worlds.values()].reverse().map(({ campaign: { id, game, title, premise, language }, people }): CampaignCard => ({ id, game, title, premise, language, people: people.length }))],
     ['POST', '/campaigns', (_, campaign: NewCampaign) => addWorld(campaign)],
-    ['GET', '/campaigns/:id', ({ id }) => known(worlds, id)],
+    ['GET', '/campaigns/:id', ({ id }) => {
+      const world = known(worlds, id)
+      for (const person of world.people) if (person.source && !library.shelf.has(person.source.bookId)) person.source = null
+      return world
+    }],
     ['PUT', '/campaigns/:id', ({ id }, sent: Campaign) => {
       const world = known(worlds, id)
       current(world.campaign, sent)
@@ -534,7 +561,7 @@ export function createFakeServer({
       for (const session of [...sessions.values()]) if (session.campaignId === id) sessions.delete(session.id)
     }],
     ['POST', '/campaigns/:id/people', ({ id }, sent: PersonDraft) => {
-      const person: Person = { ...sent, id: newId('person'), portraitId: null, version: 1 }
+      const person: Person = { ...sent, id: newId('person'), portraitId: null, source: sent.source ?? null, version: 1 }
       known(worlds, id).people.push(person)
       return person
     }],
@@ -650,6 +677,13 @@ export function createFakeServer({
       }
       return evening
     }],
+    ...(answers ? [['POST', '/evenings/:id/cues/:cue/finds/:find/keep', ({ id, cue, find }) => {
+      const evening = eveningById(id)
+      const taken = among(among(evening.cues, cue).finds ?? [], find)
+      if (!taken.kept) evening.log.push(`They took ${taken.name} (${taken.amount}). ${taken.about}`)
+      taken.kept = true
+      return evening
+    }] satisfies Route] : []),
     ['DELETE', '/evenings/:id/cues/:cue', ({ id, cue }) => {
       const evening = eveningById(id)
       dropFrom(evening.cues, cue)
@@ -726,6 +760,10 @@ export function createFakeServer({
       if (!connecting.question) throw new Refusal(404, 'Unknown')
       return connecting.question
     }],
+    ['PUT', '/connections/:id', ({ id }, { books }: { books: boolean }) => {
+      const connection = among(connecting.connections, id)
+      return Object.assign(connection, { books })
+    }],
     ['DELETE', '/connections/:id', ({ id }) => {
       connecting.connections = connecting.connections.filter((connection) => connection.id !== id)
     }],
@@ -755,7 +793,15 @@ export function createFakeServer({
       return { ...person, name: person.name.includes('-') ? 'Lou-R-NEW-1' : 'Marguerite Oyelaran', role: brief }
     }],
     ['POST', '/assistant/scene', (_, { sessionId }: { sessionId: Id }) => draft(gameOf(sessionId)).scene],
-    ['POST', '/assistant/cue', (_, { sessionId, prompt }: { sessionId: Id; prompt: string }) => ({ ...draft(gameOf(sessionId)).cue, prompt })],
+    ['POST', '/assistant/cue', (_, { sessionId, prompt }: { sessionId: Id; prompt: string }) => {
+      const { cue } = draft(gameOf(sessionId))
+      if (!answers) return { ...cue, prompt }
+      return isAboutThings(prompt) ? { ...cue, prompt, ...onTheBody, finds: findsIn(gameOf(sessionId)) } : { ...cue, prompt, finds: [] }
+    }],
+    ...(answers ? [
+      ['POST', '/assistant/look-up', (_, asked: { game: GameKey; question: string }) => lookUp(asked)],
+      ['POST', '/assistant/from-book', (_, asked: { campaignId: Id; bookId: Id; page: number; name: string }) => somebodyFrom(asked)],
+    ] satisfies Route[] : []),
     ['POST', '/assistant/reply', (_, { sessionId, personId, said }: { sessionId: Id; personId: Id; said: string }) => {
       const { world } = draft(gameOf(sessionId))
       const speaker = world.people.find(({ id }) => id === personId) ?? world.people[0]
@@ -791,7 +837,7 @@ export function createFakeServer({
     pattern: new RegExp(`^${path.replace(/:(\w+)/g, '(?<$1>[^/]+)')}$`),
   }))
 
-  function answer(method: Method, path: string, query: Params, body: unknown): unknown {
+  function answer(method: Method, path: string, query: Params, body: unknown, headers: Record<string, string>): unknown {
     const failure = failures.find((candidate) => candidate.times > 0 && candidate.method === method && candidate.path.test(path))
     if (failure) {
       failure.times -= 1
@@ -800,26 +846,26 @@ export function createFakeServer({
     if (!me && !PUBLIC.some((start) => path.startsWith(start))) throw new Refusal(401, 'Signed out')
     for (const { method: expected, pattern, handler } of matchers) {
       const match = expected === method && pattern.exec(path)
-      if (match) return handler({ ...query, ...match.groups }, body as never)
+      if (match) return handler({ ...query, ...match.groups }, body as never, headers)
     }
     throw new Refusal(404, 'No such endpoint')
   }
 
   /** `address` starts after /api and may end with a query. */
-  async function handle(method: string, address: string, body?: unknown): Promise<FakeResponse> {
+  async function handle(method: string, address: string, body?: unknown, headers: Record<string, string> = {}): Promise<FakeResponse> {
     const verb = method as Method
     const [path = '', query] = address.split('?')
     requests.push({ method: verb, path: address, body })
     const wait = delays.find((delay) => delay.path.test(path))
     if (wait) await new Promise((resolve) => setTimeout(resolve, wait.milliseconds))
     try {
-      const result = answer(verb, path, Object.fromEntries(new URLSearchParams(query)), body === undefined ? undefined : copy(body))
-      if (result instanceof Raw) return { status: 200, contentType: result.contentType, body: result.body }
+      const result = answer(verb, path, Object.fromEntries(new URLSearchParams(query)), body === undefined ? undefined : copy(body), headers)
+      if (result instanceof Raw) return result
       if (result === undefined) return { status: 204, contentType: 'application/json', body: '' }
       return { status: 200, contentType: 'application/json', body: JSON.stringify(result) }
     } catch (error) {
       if (!(error instanceof Refusal)) throw error
-      const problem = { type: 'about:blank', status: error.status, ...(error.message && { detail: error.message }) }
+      const problem = { type: 'about:blank', status: error.status, ...(error.message && { detail: error.message }), ...(error.reason && { reason: error.reason }) }
       return { status: error.status, contentType: 'application/problem+json', body: JSON.stringify(problem) }
     }
   }
@@ -836,6 +882,7 @@ export function createFakeServer({
     connecting,
     suggestions,
     ai,
+    library,
     pictures,
     /** The next matching requests are refused. */
     fail(method: Method, path: RegExp, status: number, { times = 1, detail }: { times?: number; detail?: string } = {}) {
@@ -847,14 +894,15 @@ export function createFakeServer({
     /** A stand-in for window.fetch in unit tests. */
     async fetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
       const path = String(input).replace(/^.*\/api/, '')
-      const pending = handle(init.method ?? 'GET', path, typeof init.body === 'string' ? JSON.parse(init.body) : undefined)
+      const sent = Object.fromEntries(new Headers(init.headers))
+      const pending = handle(init.method ?? 'GET', path, typeof init.body === 'string' ? JSON.parse(init.body) : undefined, sent)
       const aborted = new Promise<never>((_, reject) => {
         const abort = () => reject(new DOMException('Aborted', 'AbortError'))
         if (init.signal?.aborted) abort()
         init.signal?.addEventListener('abort', abort)
       })
-      const { status, contentType, body } = await Promise.race([pending, aborted])
-      return new Response(status === 204 ? null : body, { status, headers: { 'Content-Type': contentType } })
+      const { status, contentType, body, bytes, headers } = await Promise.race([pending, aborted])
+      return new Response(status === 204 ? null : (bytes ?? body), { status, headers: { ...headers, 'Content-Type': contentType } })
     },
   }
 }

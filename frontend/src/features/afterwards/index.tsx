@@ -77,7 +77,7 @@ const PlayedEvening = ({ evening: known }: { evening: Evening }) => {
   const [told, setTold] = useKeptInTab(`told-${session.id}`, '')
   const [draft, setDraft] = useKeptInTab<NewSession | null>(`next-${session.id}`, null)
   const [noted, setNoted] = useState(false)
-  const { evening, keep: keepCue, throwAway } = useEveningActions(known)
+  const { evening, keep: keepCue, takeFinds, throwAway } = useEveningActions(known)
   const homeless = evening.cues.filter(({ sceneId }) => sceneId === null)
   const accepted = textsOfTrue(worldMoves.moves)
   const nextNumber = Math.max(session.number, ...sessions.map(({ number }) => number)) + 1
@@ -149,7 +149,7 @@ const PlayedEvening = ({ evening: known }: { evening: Evening }) => {
           <SectionTitle icon="place" className="near-title">From scenes you removed</SectionTitle>
           <div className="grid items-start gap-2.5 md:grid-cols-2">
             {homeless.map((cue) => (
-              <Words key={cue.id} cue={cue} kept={cue.kept} onKeep={() => void keepCue(cue.id)} onThrowAway={() => void throwAway(cue.id)} />
+              <Words key={cue.id} cue={cue} kept={cue.kept} onKeep={() => void keepCue(cue.id)} onTake={(finds) => void takeFinds(cue.id, finds)} onThrowAway={() => void throwAway(cue.id)} />
             ))}
           </div>
         </section>

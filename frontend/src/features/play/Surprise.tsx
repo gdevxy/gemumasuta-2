@@ -11,9 +11,11 @@ interface Props {
   onStop: () => void
   /** Writes it into the evening without asking for words. */
   onNote: (text: string) => Promise<unknown>
+  /** What they will most likely ask next. */
+  likely?: string
 }
 
-export const Surprise = ({ typed, onType, startedAt, error, onAsk, onStop, onNote }: Props) => {
+export const Surprise = ({ typed, onType, startedAt, error, onAsk, onStop, onNote, likely }: Props) => {
   const assistant = useAssistant()
   const title = useId()
   const [noting, setNoting] = useState(false)
@@ -43,6 +45,9 @@ export const Surprise = ({ typed, onType, startedAt, error, onAsk, onStop, onNot
           placeholder={helpless ? 'What happened?' : 'They call the police. Or: what is behind the bar?'} />
         {!helpless && <Button type="submit" look="go" icon="companion">Help me</Button>}
         {(helpless || text) && <Button type={helpless ? 'submit' : 'button'} disabled={!text || noting} onClick={helpless ? undefined : () => void note()}>Just note it</Button>}
+        {!helpless && likely && startedAt === null && (
+          <div className="flex basis-full"><Button icon="look" className="text-left!" onClick={() => onAsk(likely)}>{likely}</Button></div>
+        )}
       </form>
       {startedAt !== null && <Busy what="The assistant is writing" hint="Go on reading, it will appear right here." startedAt={startedAt} onStop={onStop} />}
       {startedAt === null && error !== null && (

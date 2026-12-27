@@ -1,16 +1,18 @@
-import { type ReactNode, type SubmitEvent, useEffect, useRef } from 'react'
+import { type ReactNode, type SubmitEvent, useEffect, useRef, useState } from 'react'
 import { hasStatus } from '@/api/client'
 import { useConnectionQuestion } from '@/api/connection'
 import type { ConnectionQuestion } from '@/api/contract'
 import { useMe } from '@/api/identity'
 import { Loading, Trouble } from '@/app/states'
-import { Backdrop, brandOfHost, BrandMark, Button, ButtonLink, classes, EmptyState, Icon, type IconName, Mark } from '@/ui'
+import { Backdrop, brandOfHost, BrandMark, Button, ButtonLink, classes, EmptyState, Icon, type IconName, Mark, Switch } from '@/ui'
 
 const RECEIVERS: Partial<Record<string, string>> = { 'claude.ai': 'Anthropic', 'chatgpt.com': 'OpenAI' }
+const receiverOf = (host: string) => RECEIVERS[host] ?? 'whoever runs its AI'
 
 export function AllowPage({ clientId, state }: { clientId: string; state: string }) {
   const question = useConnectionQuestion(state)
   const onSubmit = useOneAnswer()
+  const [books, setBooks] = useState(false)
 
   if (hasStatus(question.error, 404)) return <Answered />
   if (question.isError) return <Trouble error={question.error} onRetry={() => void question.refetch()} />
@@ -21,6 +23,11 @@ export function AllowPage({ clientId, state }: { clientId: string; state: string
       <div className="max-w-[720px] min-w-0 wrap-anywhere">
         <Question question={question.data} />
         <form method="post" action="/oauth2/authorize" onSubmit={onSubmit} className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
+          {question.data.hasBooks && (
+            <Switch name="books" label="It may also read my books" checked={books} onChange={setBooks} className="mb-4 basis-full rounded-panel bg-panel p-5 text-lg sm:px-7">
+              It can then look things up in every book you brought. What it finds there is sent to {receiverOf(question.data.host)} as well.
+            </Switch>
+          )}
           <input type="hidden" name="client_id" value={clientId} />
           <input type="hidden" name="state" value={state} />
           <Button type="submit" name="scope" value="stories" look="go" className="min-h-14 min-w-40 px-7 text-lg">
@@ -63,7 +70,7 @@ function Question({ question: { assistant, host, onThisComputer } }: { question:
         <Abilities icon="close" title={`${assistant} can't`} abilities={['add or change anything until you keep it here', 'remove anything']} />
       </dl>
       <p className="mt-5 text-pretty">
-        What {assistant} reads is sent to {RECEIVERS[host] ?? 'whoever runs its AI'}, under your own agreement with them.
+        What {assistant} reads is sent to {receiverOf(host)}, under your own agreement with them.
       </p>
       <p className="mt-2 text-mute">
         Access goes to <strong className="text-ink">{host}</strong>

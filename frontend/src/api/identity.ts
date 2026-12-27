@@ -68,7 +68,7 @@ export function useChangeMe() {
 export function useSignOut() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: () => api.post<undefined>('/sign-out'),
+    mutationFn: () => api.post<undefined>('/sign-out', undefined, { keepalive: true }),
     onSuccess: () => {
       client.setQueryData(keys.me, null)
       client.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== keys.me[0] })

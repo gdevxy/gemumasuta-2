@@ -4,6 +4,7 @@ import type { Id, Mood, Scene } from '@/api/contract'
 import { useRemoveScene } from '@/api/script'
 import { useCurrentSession, useStory } from '@/app/story'
 import { useMapAhead } from '@/battleground'
+import { Pins } from '@/features/books/Pins'
 import { useRemoval, useSceneEditor } from '@/editing'
 import { passagesOf, voicesOf } from '@/speech'
 import { Backdrop, Button, ButtonLink, classes, EditableText, EmptyState, EntryList, SceneArt, SectionTitle } from '@/ui'
@@ -38,7 +39,8 @@ function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene:
   const { value: scene, change, flush } = useSceneEditor(sessionId, stored)
   const removeScene = useRemoveScene(sessionId)
   const { remove, isRemoved } = useRemoval()
-  const everyone = useStory().world.people.filter(({ id }) => !isRemoved(id))
+  const { world } = useStory()
+  const everyone = world.people.filter(({ id }) => !isRemoved(id))
   const here = everyone.filter(({ id }) => scene.people.includes(id))
   const paragraphs = scene.readAloud.length > 0 ? scene.readAloud : ['']
   const passages = passagesOf(paragraphs, here, everyone)
@@ -124,6 +126,7 @@ function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene:
         <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-10">
           <Part id="people"><People chosen={scene.people} voices={voices} onChange={(people) => change({ people })} /></Part>
           <Part id="secrets"><Secrets sceneId={scene.id} chosen={scene.secrets} onChange={(secrets) => change({ secrets })} /></Part>
+          <Pins campaignId={world.campaign.id} />
           <MoodChoice mood={scene.mood} seed={scene.id} onChange={(mood) => change({ mood })} />
         </aside>
       </div>

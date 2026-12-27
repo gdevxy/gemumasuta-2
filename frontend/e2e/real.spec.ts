@@ -144,7 +144,9 @@ test('a chosen name, vignette and language outlast signing out on the real backe
     await Promise.all([saved(), page.getByText('Português').click()])
     await page.getByRole('button', { name: 'Your menu, Vader' }).click()
     await expect(page.getByRole('menuitem', { name: 'My profile, you play in Português' })).toBeVisible()
+    const signedOut = page.waitForResponse((answer) => answer.url().endsWith('/api/sign-out') && answer.ok())
     await page.getByRole('menuitem', { name: 'Sign out' }).click()
+    await signedOut
     await page.goto('/')
     await signIn()
     await expect(page.getByRole('heading', { level: 1, name: 'Vader' })).toBeVisible()

@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import type { Evening, Id, Scene } from '@/api/contract'
 import { explain } from '@/api/client'
 import { useResetEvening, useStartBattle } from '@/api/play'
 import { useCurrentSession, useStory } from '@/app/story'
+import { Pins } from '@/features/books/Pins'
 import { passagesOf, voicesOf } from '@/speech'
 import { Backdrop, Busy, Button, ErrorNote, useToast, worldOf } from '@/ui'
 import { Elsewhere } from './Elsewhere'
-import { learnables } from './evening'
+import { type AfterFight, answeredBefore, learnables, searchFor } from './evening'
 import { Learned } from './Learned'
 import { Opening } from './Opening'
 import { PersonDrawer } from './PersonDrawer'
@@ -68,13 +69,16 @@ export const RunningEvening = ({ evening: known }: { evening: Evening }) => {
       {evening.battleId ? 'Back to the fight' : 'Start the fight'}
     </Button>
   )
+  const { afterFight } = (useLocation().state ?? {}) as { afterFight?: AfterFight }
+  const search = afterFight && afterFight.lying.length > 0 ? searchFor(afterFight.lying) : undefined
+  const likelyIn = (at: Scene) => (search && at.id === afterFight?.sceneId && !answeredBefore(evening.cues, at.id, search) ? search : undefined)
   const present = (at: Scene) => at.people.flatMap((id) => world.people.find((person) => person.id === id) ?? [])
   const voices = voicesOf(scene ? passagesOf(scene.readAloud, present(scene), world.people) : [])
 
   return (
     <>
       <Backdrop mood={scene?.mood ?? session.scenes[0]?.mood} pictureId={scene?.pictureId} seed={scene?.id} />
-      <main className="gutter grid flex-1 grid-cols-[minmax(0,1fr)] items-start gap-x-[clamp(20px,3.2vw,56px)] pt-4 pb-24 wrap-anywhere md:grid-cols-[minmax(0,1fr)_300px] min-[74rem]:grid-cols-[210px_minmax(0,1fr)_minmax(290px,350px)] min-[74rem]:pt-5">
+      <main className="gutter grid flex-1 grid-cols-[minmax(0,1fr)] items-start gap-x-[clamp(20px,3.2vw,56px)] md:max-wide:gap-y-4 max-md:in-data-room:gap-y-4 pt-4 pb-24 wrap-anywhere md:grid-cols-[minmax(0,1fr)_300px] wide:grid-cols-[210px_minmax(0,1fr)_minmax(290px,350px)] wide:pt-5">
         <SceneRail evening={evening} scenes={session.scenes} timeline={session.timeline} atOpening={atOpening} hasOpening={hasOpening}
           onOpening={() => setShowingOpening(true)} onScene={enter} onElsewhere={() => places.setOpen(true)} onHour={(hour) => void actions.setHour(hour)} />
         <div className={atOpening ? 'min-w-0 md:col-span-2' : 'min-w-0'}>
@@ -95,10 +99,10 @@ export const RunningEvening = ({ evening: known }: { evening: Evening }) => {
                   <Words key={loose.key} cue={loose.cue} fresh busy={loose.storing} onKeep={() => void words.keep(loose)} onThrowAway={() => words.drop(loose.key)} />
                 ))}
                 {evening.cues.filter(({ sceneId }) => sceneId === scene.id).toReversed().map((cue) => (
-                  <Words key={cue.id} cue={cue} kept={cue.kept} onKeep={() => void actions.keep(cue.id)} onThrowAway={() => void actions.throwAway(cue.id)} />
+                  <Words key={cue.id} cue={cue} kept={cue.kept} onKeep={() => void actions.keep(cue.id)} onTake={(finds) => void actions.takeFinds(cue.id, finds)} onThrowAway={() => void actions.throwAway(cue.id)} />
                 ))}
                 <Surprise typed={words.typed} onType={words.setTyped} startedAt={words.draft.startedAt} error={words.draft.error}
-                  onAsk={(prompt) => void words.ask(scene.id, prompt)} onStop={words.draft.stop}
+                  onAsk={(prompt) => void words.ask(scene.id, prompt)} onStop={words.draft.stop} likely={likelyIn(scene)}
                   onNote={async (text) => { const noted = await actions.note(text); if (noted) toast('Written down for afterwards'); return noted }} />
               </div>
             </SceneStage>}
@@ -106,6 +110,7 @@ export const RunningEvening = ({ evening: known }: { evening: Evening }) => {
         {!atOpening && (
           <aside aria-label="At a glance" className="grid grid-cols-[minmax(0,1fr)] gap-7 max-md:mt-9 md:sticky md:top-21 md:max-h-[calc(100dvh-6.25rem)] md:overflow-y-auto md:p-1">
             {fightButton(scene, 'w-full min-h-15 font-display text-[27px]! max-md:hidden')}
+            <Pins campaignId={world.campaign.id} titleClass="near-title" />
             <WhosHere voices={voices} here={present(scene)} elsewhere={world.people.filter(({ id }) => !scene.people.includes(id))} onOpen={setPersonId} />
             <Learned items={learnables(world.secrets, session.scenes, evening, scene)} onSet={(secretId, learned) => void actions.setLearned(secretId, learned)} />
           </aside>

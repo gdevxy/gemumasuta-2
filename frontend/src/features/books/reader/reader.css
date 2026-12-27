@@ -1,0 +1,88 @@
+/* Paper is light in every game, and so is whatever is said on it. */
+.book-pages {
+  overflow-anchor: none;
+  background: color-mix(in srgb, var(--sheet) 88%, var(--ink));
+  touch-action: pan-x pan-y;
+}
+.book-page {
+  container-type: inline-size;
+  background: #fbf8f1;
+  color: #5d5348;
+  color-scheme: only light;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3), 0 8px 26px rgb(0 0 0 / 0.16);
+}
+.book-page-waiting {
+  background:
+    linear-gradient(#fbf8f1 0 0) center / 100% 3.4em no-repeat,
+    repeating-linear-gradient(#0000 0 1.1em, rgb(93 83 72 / 0.09) 1.1em 1.62em) 0 0 / 100% 100%;
+  background-origin: content-box;
+  background-clip: content-box;
+  padding: 12%;
+  animation: fade 0.3s 0.25s both;
+}
+.book-mark {
+  margin: -0.2cqw -0.15cqw;
+  padding: 0.2cqw 0.15cqw;
+  box-sizing: content-box;
+  border-radius: 3px;
+  background: #ffc83d;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  animation: book-mark 0.7s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+@keyframes book-mark {
+  from {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+/* The words of a page lie over its picture, unseen, where pdf.js puts them. */
+.book-text {
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-align: initial;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  hyphens: none;
+}
+.book-text :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+.book-text > :not(.markedContent),
+.book-text .markedContent span:not(.markedContent) {
+  --font-height: 0;
+  --scale-x: 1;
+  --rotate: 0deg;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+.book-text .markedContent {
+  display: contents;
+}
+.book-text ::selection {
+  background: rgb(23 96 214 / 0.3);
+  color: transparent;
+}
+.book-text br::selection {
+  background: transparent;
+}
+
+/* Messages stand above the bar at the bottom of a book that fills the screen. */
+html:has([data-book-covers]) {
+  --toast-bottom: calc(68px + env(safe-area-inset-bottom));
+}

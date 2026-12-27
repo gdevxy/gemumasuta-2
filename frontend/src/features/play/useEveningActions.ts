@@ -1,6 +1,6 @@
 import type { CueDraft, Evening, Id } from '@/api/contract'
 import { useEveningCommands } from '@/api/play'
-import { atHour, enteringScene, keepingCue, learning, readingUpTo, withoutCue } from './evening'
+import { atHour, enteringScene, keepingCue, keepingFind, learning, readingUpTo, withoutCue } from './evening'
 import { useAtOnce } from './useAtOnce'
 
 /** The evening as the GM sees it, and what they can do to it. */
@@ -21,6 +21,9 @@ export const useEveningActions = (known: Evening) => {
     note: (text: string) => send(() => commands.note.mutateAsync(text)),
     store,
     keep,
+    /** One after the other on the server, and all at once on the screen. */
+    takeFinds: (cueId: Id, findIds: Id[]) => Promise.all(findIds.map((findId) =>
+      send(() => commands.keepFind.mutateAsync({ cueId, findId }), keepingFind(cueId, findId)))),
     throwAway: (cueId: Id) => send(() => commands.removeCue.mutateAsync(cueId), withoutCue(cueId)),
     storeAndKeep: async (sceneId: Id, cue: CueDraft) => {
       const stored = await store(sceneId, cue)

@@ -2,6 +2,7 @@ import type { FormEvent } from 'react'
 import { useAssistant } from '@/api/assistant'
 import type { Game, Id, Line, Person } from '@/api/contract'
 import { usePersonEditor } from '@/editing'
+import { PageButton, Truth } from '@/features/books/Truth'
 import { Busy, Button, Disclosure, Drawer, ErrorNote, type IconName, Portrait, SectionTitle, StoryText, TextField, useToast } from '@/ui'
 import { Truths } from '@/writing/Truths'
 import { Sheet } from './Sheet'
@@ -39,7 +40,7 @@ const Ask = ({ person, replies, onKeep }: { person: Person; replies: Replies; on
       {failed && <ErrorNote error={failed.error} title="No answer this time" onRetry={() => void replies.ask(person.id)} />}
       {replies.linesOf(person.id).map((line, index) => (
         <article key={index} className="animate-[rise_.3s] rounded-panel border-t-4 border-known bg-soft px-4.5 py-4">
-          <h4 className="font-bold"><StoryText>{line.topic}</StoryText></h4>
+          <div className="flex flex-wrap items-center justify-between gap-x-4"><h4 className="font-bold"><StoryText>{line.topic}</StoryText></h4><Truth kind="MADE_UP" /></div>
           <Spoken say={line.say} how={line.how} />
           <div className="mt-4 flex flex-wrap gap-2.5">
             <Button look="go" onClick={() => onKeep(line)}>They said it</Button>
@@ -70,6 +71,7 @@ const Contents = ({ person: known, campaignId, game, replies }: Omit<Props, 'onC
   return (
     <>
       {person.role && <p className="mb-3 text-mute"><StoryText>{person.role}</StoryText></p>}
+      {person.source && <p className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-mute"><PageButton page={person.source} words={person.name} title={person.name} />{person.source.book}</p>}
       {person.look && <p className="text-read"><StoryText>{person.look}</StoryText></p>}
       {person.voice && <p className="mt-2 text-known"><StoryText>{person.voice}</StoryText></p>}
       {person.hello && <p className="mt-4 font-display text-quote">"<StoryText>{person.hello}</StoryText>"</p>}

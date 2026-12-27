@@ -21,9 +21,10 @@ const expectWellMade = async (page: Page) => {
   expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target.join(' ')).join(', ')}`)).toEqual([])
 }
 
-async function answer(page: Page, button: string) {
+async function answer(page: Page, button: string, first?: () => Promise<void>) {
   await page.route('**/oauth2/authorize', (route) => route.fulfill({ contentType: 'text/html', body: '<title>Sent</title>' }))
   await page.goto(QUESTION)
+  await first?.()
   const sent = page.waitForRequest('**/oauth2/authorize')
   await page.getByRole('button', { name: button }).click()
   const request = await sent
@@ -80,6 +81,7 @@ for (const { name: size, ...viewport } of SIZES) {
       const connections = page.getByRole('list', { name: 'Your connections' }).getByRole('listitem')
       await expect(connections).toHaveCount(2)
       await expect(connections.first()).toContainText('OpenCode')
+      await expect(page.getByRole('switch'), 'an older server knows nothing about books').toHaveCount(0)
       await expect(connections.first()).toContainText('Connected yesterday, last used today')
       await expect(connections.last()).toContainText('Connected 5 March 2026, last used yesterday')
       const steps = page.getByRole('list', { name: 'How to connect Claude' })
@@ -162,6 +164,44 @@ for (const { name: size, ...viewport } of SIZES) {
       await useFakeApi(page)
       expect(await answer(page, 'Allow')).toEqual({ method: 'POST', form: { client_id: 'assistant-1', state: 'abc123', scope: 'stories' } })
       expect(await answer(page, 'Not now')).toEqual({ method: 'POST', form: { client_id: 'assistant-1', state: 'abc123' } })
+    })
+
+    test('whoever has books says whether they may be read too', async ({ page }) => {
+      const server = await useFakeApi(page)
+      const mayRead = page.getByRole('switch', { name: 'It may also read my books' })
+      await page.goto(QUESTION)
+      await expect(page.getByRole('button', { name: 'Allow' })).toBeVisible()
+      await expect(mayRead).toHaveCount(0)
+
+      server.connecting.question = { assistant: 'Claude', host: 'claude.ai', onThisComputer: false, hasBooks: true }
+      await page.reload()
+      await expect(mayRead).not.toBeChecked()
+      await expect(page.getByText('What it finds there is sent to Anthropic as well.')).toBeVisible()
+      await expectWellMade(page)
+      await picture(page, `allow-books-${size}`)
+      expect((await answer(page, 'Allow')).form).toEqual({ client_id: 'assistant-1', state: 'abc123', scope: 'stories' })
+      expect((await answer(page, 'Allow', async () => { await mayRead.press('Space') })).form).toEqual({ client_id: 'assistant-1', state: 'abc123', scope: 'stories', books: 'true' })
+      expect((await answer(page, 'Not now', async () => { await mayRead.press('Space') })).form).not.toHaveProperty('scope')
+    })
+
+    test('each connection can be let into the books, and out again', async ({ page }) => {
+      const server = await useFakeApi(page)
+      server.connecting.connections = CONNECTIONS.map((connection) => ({ ...connection, books: false }))
+      await page.goto('/ai#assistant')
+      const claude = page.getByRole('switch', { name: 'Claude may read my books' })
+      await page.getByText('Claude may read my books').click()
+      await expect(claude).toBeChecked()
+      await expect(page.getByRole('switch', { name: 'OpenCode may read my books' })).not.toBeChecked()
+      await expectWellMade(page)
+      await picture(page, `connect-books-${size}`)
+      await expect.poll(() => server.connecting.connections.map(({ books }) => books)).toEqual([false, true])
+      server.fail('PUT', /connections/, 500)
+      await claude.press('Space')
+      await expect(page.getByText(/^Not saved/)).toBeVisible()
+      await expect(claude).toBeChecked()
+      await claude.press('Space')
+      await expect(claude).not.toBeChecked()
+      await expect.poll(() => server.connecting.connections.map(({ books }) => books)).toEqual([false, false])
     })
 
     test('a question that was answered already says so', async ({ page }) => {
@@ -276,4 +316,26 @@ test('before the server knows about connections, nothing is connected', async ({
   await page.goto('/ai#assistant')
   await expect(page.getByText('No assistant is connected yet.')).toBeVisible()
   await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
+test('an assistant is out of the books when that was the last word, however slow the one before was', async ({ page }) => {
+  const server = await useFakeApi(page)
+  server.connecting.connections = CONNECTIONS.map((connection) => ({ ...connection, books: false }))
+  let changes = 0
+  await page.route('**/api/connections/*', async (route) => {
+    if (route.request().method() === 'PUT') {
+      changes += 1
+      if (changes === 1) await new Promise((resolve) => setTimeout(resolve, 600))
+    }
+    await route.fallback()
+  })
+  await page.goto('/ai#assistant')
+  const claude = page.getByRole('switch', { name: 'Claude may read my books' })
+  await claude.press('Space')
+  await expect(claude).toBeChecked()
+  await claude.press('Space')
+  await expect(claude).not.toBeChecked()
+  await expect.poll(() => server.requests.filter(({ method }) => method === 'PUT').map(({ body }) => body)).toEqual([{ books: true }, { books: false }])
+  await expect(claude).not.toBeChecked()
+  expect(server.connecting.connections.map(({ books }) => books)).toEqual([false, false])
 })

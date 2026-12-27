@@ -1,4 +1,4 @@
-import type { BattleMap, Fight, Ground, Id, Piece, PieceKind, Room } from '@/api/contract'
+import type { BattleMap, Fight, Ground, Id, Person, Piece, PieceKind, Room } from '@/api/contract'
 import { covers, type Model, pieceOf } from '@/battleground'
 
 export interface Cell { x: number; y: number }
@@ -155,6 +155,13 @@ export function freeCell({ map, foes, playerSpots }: Fight): Cell {
   const cells = Array.from({ length: map.width * map.height }, (_, index) => ({ x: index % map.width, y: Math.floor(index / map.width) }))
   return cells.filter((cell) => !taken(cell)).sort((one, other) => distance(one) - distance(other))[0] ?? middle
 }
+
+/** Those who are there more than once are told apart by a number. */
+export const withFoes = (fight: Fight, { id, name, group }: Pick<Person, 'id' | 'name' | 'group'>, count = 1): Fight =>
+  Array.from({ length: count }).reduce<Fight>((grown) => {
+    const twins = grown.foes.filter(({ personId }) => personId === id).length
+    return { ...grown, foes: [...grown.foes, { personId: id, name: group || count > 1 || twins > 0 ? `${name} ${twins + 1}` : name, ...freeCell(grown) }] }
+  }, fight)
 
 export function blankFight(players: number, ground: Ground = 'CONCRETE'): Fight {
   const map: BattleMap = { width: 16, height: 10, ground, pieces: [], rooms: [], pictureId: null }

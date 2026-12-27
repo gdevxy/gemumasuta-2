@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { useConnections, useRemoveConnection } from '@/api/connection'
+import { explain } from '@/api/client'
+import { useConnections, useLetReadBooks, useRemoveConnection } from '@/api/connection'
 import type { Connection } from '@/api/contract'
-import { brandOfAssistant, Button, Dialog, Disclosure, ErrorNote, IconButton, useToast } from '@/ui'
+import { brandOfAssistant, Button, Dialog, Disclosure, ErrorNote, IconButton, Switch, useToast } from '@/ui'
 import { dayOf } from '@/ui/days'
 import { Steps } from './Steps'
 import { Tile } from './Tile'
@@ -29,20 +30,32 @@ function Connections({ connections }: { connections: Connection[] }) {
     <>
       <ul aria-label="Your connections" className="grid gap-2">
         {connections.map((connection) => (
-          <li key={connection.id} className="flex items-center gap-3 rounded-panel bg-panel p-3.5 sm:gap-4.5">
-            <Tile brand={brandOfAssistant(connection)} connected />
-            <div className="min-w-0 flex-1 wrap-anywhere">
-              <h3 className="text-lg leading-snug font-bold">{connection.assistant}</h3>
-              <p className="leading-snug text-balance text-mute">
-                Connected {dayOf(connection.since)}, last used {dayOf(connection.lastUsed)}
-              </p>
+          <li key={connection.id} className="grid gap-3 rounded-panel bg-panel p-3.5">
+            <div className="flex items-center gap-3 sm:gap-4.5">
+              <Tile brand={brandOfAssistant(connection)} connected />
+              <div className="min-w-0 flex-1 wrap-anywhere">
+                <h3 className="text-lg leading-snug font-bold">{connection.assistant}</h3>
+                <p className="leading-snug text-balance text-mute">
+                  Connected {dayOf(connection.since)}, last used {dayOf(connection.lastUsed)}
+                </p>
+              </div>
+              <IconButton icon="remove" label={`Remove ${connection.assistant}`} className="max-sm:-mr-1.5" onClick={() => setRemoving(connection)} />
             </div>
-            <IconButton icon="remove" label={`Remove ${connection.assistant}`} className="max-sm:-mr-1.5" onClick={() => setRemoving(connection)} />
+            {connection.books !== undefined && <MayReadBooks connection={connection} books={connection.books} />}
           </li>
         ))}
       </ul>
       {removing && <RemoveConnection connection={removing} onClose={() => setRemoving(null)} />}
     </>
+  )
+}
+
+function MayReadBooks({ connection, books }: { connection: Connection; books: boolean }) {
+  const letRead = useLetReadBooks(connection.id)
+  const toast = useToast()
+  return (
+    <Switch label={`${connection.assistant} may read my books`} checked={letRead.isPending ? letRead.variables : books} className="border-t border-line pt-3"
+      onChange={(next) => letRead.mutate(next, { onError: (error) => toast(`Not saved. ${explain(error)}`) })} />
   )
 }
 

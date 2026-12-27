@@ -5,6 +5,7 @@ import type { Campaign, Id, PersonDraft } from '@/api/contract'
 import { useAddPerson } from '@/api/world'
 import { useStory } from '@/app/story'
 import { useCampaignEditor, useRemoval } from '@/editing'
+import { Truth } from '@/features/books/Truth'
 import { Backdrop, Button, Drawer, EditableText, ErrorNote, IconButton, PictureCard, Portrait, SectionTitle, StoryText, useFocusAdded, useToast } from '@/ui'
 import { removeAt, replaceAt } from '@/ui/lists'
 import { PersonPreview } from '@/writing/PersonPreview'
@@ -90,6 +91,7 @@ function AddPerson({ campaignId, first }: { campaignId: Id; first: boolean }) {
         >
           {(person) => (
             <article className="grid gap-5">
+              <Truth kind="MADE_UP" className="-mb-3" />
               <PersonPreview person={person} game={game} />
               <div className="flex flex-wrap gap-2.5">
                 <Button look="go" onClick={() => add(person)} disabled={addPerson.isPending}>

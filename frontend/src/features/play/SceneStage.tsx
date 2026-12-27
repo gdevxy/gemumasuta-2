@@ -78,7 +78,7 @@ export const SceneStage = ({ sessionId, scene: known, evening, onRead, onMoment,
 
   return (
     <section aria-label={scene.name}>
-      <header className="play-title mb-6 pt-[clamp(4px,13dvh,150px)]">
+      <header className="play-title mb-6 pt-[clamp(4px,13dvh,150px)] max-md:in-data-room:pt-1 md:max-wide:pt-1">
         <h1 className="font-display text-hero"><StoryText>{scene.name}</StoryText></h1>
         <p className="mt-2 text-lg">{scene.place && <><StoryText>{scene.place}</StoryText>{written && '. '}</>}{written && `About ${minutesText(minutesToRead(scene.readAloud))} to read`}</p>
       </header>

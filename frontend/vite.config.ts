@@ -3,11 +3,12 @@ import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 import { landing } from './landing.ts'
+import { pdfFiles } from './pdfFiles.ts'
 
 const backend = { target: process.env.REAL_API ?? 'http://localhost:8080', changeOrigin: false }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), landing()],
+  plugins: [react(), tailwindcss(), landing(), pdfFiles()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: {
     port: 3000,

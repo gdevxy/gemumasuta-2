@@ -9,6 +9,15 @@ const read = <Value,>(key: string, initial: Value): Value => {
   }
 }
 
+/** For something that was decided about, by a screen that goes away at the same moment. */
+export function forgetInTab(key: string) {
+  try {
+    sessionStorage.removeItem(key)
+  } catch {
+    return
+  }
+}
+
 /** Survives a reload and a look at another screen, for words that nobody has decided about yet. */
 export const useKeptInTab = <Value,>(key: string, initial: Value) => {
   const [value, setValue] = useState(() => read(key, initial))

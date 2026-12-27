@@ -87,7 +87,7 @@ export const ReadAloud = ({ passages, voices, read, onRead }: Props) => {
       {passages.map((passage, index) => (
         <button key={index} type="button" aria-current={index === read ? 'step' : undefined} onKeyUp={(event) => event.key === ' ' && event.preventDefault()}
           onKeyDown={goOnFromParagraph} onClick={() => onRead(index === read ? index + 1 : index)}
-          className={classes('w-full border-l-4 py-2.5 pr-5 pl-4 text-left whitespace-pre-line transition-colors min-[74rem]:pr-7 min-[74rem]:pl-5',
+          className={classes('w-full border-l-4 py-2.5 pr-5 pl-4 text-left whitespace-pre-line transition-colors wide:pr-7 wide:pl-5',
             index === read ? 'border-accent bg-soft' : 'border-transparent', index < read && 'text-mute')}>
           <PassageText passage={passage} read={index < read} voice={voiceOf(voices, passage)}
             sameSpeaker={passage.speaker !== null && passage.speaker.name === passages.slice(0, index).findLast(({ speaker }) => speaker)?.speaker?.name} />

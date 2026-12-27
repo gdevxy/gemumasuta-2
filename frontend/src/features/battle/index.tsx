@@ -1,10 +1,13 @@
 import { useCallback, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import { useAssistant } from '@/api/assistant'
 import type { Battle, Id } from '@/api/contract'
 import { useBattle } from '@/api/play'
 import { Loading, Trouble } from '@/app/states'
 import { useCurrentSession, useStory } from '@/app/story'
+import { Pins } from '@/features/books/Pins'
 import { PersonDrawer } from '@/features/play/PersonDrawer'
+import type { AfterFight } from '@/features/play/evening'
 import { useReplies } from '@/features/play/useReplies'
 import { Backdrop, ButtonLink, useToast } from '@/ui'
 import { pictureUrl } from '@/api/illustration'
@@ -17,6 +20,7 @@ import { MapTools } from './MapTools'
 import { Newcomers } from './Newcomers'
 import { PlaceBar } from './PlaceBar'
 import { Reserve } from './Reserve'
+import { Search } from './Search'
 import { SightLines } from './SightLines'
 import { Selected } from './Selected'
 import { ShowTable } from './ShowTable'
@@ -42,6 +46,8 @@ const RunningFight = ({ battle: known }: { battle: Battle }) => {
   const [chosenId, setChosenId] = useState<Id | null>(null)
   const [place, setPlace] = useState<MapPlace | null>(null)
   const [personId, setPersonId] = useState<Id | null>(null)
+  const [searchedId, setSearchedId] = useState<Id | null>(null)
+  const canSearch = useAssistant().data?.available === true
 
   const scene = session.scenes.find(({ id }) => id === battle.sceneId)
   const person = (id: Id | null) => world.people.find((one) => one.id === id)
@@ -62,9 +68,10 @@ const RunningFight = ({ battle: known }: { battle: Battle }) => {
   }
 
   const end = async (ending: string) => {
+    const lying: AfterFight = { sceneId: battle.sceneId, lying: battle.combatants.filter((one) => one.out && one.personId !== null && one.side === 'FOES').map(({ name }) => name) }
     if (!(await actions.end(ending))) return
     toast('The fight is over')
-    await navigate(`/sessions/${session.id}/play`)
+    await navigate(`/sessions/${session.id}/play`, { state: { afterFight: lying } })
   }
 
   const areaBar = aim && <AreaBar key={aim.id ?? aim.shape} aim={aim} aiming={aiming} battlefield={game.battlefield} actions={actions} />
@@ -80,6 +87,7 @@ const RunningFight = ({ battle: known }: { battle: Battle }) => {
             <ButtonLink to={`/sessions/${session.id}/play`} className="bg-panel!">Back to the scene</ButtonLink>
           </div>
         </header>
+        <Pins campaignId={world.campaign.id} look="strip" className="-mx-1 mb-2.5" />
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4.5 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]">
           <div ref={ground} data-aiming={aim !== null} className="fight-ground scroll-mt-28 overflow-clip rounded-panel bg-panel sm:scroll-mt-18">
             <MapTools kinds={game.battlefield.areas} current={aim?.shape ?? null} undo={battle.undo} busy={busy} onUndo={() => void undo()}
@@ -104,12 +112,13 @@ const RunningFight = ({ battle: known }: { battle: Battle }) => {
             {game.battlefield.pool && <Reserve pool={game.battlefield.pool} actions={actions} />}
             <div ref={turns} className="scroll-mt-28"><TurnOrder game={game} actions={actions} selectedId={selected?.id ?? null} onSelect={setChosenId} onTurn={() => setChosenId(null)} /></div>
             <Newcomers people={world.people} players={game.words.players} actions={actions} onCome={setChosenId} />
-            {selected && <div ref={details} className="scroll-mt-28"><Selected key={selected.id} combatant={selected} battlefield={game.battlefield} players={game.words.players} actions={actions} onTalk={setPersonId} onBack={showTurns} /></div>}
+            {selected && <div ref={details} className="scroll-mt-28"><Selected key={selected.id} combatant={selected} battlefield={game.battlefield} players={game.words.players} actions={actions} onTalk={setPersonId} onSearch={canSearch ? setSearchedId : undefined} onBack={showTurns} /></div>}
           </aside>
           <Texts fight={scene?.fight ?? null} round={battle.round} onEnd={end} />
         </div>
       </main>
       <PersonDrawer person={person(personId)} campaignId={world.campaign.id} game={game} replies={replies} onClose={() => setPersonId(null)} />
+      <Search sessionId={session.id} sceneId={battle.sceneId} combatant={battle.combatants.find(({ id }) => id === searchedId)} onClose={() => setSearchedId(null)} />
     </>
   )
 }

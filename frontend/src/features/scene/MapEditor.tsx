@@ -5,7 +5,7 @@ import { useSpaces } from '@/api/ruleset'
 import { useStory } from '@/app/story'
 import { useRemoval } from '@/editing'
 import { Button, classes, EditableText, IconButton, Portrait, Select, useToast } from '@/ui'
-import { draw, freeCell, GROUNDS, type Item, LARGEST, lastDrawn, removeItem, resizeMap, SMALLEST, type SpaceOf, type Tool, withCurrent } from './map'
+import { draw, freeCell, GROUNDS, type Item, LARGEST, lastDrawn, removeItem, resizeMap, SMALLEST, type SpaceOf, type Tool, withCurrent, withFoes } from './map'
 import { MapBoard } from './MapBoard'
 import { Palette } from './Palette'
 import { PlacePicture } from './PlacePicture'
@@ -97,9 +97,7 @@ function Foes({
   const place = (personId: Id) => {
     const person = people.find(({ id }) => id === personId)
     if (!person) return
-    const twins = fight.foes.filter((foe) => foe.personId === personId).length
-    const name = person.group || twins > 0 ? `${person.name} ${twins + 1}` : person.name
-    onChange({ ...fight, foes: [...fight.foes, { personId, name, ...freeCell(fight) }] })
+    onChange(withFoes(fight, person))
     onSelect({ type: 'foe', index: fight.foes.length })
   }
 

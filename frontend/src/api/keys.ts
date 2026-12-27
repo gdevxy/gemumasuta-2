@@ -1,4 +1,4 @@
-import type { Id } from './contract'
+import type { GameKey, Id } from './contract'
 
 export const keys = {
   me: ['me'] as const,
@@ -17,5 +17,14 @@ export const keys = {
   battle: (battleId: Id) => ['battle', battleId] as const,
   suggestions: ['suggestions'] as const,
   suggestion: (id: Id) => ['suggestion', id] as const,
+  shelf: ['shelf'] as const,
+  uploads: ['uploads'] as const,
+  contents: (bookId: Id) => ['contents', bookId] as const,
+  found: (game: GameKey, words: string, bookId: Id | null, limit: number) => ['found', game, words, bookId, limit] as const,
+  marks: (bookId: Id, page: number, words: string) => ['marks', bookId, page, words] as const,
+  bookAnswer: (game: GameKey, campaignId: Id | null, question: string) => ['book-answer', game, campaignId, question] as const,
+  fromBook: (campaignId: Id, bookId: Id, page: number, name: string) => ['from-book', campaignId, bookId, page, name] as const,
+  booksCanAnswer: ['books-can-answer'] as const,
+  pins: (campaignId: Id) => ['pins', campaignId] as const,
   combatProfile: (game: string, sheet: Record<string, string>) => ['combat-profile', game, sheet] as const,
 }

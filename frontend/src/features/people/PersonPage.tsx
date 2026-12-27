@@ -3,6 +3,7 @@ import type { Id, Line, Person } from '@/api/contract'
 import { useRemovePerson } from '@/api/world'
 import { useStory } from '@/app/story'
 import { usePersonEditor, useRemoval } from '@/editing'
+import { PageButton } from '@/features/books/Truth'
 import { ALONE, Backdrop, Button, ButtonLink, CheckRow, classes, EditableText, EmptyState, EntryList, Icon, type IconName, SectionTitle } from '@/ui'
 import { TRUTHS } from '@/writing/behind'
 import { PortraitStudio } from './PortraitStudio'
@@ -56,6 +57,12 @@ function PersonEditor({ campaignId, person: stored }: { campaignId: Id; person: 
                 There are several of them
               </CheckRow>
             </div>
+            {person.source && (
+              <p className="mt-3 flex w-fit flex-wrap items-center gap-x-3 gap-y-2 rounded-[min(var(--round-panel),18px)] bg-panel px-3 py-2.5 text-mute">
+                <PageButton page={person.source} words={stored.name} title={stored.name} />
+                <span>From your book {person.source.book}</span>
+              </p>
+            )}
           </header>
 
           <section className="grid gap-4 rounded-panel bg-panel p-5 sm:p-7">

@@ -42,6 +42,11 @@ test('other details of the server stay hidden', async () => {
   expect(explain(error)).not.toContain('NullPointer')
 })
 
+test('the reason of a conflict is kept for whoever goes on', async () => {
+  vi.stubGlobal('fetch', answer(409, { reason: 'PIECES_MISSING' }))
+  await expect(api.post('/x')).rejects.toMatchObject({ status: 409, reason: 'PIECES_MISSING' })
+})
+
 test('an unreachable server is an error like any other', async () => {
   vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))))
   await expect(api.get('/x')).rejects.toMatchObject({ status: 0 })

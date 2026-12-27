@@ -11,7 +11,7 @@ interface OverlayProps {
   children: ReactNode
 }
 
-const VEIL = 'fixed inset-0 z-40 bg-veil animate-[fade_.2s]'
+const VEIL = 'fixed inset-0 z-50 bg-veil animate-[fade_.2s]'
 
 /** Radix gives the focus back only to a trigger of its own, and here anything can open an overlay. */
 function useFocusBack() {
@@ -27,8 +27,14 @@ function useFocusBack() {
   }
 }
 
+/** A form is read before its first button is pressed. */
+const focusItself = (event: Event) => {
+  event.preventDefault()
+  if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus()
+}
+
 /** A question that needs an answer before going on. */
-export function Dialog({ open, onClose, title, children, actions }: OverlayProps & { actions?: ReactNode }) {
+export function Dialog({ open, onClose, title, children, actions, wide = false }: OverlayProps & { actions?: ReactNode; wide?: boolean }) {
   const focusBack = useFocusBack()
   return (
     <Radix.Root open={open} onOpenChange={(next) => !next && onClose()}>
@@ -37,7 +43,8 @@ export function Dialog({ open, onClose, title, children, actions }: OverlayProps
         <Radix.Content
           aria-describedby={undefined}
           {...focusBack}
-          className="fixed inset-0 z-50 m-auto h-fit max-h-[92dvh] w-[min(560px,calc(100vw-24px))] animate-[fade_.2s] overflow-y-auto rounded-panel bg-sheet p-6 outline-none sm:p-8"
+          {...(wide && { onOpenAutoFocus: (event) => { focusBack.onOpenAutoFocus(); focusItself(event) } })}
+          className={classes('fixed inset-0 z-50 m-auto h-fit max-h-[92dvh] animate-[fade_.2s] overflow-y-auto rounded-panel bg-sheet p-6 outline-none sm:p-8', wide ? 'w-[min(880px,calc(100vw-24px))]' : 'w-[min(560px,calc(100vw-24px))]')}
         >
           <Radix.Title className="font-display text-title">{title}</Radix.Title>
           <div className="mt-3">{children}</div>

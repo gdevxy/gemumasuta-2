@@ -2,6 +2,9 @@ import { Suspense } from 'react'
 import { Link, Navigate, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useMe } from '@/api/identity'
 import { SavingNote, SavingTrouble } from '@/editing'
+import { BooksBeside } from '@/features/books/BooksBeside'
+import { LookUpButton } from '@/features/books/LookUpButton'
+import { KeepSending } from '@/features/books/sending/KeepSending'
 import { WaitingForStory } from '@/features/suggestion/WaitingForYou'
 import { classes, StoryText } from '@/ui'
 import { ProfileMenu } from './ProfileMenu'
@@ -20,6 +23,7 @@ export function SignedIn() {
     <>
       <Outlet />
       <SavingTrouble />
+      <KeepSending />
       <ScrollRestoration />
     </>
   )
@@ -29,13 +33,14 @@ export function StoryShell() {
   return (
     <StoryProvider>
       <div className="relative isolate flex min-h-dvh flex-col">
-        <StoryBar />
-        <WaitingForStory />
-        <div className="relative isolate flex flex-1 flex-col">
-          <Suspense fallback={<Loading />}>
-            <Outlet />
-          </Suspense>
-        </div>
+        <BooksBeside bar={<StoryBar />}>
+          <WaitingForStory />
+          <div className="relative isolate flex flex-1 flex-col">
+            <Suspense fallback={<Loading />}>
+              <Outlet />
+            </Suspense>
+          </div>
+        </BooksBeside>
       </div>
     </StoryProvider>
   )
@@ -70,6 +75,7 @@ function StoryBar() {
         {sessionId && <Tab to={`/sessions/${sessionId}/play`} label="Play" />}
         <Tab to={people} label="People" />
         {sessionId && <Tab to={`/sessions/${sessionId}/afterwards`} label="Afterwards" />}
+        <LookUpButton className="self-center max-sm:mr-1 lg:ml-1" />
       </nav>
     </header>
   )
@@ -82,7 +88,7 @@ function Tab({ to, label, end }: { to: string; label: string; end?: boolean }) {
       end={end}
       className={({ isActive }) =>
         classes(
-          'story-tab relative flex min-h-13 items-center px-2.5 font-semibold sm:min-h-[66px]',
+          'story-tab relative flex min-h-13 min-w-11 items-center justify-center px-2.5 font-semibold max-sm:px-[clamp(3px,1.6vw,10px)] sm:min-h-[66px]',
           isActive ? 'active text-ink' : 'text-mute hover:text-ink',
         )
       }

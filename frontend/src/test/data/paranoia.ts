@@ -172,7 +172,7 @@ export const smileQuota: World = {
     players: ['Ada-R-LLO-1', 'Bus-R-TED-1', 'Kat-R-CHE-1', 'Moe-R-MNT-1'],
     version: 1,
   },
-  people: people.map((person) => ({ ...person, portraitId: null, version: 1 })),
+  people: people.map((person) => ({ ...person, portraitId: null, source: null, version: 1 })),
   secrets: [
     { id: 'smile-1', text: 'The happy gas ran out in spring. It has been lemon ever since' },
     { id: 'smile-2', text: 'Thirty sad citizens are hiding behind the pumps' },

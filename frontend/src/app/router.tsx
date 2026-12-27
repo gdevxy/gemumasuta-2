@@ -40,6 +40,8 @@ export const routes: RouteObject[] = [
           { path: '/ai', lazy: async () => ({ Component: (await import('@/features/ai')).MyAiPage }) },
           { path: '/connect', lazy: async () => ({ Component: (await import('@/features/connect')).Connect }) },
           { path: '/profile', lazy: async () => ({ Component: (await import('@/features/profile')).ProfilePage }) },
+          { path: '/books', lazy: async () => ({ Component: (await import('@/features/books/shelf')).MyBooksPage }) },
+          { path: '/books/:bookId', lazy: async () => ({ Component: (await import('@/features/books/reader/BookPage')).BookPage }) },
           { path: '/new', lazy: async () => ({ Component: (await import('@/features/newstory')).NewStoryPage }) },
           { path: '/suggestions/:suggestionId', lazy: async () => ({ Component: (await import('@/features/suggestion')).SuggestionPage }) },
           { Component: StoryShell, children: storyRoutes },

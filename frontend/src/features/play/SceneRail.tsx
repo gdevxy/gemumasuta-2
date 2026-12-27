@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import type { Evening, Hour, Id, Scene } from '@/api/contract'
 import { classes, Icon, SceneArt, StoryText } from '@/ui'
 
-const ITEM = 'flex w-full items-center gap-3 text-left leading-tight max-[74rem]:shrink-0'
+const ITEM = 'flex w-full items-center gap-3 text-left leading-tight max-wide:shrink-0'
 
 interface EntryProps { current: boolean; onOpen: () => void; art: ReactNode; children: ReactNode }
 
@@ -14,7 +14,7 @@ const Entry = ({ current, onOpen, art, children }: EntryProps) => {
   }, [current])
   return (
     <button ref={button} type="button" onClick={onOpen} aria-current={current ? 'true' : undefined}
-      className={classes(ITEM, 'min-h-14 max-[74rem]:w-58 rounded-[min(var(--round-panel),14px)] p-1.5 pr-3 font-semibold',
+      className={classes(ITEM, 'min-h-14 max-wide:w-58 rounded-[min(var(--round-panel),14px)] p-1.5 pr-3 font-semibold',
         current ? 'bg-ink text-ground' : 'bg-panel text-ink hover:bg-sheet')}>
       <span className="relative block h-11 w-13 shrink-0 overflow-hidden rounded-[min(var(--round-panel),10px)] bg-soft">{art}</span>
       <span className="min-w-0 break-words">{children}</span>
@@ -35,9 +35,9 @@ const SceneEntry = ({ scene, current, visited, onOpen }: { scene: Scene; current
 )
 
 const HourEntry = ({ hour, index, now, onSet }: { hour: Hour; index: number; now: number; onSet: () => void }) => (
-  <li className="max-[74rem]:shrink-0">
+  <li className="max-wide:shrink-0">
     <button type="button" onClick={onSet} aria-current={index === now ? 'time' : undefined}
-      className={classes(ITEM, 'min-h-11 max-[74rem]:h-full max-[74rem]:w-64 rounded-[min(var(--round-panel),10px)] px-2 py-1.5 text-[15px] flex-wrap gap-y-0.5',
+      className={classes(ITEM, 'min-h-11 max-wide:h-full max-wide:w-64 rounded-[min(var(--round-panel),10px)] px-2 py-1.5 text-[15px] flex-wrap gap-y-0.5',
         index === now ? 'bg-accent text-on-accent' : 'hover:bg-soft', index < now && 'text-mute')}>
       <b className="flex min-w-12 shrink-0 items-center gap-1 font-display text-[21px]">{hour.at}{index < now && <Icon name="check" size={16} />}</b>
       <span className="min-w-0 flex-1 basis-28"><StoryText>{hour.what}</StoryText></span>
@@ -60,8 +60,8 @@ interface Props {
 }
 
 export const SceneRail = ({ evening, scenes, timeline, atOpening, hasOpening, onOpening, onScene, onElsewhere, onHour }: Props) => (
-  <div className="min-w-0 max-[74rem]:col-span-full min-[74rem]:sticky min-[74rem]:top-21 min-[74rem]:max-h-[calc(100dvh-6.25rem)] min-[74rem]:overflow-y-auto min-[74rem]:p-1">
-    <nav aria-label="Scenes" data-strip className="relative flex gap-1.5 overflow-x-auto p-1 [scrollbar-width:thin] min-[74rem]:flex-col min-[74rem]:overflow-visible min-[74rem]:p-0">
+  <div className="min-w-0 max-wide:col-span-full wide:sticky wide:top-21 wide:max-h-[calc(100dvh-6.25rem)] wide:overflow-y-auto wide:p-1">
+    <nav aria-label="Scenes" data-strip className="relative flex gap-1.5 overflow-x-auto p-1 [scrollbar-width:thin] wide:flex-col wide:overflow-visible wide:p-0">
       {hasOpening && (
         <Entry current={atOpening} onOpen={onOpening}
           art={<span aria-hidden="true" className="grid size-full place-items-center bg-sheet text-ink"><Icon name="voice" /></span>}>
@@ -73,14 +73,14 @@ export const SceneRail = ({ evening, scenes, timeline, atOpening, hasOpening, on
           visited={evening.visited.includes(scene.id)} onOpen={() => onScene(scene.id)} />
       ))}
       <button type="button" onClick={onElsewhere}
-        className={classes(ITEM, 'min-h-12 gap-1.5! max-[74rem]:w-45 rounded-[min(var(--round-panel),14px)] border-2 border-dashed border-line bg-panel px-3 font-bold hover:border-current')}>
+        className={classes(ITEM, 'min-h-12 gap-1.5! max-wide:w-45 rounded-[min(var(--round-panel),14px)] border-2 border-dashed border-line bg-panel px-3 font-bold hover:border-current')}>
         <Icon name="add" size={20} />Somewhere else...
       </button>
     </nav>
     {timeline.length > 0 && (
-      <section className="mt-3 rounded-panel bg-panel min-[74rem]:mt-5">
+      <section className="mt-3 rounded-panel bg-panel wide:mt-5">
         <h2 className="flex items-center gap-2 px-3.5 pt-3 pb-1 leading-tight font-bold"><span className="text-mute"><Icon name="clock" size={19} /></span>If they do nothing</h2>
-        <ol data-strip className="flex gap-1.5 overflow-x-auto p-1.5 [scrollbar-width:thin] min-[74rem]:flex-col min-[74rem]:gap-0.5">
+        <ol data-strip className="flex gap-1.5 overflow-x-auto p-1.5 [scrollbar-width:thin] wide:flex-col wide:gap-0.5">
           {timeline.map((hour, index) => (
             <HourEntry key={index} hour={hour} index={index} now={evening.hour} onSet={() => onHour(index)} />
           ))}

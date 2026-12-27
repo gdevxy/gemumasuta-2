@@ -11,7 +11,7 @@ interface Props {
   onChange?: (person: PersonDraft) => void
 }
 
-const Lines = ({ icon, title, lines, onChange }: { icon: IconName; title: string; lines: Line[]; onChange?: (lines: Line[]) => void }) => lines.length === 0 ? null : (
+export const Lines = ({ icon, title, lines, onChange }: { icon: IconName; title: string; lines: Line[]; onChange?: (lines: Line[]) => void }) => lines.length === 0 ? null : (
   <section className="grid gap-3">
     <SectionTitle as="h4" icon={icon} className="font-display text-heading">{title}</SectionTitle>
     <dl className="grid gap-4">

@@ -37,9 +37,9 @@ const Track = ({ track, level, onSet }: { track: CombatProfile['tracks'][number]
   )
 }
 
-interface Props { combatant: Combatant; battlefield: Battlefield; players: string; actions: BattleActions; onTalk: (personId: Id) => void; onBack: () => void }
+interface Props { combatant: Combatant; battlefield: Battlefield; players: string; actions: BattleActions; onTalk: (personId: Id) => void; /** Missing when nobody can say what they carry. */ onSearch?: (combatantId: Id) => void; onBack: () => void }
 
-export const Selected = ({ combatant, battlefield, players, actions, onTalk, onBack }: Props) => {
+export const Selected = ({ combatant, battlefield, players, actions, onTalk, onSearch, onBack }: Props) => {
   const [leaving, setLeaving] = useState(false)
   const { id, name, personId, profile, damage, attacks, hidden, out } = combatant
   const facts = [
@@ -60,6 +60,7 @@ export const Selected = ({ combatant, battlefield, players, actions, onTalk, onB
       ))}
       <Conditions combatant={combatant} known={battlefield.conditions} actions={actions} />
       <div className="mt-4 flex flex-wrap gap-2">
+        {personId && out && onSearch && <Button icon="look" onClick={() => onSearch(id)}>What they carry</Button>}
         {personId && <Button onClick={() => onTalk(personId)}>What they say</Button>}
         {personId && <Button onClick={() => void actions.setHidden(id, !hidden)}>{hidden ? 'Reveal' : 'Hide'}</Button>}
         <Button onClick={() => void actions.setOut(id, !out)}>{out ? 'Back in' : 'Out of the fight'}</Button>

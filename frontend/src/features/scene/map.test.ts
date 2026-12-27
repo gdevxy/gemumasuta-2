@@ -1,6 +1,6 @@
 import type { Fight } from '@/api/contract'
 import { piece } from '@/test/data/piece'
-import { addPiece, addRoom, between, draw, blankFight, freeCell, growBy, moveBy, removeItem, resizeMap, turn } from './map'
+import { addPiece, addRoom, between, draw, blankFight, freeCell, growBy, moveBy, removeItem, resizeMap, turn, withFoes } from './map'
 
 const fight = (): Fight => ({
   ...blankFight(2),
@@ -73,4 +73,13 @@ test('a tap puts a thing down in its usual size, a drag decides', () => {
 
 it('keeps all of a large creature on the map', () => {
   expect(moveBy(fight(), { type: 'foe', index: 0 }, 50, 50, () => 2).foes[0]).toMatchObject({ x: fight().map.width - 2, y: fight().map.height - 2 })
+})
+
+test('somebody alone keeps their name, and several are numbered from where the last ones stopped', () => {
+  const rat = { id: 'rat', name: 'Rope rat', group: false }
+  const one = withFoes(fight(), rat)
+  expect(one.foes.at(-1)?.name).toBe('Rope rat')
+  const more = withFoes(one, rat, 2)
+  expect(more.foes.slice(-2).map(({ name }) => name)).toEqual(['Rope rat 2', 'Rope rat 3'])
+  expect(new Set(more.foes.map(({ x, y }) => `${x} ${y}`)).size).toBe(more.foes.length)
 })

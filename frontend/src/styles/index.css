@@ -15,6 +15,108 @@
 
 @custom-variant roomy (@media (width >= 640px) and (height >= 600px));
 
+/* Beside an open book a story has less room than the screen. Whatever stands inside [data-room] follows that room, everything else the screen. */
+@custom-variant max-xl {
+  @media (width < 80rem) {
+    &:not(:where([data-room] *)) {
+      @slot;
+    }
+  }
+  &:where([data-room]:not([data-room~='xl']) *) {
+    @slot;
+  }
+}
+@custom-variant max-wide {
+  @media (width < 74rem) {
+    &:not(:where([data-room] *)) {
+      @slot;
+    }
+  }
+  &:where([data-room]:not([data-room~='wide']) *) {
+    @slot;
+  }
+}
+@custom-variant max-lg {
+  @media (width < 64rem) {
+    &:not(:where([data-room] *)) {
+      @slot;
+    }
+  }
+  &:where([data-room]:not([data-room~='xl']) *) {
+    @slot;
+  }
+}
+@custom-variant max-md {
+  @media (width < 48rem) {
+    &:not(:where([data-room] *)) {
+      @slot;
+    }
+  }
+  &:where([data-room]:not([data-room~='md']) *) {
+    @slot;
+  }
+}
+@custom-variant max-sm {
+  @media (width < 40rem) {
+    &:not(:where([data-room] *)) {
+      @slot;
+    }
+  }
+  &:where([data-room]:not([data-room~='sm']) *) {
+    @slot;
+  }
+}
+@custom-variant sm {
+  @media (width >= 40rem) {
+    &:not(:where([data-room] *)) {
+      @slot;
+    }
+  }
+  &:where([data-room~='sm'] *) {
+    @slot;
+  }
+}
+@custom-variant md {
+  @media (width >= 48rem) {
+    &:not(:where([data-room] *)) {
+      @slot;
+    }
+  }
+  &:where([data-room~='md'] *) {
+    @slot;
+  }
+}
+@custom-variant lg {
+  @media (width >= 64rem) {
+    &:not(:where([data-room] *)) {
+      @slot;
+    }
+  }
+  &:where([data-room~='lg'] *) {
+    @slot;
+  }
+}
+@custom-variant wide {
+  @media (width >= 74rem) {
+    &:not(:where([data-room] *)) {
+      @slot;
+    }
+  }
+  &:where([data-room~='wide'] *) {
+    @slot;
+  }
+}
+@custom-variant xl {
+  @media (width >= 80rem) {
+    &:not(:where([data-room] *)) {
+      @slot;
+    }
+  }
+  &:where([data-room~='xl'] *) {
+    @slot;
+  }
+}
+
 @theme inline {
   --color-ink: var(--ink);
   --color-mute: var(--mute);
@@ -43,6 +145,7 @@
 @layer base {
   html {
     --toast-bottom: 20px;
+    --story-bar: 66px;
     background: var(--ground);
   }
   body,
@@ -56,6 +159,12 @@
     font-weight: 500;
     line-height: 1.5;
     overflow-x: clip;
+  }
+  html[data-game='paranoia-perfect'] {
+    --story-bar: 74px;
+  }
+  [data-room] {
+    --size-hero: clamp(36px, 3.5vw, 68px);
   }
   [data-game='shadowrun-6e'] {
     font-weight: 400;
@@ -279,6 +388,13 @@
       --billboard: 188px;
     }
     [data-game='paranoia-perfect'] .hero {
+      padding-top: calc(var(--billboard) + 20px);
+    }
+  }
+  [data-game='paranoia-perfect'] [data-room]:not([data-room~='xl']) {
+    --billboard: 188px;
+    .hero {
+      max-width: none;
       padding-top: calc(var(--billboard) + 20px);
     }
   }

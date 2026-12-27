@@ -1,10 +1,13 @@
 export class ApiError extends Error {
   readonly status: number
+  /** Told by the server for whoever has to decide what to do next. */
+  readonly reason: string | undefined
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, reason?: string) {
     super(message)
     this.name = 'ApiError'
     this.status = status
+    this.reason = reason
   }
 }
 
@@ -28,19 +31,21 @@ const EXPLANATIONS: Record<number, string> = {
 const EXPLAINED_BY_SERVER = [422, 429, 503]
 const UNEXPECTED = 'Something went wrong on our side. Try again in a moment.'
 
+export const unreachable = () => new ApiError(UNREACHABLE, EXPLANATIONS[UNREACHABLE] ?? UNEXPECTED)
+
 const KEEPALIVE_LIMIT = 60_000
 
 const sizeOf = (payload: string | Blob | undefined) => (payload instanceof Blob ? payload.size : payload?.length ?? 0)
 
-function csrfToken(): string | undefined {
+export function csrfToken(): string | undefined {
   const cookie = document.cookie.split('; ').find((entry) => entry.startsWith('XSRF-TOKEN='))
   return cookie && decodeURIComponent(cookie.slice('XSRF-TOKEN='.length))
 }
 
-async function toError(response: Response): Promise<ApiError> {
-  const problem = (await response.json().catch(() => null)) as { detail?: unknown } | null
+export async function toError(response: Response): Promise<ApiError> {
+  const problem = (await response.json().catch(() => null)) as { detail?: unknown; reason?: unknown } | null
   const detail = EXPLAINED_BY_SERVER.includes(response.status) && typeof problem?.detail === 'string' ? problem.detail : undefined
-  return new ApiError(response.status, detail ?? EXPLANATIONS[response.status] ?? UNEXPECTED)
+  return new ApiError(response.status, detail ?? EXPLANATIONS[response.status] ?? UNEXPECTED, typeof problem?.reason === 'string' ? problem.reason : undefined)
 }
 
 async function request<T>(method: string, path: string, body: unknown, options: RequestOptions = {}): Promise<T> {
@@ -61,7 +66,7 @@ async function request<T>(method: string, path: string, body: unknown, options: 
     })
   } catch (error) {
     if (options.signal?.aborted) throw error
-    throw new ApiError(UNREACHABLE, EXPLANATIONS[UNREACHABLE] ?? UNEXPECTED)
+    throw unreachable()
   }
   if (!response.ok) throw await toError(response)
   const text = await response.text()

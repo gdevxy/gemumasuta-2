@@ -1,10 +1,10 @@
 import { useEffect, useId, useState } from 'react'
-import type { Game, GameKey, Person, SheetField } from '@/api/contract'
+import type { Game, GameKey, PersonDraft, SheetField } from '@/api/contract'
 import { useCombatProfile } from '@/api/ruleset'
 import { initiativeText, trackText } from '@/features/play/Sheet'
 import { classes, EditableText, EntryList, ErrorNote, SectionTitle, Select } from '@/ui'
 
-export function Sheet({ game, person, onChange }: { game: Game; person: Person; onChange: (patch: Partial<Person>) => void }) {
+export function Sheet({ game, person, onChange }: { game: Game; person: PersonDraft; onChange: (patch: Partial<PersonDraft>) => void }) {
   const setField = (key: string, text: string) => {
     const others = Object.fromEntries(Object.entries(person.sheet).filter(([name]) => name !== key))
     onChange({ sheet: text === '' ? others : { ...others, [key]: text } })
