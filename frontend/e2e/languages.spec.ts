@@ -194,7 +194,7 @@ test('a language that is not saved goes back, and says so', async ({ page }) => 
 })
 
 test('the language and the rest of the profile never undo each other', async ({ page }) => {
-  await useFakeApi(page)
+  const server = await useFakeApi(page)
   await page.goto('/profile')
   await page.getByText('The dungeon').click()
   await page.getByLabel('Your name').fill('Vader')
@@ -203,6 +203,7 @@ test('the language and the rest of the profile never undo each other', async ({ 
   await page.keyboard.press('Escape')
   await page.getByText('The tavern').click()
   await expect(page.getByRole('radio', { name: 'The tavern' })).toBeChecked()
+  await expect.poll(() => server.requests.filter(({ method }) => method === 'PUT')).toHaveLength(4)
 
   await page.reload()
   await expect(page.getByRole('heading', { level: 1, name: 'Vader' })).toBeVisible()

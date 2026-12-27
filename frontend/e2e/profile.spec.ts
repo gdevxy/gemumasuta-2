@@ -40,17 +40,32 @@ for (const { name: size, ...viewport } of SIZES) {
 }
 
 test('a name and a vignette are kept', async ({ page }) => {
-  await useFakeApi(page)
+  const server = await useFakeApi(page)
   await page.goto('/profile')
   await page.getByLabel('Your name').fill('Vader')
   await page.getByLabel('Your name').press('Enter')
   await expect(page.getByRole('heading', { level: 1, name: 'Vader' })).toBeVisible()
   await page.getByText('The dungeon').click()
   await expect(page.getByRole('radio', { name: 'The dungeon' })).toBeChecked()
+  await expect.poll(() => server.requests.filter(({ method }) => method === 'PUT')).toHaveLength(2)
 
   await page.reload()
   await expect(page.getByRole('heading', { level: 1, name: 'Vader' })).toBeVisible()
   await expect(page.getByRole('radio', { name: 'The dungeon' })).toBeChecked()
+})
+
+test('a name being typed survives the saving of a vignette', async ({ page }) => {
+  const server = await useFakeApi(page)
+  await page.goto('/profile')
+  server.slowDown(/^\/me$/, 600)
+  const saved = page.waitForResponse((response) => response.request().method() === 'PUT')
+  await page.getByText('The dungeon').click()
+  await page.getByLabel('Your name').fill('Vader')
+  await saved
+  await page.getByLabel('Your name').press('Enter')
+  await expect.poll(() => server.requests.filter(({ method }) => method === 'PUT').at(-1)?.body).toMatchObject({ name: 'Vader', vignette: 'DUNGEON' })
+  await expect(page.getByLabel('Your name')).toHaveValue('Vader')
+  await expect(page.getByRole('heading', { level: 1, name: 'Vader' })).toBeVisible()
 })
 
 test('a name that was given up stays given up when something else is chosen right after it', async ({ page }) => {
@@ -81,6 +96,18 @@ test('a look that is not saved goes back to what it was', async ({ page }) => {
   server.fail('PUT', /^\/me$/, 500)
   await page.getByText('The tavern').click()
   await expect(page.getByText(/^Not saved/)).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'The dungeon' })).toBeChecked()
+})
+
+test('a name that is not saved says so, even when something else is chosen right after it', async ({ page }) => {
+  const server = await useFakeApi(page)
+  await page.goto('/profile')
+  server.slowDown(/^\/me$/, 200)
+  server.fail('PUT', /^\/me$/, 500)
+  await page.getByLabel('Your name').fill('Vader')
+  await page.getByText('The dungeon').click()
+  await expect(page.getByText(/^Not saved/)).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Robin' })).toBeVisible()
   await expect(page.getByRole('radio', { name: 'The dungeon' })).toBeChecked()
 })
 

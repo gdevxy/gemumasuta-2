@@ -45,13 +45,14 @@ const Places = ({ me, onChoose }: { me: Me; onChoose: (mood: Mood) => void }) =>
 
 const Profile = ({ me }: { me: Me }) => {
   const [name, setName] = useState(me.name)
-  const changeMe = useChangeMe()
+  const rename = useChangeMe()
+  const redecorate = useChangeMe()
   const toast = useToast()
-  const save = (change: Partial<Pick<Me, 'name' | 'vignette'>>) => changeMe.mutate(change, {
-    onSuccess: (saved) => setName(saved.name),
-    onError: (error) => toast(`Not saved. ${explain(error)}`),
-  })
-  const saveName = () => { if (name.trim() !== me.name) save({ name }) }
+  const onError = (error: Error) => toast(`Not saved. ${explain(error)}`)
+  const saveName = () => {
+    if (name.trim() === me.name) return
+    rename.mutate({ name }, { onSuccess: (saved) => setName((typed) => typed === name ? saved.name : typed), onError })
+  }
   return (
     <>
       <Hero me={me} />
@@ -59,7 +60,7 @@ const Profile = ({ me }: { me: Me }) => {
         <TextField label="Your name" hint="Leave it empty to use the name of your account." maxLength={LONGEST_NAME} autoComplete="nickname" value={name} onChange={setName}
           onBlur={saveName} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur() }} />
       </div>
-      <Places me={me} onChoose={(vignette) => save({ vignette })} />
+      <Places me={me} onChoose={(vignette) => redecorate.mutate({ vignette }, { onError })} />
     </>
   )
 }
