@@ -8,6 +8,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.TurnOrder;
+import ch.gdevxy.gemumasuta.script.SessionView.FightView;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
@@ -31,6 +32,17 @@ class EveningTest {
 		assertThat(evening.currentScene()).isEqualTo(BOOTH);
 		assertThat(evening.visited()).containsExactly(BOOTH, DOCK);
 		assertThat(log()).containsExactly("They came to The booth.", "They came to The dock.");
+	}
+
+	@Test
+	void places_and_fights_without_a_name_are_still_told_in_whole_sentences() {
+		var nameless = Stage.scene(UUID.randomUUID(), "", new FightView("", "", "", "", List.of(), Stage.MAP, List.of(), List.of()));
+		var battle = new Muster(Stage.game(TurnOrder.INITIATIVE), _ -> Stage.PROFILE, _ -> 1).begin(evening, story.scene(DOCK), story);
+
+		evening.enter(nameless);
+		evening.fight(battle, nameless);
+
+		assertThat(log()).containsExactly("They came to a place without a name.", "A fight broke out.");
 	}
 
 	@Test

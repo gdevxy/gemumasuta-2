@@ -201,7 +201,7 @@ class SuggestionModuleTest {
 				List.of(scene("The pier", List.of("Mira"), List.of()), scene("The hold", List.of(), List.of()))));
 		var written = suggested.contents();
 		var changed = new Contents(null, written.people(), written.secrets(), written.session(),
-				List.of(written.scenes().getFirst(), renamed(written.scenes().getLast(), " ")));
+				List.of(written.scenes().getFirst(), renamed(written.scenes().getLast(), "x".repeat(301))));
 
 		assertThatExceptionOfType(InvalidInputException.class)
 				.isThrownBy(() -> keeping.keep(gm, suggested.id(), changed, suggested.version()));

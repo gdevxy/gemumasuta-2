@@ -68,7 +68,7 @@ public final class Evening {
 	public void enter(SceneView scene) {
 		currentScene = scene.id();
 		if (visited.add(scene.id())) {
-			tell("They came to " + scene.name());
+			tell("They came to " + (scene.name().isBlank() ? "a place without a name" : scene.name()));
 		}
 	}
 
@@ -146,7 +146,8 @@ public final class Evening {
 
 	public void fight(Battle started, SceneView scene) {
 		battle = started.id();
-		tell("A fight broke out: " + (scene.fight().name().isBlank() ? scene.name() : scene.fight().name()));
+		var name = scene.fight().name().isBlank() ? scene.name() : scene.fight().name();
+		tell(name.isBlank() ? "A fight broke out" : "A fight broke out: " + name);
 	}
 
 	public void endFight(String ending) {

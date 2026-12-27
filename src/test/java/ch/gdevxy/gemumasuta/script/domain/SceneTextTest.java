@@ -27,8 +27,12 @@ class SceneTextTest {
 	}
 
 	@Test
-	void a_scene_needs_a_name_and_a_mood() {
-		refused(() -> SceneText.written(" ", "", Mood.STREET, null, null, null, null, null, null, null));
+	void a_scene_can_wait_for_its_name() {
+		assertThat(SceneText.written(" ", "", Mood.STREET, null, null, null, null, null, null, null).name()).isEmpty();
+	}
+
+	@Test
+	void a_scene_needs_a_mood() {
 		refused(() -> SceneText.written("The booth", "", null, null, null, null, null, null, null, null));
 	}
 

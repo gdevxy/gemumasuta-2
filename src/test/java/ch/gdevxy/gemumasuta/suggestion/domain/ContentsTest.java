@@ -109,6 +109,7 @@ class ContentsTest {
 		var pier = scene("The pier", List.of(), List.of());
 
 		refused(Kind.PERSON, scenes()).withMessageContaining("person");
+		refused(Kind.SCENE, scenes(scene(" ", List.of(), List.of()))).withMessage("The name of the scene is still empty");
 		refused(Kind.SCENE, scenes(pier, pier)).withMessageContaining("2");
 		refused(Kind.SESSION, scenes(pier)).withMessage("A new session needs a title");
 		refused(Kind.STORY, onlyPerson("Mira")).withMessage("A new story needs a title");

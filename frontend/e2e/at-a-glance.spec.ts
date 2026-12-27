@@ -26,6 +26,20 @@ test('a long scene is crossed in one tap, and says what is still empty', async (
   await expect(page.getByRole('navigation', { name: 'In this scene' }).getByRole('button', { name: 'Read aloud' })).toContainText('empty')
 })
 
+test('a scene without a name can be written and played', async ({ page }) => {
+  await useFakeApi(page)
+  await page.goto('/sessions/berth-nine')
+  await page.getByRole('button', { name: 'Empty scene' }).click()
+  await page.getByLabel('Paragraph 1', { exact: true }).fill('Nobody has been here for years.')
+  await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible()
+
+  await page.goto('/sessions/berth-nine/play')
+  await page.getByRole('button', { name: 'Start the evening' }).click()
+  await page.getByRole('main').getByRole('listitem').getByRole('button', { name: 'A place without a name' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'A place without a name' })).toBeVisible()
+  await expect(page.getByText('Nobody has been here for years.')).toBeVisible()
+})
+
 test('whatever is added can be written at once', async ({ page }) => {
   await useFakeApi(page)
   await page.goto('/sessions/berth-nine/scenes/scene-floor')

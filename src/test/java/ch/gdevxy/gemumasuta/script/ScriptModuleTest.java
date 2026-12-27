@@ -204,12 +204,22 @@ class ScriptModuleTest {
 	}
 
 	@Test
+	void an_empty_scene_is_added_and_gets_its_name_later() throws Exception {
+		var session = session("Friday");
+
+		var added = id(send(gm, post("/api/sessions/{id}/scenes", session.id().value()), scene("")).andExpect(status().isOk())
+				.andExpect(jsonPath("$.name").value("")));
+		send(gm, put("/api/sessions/{id}/scenes/{scene}", session.id().value(), added), versioned(scene("The dock"), 1))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.name").value("The dock"));
+	}
+
+	@Test
 	void a_broken_rule_is_explained() throws Exception {
 		var session = session("Friday");
 
-		send(gm, post("/api/sessions/{id}/scenes", session.id().value()), scene(" "))
+		send(gm, post("/api/sessions/{id}/scenes", session.id().value()), scene("x".repeat(301)))
 				.andExpect(status().isUnprocessableContent())
-				.andExpect(jsonPath("$.detail").value("The name of the scene is still empty"));
+				.andExpect(jsonPath("$.detail").value("The name of the scene is too long: 301 characters, and 300 is the most"));
 	}
 
 	@Test

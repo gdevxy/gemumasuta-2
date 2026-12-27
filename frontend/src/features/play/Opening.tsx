@@ -28,7 +28,7 @@ export const Opening = ({ session, started, onScene, onStartAgain }: Props) => {
               className="group relative flex min-h-36 w-full items-end overflow-hidden rounded-panel text-left">
               <SceneArt mood={scene.mood} pictureId={scene.pictureId} seed={scene.id} />
               <span className="relative m-2.5 rounded-[min(var(--round-panel),14px)] bg-panel px-3.5 py-2 group-hover:bg-sheet">
-                <b className="block font-display text-heading"><StoryText>{scene.name}</StoryText></b><StoryText>{scene.place}</StoryText>
+                <b className="block font-display text-heading"><StoryText or="A place without a name">{scene.name}</StoryText></b><StoryText>{scene.place}</StoryText>
               </span>
             </button>
           </li>

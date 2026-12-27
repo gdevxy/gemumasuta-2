@@ -21,7 +21,7 @@ public record SceneText(String name, String place, Mood mood, List<String> readA
 	/** Checks what the game master wrote. What was stored before is not checked again. */
 	public static SceneText written(String name, String place, Mood mood, List<String> readAloud, List<Detail> lookCloser, List<Detail> notes,
 			List<UUID> people, List<UUID> secrets, List<String> moments, Fight fight) {
-		return new SceneText(Written.requiredLine("The name of the scene", name), Written.line("The place", place),
+		return new SceneText(Written.line("The name of the scene", name), Written.line("The place", place),
 				Written.chosen("The mood of the scene", mood),
 				Written.list("Paragraphs to read aloud", readAloud, MOST_PARAGRAPHS).stream()
 						.map(paragraph -> Written.text("A paragraph to read aloud", paragraph))
