@@ -32,7 +32,7 @@ export function SceneArt({ mood, atmosphere = null, pictureId, seed = '', classN
   const address = pictureId ? pictureUrl(pictureId) : addressOf(pictureOf(mood, feeling), size)
   return (
     <>
-      <img ref={picture} src={address} alt="" className={fill} {...((lazy || (pictureId && size !== 'full')) && { loading: 'lazy', decoding: 'async' })} />
+      <img ref={picture} {...((lazy || (pictureId && size !== 'full')) && { loading: 'lazy', decoding: 'async' })} src={address} alt="" className={fill} />
       {alive && pictures === 'photos' && <Atmosphere picture={picture} mood={mood} atmosphere={pictureId ? null : feeling} presence={alive} />}
     </>
   )
