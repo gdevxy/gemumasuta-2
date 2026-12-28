@@ -63,6 +63,11 @@ Only you can open your books.
 There is room for 40 books and 2 GB, with up to 300 MB for one book.
 Books that are only scanned pictures can be read but not searched.
 
+## How much fits
+
+Beside your books there are 2 GB for portraits and pictures of places.
+A story can have 100 sessions, and all your stories together 500.
+
 ## With an AI of your own, or without
 
 Everything can be written by hand, and playing, maps and searching your books need no AI.

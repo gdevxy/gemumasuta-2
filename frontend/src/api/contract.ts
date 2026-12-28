@@ -26,7 +26,7 @@ export type Id = string
  *                                                   /profile?connect=taken&with={provider}, /profile?connect=expired or /profile?connect=failed,
  *                                                   and on /sign-in?failed for whoever is signed out by then
  * DELETE /me/sign-ins/{provider}                    -> 204          422 for the last one. Name and email follow the oldest that is left
- * DELETE /me                                        -> 204          the account with everything in it, on every device. 401 when it is gone already
+ * DELETE /me                                        -> 204          the account with everything in it, on every device. 401 for whoever is signed out, which does not tell whether it is gone
  */
 /** The languages a story can be written in. Any other is refused with 422. */
 export type Language = 'en' | 'fr' | 'de' | 'it' | 'es' | 'pt' | 'nl'
@@ -136,7 +136,7 @@ export interface Fact { id: Id; text: string; origin: Origin }
 
 /* Script
  * GET    /campaigns/{id}/sessions                   -> SessionCard[]    by number
- * POST   /campaigns/{id}/sessions    NewSession     -> Session
+ * POST   /campaigns/{id}/sessions    NewSession     -> Session           422 once the story has 100, or all stories of the GM 500 together
  * GET    /sessions/{id}                             -> Session
  * PUT    /sessions/{id}              SessionHead    -> Session          title, recap, opening, timeline, scene order (unknown ids are
  *                                                                       ignored, missing scenes go last)
@@ -317,7 +317,8 @@ export interface BookAnswer {
 /* Suggestions: what an assistant wrote, waiting for the GM to decide.
  * GET    /suggestions                               -> SuggestionCard[]  newest first
  * GET    /suggestions/{id}                          -> Suggestion
- * POST   /suggestions/{id}/keep      SuggestedParts & { version } -> Kept   409 when something was added since it was read
+ * POST   /suggestions/{id}/keep      SuggestedParts & { version } -> Kept   409 when something was added since it was read,
+ *                                                   422 when there is no room for its session, as for writing one
  * POST   /suggestions/{id}/keep-changes  { changes: Id[], seen } -> Kept   only of CHANGES: the chosen ones or none of them. 409 when the
  *                                                                       GM changed something they are about since it was read
  * DELETE /suggestions/{id}                          -> 204
@@ -369,16 +370,20 @@ export interface Kept { campaignId: Id; sessionId: Id | null; personId: Id | nul
 /* Illustration
  * GET    /pictures/{id}              PUBLIC         -> image/webp, image/png or image/jpeg, cacheable for ever
  * POST   /campaigns/{id}/people/{id}/portrait       -> Person           paints one with the GM's choice and gives it to the person.
- *                                                                       503 with what the GM can do about it, 429 once the day is used up
- * PUT    /campaigns/{id}/people/{id}/portrait   JPEG or PNG -> Person   a portrait made elsewhere, at most 8 MB. 422 once the story has 500 of people
+ *                                                                       503 with what the GM can do about it, 429 once the day is used up,
+ *                                                                       422 without room for it. Nothing is painted once the room is used up
+ * PUT    /campaigns/{id}/people/{id}/portrait   JPEG or PNG -> Person   a portrait made elsewhere, at most 8 MB. 422 once the story has 500 of people,
+ *                                                                       or without room for it
  * GET    /campaigns/{id}/people/{id}/portrait/description -> { text }   what the painter is told about the person
  * DELETE /campaigns/{id}/people/{id}/portrait       -> Person
- * POST   /campaigns/{id}/pictures    JPEG or PNG    -> { id }           a picture of a place, at most 8 MB. 422 once the story has 200 of places
+ * POST   /campaigns/{id}/pictures    JPEG or PNG    -> { id }           a picture of a place, at most 8 MB. 422 once the story has 200 of places,
+ *                                                                       or without room for it
+ * All pictures of a GM have 2 GB together, as they are stored. A replaced portrait counts for another day.
  */
 
 /* Samples
  * GET    /samples                                   -> Sample[]
- * POST   /samples/{key}                             -> { campaignId, sessionId }      a copy the GM owns
+ * POST   /samples/{key}                             -> { campaignId, sessionId }      a copy the GM owns. 422 when there is no room for its session, as for writing one
  */
 export interface Sample { key: string; game: GameKey; title: string; line: string }
 

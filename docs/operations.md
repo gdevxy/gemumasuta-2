@@ -80,6 +80,17 @@ Books need no variable of their own, but they need room on Railway and Cloudflar
 One game master has room for 40 books and 2 GB, counted by the size of the files.
 A restart while a book is read only makes the reading pause.
 
+## What else an account may take up
+
+- **Pictures**: 2 GB for portraits and places together, beside the 2 GB for books, counted as they are stored.
+  Pictures from before this limit count as nothing.
+  To see who has how much: `SELECT owner_id, count(*), sum(size) FROM illustration.picture GROUP BY owner_id ORDER BY 3 DESC NULLS LAST`.
+- **Sessions**: 100 for each story and 500 for each account.
+
+When a picture goes, its file is noted in `illustration.discarded` and deleted afterwards.
+What could not be deleted is tried again every hour, and a note stays for up to about two hours after its picture was added.
+Older notes mean that the bucket does not answer, and the log says why.
+
 ## Sleeping
 
 The service sleeps on Railway when it has sent nothing for 5 to 10 minutes, and everything it sends to the database counts.
@@ -108,6 +119,9 @@ Afterwards, `https://<the backend's address on Railway>/actuator/health` must an
 - **Frontend**: roll the Worker `gemumasuta-edge` back to its previous version in the Cloudflare dashboard.
 - **Backend**: deploy the previous version again on Railway.
   First look at the migrations that came since, because they stay, and the older version has to live with the tables as they are now.
+  With the version before several ways to sign in, signing in with a second way changes the name and address of the account, until the oldest way is used again.
+  With the version before accounts could be deleted, a removal that is not finished is skipped with a warning, and goes on once the newer version runs again.
+  With the version before pictures had a limit, files noted in `illustration.discarded` stay until the newer version runs again, and pictures added meanwhile count as nothing.
 
 ## Trying the connector
 

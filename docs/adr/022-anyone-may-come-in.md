@@ -36,6 +36,22 @@ The event lives in `shared`, because `bookshelf` must not depend on `identity`.
 Files on their way count too, and a file that somebody else also has counts in full, so nobody learns that it is shared.
 A shelf that was already fuller keeps its books and gets no new ones.
 
+**Pictures have 2 GB of their own**, portraits and places together, counted by the bytes that are stored.
+Pictures from before the limit have no known size and count as nothing.
+A picture that replaces another one needs room for both, because the old one stays for a day.
+Once the room is used up nothing is painted, so nobody pays for a portrait that cannot be kept.
+A portrait that turns out larger than what is left is still refused after it was painted.
+
+**A story has at most 100 sessions, and an account 500.**
+It is checked where a session is stored, so it holds for samples, for drafts of the AI and for suggestions too.
+Whoever has more keeps them.
+
+**Files go after the records, and never while a database connection is held.**
+The storage can be slow, and an account can have many pictures, so waiting for it would leave no connection for anybody else.
+A picture and the note that its file has to go change places in one short transaction, and the file is deleted afterwards.
+The note stays until the file is gone and nobody can still be writing it, so whatever fails is repeated every hour.
+Books have such notes too.
+
 Steam, Facebook, Apple and passwords were left out.
 
 ## Consequences
@@ -44,6 +60,7 @@ Steam, Facebook, Apple and passwords were left out.
 - A context that stores something new for a game master has to remove it on `AccountRemoved`.
   A test looks for a deleted account in every table and fails when something is left.
 - Contexts clean up after the transaction and not in it, so the last of it goes a moment later, also after a restart.
+- `script` and `play` remove by owner as well as by story, so announcing it once more reaches what the removal of the stories missed.
 - What a request that was running at that moment still stores goes when `identity` announces the removal once more, an hour later or at the next start after that.
   Until then only the id of the account is remembered.
 - An event that every context dealt with is deleted, so the event log names nobody who left.
