@@ -23,18 +23,26 @@ for (const { path, link, title, other } of PAGES) {
   }
 
   test(`${path} is one step from signing in, and from the credits`, async ({ page }) => {
-    await useFakeApi(page, { signedIn: false })
+    const server = await useFakeApi(page, { signedIn: false })
     await page.goto('/sign-in')
     await page.getByRole('link', { name: link, exact: true }).click()
     await expect(titled(page, title)).toBeVisible()
     await page.getByRole('main').getByRole('link', { name: other, exact: true }).click()
     await expect(titled(page, other)).toBeVisible()
 
+    await server.handle('POST', '/sign-in/local')
     await page.goto('/credits')
     await page.getByRole('main').getByRole('link', { name: link, exact: true }).click()
     await expect(titled(page, title)).toBeVisible()
   })
 }
+
+test('the page says what signing out leaves behind', async ({ page }) => {
+  await useFakeApi(page)
+  await page.goto('/privacy')
+  const kept = page.getByRole('region', { name: 'In your browser' })
+  await expect(kept).toContainText('Signing out removes all of it, in every open tab. Only the pictures and the parts of books remain')
+})
 
 test('the next page is read from its beginning', async ({ page }) => {
   await useFakeApi(page, { signedIn: false })

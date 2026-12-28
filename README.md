@@ -102,7 +102,7 @@ You can also delete your account there, with everything in it.
 - It brings no rulebooks.
   You need the rules of your game, and its numbers have not been compared with the books yet, so when in doubt, trust the book.
 - It has no connection with the publishers of these games.
-  Whose work is in it is named in the [credits](https://www.gemumasuta.com/credits).
+  Whose work is in it is named under [Licence](#licence), and in the credits once you are signed in.
 
 ## Licence
 

@@ -36,8 +36,9 @@ test('the way in', async ({ page }) => {
 })
 
 test('what is kept, on which terms, and whose work it is', async ({ page }) => {
-  await useFakeApi(page, { signedIn: false })
+  const server = await useFakeApi(page, { signedIn: false })
   for (const path of ['/privacy', '/terms', '/credits']) {
+    if (path === '/credits') await server.handle('POST', '/sign-in/local')
     await page.goto(path)
     await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible()
     await expectAccessible(page, path)
