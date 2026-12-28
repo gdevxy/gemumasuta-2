@@ -284,11 +284,13 @@ class AccountRemovalTest {
 		var person = get(who, campaign).get("people").get(0).get("id").asString();
 		var portrait = post(who, campaign + "/people/" + person + "/portrait", Map.of()).get("portraitId").asString();
 		var place = json.readTree(send(who, campaign + "/pictures", picture("jpg"))).get("id").asString();
+		var player = get(who, campaign).get("campaign").get("party").get(0).get("id").asString();
+		var face = json.readTree(send(who, HttpMethod.PUT, campaign + "/players/" + player + "/portrait", picture("jpg"))).get("party").get(0).get("portraitId").asString();
 		post(who, "/assistant/questions", Map.of("game", "shadowrun-6e", "idea", "Kettles"));
 		suggestions.person(who, "Claude", new CampaignId(UUID.fromString(story)), onlyPerson("Mira"));
 		suggestions.story(who, "Claude", GameKey.SHADOWRUN, null, null, wholeStory());
 		fight(who, sample.get("sessionId").asString());
-		return new Belongings(fileOf(shared), fileOf(own), List.of(UUID.fromString(portrait), UUID.fromString(place)));
+		return new Belongings(fileOf(shared), fileOf(own), List.of(UUID.fromString(portrait), UUID.fromString(place), UUID.fromString(face)));
 	}
 
 	private void fight(GmId who, String sessionId) throws Exception {
@@ -382,7 +384,11 @@ class AccountRemovalTest {
 	}
 
 	private String send(GmId who, String path, byte[] picture) throws Exception {
-		var response = http.perform(MockMvcRequestBuilders.post("/api" + path).with(user(who.value().toString())).with(csrf())
+		return send(who, HttpMethod.POST, path, picture);
+	}
+
+	private String send(GmId who, HttpMethod method, String path, byte[] picture) throws Exception {
+		var response = http.perform(MockMvcRequestBuilders.request(method, "/api" + path).with(user(who.value().toString())).with(csrf())
 				.contentType(MediaType.IMAGE_JPEG).content(picture)).andReturn().getResponse();
 		assertThat(response.getStatus()).as(response.getContentAsString()).isBetween(200, 299);
 		return response.getContentAsString();

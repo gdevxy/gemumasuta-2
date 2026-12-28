@@ -41,8 +41,9 @@ class PortraitsTest {
 	private final Worlds worlds = mock();
 	private final Pictures pictures = mock();
 	private final PictureEditor editor = mock();
-	private final Portraits portraits = new Portraits(worlds, mock(Rulesets.class), mock(Studio.class), new UploadedPictures(editor),
-			new Gallery(pictures, mock(PictureFiles.class), List.of(), TransactionOperations.withoutTransaction()));
+	private final Gallery gallery = new Gallery(pictures, mock(PictureFiles.class), List.of(), TransactionOperations.withoutTransaction());
+	private final Portraits portraits = new Portraits(worlds, mock(Rulesets.class), mock(Studio.class), new UploadedPictures(editor), gallery,
+			new PortraitWall(gallery));
 
 	@BeforeEach
 	void a_story_with_one_person() {

@@ -114,7 +114,7 @@ public class Gallery {
 	}
 
 	/** Counts the ones that were replaced lately too, because they are still kept. */
-	long peopleOf(CampaignId campaign) {
+	long portraitsOf(CampaignId campaign) {
 		return pictures.ofCampaign(campaign).stream().filter(picture -> picture.person() != null).count();
 	}
 

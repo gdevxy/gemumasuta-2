@@ -20,6 +20,7 @@ import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.CampaignRemoved;
 import ch.gdevxy.gemumasuta.world.PersonRemoved;
+import ch.gdevxy.gemumasuta.world.PlayerRemoved;
 import ch.gdevxy.gemumasuta.world.Worlds;
 import java.time.Duration;
 import java.time.Instant;
@@ -131,7 +132,7 @@ class PictureRemovalTest {
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = {"account", "campaign", "person"})
+	@ValueSource(strings = {"account", "campaign", "person", "player"})
 	void no_connection_is_held_while_the_storage_works(String gone, Scenario scenario) {
 		Queue<Boolean> held = new ConcurrentLinkedQueue<>();
 		var picture = hang();
@@ -143,6 +144,7 @@ class PictureRemovalTest {
 		scenario.publish(switch (gone) {
 			case "account" -> new AccountRemoved(gm);
 			case "campaign" -> new CampaignRemoved(campaign);
+			case "player" -> new PlayerRemoved(campaign, person);
 			default -> new PersonRemoved(campaign, person);
 		}).andWaitForStateChange(() -> files.read(picture).isEmpty(), isGone -> isGone).andVerify(isGone -> assertThat(isGone).isTrue());
 
