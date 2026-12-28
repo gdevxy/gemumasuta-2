@@ -34,6 +34,7 @@ public class Gallery {
 	private static final Duration UNUSED_STAYS_FOR = Duration.ofDays(1);
 	private static final long MEGABYTE = 1024 * 1024;
 	private static final long ROOM = 2048 * MEGABYTE;
+	private static final long LARGE_PAINTING = 12 * MEGABYTE;
 	private static final int CLEARING_AT_ONCE = 4;
 
 	private final Pictures pictures;
@@ -81,9 +82,9 @@ public class Gallery {
 		pictures.add(picture, size);
 	}
 
-	/** Refuses once no picture at all would fit. How large the next one is may only be known when it is painted and paid for. */
-	void requireRoom(GmId gm) {
-		requireRoom(gm, 1);
+	/** How large a painting is shows only when it is paid for, so there has to be room for a large one. */
+	void requireRoomToPaint(GmId gm) {
+		requireRoom(gm, LARGE_PAINTING);
 	}
 
 	private void requireRoom(GmId gm, long size) {

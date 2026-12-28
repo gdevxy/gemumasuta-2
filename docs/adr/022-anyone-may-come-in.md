@@ -39,8 +39,7 @@ A shelf that was already fuller keeps its books and gets no new ones.
 **Pictures have 2 GB of their own**, portraits and places together, counted by the bytes that are stored.
 Pictures from before the limit have no known size and count as nothing.
 A picture that replaces another one needs room for both, because the old one stays for a day.
-Once the room is used up nothing is painted, so nobody pays for a portrait that cannot be kept.
-A portrait that turns out larger than what is left is still refused after it was painted.
+With less than 12 MB left nothing is painted, so that nobody pays for a portrait that cannot be kept.
 
 **A story has at most 100 sessions, and an account 500.**
 It is checked where a session is stored, so it holds for samples, for drafts of the AI and for suggestions too.

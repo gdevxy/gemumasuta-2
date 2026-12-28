@@ -98,18 +98,18 @@ class PictureRoomTest {
 	@Test
 	void the_refusal_says_how_much_is_left() throws Exception {
 		stored(gm, null, ROOM - 7 * MB);
-		when(painter.paint(any())).thenReturn(new Painting(new byte[(int) (7 * MB) + 1], ImageFormat.PNG));
 
 		assertRefused(paint(), 7);
 	}
 
 	@Test
 	void a_picture_counts_with_the_bytes_that_are_stored_and_may_fill_the_room_exactly() throws Exception {
-		stored(gm, null, ROOM - 3);
+		place().andExpect(status().isOk());
+		stored(gm, null, ROOM - 2 * used());
 
-		paint().andExpect(status().isOk());
+		place().andExpect(status().isOk());
 
-		assertThat(jdbc.sql("SELECT sum(size) FROM illustration.picture WHERE owner_id = :gm").param("gm", gm.value()).query(Long.class).single()).isEqualTo(ROOM);
+		assertThat(used()).isEqualTo(ROOM);
 		assertRefused(place(), 0);
 	}
 
@@ -133,6 +133,15 @@ class PictureRoomTest {
 	}
 
 	@Test
+	void nothing_is_painted_when_a_large_portrait_might_not_fit() throws Exception {
+		stored(gm, null, ROOM - 11 * MB);
+
+		assertRefused(paint(), 11);
+
+		verify(painters, never()).of(any());
+	}
+
+	@Test
 	void uploads_at_the_same_moment_do_not_get_past_the_limit_together() throws Exception {
 		try (var browser = Executors.newVirtualThreadPerTaskExecutor()) {
 			Future<ResultActions> second = transaction.execute(_ -> {
@@ -145,6 +154,10 @@ class PictureRoomTest {
 
 			assertRefused(second.get(30, TimeUnit.SECONDS), 0);
 		}
+	}
+
+	private long used() {
+		return jdbc.sql("SELECT sum(size) FROM illustration.picture WHERE owner_id = :gm").param("gm", gm.value()).query(Long.class).single();
 	}
 
 	private boolean somebodyWaitsForALock() {
