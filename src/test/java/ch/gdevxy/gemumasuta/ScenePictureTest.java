@@ -14,8 +14,11 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
 import javax.imageio.ImageIO;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +51,7 @@ class ScenePictureTest {
 	@Autowired
 	private Gallery gallery;
 
+	private final Map<String, GmId> begun = new LinkedHashMap<>();
 	private GmId gm;
 	private JsonNode story;
 
@@ -55,6 +59,13 @@ class ScenePictureTest {
 	void a_story() throws Exception {
 		gm = account();
 		story = begin(gm);
+	}
+
+	@AfterEach
+	void leaves_nothing_behind() throws Exception {
+		for (var one : begun.entrySet()) {
+			assertThat(call(one.getValue(), HttpMethod.DELETE, "/campaigns/" + one.getKey(), null).getStatus()).isEqualTo(204);
+		}
 	}
 
 	@Test
@@ -126,7 +137,9 @@ class ScenePictureTest {
 	}
 
 	private JsonNode begin(GmId who) throws Exception {
-		return read(call(who, HttpMethod.POST, "/samples/berth-nine", null));
+		var begins = read(call(who, HttpMethod.POST, "/samples/berth-nine", null));
+		begun.put(begins.get("campaignId").asString(), who);
+		return begins;
 	}
 
 	private String bring(GmId who, JsonNode into) throws Exception {

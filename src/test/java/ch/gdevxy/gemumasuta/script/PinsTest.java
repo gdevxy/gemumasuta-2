@@ -13,6 +13,7 @@ import ch.gdevxy.gemumasuta.bookshelf.BookRemoved;
 import ch.gdevxy.gemumasuta.bookshelf.Bookshelf;
 import ch.gdevxy.gemumasuta.bookshelf.Bookshelf.Place;
 import ch.gdevxy.gemumasuta.bookshelf.PageRef;
+import ch.gdevxy.gemumasuta.illustration.PicturesOfPlaces;
 import ch.gdevxy.gemumasuta.shared.AccountRemoved;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
@@ -51,6 +52,8 @@ class PinsTest {
 	Worlds worlds;
 	@MockitoBean
 	Bookshelf bookshelf;
+	@MockitoBean
+	PicturesOfPlaces pictures;
 	@Autowired
 	MockMvcTester mvc;
 	@Autowired
