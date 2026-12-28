@@ -107,6 +107,9 @@ class LiveDraftsTest {
 		answer("shadowrun-reply-tolliver",
 				() -> atTheTable.reply(GM, session, BerthNine.YARD, BerthNine.TOLLIVER, "Does the name Ines Marrow mean anything to you?"));
 		answer("shadowrun-reply-ines", () -> atTheTable.reply(GM, session, BerthNine.BAR, BerthNine.INES, "Have you ever eaten tuna?"));
+		answer("shadowrun-music-yard", () -> atTheTable.music(GM, session, BerthNine.YARD, ""));
+		answer("shadowrun-music-wish", () -> atTheTable.music(GM, session, BerthNine.BAR, "They just started dancing on the tables"));
+		answer("shadowrun-music-story", () -> atTheTable.music(GM, session, null, ""));
 		answer("shadowrun-gaps", () -> preparation.gaps(GM, session));
 		answer("shadowrun-aftermath", () -> afterwards.aftermath(GM, session, "They got Elias out alive. Dr. Venn stayed behind. Tolliver was seen helping them."));
 		answer("shadowrun-next-session", () -> afterwards.nextSession(GM, session,

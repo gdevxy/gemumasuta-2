@@ -10,9 +10,17 @@ import java.util.UUID;
 /** Everything true in a campaign. Mirrors {@code World} in frontend/src/api/contract.ts. */
 public record WorldView(CampaignView campaign, List<PersonView> people, List<SecretView> secrets, List<FactView> facts) {
 
-	/** @param language what the story is written in, null when nobody chose */
+	/**
+	 * @param language what the story is written in, null when nobody chose
+	 * @param music for any scene
+	 */
 	public record CampaignView(CampaignId id, GameKey game, Language language, String title, String premise, String tone,
-			List<String> players, long version) {
+			List<String> players, List<Track> music, long version) {
+
+		/** A story nobody chose music for. */
+		public CampaignView(CampaignId id, GameKey game, Language language, String title, String premise, String tone, List<String> players, long version) {
+			this(id, game, language, title, premise, tone, players, List.of(), version);
+		}
 	}
 
 	/**

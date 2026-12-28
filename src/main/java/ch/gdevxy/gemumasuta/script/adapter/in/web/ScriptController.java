@@ -15,6 +15,7 @@ import ch.gdevxy.gemumasuta.script.application.ScriptService;
 import ch.gdevxy.gemumasuta.script.domain.SessionHead;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.world.CampaignId;
+import ch.gdevxy.gemumasuta.world.Track;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -87,10 +88,10 @@ class ScriptController {
 	}
 
 	record SceneRequest(String name, String place, Mood mood, Atmosphere atmosphere, List<String> readAloud, List<Detail> lookCloser, List<Detail> notes,
-			List<UUID> people, List<UUID> secrets, List<String> moments, FightView fight, long version) {
+			List<UUID> people, List<UUID> secrets, List<String> moments, FightView fight, List<Track> music, long version) {
 
 		NewScene text() {
-			return new NewScene(name, place, mood, atmosphere, readAloud, lookCloser, notes, people, secrets, moments, fight);
+			return new NewScene(name, place, mood, atmosphere, readAloud, lookCloser, notes, people, secrets, moments, fight, music);
 		}
 	}
 }

@@ -10,6 +10,7 @@ import ch.gdevxy.gemumasuta.assistant.BerthNine;
 import ch.gdevxy.gemumasuta.assistant.Games;
 import ch.gdevxy.gemumasuta.assistant.Written;
 import ch.gdevxy.gemumasuta.assistant.domain.Drafts.PersonDraft;
+import ch.gdevxy.gemumasuta.assistant.domain.Drafts.TrackDraft;
 import ch.gdevxy.gemumasuta.assistant.domain.Excerpts;
 import ch.gdevxy.gemumasuta.assistant.domain.SecretChances;
 import ch.gdevxy.gemumasuta.assistant.domain.SessionPlan.ScenePlan;
@@ -26,11 +27,15 @@ import ch.gdevxy.gemumasuta.script.SessionView.FightView;
 import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.script.Weather;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
+import ch.gdevxy.gemumasuta.world.Track.During;
+import ch.gdevxy.gemumasuta.world.Track;
 import ch.gdevxy.gemumasuta.world.WorldView.Line;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
 import ch.gdevxy.gemumasuta.world.WorldView.Skill;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
@@ -139,6 +144,30 @@ class RepairTest {
 		var many = new Answers.Cue("It opens.", List.of(), "", Collections.nCopies(20, new Answers.Find("Button", "", "", "", "")));
 
 		assertThat(Repair.cue("x", many, Excerpts.NONE).finds()).hasSize(8);
+	}
+
+	@Test
+	void music_is_named_without_an_address_and_never_a_second_time() {
+		var chosen = List.of(new Track(UUID.randomUUID(), "Blade Runner Blues", "Vangelis", "", null, During.SCENE));
+
+		var music = Repair.music(new Answers.Music(List.of(
+				piece("Blade runner blues", "VANGELIS", During.SCENE), piece("Rain (https://youtu.be/x)", "www.example.org/rain", null),
+				piece("Mezzanine", "Massive Attack", During.FIGHT), piece("Mezzanine", "Massive Attack", During.SCENE), piece(" ", "Nobody", During.SCENE),
+				piece("https://youtu.be/x", "Nobody", During.SCENE))), chosen);
+
+		assertThat(music).containsExactly(new TrackDraft("Rain", "", "Wet.", During.SCENE), new TrackDraft("Mezzanine", "Massive Attack", "Wet.", During.FIGHT));
+	}
+
+	@Test
+	void at_most_six_pieces_are_named_and_none_at_all_is_no_answer() {
+		var many = IntStream.range(0, 9).mapToObj(number -> piece("Piece " + number, "x".repeat(300), During.SCENE)).toList();
+
+		assertThat(Repair.music(new Answers.Music(many), List.of())).hasSize(6).allSatisfy(piece -> assertThat(piece.by()).hasSizeLessThanOrEqualTo(200));
+		assertThatThrownBy(() -> Repair.music(new Answers.Music(List.of()), List.of())).isInstanceOf(WriterUnavailableException.class);
+	}
+
+	private static Answers.Music.Piece piece(String title, String by, During during) {
+		return new Answers.Music.Piece(title, by, "Wet.", during);
 	}
 
 	@Test

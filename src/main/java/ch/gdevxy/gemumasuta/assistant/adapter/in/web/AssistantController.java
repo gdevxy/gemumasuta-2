@@ -14,6 +14,7 @@ import ch.gdevxy.gemumasuta.assistant.domain.Drafts.Outline;
 import ch.gdevxy.gemumasuta.assistant.domain.Drafts.PersonDraft;
 import ch.gdevxy.gemumasuta.assistant.domain.Drafts.Question;
 import ch.gdevxy.gemumasuta.assistant.domain.Drafts.SessionDraft;
+import ch.gdevxy.gemumasuta.assistant.domain.Drafts.TrackDraft;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.script.Scripts.NewScene;
 import ch.gdevxy.gemumasuta.script.SessionId;
@@ -65,6 +66,13 @@ class AssistantController {
 	}
 
 	record ReplyRequest(@NotNull UUID sessionId, @NotNull UUID sceneId, @NotNull UUID personId, String said) {
+	}
+
+	/** @param sceneId null for music of the whole story */
+	record MusicRequest(@NotNull UUID sessionId, UUID sceneId, String wish) {
+	}
+
+	record Music(List<TrackDraft> tracks) {
 	}
 
 	record GapsRequest(@NotNull UUID sessionId) {
@@ -122,6 +130,11 @@ class AssistantController {
 	@PostMapping("/reply")
 	Line reply(GmId gm, @Valid @RequestBody ReplyRequest request) {
 		return atTheTable.reply(gm, new SessionId(request.sessionId()), request.sceneId(), request.personId(), request.said());
+	}
+
+	@PostMapping("/music")
+	Music music(GmId gm, @Valid @RequestBody MusicRequest request) {
+		return new Music(atTheTable.music(gm, new SessionId(request.sessionId()), request.sceneId(), request.wish()));
 	}
 
 	@PostMapping("/gaps")

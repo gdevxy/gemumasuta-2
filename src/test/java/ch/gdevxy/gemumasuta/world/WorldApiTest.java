@@ -255,6 +255,19 @@ class WorldApiTest {
 	}
 
 	@Test
+	void a_story_keeps_its_music_until_it_is_changed() {
+		var rain = CAMPAIGN.formatted("Soap", 0).replace("{", "{\"music\": [{\"id\": \"%s\", \"title\": \"Rain\", \"during\": \"FIGHT\"}], ".formatted(UUID.randomUUID()));
+		assertThat(this.<List<Object>>read(get(gm, campaign), "$.campaign.music")).isEmpty();
+
+		assertThat(this.<String>read(send(gm, HttpMethod.PUT, campaign, rain), "$.music[0].during")).isEqualTo("FIGHT");
+		send(gm, HttpMethod.PUT, campaign, CAMPAIGN.formatted("Soap", 1));
+
+		assertThat(this.<String>read(get(gm, campaign), "$.campaign.music[0].title")).isEqualTo("Rain");
+		assertThat(send(gm, HttpMethod.PUT, campaign, CAMPAIGN.formatted("Soap", 2).replace("{", "{\"music\": [{\"title\": \"Rain\", \"link\": \"javascript:alert(1)\"}], ")))
+				.hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+	}
+
+	@Test
 	void an_unknown_language_is_refused_with_the_choices() {
 		var klingon = CAMPAIGN.formatted("Soap", 0).replace("{", "{\"language\": \"tlh\", ");
 

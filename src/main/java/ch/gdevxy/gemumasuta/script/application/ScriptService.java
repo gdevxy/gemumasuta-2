@@ -199,7 +199,7 @@ public class ScriptService implements Scripts {
 			throw new InvalidInputException("One scene is empty.");
 		}
 		return SceneText.written(draft.name(), draft.place(), draft.mood(), draft.atmosphere(), draft.readAloud(), draft.lookCloser(), draft.notes(), draft.people(),
-				draft.secrets(), draft.moments(), fightOf(draft.fight()));
+				draft.secrets(), draft.moments(), fightOf(draft.fight())).withMusic(draft.music());
 	}
 
 	private static Fight fightOf(FightView fight) {

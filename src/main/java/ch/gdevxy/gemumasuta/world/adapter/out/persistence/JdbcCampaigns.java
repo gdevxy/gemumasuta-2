@@ -6,6 +6,7 @@ import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.shared.StaleVersionException;
 import ch.gdevxy.gemumasuta.shared.persistence.JsonColumns;
 import ch.gdevxy.gemumasuta.world.CampaignId;
+import ch.gdevxy.gemumasuta.world.Track;
 import ch.gdevxy.gemumasuta.world.domain.Campaign;
 import ch.gdevxy.gemumasuta.world.domain.CampaignCard;
 import ch.gdevxy.gemumasuta.world.domain.CampaignDetails;
@@ -108,21 +109,22 @@ class JdbcCampaigns implements Campaigns {
 		return new GameKey(row.getString("game"));
 	}
 
-	private record StoredCampaign(String title, String premise, String tone, List<String> players, Language language) {
+	private record StoredCampaign(String title, String premise, String tone, List<String> players, Language language, List<Track> music) {
 
 		StoredCampaign {
 			title = Missing.asEmpty(title);
 			premise = Missing.asEmpty(premise);
 			tone = Missing.asEmpty(tone);
 			players = Missing.asEmpty(players);
+			music = Missing.asEmpty(music);
 		}
 
 		static StoredCampaign of(CampaignDetails details) {
-			return new StoredCampaign(details.title(), details.premise(), details.tone(), details.players(), details.language());
+			return new StoredCampaign(details.title(), details.premise(), details.tone(), details.players(), details.language(), details.music());
 		}
 
 		CampaignDetails toDetails() {
-			return new CampaignDetails(title, premise, tone, players, language);
+			return new CampaignDetails(title, premise, tone, players, language, music);
 		}
 	}
 }

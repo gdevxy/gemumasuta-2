@@ -13,6 +13,7 @@ import ch.gdevxy.gemumasuta.script.PieceKind;
 import ch.gdevxy.gemumasuta.script.Season;
 import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.script.Weather;
+import ch.gdevxy.gemumasuta.world.Track;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
@@ -59,6 +60,15 @@ class StoredScriptTest {
 	}
 
 	@Test
+	void a_scene_with_music_is_read() {
+		var scene = json.readValue("""
+				{"name": "The booth", "mood": "STREET", "music": [{"id": "00000000-0000-0000-0000-000000000001", "title": "Rain", "by": "Somebody",
+				 "why": "It is wet", "link": "https://example.org/rain", "during": "FIGHT"}]}""", StoredScene.class).toText();
+
+		assertThat(scene.music()).containsExactly(new Track(ANN, "Rain", "Somebody", "It is wet", "https://example.org/rain", Track.During.FIGHT));
+	}
+
+	@Test
 	void missing_lists_are_empty() {
 		var scene = json.readValue("""
 				{"name": "The booth", "place": "", "mood": "STREET",
@@ -71,6 +81,7 @@ class StoredScriptTest {
 		assertThat(scene.people()).isEmpty();
 		assertThat(scene.secrets()).isEmpty();
 		assertThat(scene.moments()).isEmpty();
+		assertThat(scene.music()).isEmpty();
 		assertThat(scene.fight().endings()).isEmpty();
 		assertThat(scene.fight().foes()).isEmpty();
 		assertThat(scene.fight().playerSpots()).isEmpty();

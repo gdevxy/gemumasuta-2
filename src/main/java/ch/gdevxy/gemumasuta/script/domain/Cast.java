@@ -20,7 +20,7 @@ public record Cast(Set<UUID> people, Set<UUID> secrets) {
 		return new SceneText(scene.name(), scene.place(), scene.mood(), scene.atmosphere(), scene.readAloud(), scene.lookCloser(), scene.notes(),
 				scene.people().stream().filter(people::contains).toList(),
 				scene.secrets().stream().filter(secrets::contains).toList(),
-				scene.moments(), onlyKnown(scene.fight()));
+				scene.moments(), onlyKnown(scene.fight()), scene.music());
 	}
 
 	private Fight onlyKnown(Fight fight) {

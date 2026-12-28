@@ -9,9 +9,9 @@ Gemumasuta is one deployable Spring Boot application, split into bounded context
 | `shared` | The GM's identity type, the event that an account was removed, the languages to play in, common errors, JSON columns | nothing |
 | `identity` | Accounts with the GM's usual language and their ways to sign in, sessions, deleting an account, and connections of assistants with what each may read | `shared`, `bookshelf` |
 | `ruleset` | What a game is: sheet, damage, initiative, vocabulary, guidance | `shared` |
-| `world` | Campaigns with their language, people and the page they come from, secrets, kept facts | `shared`, `ruleset`, `bookshelf` |
+| `world` | Campaigns with their language and music, people and the page they come from, secrets, kept facts | `shared`, `ruleset`, `bookshelf` |
 | `bookshelf` | The books a GM brought, their files, their text and the search in them | `shared`, `ruleset` |
-| `script` | Sessions and scenes, as written, and the pages of books a story keeps at hand | `shared`, `world`, `illustration`, `bookshelf` |
+| `script` | Sessions and scenes with their music, as written, and the pages of books a story keeps at hand | `shared`, `world`, `illustration`, `bookshelf` |
 | `play` | The evening as played, battles, the table view | `shared`, `ruleset`, `world`, `script`, `illustration`, `bookshelf` |
 | `provider` | The AI keys of each GM, encrypted, who paints and who writes, and the clients for Gemini and OpenAI | `shared` |
 | `assistant` | Drafts written by AI, and answers from the books | `shared`, `ruleset`, `world`, `script`, `play`, `provider`, `bookshelf` |

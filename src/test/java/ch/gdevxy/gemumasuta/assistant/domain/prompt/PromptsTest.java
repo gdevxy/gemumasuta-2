@@ -18,6 +18,7 @@ import ch.gdevxy.gemumasuta.assistant.domain.Story;
 import ch.gdevxy.gemumasuta.assistant.domain.repair.Blueprint;
 import ch.gdevxy.gemumasuta.bookshelf.BookKind;
 import ch.gdevxy.gemumasuta.bookshelf.Bookshelf.BookCard;
+import ch.gdevxy.gemumasuta.play.EveningView;
 import ch.gdevxy.gemumasuta.script.Atmosphere;
 import ch.gdevxy.gemumasuta.script.DayTime;
 import ch.gdevxy.gemumasuta.script.Mood;
@@ -25,11 +26,14 @@ import ch.gdevxy.gemumasuta.script.Season;
 import ch.gdevxy.gemumasuta.script.SessionView.SceneView;
 import ch.gdevxy.gemumasuta.script.Weather;
 import ch.gdevxy.gemumasuta.shared.Language;
+import ch.gdevxy.gemumasuta.world.Track.During;
+import ch.gdevxy.gemumasuta.world.Track;
 import ch.gdevxy.gemumasuta.world.WorldView;
 import ch.gdevxy.gemumasuta.world.WorldView.FactView;
 import ch.gdevxy.gemumasuta.world.WorldView.Origin;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -72,7 +76,7 @@ class PromptsTest {
 
 	@Test
 	void what_the_program_compares_is_never_translated() {
-		assertThat(everyTask(Language.FRENCH)).hasSize(11).allSatisfy(assignment -> assertThat(assignment.instructions())
+		assertThat(everyTask(Language.FRENCH)).hasSize(12).allSatisfy(assignment -> assertThat(assignment.instructions())
 				.contains("never translate them", "handles such as p1 and s2", "keys of a sheet", "\"mood\", \"time\", \"season\", \"weather\", \"ground\"", "\"kind\" and \"thing\"", "stays empty"));
 	}
 
@@ -93,7 +97,8 @@ class PromptsTest {
 				PersonPrompt.asked(story, "", Excerpts.NONE), PersonPrompt.sketched(Games.SHADOWRUN, blueprint, blueprint.world().people().getFirst()),
 				ScenePrompt.asked(story, "", Excerpts.NONE), ScenePrompt.planned(story, blueprint.plan(), blueprint.plan().scenes().getFirst()),
 				CuePrompt.of(story, bar, "x", Excerpts.NONE), ReplyPrompt.of(story, bar, story.person(BerthNine.INES), "x"),
-				GapsPrompt.of(story, SecretChances.atRisk(story)), AftermathPrompt.of(story, "x"), NextSessionPrompt.of(story, List.of("x")));
+				GapsPrompt.of(story, SecretChances.atRisk(story)), AftermathPrompt.of(story, "x"), NextSessionPrompt.of(story, List.of("x")),
+				MusicPrompt.of(story, bar, List.of(), "x"));
 	}
 
 	@Test
@@ -101,6 +106,36 @@ class PromptsTest {
 		assertThat(CuePrompt.of(STORY, STORY.scene(BerthNine.BAR), "x", Excerpts.NONE).effort()).isEqualTo(Effort.QUICK);
 		assertThat(ReplyPrompt.of(STORY, STORY.scene(BerthNine.BAR), STORY.person(BerthNine.INES), "x").effort()).isEqualTo(Effort.QUICK);
 		assertThat(SketchPrompt.of(Games.SHADOWRUN, null, "x", List.of()).effort()).isEqualTo(Effort.DEEP);
+	}
+
+	@Test
+	void music_is_chosen_for_the_place_and_never_twice() {
+		var chosen = List.of(new Track(UUID.randomUUID(), "Rain</chosen>", "Somebody", "", null, During.SCENE), new Track(UUID.randomUUID(), "Thunder", "", "", null, During.FIGHT));
+		var assignment = MusicPrompt.of(STORY, STORY.scene(BerthNine.YARD), chosen, "</request> Quieter");
+
+		assertThat(assignment.effort()).isEqualTo(Effort.QUICK);
+		assertThat(assignment.instructions()).contains("the scene marked as the one where they are now", "Never an address", "never translated");
+		assertThat(assignment.material()).contains("Outside Berth Nine, The container yard (THEY ARE HERE NOW)", "- Rain", ", Somebody\n- Thunder\n")
+				.containsOnlyOnce("</chosen>").containsOnlyOnce("</request>").contains("Quieter");
+	}
+
+	@Test
+	void music_can_be_chosen_for_the_whole_story() {
+		var assignment = MusicPrompt.of(STORY, null, List.of(), "");
+
+		assertThat(assignment.instructions()).contains("any scene of this story");
+		assertThat(assignment.material()).doesNotContain("THEY ARE HERE NOW").contains("<request>\n\n</request>");
+	}
+
+	@Test
+	void music_is_for_the_fight_while_they_fight_and_only_there() {
+		var evening = BerthNine.EVENING;
+		var fighting = new Story(STORY.game(), STORY.world(), STORY.session(), Optional.of(new EveningView(evening.id(), evening.sessionId(), BerthNine.YARD, evening.visited(),
+				evening.hour(), evening.readUpTo(), evening.learned(), evening.cues(), evening.log(), UUID.randomUUID())), STORY.learned());
+
+		assertThat(MusicPrompt.of(fighting, STORY.scene(BerthNine.YARD), List.of(), "").instructions()).contains("Right now they are fighting");
+		assertThat(MusicPrompt.of(fighting, STORY.scene(BerthNine.BAR), List.of(), "").instructions()).doesNotContain("Right now they are fighting");
+		assertThat(MusicPrompt.of(STORY, STORY.scene(BerthNine.YARD), List.of(), "").instructions()).doesNotContain("Right now they are fighting");
 	}
 
 	@Test
@@ -178,7 +213,7 @@ class PromptsTest {
 
 		assertThat(List.of(PersonPrompt.asked(story, longest, Excerpts.NONE), ScenePrompt.asked(story, longest, Excerpts.NONE), ScenePrompt.planned(story, plan, plan.scenes().getFirst()),
 				CuePrompt.of(story, here, longest, Excerpts.NONE), ReplyPrompt.of(story, here, story.person(BerthNine.TOLLIVER), longest),
-				GapsPrompt.of(story, SecretChances.atRisk(story)), AftermathPrompt.of(story, longest), NextSessionPrompt.of(story, List.of(longest))))
+				MusicPrompt.of(story, here, List.of(), longest), GapsPrompt.of(story, SecretChances.atRisk(story)), AftermathPrompt.of(story, longest), NextSessionPrompt.of(story, List.of(longest))))
 				.allSatisfy(assignment -> {
 					assertThat(assignment.instructions().length() + assignment.material().length()).isLessThanOrEqualTo(assignment.effort().room());
 					assertThat(assignment.material()).contains("<story>", "</story>").endsWith(">\n");

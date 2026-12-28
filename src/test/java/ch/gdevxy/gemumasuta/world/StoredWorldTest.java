@@ -43,7 +43,8 @@ class StoredWorldTest {
 
 	@Test
 	void everything_that_was_stored_is_read() {
-		storeCampaign("{\"title\": \"Wet Neon\", \"premise\": \"A quiet job\", \"tone\": \"Tired\", \"players\": [\"Ana\"]}");
+		storeCampaign("{\"title\": \"Wet Neon\", \"premise\": \"A quiet job\", \"tone\": \"Tired\", \"players\": [\"Ana\"], "
+				+ "\"music\": [{\"id\": \"0d9d6a5e-52b5-4c67-9b43-2f5f7d1f6a01\", \"title\": \"Rain\", \"by\": \"\", \"why\": \"\", \"during\": \"SCENE\"}]}");
 		store("person", FULL_PERSON);
 		store("secret", "{\"text\": \"The well is dry.\"}");
 		store("fact", "{\"text\": \"It rained.\", \"origin\": \"INVENTED\"}");
@@ -51,6 +52,7 @@ class StoredWorldTest {
 		var world = worlds.view(gm, campaign);
 
 		assertThat(world.campaign().players()).containsExactly("Ana");
+		assertThat(world.campaign().music()).extracting(Track::title).containsExactly("Rain");
 		assertThat(world.people()).singleElement().satisfies(marta -> {
 			assertThat(marta.group()).isTrue();
 			assertThat(marta.ask()).containsExactly(new Line("The job", "Ask somebody else.", "Not looking up"));
@@ -78,6 +80,7 @@ class StoredWorldTest {
 		assertThat(world.campaign().language()).isNull();
 		assertThat(worlds.stories(gm).getFirst().language()).isNull();
 		assertThat(world.campaign().players()).isEmpty();
+		assertThat(world.campaign().music()).isEmpty();
 		assertThat(world.people().getFirst()).satisfies(nobody -> {
 			assertThat(List.of(nobody.name(), nobody.role(), nobody.wants(), nobody.fears(), nobody.look(),
 					nobody.voice(), nobody.hello(), nobody.never(), nobody.gear())).containsOnly("");

@@ -1,5 +1,6 @@
 package ch.gdevxy.gemumasuta.assistant.adapter.in.web;
 
+import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
@@ -37,6 +38,7 @@ import ch.gdevxy.gemumasuta.script.Scripts;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
+import ch.gdevxy.gemumasuta.world.Track.During;
 import ch.gdevxy.gemumasuta.world.Worlds;
 import com.jayway.jsonpath.JsonPath;
 import java.util.List;
@@ -73,16 +75,17 @@ import org.springframework.test.web.servlet.ResultActions;
 class AssistantApiTest {
 
 	private static final String SESSION = "\"sessionId\":\"" + BerthNine.SESSION.value() + "\"";
-	private static final Map<Class<?>, Object> ANSWERS = Map.of(
-			Answers.Questions.class, new Answers.Questions(List.of(new Answers.Question("Who is lying?", List.of("Ada", "Bo")))),
-			Answers.Sketch.class, Written.SKETCH,
-			Answers.Person.class, Written.PERSON,
-			Answers.Scene.class, Written.SCENE,
-			Answers.Cue.class, new Answers.Cue("The line goes dead.", List.of(), "They know", List.of()),
-			Answers.Line.class, new Answers.Line("Tuna", "Not this one.", "A lie"),
-			Answers.Gaps.class, new Answers.Gaps(List.of(new Answers.Gap("Who pays?", "", "Ines")), List.of()),
-			Answers.Aftermath.class, new Answers.Aftermath(List.of(new Answers.Move("p1", "She waits."))),
-			Answers.Plan.class, new Answers.Plan("Two", "Last time.", "A knock.", List.of(), Written.SKETCH.session().scenes()));
+	private static final Map<Class<?>, Object> ANSWERS = Map.ofEntries(
+			entry(Answers.Questions.class, new Answers.Questions(List.of(new Answers.Question("Who is lying?", List.of("Ada", "Bo"))))),
+			entry(Answers.Sketch.class, Written.SKETCH),
+			entry(Answers.Person.class, Written.PERSON),
+			entry(Answers.Scene.class, Written.SCENE),
+			entry(Answers.Cue.class, new Answers.Cue("The line goes dead.", List.of(), "They know", List.of())),
+			entry(Answers.Line.class, new Answers.Line("Tuna", "Not this one.", "A lie")),
+			entry(Answers.Gaps.class, new Answers.Gaps(List.of(new Answers.Gap("Who pays?", "", "Ines")), List.of())),
+			entry(Answers.Aftermath.class, new Answers.Aftermath(List.of(new Answers.Move("p1", "She waits.")))),
+			entry(Answers.Plan.class, new Answers.Plan("Two", "Last time.", "A knock.", List.of(), Written.SKETCH.session().scenes())),
+			entry(Answers.Music.class, new Answers.Music(List.of(new Answers.Music.Piece("Mezzanine", "Massive Attack", "It creeps.", During.FIGHT)))));
 
 	@Autowired MockMvc mvc;
 	@Autowired UsageLedger ledger;
@@ -193,6 +196,17 @@ class AssistantApiTest {
 	}
 
 	@Test
+	void music_is_recommended_for_a_scene_or_the_whole_story_with_or_without_a_wish() throws Exception {
+		ask("music", "{" + SESSION + ",\"sceneId\":\"" + BerthNine.YARD + "\",\"wish\":\"Slower\"}").andExpect(jsonPath("$.tracks[0].title").value("Mezzanine"))
+				.andExpect(jsonPath("$.tracks[0].by").value("Massive Attack")).andExpect(jsonPath("$.tracks[0].during").value("FIGHT")).andExpect(jsonPath("$.tracks[0].link").doesNotExist());
+		ask("music", "{" + SESSION + ",\"sceneId\":null,\"wish\":\"\"}").andExpect(status().isOk());
+		ask("music", "{" + SESSION + ",\"sceneId\":\"" + UUID.randomUUID() + "\"}").andExpect(status().isNotFound());
+		ask("music", "{" + SESSION + ",\"wish\":\"" + "x".repeat(1_001) + "\"}").andExpect(status().isUnprocessableContent());
+
+		assertThat(ledger.usedToday(gm)).isEqualTo(2);
+	}
+
+	@Test
 	void the_evening_is_followed_by_moves_and_another_session() throws Exception {
 		ask("gaps", "{" + SESSION + "}").andExpect(jsonPath("$.gaps.length()").value(2));
 		ask("aftermath", "{" + SESSION + ",\"told\":\"They won\"}").andExpect(jsonPath("$.moves[0].personId").value(BerthNine.INES.toString()));
@@ -221,7 +235,7 @@ class AssistantApiTest {
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = {"scene", "gaps", "aftermath", "next-session", "cue", "reply", "person"})
+	@ValueSource(strings = {"scene", "gaps", "aftermath", "next-session", "cue", "reply", "music", "person"})
 	void what_belongs_to_another_game_master_is_not_found(String task) throws Exception {
 		String anything = "{" + SESSION + ",\"campaignId\":\"" + BerthNine.CAMPAIGN.value() + "\",\"sceneId\":\"" + BerthNine.YARD + "\",\"personId\":\""
 				+ BerthNine.INES + "\",\"prompt\":\"x\",\"said\":\"x\"}";

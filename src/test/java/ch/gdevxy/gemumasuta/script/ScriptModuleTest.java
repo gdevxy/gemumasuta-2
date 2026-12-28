@@ -29,6 +29,7 @@ import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import ch.gdevxy.gemumasuta.shared.StaleVersionException;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.CampaignRemoved;
+import ch.gdevxy.gemumasuta.world.Track;
 import ch.gdevxy.gemumasuta.world.WorldView;
 import ch.gdevxy.gemumasuta.world.WorldView.CampaignView;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
@@ -233,6 +234,31 @@ class ScriptModuleTest {
 		send(gm, put(scenes + "/" + id), atmospheric("""
 				{"season": "SUMMER"}""", 4)).andExpect(status().isUnprocessableContent())
 				.andExpect(jsonPath("$.detail").value("The time of day is missing"));
+	}
+
+	@Test
+	void a_scene_keeps_its_music_until_it_is_changed() throws Exception {
+		var session = session("Friday");
+		var scenes = "/api/sessions/%s/scenes".formatted(session.id().value());
+		var id = id(send(gm, post(scenes), scene("The yard")).andExpect(jsonPath("$.music").isEmpty()));
+
+		send(gm, put(scenes + "/" + id), musical("[{\"title\": \"Rain\", \"link\": \"https://example.org/rain\", \"during\": \"FIGHT\"}]", 1))
+				.andExpect(jsonPath("$.music[0].id").isNotEmpty()).andExpect(jsonPath("$.music[0].during").value("FIGHT"));
+		send(gm, put(scenes + "/" + id), versioned(scene("The dock"), 2)).andExpect(jsonPath("$.music[0].link").value("https://example.org/rain"));
+		var now = scripts.view(gm, session.id()).scenes().getFirst();
+		assertThat(scripts.rewriteScene(gm, session.id(), id, draft("The pier"), now.version()).music()).isEqualTo(now.music()).hasSize(1);
+		send(gm, put(scenes + "/" + id), musical("[]", 4)).andExpect(status().isOk()).andExpect(jsonPath("$.music").isEmpty());
+	}
+
+	@Test
+	void a_scene_can_be_written_with_its_music() {
+		var rain = new Track(UUID.randomUUID(), "Rain", "", "", null, Track.During.SCENE);
+		var plain = draft("The pier");
+		var scene = new Scripts.NewScene("The pier", "", plain.mood(), null, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), null, List.of(rain));
+
+		assertThat(scripts.check(scene).music()).containsExactly(rain);
+		var written = scripts.create(gm, new Scripts.NewSession(campaign, "Friday", "", "", List.of(), List.of(scene, plain)));
+		assertThat(scripts.view(gm, written.id()).scenes()).extracting(SessionView.SceneView::music).containsExactly(List.of(rain), List.of());
 	}
 
 	@Test
@@ -469,7 +495,7 @@ class ScriptModuleTest {
 
 		var tidy = scripts.check(bare);
 
-		assertThat(tidy).hasNoNullFieldsOrPropertiesExcept("atmosphere");
+		assertThat(tidy).hasNoNullFieldsOrPropertiesExcept("atmosphere", "music");
 		assertThat(tidy.name()).isEqualTo("The dock");
 		assertThat(tidy.people()).containsExactly(ann);
 		assertThat(tidy.fight()).hasNoNullFieldsOrProperties();
@@ -505,6 +531,10 @@ class ScriptModuleTest {
 
 	private String atmospheric(String atmosphere, int version) {
 		return versioned("{\"atmosphere\": %s, %s".formatted(atmosphere, scene("The yard").strip().substring(1)), version);
+	}
+
+	private String musical(String music, int version) {
+		return versioned("{\"music\": %s, %s".formatted(music, scene("The yard").strip().substring(1)), version);
 	}
 
 	private static String versioned(String scene, int version) {

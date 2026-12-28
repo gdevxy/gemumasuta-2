@@ -18,7 +18,7 @@ final class Views {
 	static CampaignView of(Campaign campaign) {
 		var details = campaign.details();
 		return new CampaignView(campaign.id(), campaign.game(), details.language(), details.title(), details.premise(), details.tone(),
-				details.players(), campaign.version());
+				details.players(), details.music(), campaign.version());
 	}
 
 	static PersonView of(Person person, PageRef source) {

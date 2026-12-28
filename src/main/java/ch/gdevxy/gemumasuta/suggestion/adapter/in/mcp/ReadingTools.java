@@ -24,6 +24,7 @@ import ch.gdevxy.gemumasuta.suggestion.application.Inbox.Card;
 import ch.gdevxy.gemumasuta.suggestion.domain.Kind;
 import ch.gdevxy.gemumasuta.suggestion.domain.Story;
 import ch.gdevxy.gemumasuta.world.CampaignId;
+import ch.gdevxy.gemumasuta.world.Track;
 import ch.gdevxy.gemumasuta.world.WorldView.FactView;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
 import ch.gdevxy.gemumasuta.world.Worlds;
@@ -96,7 +97,7 @@ class ReadingTools {
 		var known = evenings.learned(caller.gm(), id);
 		var campaign = world.campaign();
 		var read = Story.of(world);
-		return new WholeStory(id, campaign.game(), campaign.language(), campaign.title(), campaign.premise(), campaign.tone(), campaign.players(), read.readAs(id.value()),
+		return new WholeStory(id, campaign.game(), campaign.language(), campaign.title(), campaign.premise(), campaign.tone(), campaign.players(), campaign.music(), read.readAs(id.value()),
 				world.people().stream().map(person -> new Person(caller.books() ? person : person.withoutSource(), read.readAs(person.id()))).toList(),
 				world.secrets().stream().map(secret -> new Secret(secret.id(), secret.text(), known.contains(secret.id()), read.readAs(secret.id()))).toList(),
 				world.facts(), scripts.cards(caller.gm(), id));
@@ -135,7 +136,7 @@ class ReadingTools {
 	record StoryLine(CampaignId id, String title, GameKey game, Language language, String premise, List<SessionCard> sessions) {
 	}
 
-	record WholeStory(CampaignId id, GameKey game, Language language, String title, String premise, String tone, List<String> players, String readAs,
+	record WholeStory(CampaignId id, GameKey game, Language language, String title, String premise, String tone, List<String> players, List<Track> music, String readAs,
 			List<Person> people, List<Secret> secrets, List<FactView> facts, List<SessionCard> sessions) {
 	}
 

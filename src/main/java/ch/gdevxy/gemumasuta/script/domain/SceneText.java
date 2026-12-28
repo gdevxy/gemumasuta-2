@@ -3,6 +3,7 @@ package ch.gdevxy.gemumasuta.script.domain;
 import ch.gdevxy.gemumasuta.script.Atmosphere;
 import ch.gdevxy.gemumasuta.script.Detail;
 import ch.gdevxy.gemumasuta.script.Mood;
+import ch.gdevxy.gemumasuta.world.Track;
 import java.util.List;
 import java.util.UUID;
 
@@ -10,9 +11,10 @@ import java.util.UUID;
  * @param atmosphere null for the usual one of its place
  * @param notes for the game master alone, such as tests and tactics
  * @param fight null when nobody fights here
+ * @param music null when nothing was said about it
  */
 public record SceneText(String name, String place, Mood mood, Atmosphere atmosphere, List<String> readAloud, List<Detail> lookCloser, List<Detail> notes,
-		List<UUID> people, List<UUID> secrets, List<String> moments, Fight fight) {
+		List<UUID> people, List<UUID> secrets, List<String> moments, Fight fight, List<Track> music) {
 
 	private static final int MOST_PARAGRAPHS = 100;
 	private static final int MOST_DETAILS = 60;
@@ -40,7 +42,21 @@ public record SceneText(String name, String place, Mood mood, Atmosphere atmosph
 				Written.list("Moments", moments, MOST_MOMENTS).stream()
 						.map(moment -> Written.text("A moment", moment))
 						.toList(),
-				fight);
+				fight, null);
+	}
+
+	/** Checks what the game master wrote, and accepts null for saying nothing. */
+	public SceneText withMusic(List<Track> music) {
+		return with(Track.written(music));
+	}
+
+	/** Whoever says nothing about the music does not change it. */
+	SceneText unlessSaid(List<Track> musicBefore) {
+		return music == null ? with(musicBefore) : this;
+	}
+
+	private SceneText with(List<Track> music) {
+		return new SceneText(name, place, mood, atmosphere, readAloud, lookCloser, notes, people, secrets, moments, fight, music);
 	}
 
 	private static Atmosphere timed(Atmosphere atmosphere) {

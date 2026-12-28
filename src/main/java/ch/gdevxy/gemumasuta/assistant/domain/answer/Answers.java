@@ -3,6 +3,7 @@ package ch.gdevxy.gemumasuta.assistant.domain.answer;
 import ch.gdevxy.gemumasuta.script.Ground;
 import ch.gdevxy.gemumasuta.script.Mood;
 import ch.gdevxy.gemumasuta.script.PieceKind;
+import ch.gdevxy.gemumasuta.world.Track;
 import java.util.List;
 
 /**
@@ -100,6 +101,12 @@ public final class Answers {
 	}
 
 	public record Spoken(String who, String say, String how) {
+	}
+
+	public record Music(List<Piece> pieces) {
+
+		public record Piece(String title, String by, String why, Track.During during) {
+		}
 	}
 
 	public record Gaps(List<Gap> gaps, List<Chance> chances) {

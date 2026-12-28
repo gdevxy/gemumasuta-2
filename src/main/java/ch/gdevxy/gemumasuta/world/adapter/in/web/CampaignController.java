@@ -4,6 +4,7 @@ import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.world.CampaignId;
+import ch.gdevxy.gemumasuta.world.Track;
 import ch.gdevxy.gemumasuta.world.WorldView;
 import ch.gdevxy.gemumasuta.world.WorldView.CampaignView;
 import ch.gdevxy.gemumasuta.world.Worlds;
@@ -59,10 +60,11 @@ class CampaignController {
 		campaigns.remove(gm, new CampaignId(id));
 	}
 
-	record CampaignRequest(GameKey game, Language language, String title, String premise, String tone, List<String> players, long version) {
+	record CampaignRequest(GameKey game, Language language, String title, String premise, String tone, List<String> players,
+			List<Track> music, long version) {
 
 		CampaignDetails details() {
-			return CampaignDetails.written(title, premise, tone, players, language);
+			return CampaignDetails.written(title, premise, tone, players, language).withMusic(music);
 		}
 	}
 }

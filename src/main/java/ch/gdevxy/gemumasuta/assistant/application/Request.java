@@ -32,6 +32,10 @@ final class Request {
 		return present(limited(text, LONGEST_AT_THE_TABLE), missing);
 	}
 
+	static String wish(String text) {
+		return limited(text, LONGEST_AT_THE_TABLE);
+	}
+
 	static String question(String text) {
 		return present(limited(text, LONGEST_QUESTION), "Ask something about the rules. A few words are enough.");
 	}

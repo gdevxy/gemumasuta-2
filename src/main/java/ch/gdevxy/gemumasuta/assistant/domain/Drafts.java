@@ -4,6 +4,7 @@ import ch.gdevxy.gemumasuta.bookshelf.PageRef;
 import ch.gdevxy.gemumasuta.play.EveningView.Find;
 import ch.gdevxy.gemumasuta.script.Hour;
 import ch.gdevxy.gemumasuta.script.Scripts.NewScene;
+import ch.gdevxy.gemumasuta.world.Track;
 import ch.gdevxy.gemumasuta.world.WorldView.Attack;
 import ch.gdevxy.gemumasuta.world.WorldView.Line;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
@@ -72,6 +73,10 @@ public final class Drafts {
 	}
 
 	public record Table(List<String> head, List<List<String>> rows, List<Integer> pages) {
+	}
+
+	/** A piece that exists, for the game master to find. Its address is not known, and never made up. */
+	public record TrackDraft(String title, String by, String why, Track.During during) {
 	}
 
 	/** @param personId null when the world itself moves */

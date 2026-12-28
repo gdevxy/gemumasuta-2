@@ -6,6 +6,7 @@ import ch.gdevxy.gemumasuta.assistant.domain.Drafts.Move;
 import ch.gdevxy.gemumasuta.assistant.domain.Drafts.PersonDraft;
 import ch.gdevxy.gemumasuta.assistant.domain.Drafts.Question;
 import ch.gdevxy.gemumasuta.assistant.domain.Drafts.Spoken;
+import ch.gdevxy.gemumasuta.assistant.domain.Drafts.TrackDraft;
 import ch.gdevxy.gemumasuta.assistant.domain.Excerpts;
 import ch.gdevxy.gemumasuta.assistant.domain.Excerpts.Excerpt;
 import ch.gdevxy.gemumasuta.assistant.domain.Figures;
@@ -33,12 +34,15 @@ import ch.gdevxy.gemumasuta.script.SessionView.FightView;
 import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.script.Weather;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
+import ch.gdevxy.gemumasuta.world.Track;
 import ch.gdevxy.gemumasuta.world.WorldView;
 import ch.gdevxy.gemumasuta.world.WorldView.Attack;
 import ch.gdevxy.gemumasuta.world.WorldView.Line;
 import ch.gdevxy.gemumasuta.world.WorldView.Skill;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -50,6 +54,8 @@ public final class Repair {
 
 	public static final int MOST_SCENES = 7;
 	private static final int MOST_FINDS = 8;
+	private static final int MOST_PIECES = 6;
+	private static final String ADDRESS = "(?i)\\(?\\b(?:https?://|www\\.)\\S+";
 	private static final int USUAL_PLAYERS = 4;
 	private static final int MOST_OTHERS = 12;
 
@@ -203,6 +209,24 @@ public final class Repair {
 		var page = isBlank(raw.from()) || isBlank(raw.inBook()) ? null
 				: excerpts.saying(raw.inBook(), raw.from()).filter(excerpt -> excerpt.figures().containsAll(Figures.in(about))).map(Excerpt::at).orElse(null);
 		return new Find(UUID.randomUUID(), Clean.text(raw.name(), Clean.NAME), Clean.text(raw.amount(), Clean.NAME), about, page, false);
+	}
+
+	/** Drops what is chosen already, and every address, because the writer cannot know one. */
+	public static List<TrackDraft> music(Answers.Music raw, List<Track> chosen) {
+		var heard = chosen.stream().map(track -> sound(track.title(), track.by())).collect(Collectors.toCollection(HashSet::new));
+		return needed(Clean.list(raw.pieces(), MOST_PIECES, piece -> {
+			var draft = new TrackDraft(plain(piece.title(), Track.LONGEST_NAME), plain(piece.by(), Track.LONGEST_NAME), plain(piece.why(), Clean.SHORT),
+					piece.during() == null ? Track.During.SCENE : piece.during());
+			return draft.title().isEmpty() || !heard.add(sound(draft.title(), draft.by())) ? null : draft;
+		}));
+	}
+
+	private static String plain(String raw, int longest) {
+		return Clean.text(raw == null ? "" : raw.replaceAll(ADDRESS, ""), longest);
+	}
+
+	private static String sound(String title, String by) {
+		return (title + " " + by).toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]+", " ").strip();
 	}
 
 	public List<Gap> gaps(Answers.Gaps raw, List<AtRisk> atRisk) {

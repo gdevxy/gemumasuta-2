@@ -3,6 +3,9 @@ package ch.gdevxy.gemumasuta.script;
 import ch.gdevxy.gemumasuta.script.SessionView.SceneView;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.world.CampaignId;
+import ch.gdevxy.gemumasuta.world.Track;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.List;
 import java.util.UUID;
 
@@ -54,14 +57,22 @@ public interface Scripts {
 			List<NewScene> scenes) {
 	}
 
-	/** @param atmosphere null for the usual one of its place */
+	/**
+	 * @param atmosphere null for the usual one of its place
+	 * @param music null when nothing is said about it, and then a scene that is rewritten keeps what it has
+	 */
 	record NewScene(String name, String place, Mood mood, Atmosphere atmosphere, List<String> readAloud,
 			List<Detail> lookCloser, List<Detail> notes, List<UUID> people, List<UUID> secrets, List<String> moments,
-			SessionView.FightView fight) {
+			SessionView.FightView fight, @JsonInclude(Include.NON_NULL) List<Track> music) {
+
+		public NewScene(String name, String place, Mood mood, Atmosphere atmosphere, List<String> readAloud, List<Detail> lookCloser, List<Detail> notes,
+				List<UUID> people, List<UUID> secrets, List<String> moments, SessionView.FightView fight) {
+			this(name, place, mood, atmosphere, readAloud, lookCloser, notes, people, secrets, moments, fight, null);
+		}
 
 		public static NewScene of(SceneView scene) {
 			return new NewScene(scene.name(), scene.place(), scene.mood(), scene.atmosphere(), scene.readAloud(), scene.lookCloser(), scene.notes(), scene.people(),
-					scene.secrets(), scene.moments(), scene.fight());
+					scene.secrets(), scene.moments(), scene.fight(), scene.music());
 		}
 	}
 }

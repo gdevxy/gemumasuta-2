@@ -8,6 +8,8 @@ import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.shared.StaleVersionException;
+import ch.gdevxy.gemumasuta.world.Track.During;
+import ch.gdevxy.gemumasuta.world.Track;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -63,6 +65,18 @@ class CampaignTest {
 		assertThat(renamed.details().language()).isEqualTo(Language.FRENCH);
 		assertThat(renamed.details().title()).isEqualTo("Dry Neon");
 		assertThat(german.details().language()).isEqualTo(Language.GERMAN);
+	}
+
+	@Test
+	void music_stays_until_somebody_says_something_about_it() {
+		var rain = new Track(UUID.randomUUID(), "Rain", "", "", null, During.SCENE);
+		var raining = campaign.revise(GameKey.SHADOWRUN, details("Wet Neon").withMusic(List.of(rain)), 0);
+
+		var renamed = raining.revise(GameKey.SHADOWRUN, details("Dry Neon"), 1);
+		var silent = renamed.revise(GameKey.SHADOWRUN, details("Dry Neon").withMusic(List.of()), 2);
+
+		assertThat(renamed.details().music()).containsExactly(rain);
+		assertThat(silent.details().music()).isEmpty();
 	}
 
 	private static CampaignDetails details(String title) {
