@@ -100,8 +100,12 @@ export interface CombatProfile {
  * GET    /campaigns                                 -> CampaignCard[]   newest first
  * POST   /campaigns                  NewCampaign    -> World
  * GET    /campaigns/{id}                            -> World
- * PUT    /campaigns/{id}             Campaign       -> Campaign         a missing or null language keeps the one there is
+ * PUT    /campaigns/{id}             Campaign       -> Campaign         a missing or null language, `party` or `music` keeps the one there is.
+ *                                                                       `party` decides who plays, and `players` only where it is missing
  * DELETE /campaigns/{id}                            -> 204
+ * PUT    /campaigns/{id}/pin         { pinned }     -> 204              pinned stories stand first
+ * PUT    /campaigns/{id}/players/{id}/portrait   JPEG or PNG -> Campaign   as for people
+ * DELETE /campaigns/{id}/players/{id}/portrait      -> Campaign
  * POST   /campaigns/{id}/people      PersonDraft    -> Person
  * PUT    /campaigns/{id}/people/{id} Person         -> Person
  * DELETE /campaigns/{id}/people/{id}                -> 204
@@ -112,13 +116,20 @@ export interface CombatProfile {
  * DELETE /campaigns/{id}/facts/{id}                 -> 204
  */
 /** `language` is null for stories from before they had one. */
-export interface CampaignCard { id: Id; game: GameKey; title: string; premise: string; language: Language | null; people: number }
+export interface CampaignCard { id: Id; game: GameKey; title: string; premise: string; language: Language | null; people: number; pinned?: boolean /* missing from an older backend */ }
 export interface NewCampaign {
   game: GameKey; title: string; premise: string; tone: string; language: Language | null; players: string[]
   people: (PersonDraft & { id: Id })[]
   secrets: Secret[]
 }
-export interface Campaign { id: Id; game: GameKey; title: string; premise: string; tone: string; language: Language | null; players: string[]; version: number }
+export interface Campaign { id: Id; game: GameKey; title: string; premise: string; tone: string; language: Language | null; players: string[]; version: number
+  party?: Player[] /* the same players in the same order. Missing from an older backend */
+  music?: Track[] /* for any scene. Missing from an older backend */
+}
+/** `portraitId` is changed only through its own address, and ignored in a PUT. */
+export interface Player { id: Id; name: string; portraitId: Id | null }
+/** `link` is an https address the GM pasted, or null: nobody else makes one up. `during` is when it is meant to play. */
+export interface Track { id: Id; title: string; by: string; why: string; link: string | null; during: 'SCENE' | 'FIGHT' }
 export interface World { campaign: Campaign; people: Person[]; secrets: Secret[]; facts: Fact[] }
 export interface Line { topic: string; say: string; how: string }
 export interface PersonDraft {
@@ -142,7 +153,8 @@ export interface Fact { id: Id; text: string; origin: Origin }
  *                                                                       ignored, missing scenes go last)
  * DELETE /sessions/{id}                             -> 204
  * POST   /sessions/{id}/scenes       SceneDraft     -> Scene
- * PUT    /sessions/{id}/scenes/{id}  Scene          -> Scene
+ * PUT    /sessions/{id}/scenes/{id}  Scene          -> Scene            missing or null `music` keeps what there is, `pictureId` null takes the picture away
+ * GET    /sessions/{id}/scenes/{id}/picture/description -> { text }     what a painter needs to know about the place
  * DELETE /sessions/{id}/scenes/{id}                 -> 204
  */
 export interface SessionCard { id: Id; number: number; title: string; scenes: number }
@@ -166,6 +178,7 @@ export interface SceneDraft {
   atmosphere: Atmosphere | null /* null for the usual one of its place */
   readAloud: string[]; lookCloser: Detail[]; notes: Detail[] /* for the GM alone */
   people: Id[]; secrets: Id[]; moments: string[]; fight: Fight | null
+  music?: Track[] /* missing from an older backend */
 }
 export interface Scene extends SceneDraft { id: Id; pictureId: Id | null; version: number }
 export interface Fight {
@@ -201,6 +214,7 @@ export interface Piece {
 export interface Room { name: string; x: number; y: number; w: number; h: number; ground: Ground; unexplored: boolean; raised: boolean }
 
 /* Play. Commands answer the whole new state, so the screen never has to guess.
+ * GET    /evenings                                  -> LastPlayed[]     the evening of each story that was played last, the latest first
  * GET    /sessions/{id}/evening                     -> Evening          404 when never started
  * POST   /sessions/{id}/evening                     -> Evening          starts it, or returns the running one
  * DELETE /sessions/{id}/evening                     -> 204              play again from the top
@@ -243,6 +257,8 @@ export interface Evening {
   id: Id; sessionId: Id; currentSceneId: Id | null; visited: Id[]; hour: number
   readUpTo: Record<Id, number>; learned: Id[] /* in any session so far */; cues: Cue[]; log: string[]; battleId: Id | null
 }
+/** `at` is null when it was played before anybody took note. */
+export interface LastPlayed { campaignId: Id; sessionId: Id; at: string | null }
 /** `finds` is what is there to be taken, at most eight. Missing from an older backend means none. */
 export interface CueDraft { prompt: string; read: string; lines: { who: string; say: string; how: string }[]; note: string; finds?: Find[] }
 export interface Find { id: Id; name: string; amount: string; about: string; page: PageRef | null /* null is made up */; kept: boolean }
@@ -267,6 +283,7 @@ export interface Combatant {
   initiative: number | null; profile: CombatProfile | null; attacks: { name: string; effect: string }[]
   damage: Record<string, number>; out: boolean; condition: Condition
   space: number; marks: string[] /* conditions */; hadTheirTurn: boolean
+  portraitId?: Id | null /* of a player. Everybody else has theirs in the story */
 }
 export type Blow = { combatantId: Id; amount: number }
 export type Condition = 'UNHURT' | 'HURT' | 'BADLY_HURT' | 'OUT'
@@ -287,6 +304,8 @@ export interface TableView {
  * POST   /assistant/scene            { sessionId, brief } -> SceneDraft
  * POST   /assistant/cue              { sessionId, sceneId, prompt } -> CueDraft       during play, must be quick
  * POST   /assistant/reply            { sessionId, sceneId, personId, said } -> Line   in character
+ * POST   /assistant/music            { sessionId, sceneId, wish } -> { tracks: Omit<Track, 'id' | 'link'>[] }   music that exists, without addresses.
+ *                                                                       sceneId may be null for the whole story, and `wish` empty
  * POST   /assistant/gaps             { sessionId }  -> { gaps: { question, why, suggestion }[] }   an empty suggestion leaves the answer to the GM
  * POST   /assistant/aftermath        { sessionId, told } -> { moves: { personId: Id | null; text: string }[] }
  * POST   /assistant/next-session     { sessionId, moves: string[] } -> NewSession     recap, opening and scenes
@@ -385,7 +404,7 @@ export interface Kept { campaignId: Id; sessionId: Id | null; personId: Id | nul
  * GET    /samples                                   -> Sample[]
  * POST   /samples/{key}                             -> { campaignId, sessionId }      a copy the GM owns. 422 when there is no room for its session, as for writing one
  */
-export interface Sample { key: string; game: GameKey; title: string; line: string }
+export interface Sample { key: string; game: GameKey; title: string; line: string; language?: Language /* missing from an older backend */ }
 
 /* Books: what a GM brings to their own shelf. Nobody else ever sees that they have it.
  * GET    /books                                     -> Shelf            by game and title
