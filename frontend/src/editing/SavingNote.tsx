@@ -32,7 +32,8 @@ export function SavingNote() {
 
   return (
     <span role="status" className="flex items-center gap-1.5 text-[15px] text-mute">
-      {pending ? 'Saving' : justSaved && <><Icon name="check" size={17} /> Saved</>}
+      {pending && <><span aria-hidden="true" className="m-1 size-2 animate-pulse rounded-full bg-current lg:hidden" /><span className="max-lg:sr-only">Saving</span></>}
+      {!pending && justSaved && <><Icon name="check" size={17} /><span className="max-lg:sr-only">Saved</span></>}
     </span>
   )
 }
@@ -42,7 +43,7 @@ export function SavingTrouble() {
   const troubled = useUnsaved().filter((saver) => ['failed', 'conflict'].includes(saver.getState().status))
   if (troubled.length === 0) return null
   return (
-    <div className="fixed inset-x-3 bottom-3 z-30 mx-auto grid max-w-[760px] gap-2">
+    <div className="fixed right-[calc(var(--music-aside)+12px)] bottom-[calc(var(--music-bar)+12px)] left-3 z-30 mx-auto grid max-w-[760px] gap-2">
       {troubled.map((saver) =>
         saver.getState().status === 'conflict' ? (
           <Conflict key={saver.name} saver={saver} />

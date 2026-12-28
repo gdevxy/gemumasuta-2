@@ -85,3 +85,16 @@ test('a story with one session has nothing to choose from', async ({ page }) => 
   await expect(page.getByRole('banner').getByRole('link', { name: 'The Harmon Files' })).toBeVisible()
   await expect(switcher(page)).toHaveCount(0)
 })
+
+for (const { game, session, scene } of STORIES) {
+  test(`the story keeps its name in the bar while words are saved in ${game}`, async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 1024 })
+    const server = await useFakeApi(page)
+    goOnTelling(server, session)
+    await page.goto(`/sessions/${session}/scenes/${scene}`)
+    server.fail('PUT', /scenes/, 503, { times: 100 })
+    await page.getByLabel('Where it is').fill('Somewhere else')
+    await expect(page.getByRole('status').filter({ hasText: 'Saving' })).toBeVisible()
+    expect((await switcher(page).boundingBox())?.width, 'room for the title').toBeGreaterThan(110)
+  })
+}

@@ -102,6 +102,20 @@ test.describe('preparing', () => {
     expect(server.worlds.get('harmon')?.campaign.music).toMatchObject([{ title: 'Tears in Rain', by: 'Vangelis', link: 'https://open.spotify.com/intl-de/track/aaaaaaaaaaaaaaaaaaaaaa', during: 'SCENE' }])
   })
 
+  test('words that are not saved yet are told clear of the player', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    const server = withMusic(await useFakeApi(page))
+    await page.goto(`${BASE}/scenes/scene-floor`)
+    await page.getByRole('button', { name: 'Play Rain on the tin roof' }).click()
+    await expect(player(page)).toBeVisible()
+    server.fail('PUT', /scenes/, 503, { times: 100 })
+    await page.getByLabel('Where it is').fill('Under the pier')
+    const trouble = page.getByRole('alert').filter({ hasText: 'is not saved yet' })
+    await expect(trouble).toBeVisible()
+    const [told, playing] = [await trouble.boundingBox(), await dock(page).boundingBox()]
+    expect((told?.y ?? 0) + (told?.height ?? 0)).toBeLessThanOrEqual(playing?.y ?? 0)
+  })
+
   test('a removed piece comes back where it was', async ({ page }) => {
     const server = withMusic(await useFakeApi(page))
     await page.goto(`${BASE}/scenes/scene-floor`)
