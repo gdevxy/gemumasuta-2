@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import type { Id, SessionCard } from '@/api/contract'
 import { useCreateSession, useRemoveSession } from '@/api/script'
 import { useStory } from '@/app/story'
-import { Button, Dialog, ErrorNote, IconButton, SectionTitle, StoryText } from '@/ui'
+import { Button, classes, Dialog, ErrorNote, Icon, IconButton, SectionTitle, StoryText } from '@/ui'
 
 const EMPTY_SESSION = { title: 'Next session', recap: '', opening: '', timeline: [], scenes: [] }
 
@@ -19,22 +19,9 @@ export function OtherSessions({ campaignId, currentId }: { campaignId: Id; curre
   return (
     <div className="min-w-0 wrap-anywhere">
       <SectionTitle icon="calendar">Sessions</SectionTitle>
-      <ol className="mt-3 rounded-panel bg-panel">
+      <ol className="mt-3 grid gap-1 rounded-panel bg-panel p-1.5">
         {sessions.map((session) => (
-          <li key={session.id} className="flex items-center gap-3 border-b border-line py-1 pr-1.5 pl-4.5 last:border-0">
-            <span className="w-7 font-display text-heading text-mute">{session.number}</span>
-            {session.id === currentId ? (
-              <span className="min-w-0 flex-1 font-bold" aria-current="page">
-                <StoryText or="Untitled session">{session.title}</StoryText>
-              </span>
-            ) : (
-              <Link to={`/sessions/${session.id}`} className="flex min-h-11 min-w-0 flex-1 items-center font-semibold hover:underline">
-                <StoryText or="Untitled session">{session.title}</StoryText>
-              </Link>
-            )}
-            <span className="text-mute max-sm:sr-only">{session.scenes === 1 ? '1 scene' : `${session.scenes} scenes`}</span>
-            <IconButton icon="remove" label={`Remove session ${session.number}`} onClick={() => setRemoving(session)} />
-          </li>
+          <Row key={session.id} session={session} open={session.id === currentId} onRemove={() => setRemoving(session)} />
         ))}
       </ol>
       <Button icon="add" className="mt-3" onClick={add} disabled={createSession.isPending}>
@@ -53,6 +40,32 @@ export function OtherSessions({ campaignId, currentId }: { campaignId: Id; curre
         />
       )}
     </div>
+  )
+}
+
+const ROW = 'flex min-h-15 min-w-0 flex-1 items-center gap-3 rounded-[inherit] py-1.5 pl-3 leading-tight'
+
+function Row({ session: { id, number, title, scenes }, open, onRemove }: { session: SessionCard; open: boolean; onRemove: () => void }) {
+  const words = (
+    <>
+      <span className={classes('w-7 shrink-0 text-center font-display text-heading', !open && 'text-mute')}>{number}</span>
+      <span className="min-w-0 flex-1">
+        <span className={open ? 'font-bold' : 'font-semibold'}><StoryText or="Untitled session">{title}</StoryText></span>
+        {open && <span className="mt-1 flex items-center gap-1 text-[15px] font-bold"><Icon name="place" size={18} />You are here</span>}
+      </span>
+      <span className={classes('shrink-0 max-sm:sr-only', !open && 'text-mute')}>{scenes === 1 ? '1 scene' : `${scenes} scenes`}</span>
+    </>
+  )
+  return (
+    <li className={classes('flex items-center gap-1 rounded-[min(var(--round-panel),16px)] pr-1 transition-colors', open ? 'bg-accent text-on-accent' : 'has-[a:hover]:bg-soft-strong')}>
+      {open ? <span aria-current="page" className={ROW}>{words}</span> : (
+        <Link to={`/sessions/${id}`} className={classes(ROW, 'group/session')}>
+          {words}
+          <span className="shrink-0 text-mute transition-[translate,color] group-hover/session:translate-x-1 group-hover/session:text-ink"><Icon name="forward" /></span>
+        </Link>
+      )}
+      <IconButton icon="remove" label={`Remove session ${number}`} onClick={onRemove} className={classes(open && 'text-on-accent! enabled:hover:bg-accent-strong!')} />
+    </li>
   )
 }
 

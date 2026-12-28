@@ -109,6 +109,28 @@ for (const story of STORIES) {
   })
 }
 
+for (const { game, session } of STORIES) {
+  test(`changing the session and playing again in ${game}`, async ({ page }) => {
+    const server = await useFakeApi(page)
+    const first = server.sessions.get(session)
+    if (!first) throw new Error('No story')
+    server.sessions.set('second', { ...structuredClone(first), id: 'second', number: 2, title: 'Low tide' })
+    await page.goto('/sessions/second')
+    await expect(page.getByText('You are here')).toBeVisible()
+    await expectAccessible(page, 'sessions')
+    await page.getByRole('button', { name: /Change session$/ }).click()
+    await expect(page.getByRole('menuitem')).toHaveCount(2)
+    await expectAccessible(page, 'menu of sessions')
+    await page.goto('/sessions/second/play')
+    await page.getByRole('button', { name: 'Start the session' }).click()
+    const scenes = page.getByRole('navigation', { name: 'Scenes' })
+    await scenes.getByRole('button').nth(1).click()
+    await scenes.getByRole('button', { name: 'The opening' }).click()
+    await expect(page.getByRole('region', { name: 'Where you stopped' })).toBeVisible()
+    await expectAccessible(page, 'where they stopped')
+  })
+}
+
 test('reading what waits', async ({ page }) => {
   const server = await useFakeApi(page)
   const all = [waitingStory(), waitingSession(), waitingScene(), waitingPerson()]

@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import type { Id, Scene, Session } from '@/api/contract'
+import type { Evening, Id, Scene, Session } from '@/api/contract'
 import { Told } from '@/speech'
-import { Button, Dialog, SceneArt, SectionTitle, StoryText } from '@/ui'
+import { Button, classes, Dialog, SceneArt, SectionTitle, StoryText } from '@/ui'
 
 const Passage = ({ title, text }: { title: string; text: string }) => text.trim() === '' ? null : (
   <section className="mb-6 max-w-[920px] rounded-panel bg-panel p-5 sm:p-6">
@@ -10,14 +10,47 @@ const Passage = ({ title, text }: { title: string; text: string }) => text.trim(
   </section>
 )
 
-interface Props { session: Session; started: boolean; onScene: (sceneId: Id) => void; onStartAgain: () => void }
+/** Where the evening stands, the way back into it, and the way to begin anew. */
+const Standing = ({ scenes, evening, onScene, onStartAgain }: { scenes: Scene[]; evening: Evening; onScene: (sceneId: Id) => void; onStartAgain: () => void }) => {
+  const current = scenes.find(({ id }) => id === evening.currentSceneId)
+  const visited = scenes.filter(({ id }) => evening.visited.includes(id)).length
+  return (
+    <section aria-label="Where you stopped" className="mb-6 max-w-[920px] overflow-hidden rounded-panel bg-panel sm:flex">
+      {current && (
+        <div className="relative min-h-22 shrink-0 overflow-hidden sm:w-[30%] sm:max-w-64">
+          <SceneArt size="medium" mood={current.mood} atmosphere={current.atmosphere} pictureId={current.pictureId} seed={current.id} />
+        </div>
+      )}
+      <div className="grid min-w-0 flex-1 content-center gap-4 p-4 sm:p-6">
+        <div>
+          {current && <p className="text-mute">You stopped in</p>}
+          {current && <p className="font-display text-title"><StoryText or="A place without a name">{current.name}</StoryText></p>}
+          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <span aria-hidden="true" className="flex flex-wrap gap-1">
+              {scenes.map(({ id }) => <span key={id} className={classes('h-1.5 w-5 rounded-full', evening.visited.includes(id) ? 'bg-known' : 'bg-soft-strong')} />)}
+            </span>
+            {visited} of {scenes.length} places visited
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2.5">
+          {current && <Button look="go" icon="play" className="max-sm:w-full" onClick={() => onScene(current.id)}>Go on playing</Button>}
+          <Button icon="again" className="max-sm:w-full" onClick={onStartAgain}>Play again from the top</Button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+interface Props { session: Session; evening: Evening; onScene: (sceneId: Id) => void; onStartAgain: () => void }
 
 /** What is read before the first scene. */
-export const Opening = ({ session, started, onScene, onStartAgain }: Props) => {
+export const Opening = ({ session, evening, onScene, onStartAgain }: Props) => {
+  const started = evening.visited.length > 0
   const [asking, setAsking] = useState(false)
   return (
     <section>
       <header className="play-title mb-6 pt-[clamp(8px,9vh,90px)]"><h1 className="font-display text-hero"><StoryText>{session.title}</StoryText></h1></header>
+      {started && <Standing scenes={session.scenes} evening={evening} onScene={onScene} onStartAgain={() => setAsking(true)} />}
       <Passage title="Read this first" text={session.recap} />
       <Passage title={session.recap.trim() ? 'Then begin' : 'Read this first'} text={session.opening} />
       <SectionTitle icon="place" className="near-title">{started ? 'Go on in' : 'Where does it start?'}</SectionTitle>
@@ -34,7 +67,6 @@ export const Opening = ({ session, started, onScene, onStartAgain }: Props) => {
           </li>
         ))}
       </ul>
-      {started && <Button className="mt-8" onClick={() => setAsking(true)}>Play again from the top</Button>}
       <Dialog open={asking} onClose={() => setAsking(false)} title="Play again from the top?"
         actions={<>
           <Button look="go" onClick={() => { setAsking(false); onStartAgain() }}>Start again</Button>

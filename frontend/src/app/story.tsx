@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useContext } from 'react'
+import { createContext, type ReactNode, useContext, useState } from 'react'
 import { useParams } from 'react-router'
 import type { Game, Session, SessionCard, World } from '@/api/contract'
 import { useGames } from '@/api/ruleset'
@@ -12,6 +12,8 @@ export interface Story {
   game: Game
   /** By number. */
   sessions: SessionCard[]
+  /** The session in the address, or the one that was open before a screen of the whole story. */
+  open: Pick<SessionCard, 'id' | 'number' | 'title'> | undefined
 }
 
 const StoryContext = createContext<Story | null>(null)
@@ -41,6 +43,8 @@ export function StoryProvider({ children }: { children: ReactNode }) {
   const world = useWorld(campaignId)
   const sessions = useSessions(campaignId)
   const games = useGames()
+  const [lastOpen, setLastOpen] = useState(sessionId)
+  if (sessionId && sessionId !== lastOpen) setLastOpen(sessionId)
 
   const queries = [session, world, sessions, games].filter((query) => query.isEnabled)
   const failed = queries.find((query) => query.isError && query.data === undefined)
@@ -51,10 +55,11 @@ export function StoryProvider({ children }: { children: ReactNode }) {
   const game = games.data?.find(({ key }) => key === world.data?.campaign.game)
   if (!world.data || !sessions.data || !game || (sessionId && !session.data)) return <Loading />
 
+  const open = session.data ?? sessions.data.find(({ id }) => id === lastOpen) ?? sessions.data.at(-1)
   return (
     <GamePage game={game.key}>
       <StoryLanguage language={world.data.campaign.language}>
-        <StoryContext value={{ world: world.data, game, sessions: sessions.data }}>
+        <StoryContext value={{ world: world.data, game, sessions: sessions.data, open }}>
           <SessionContext value={session.data ?? null}>{children}</SessionContext>
         </StoryContext>
       </StoryLanguage>

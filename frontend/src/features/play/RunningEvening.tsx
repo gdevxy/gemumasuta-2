@@ -89,7 +89,7 @@ export const RunningEvening = ({ evening: known }: { evening: Evening }) => {
             <ErrorNote className="mt-4" error={places.draft.error} title="The place was not written" onRetry={() => places.setOpen(true)} />
           )}
           {atOpening || !scene
-            ? <Opening session={session} started={evening.visited.length > 0} onScene={enter} onStartAgain={startAgain} />
+            ? <Opening session={session} evening={evening} onScene={enter} onStartAgain={startAgain} />
             : <SceneStage key={scene.id} sessionId={session.id} scene={scene} evening={evening}
               onRead={(upTo) => void actions.read(scene.id, upTo)} onMoment={() => words.takeAMoment(scene)}
               here={present(scene)} everyone={world.people}

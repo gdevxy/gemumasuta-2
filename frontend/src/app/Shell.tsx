@@ -10,7 +10,8 @@ import { classes, StoryText } from '@/ui'
 import { ProfileMenu } from './ProfileMenu'
 import { ToStories } from './PageBar'
 import { Loading, Trouble } from './states'
-import { StoryProvider, useMaybeSession, useStory } from './story'
+import { SessionMenu } from './SessionMenu'
+import { StoryProvider, useStory } from './story'
 
 /** Sends signed-out visitors to the sign-in screen and back again afterwards. */
 export function SignedIn() {
@@ -54,21 +55,24 @@ export function OpenStory() {
 }
 
 function StoryBar() {
-  const { world, sessions } = useStory()
-  const session = useMaybeSession()
-  const sessionId = session?.id ?? sessions.at(-1)?.id
+  const { world, sessions, open } = useStory()
+  const sessionId = open?.id
   const people = `/campaigns/${world.campaign.id}/people`
   const atTheTable = /\/(play|fight\/[^/]+)$/.test(useLocation().pathname)
 
   return (
     <header className="story-bar gutter sticky z-20 flex flex-wrap items-center gap-x-3.5 max-sm:-top-13 sm:gap-x-5 sm:top-0">
-      <ToStories calm={atTheTable} className="min-h-13 sm:min-h-[66px]" wordClass="max-sm:sr-only" />
-      <Link
-        to={sessionId ? `/sessions/${sessionId}` : people}
-        className="flex min-h-13 min-w-0 flex-1 items-center font-display text-[25px] sm:min-h-[66px]"
-      >
-        <span className="one-line"><StoryText or="Untitled story">{world.campaign.title}</StoryText></span>
-      </Link>
+      <ToStories calm={atTheTable} className="min-h-13 sm:min-h-[66px]" wordClass="max-lg:sr-only" />
+      {open && sessions.length > 1 ? (
+        <div className="flex min-w-0 flex-1"><SessionMenu story={world.campaign.title} open={open} sessions={sessions} /></div>
+      ) : (
+        <Link
+          to={sessionId ? `/sessions/${sessionId}` : people}
+          className="flex min-h-13 min-w-0 flex-1 items-center font-display text-[25px] sm:min-h-[66px]"
+        >
+          <span className="one-line"><StoryText or="Untitled story">{world.campaign.title}</StoryText></span>
+        </Link>
+      )}
       <SavingNote />
       <ProfileMenu className="sm:order-last" />
       <nav aria-label="Story" className="flex max-sm:-mx-2.5 max-sm:w-screen max-sm:justify-between sm:gap-[clamp(4px,1vw,18px)]">
