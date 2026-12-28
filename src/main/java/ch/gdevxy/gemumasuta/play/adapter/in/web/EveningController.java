@@ -8,6 +8,7 @@ import ch.gdevxy.gemumasuta.play.application.BattleView;
 import ch.gdevxy.gemumasuta.play.application.EveningService;
 import ch.gdevxy.gemumasuta.play.domain.Find;
 import ch.gdevxy.gemumasuta.play.domain.Improvisation;
+import ch.gdevxy.gemumasuta.play.domain.LastPlayed;
 import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.Inputs;
@@ -33,6 +34,11 @@ class EveningController {
 
 	private final EveningService evenings;
 	private final BattleService battles;
+
+	@GetMapping("/evenings")
+	List<LastPlayed> lastPlayed(GmId gm) {
+		return evenings.lastPlayed(gm);
+	}
 
 	@GetMapping("/sessions/{session}/evening")
 	EveningView view(GmId gm, @PathVariable UUID session) {

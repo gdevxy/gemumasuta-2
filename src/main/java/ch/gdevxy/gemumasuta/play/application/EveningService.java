@@ -6,6 +6,7 @@ import ch.gdevxy.gemumasuta.play.domain.BattleRepository;
 import ch.gdevxy.gemumasuta.play.domain.Evening;
 import ch.gdevxy.gemumasuta.play.domain.EveningRepository;
 import ch.gdevxy.gemumasuta.play.domain.Improvisation;
+import ch.gdevxy.gemumasuta.play.domain.LastPlayed;
 import ch.gdevxy.gemumasuta.play.domain.Story;
 import ch.gdevxy.gemumasuta.script.Scripts;
 import ch.gdevxy.gemumasuta.script.SessionId;
@@ -38,6 +39,7 @@ public class EveningService implements Evenings {
 	private final TableAnnouncer tables;
 	private final EveningViews views;
 	private final FindPages findPages;
+	private final Diary diary;
 
 	@Override
 	@Transactional(readOnly = true)
@@ -53,12 +55,19 @@ public class EveningService implements Evenings {
 		return evenings.learned(gm, campaign).stream().filter(secrets::contains).collect(Collectors.toUnmodifiableSet());
 	}
 
+	@Transactional(readOnly = true)
+	public List<LastPlayed> lastPlayed(GmId gm) {
+		return evenings.lastPlayed(gm);
+	}
+
 	/** A session that is held cannot be removed before the evening is there to be removed with it. */
 	public EveningView start(GmId gm, SessionId session) {
 		scripts.hold(gm, session);
 		var story = stories.of(gm, session);
 		evenings.addIfFirst(Evening.begin(gm, story.session().campaignId(), session));
-		return evenings.find(gm, session).map(evening -> views.of(evening, story)).orElseThrow(EveningService::noEvening);
+		var evening = evenings.find(gm, session).orElseThrow(EveningService::noEvening);
+		diary.played(evening);
+		return views.of(evening, story);
 	}
 
 	public void discard(GmId gm, SessionId session) {
@@ -100,6 +109,7 @@ public class EveningService implements Evenings {
 		var all = evenings.lockAll(campaign);
 		all.stream().filter(evening -> evening.unlearn(secret)).forEach(evenings::update);
 		var evening = all.stream().filter(other -> other.id().equals(id)).findFirst().orElseThrow(EveningService::noEvening);
+		diary.played(evening);
 		return views.of(evening, stories.of(gm, evening.session()));
 	}
 
@@ -130,6 +140,7 @@ public class EveningService implements Evenings {
 		var story = stories.of(gm, evening.session());
 		command.accept(evening, story);
 		evenings.update(evening);
+		diary.played(evening);
 		return views.of(evening, story);
 	}
 

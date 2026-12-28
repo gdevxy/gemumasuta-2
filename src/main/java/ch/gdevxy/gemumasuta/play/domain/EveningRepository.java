@@ -3,6 +3,7 @@ package ch.gdevxy.gemumasuta.play.domain;
 import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.world.CampaignId;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -30,6 +31,11 @@ public interface EveningRepository {
 	void addIfFirst(Evening evening);
 
 	void update(Evening evening);
+
+	void notePlayed(Evening evening, Instant at);
+
+	/** One evening for each campaign, the latest first and those from before anybody took note last. */
+	List<LastPlayed> lastPlayed(GmId owner);
 
 	/** Removes its battles too. */
 	void remove(Evening evening);

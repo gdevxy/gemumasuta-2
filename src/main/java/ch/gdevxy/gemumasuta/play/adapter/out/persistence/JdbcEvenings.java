@@ -2,12 +2,16 @@ package ch.gdevxy.gemumasuta.play.adapter.out.persistence;
 
 import ch.gdevxy.gemumasuta.play.domain.Evening;
 import ch.gdevxy.gemumasuta.play.domain.EveningRepository;
+import ch.gdevxy.gemumasuta.play.domain.LastPlayed;
 import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.persistence.JsonColumns;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
@@ -92,6 +96,29 @@ class JdbcEvenings implements EveningRepository {
 				.param("content", json.write(StoredEvening.of(evening.state())))
 				.param("id", evening.id()).param("owner", evening.owner().value())
 				.update();
+	}
+
+	@Override
+	public void notePlayed(Evening evening, Instant at) {
+		jdbc.sql("UPDATE play.evening SET last_played_at = :at WHERE id = :id AND owner_id = :owner")
+				.param("at", at.atOffset(ZoneOffset.UTC)).param("id", evening.id()).param("owner", evening.owner().value())
+				.update();
+	}
+
+	@Override
+	public List<LastPlayed> lastPlayed(GmId owner) {
+		return jdbc.sql("""
+				SELECT * FROM (
+					SELECT DISTINCT ON (campaign_id) campaign_id, session_id, last_played_at FROM play.evening
+					WHERE owner_id = :owner ORDER BY campaign_id, last_played_at DESC NULLS LAST, id
+				) AS latest ORDER BY last_played_at DESC NULLS LAST, campaign_id""")
+				.param("owner", owner.value()).query(JdbcEvenings::readLastPlayed).list();
+	}
+
+	private static LastPlayed readLastPlayed(ResultSet row, int index) throws SQLException {
+		var at = row.getObject("last_played_at", OffsetDateTime.class);
+		return new LastPlayed(new CampaignId(row.getObject("campaign_id", UUID.class)), new SessionId(row.getObject("session_id", UUID.class)),
+				at == null ? null : at.toInstant());
 	}
 
 	@Override

@@ -41,6 +41,7 @@ public class BattleService {
 	private final BattleHistory history;
 	private final TableAnnouncer tables;
 	private final EveningViews views;
+	private final Diary diary;
 
 	public BattleView start(GmId gm, UUID eveningId, UUID sceneId) {
 		var evening = lockEvening(gm, eveningId);
@@ -54,6 +55,7 @@ public class BattleService {
 		evening.fight(battle, scene);
 		battles.add(battle);
 		evenings.update(evening);
+		diary.played(evening);
 		return view(battle);
 	}
 
@@ -244,6 +246,7 @@ public class BattleService {
 			battles.update(battle);
 			history.clear(id);
 			evenings.update(evening);
+			diary.played(evening);
 			tables.closed(battle);
 		}
 		return views.of(evening, stories.of(gm, evening.session()));

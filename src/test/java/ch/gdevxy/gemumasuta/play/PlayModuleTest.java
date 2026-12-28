@@ -35,6 +35,7 @@ import ch.gdevxy.gemumasuta.illustration.MapPictures.Area;
 import ch.gdevxy.gemumasuta.illustration.PictureUsers;
 import ch.gdevxy.gemumasuta.play.application.BattleService;
 import ch.gdevxy.gemumasuta.play.application.EveningService;
+import ch.gdevxy.gemumasuta.play.domain.LastPlayed;
 import ch.gdevxy.gemumasuta.play.domain.Stage;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.TurnOrder;
@@ -55,9 +56,11 @@ import com.jayway.jsonpath.JsonPath;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
@@ -290,6 +293,84 @@ class PlayModuleTest {
 		assertThat(evenings.learned(gm, campaign)).containsExactly(EMPTY_VAN);
 		doThrow(new NotFoundException("Campaign")).when(worlds).view(stranger, campaign);
 		assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> evenings.learned(stranger, campaign));
+	}
+
+	@Test
+	void the_evening_that_was_played_last_stands_for_its_story_and_the_latest_story_comes_first() throws Exception {
+		var next = anotherSession(campaign);
+		var elsewhere = CampaignId.random();
+		doReturn(Stage.world(elsewhere, "Cy")).when(worlds).view(gm, elsewhere);
+		var other = anotherSession(elsewhere);
+		var first = start();
+		evenings.start(gm, next);
+		evenings.start(gm, other);
+		playedAt(session, "2026-01-01T20:00:00Z");
+		playedAt(next, "2026-01-02T20:00:00Z");
+		playedAt(other, "2026-01-03T20:00:00Z");
+
+		send(gm, get("/api/evenings")).andExpect(status().isOk())
+				.andExpect(jsonPath("$[*].campaignId", contains(elsewhere.value().toString(), campaign.value().toString())))
+				.andExpect(jsonPath("$[*].sessionId", contains(other.value().toString(), next.value().toString())))
+				.andExpect(jsonPath("$[*].at", contains("2026-01-03T20:00:00Z", "2026-01-02T20:00:00Z")));
+
+		evenings.enter(gm, first, BOOTH);
+		assertThat(evenings.lastPlayed(gm)).extracting(LastPlayed::sessionId).containsExactly(session, other);
+		assertThat(evenings.lastPlayed(stranger)).isEmpty();
+	}
+
+	@Test
+	void an_evening_from_before_anybody_took_note_comes_last() throws Exception {
+		var elsewhere = CampaignId.random();
+		doReturn(Stage.world(elsewhere, "Cy")).when(worlds).view(gm, elsewhere);
+		start();
+		evenings.start(gm, anotherSession(elsewhere));
+		playedAt(session, null);
+
+		send(gm, get("/api/evenings"))
+				.andExpect(jsonPath("$[*].campaignId", contains(elsewhere.value().toString(), campaign.value().toString())))
+				.andExpect(jsonPath("$[1].at").isEmpty());
+	}
+
+	@Test
+	void going_back_into_an_evening_and_fighting_in_it_is_playing() throws Exception {
+		var evening = start();
+		playedAt(session, null);
+		start();
+		assertThat(evenings.lastPlayed(gm).getFirst().at()).isNotNull();
+
+		playedAt(session, null);
+		var battle = fight(evening);
+		assertThat(evenings.lastPlayed(gm).getFirst().at()).isNotNull();
+
+		playedAt(session, null);
+		battles.end(gm, battle, "They got away.");
+		assertThat(evenings.lastPlayed(gm).getFirst().at()).isNotNull();
+	}
+
+	@Test
+	void a_secret_taken_back_everywhere_was_only_played_in_one_session() throws Exception {
+		var next = anotherSession(campaign);
+		evenings.learn(gm, start(), EMPTY_VAN);
+		var second = evenings.start(gm, next).id();
+		playedAt(session, null);
+		playedAt(next, null);
+
+		evenings.unlearn(gm, second, EMPTY_VAN);
+
+		assertThat(evenings.lastPlayed(gm)).singleElement().matches(played -> played.sessionId().equals(next) && played.at() != null);
+		assertThat(jdbc.sql("SELECT last_played_at FROM play.evening WHERE session_id = :session").param("session", session.value())
+				.query((row, _) -> Optional.ofNullable(row.getObject(1))).single()).isEmpty();
+	}
+
+	private SessionId anotherSession(CampaignId of) {
+		var another = SessionId.random();
+		doReturn(Stage.session(another, of)).when(scripts).view(gm, another);
+		return another;
+	}
+
+	private void playedAt(SessionId played, String at) {
+		jdbc.sql("UPDATE play.evening SET last_played_at = :at::timestamptz WHERE session_id = :session")
+				.param("at", at, Types.VARCHAR).param("session", played.value()).update();
 	}
 
 	@Test
