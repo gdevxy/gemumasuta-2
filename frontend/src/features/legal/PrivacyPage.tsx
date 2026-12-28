@@ -42,7 +42,7 @@ export function PrivacyPage() {
         <p>If you add a key for Google Gemini or OpenAI, it is tried there once, and then used when you ask for help. What the help needs goes to the one you chose for that work:</p>
         <Points>
           <li>For writing, what you typed and your story, with its secrets, the names of your players and what happened in play.</li>
-          <li>For anything your books can help with, the passages that fit.</li>
+          <li>For anything your books can help with, the passages that fit, and sometimes the titles of your books.</li>
           <li>For a portrait, what the person looks like, their role and how they speak, and what they are in the game.</li>
         </Points>
         <p>What Google or OpenAI does with it depends on your own agreement with them.</p>

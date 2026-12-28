@@ -58,7 +58,7 @@ The buttons and menus are in English.
 
 Add your own copies as PDF files, and look up a rule in the middle of a game without leaving your scene.
 You get the page itself, and can keep the pages of a story at hand.
-Only you can open your books.
+No other game master can open your books.
 
 There is room for 40 books and 2 GB, with up to 300 MB for one book.
 Books that are only scanned pictures can be read but not searched.

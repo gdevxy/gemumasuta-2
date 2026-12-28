@@ -23,7 +23,7 @@ export function CreditsPage() {
       </Passage>
       <Passage title="Every game">
         <p>Gemumasuta brings no rulebooks of its own. You need the rules of your game to play it. The names of games belong to their owners.</p>
-        <p>The books on your shelf are copies you own and added yourself. Only you can open them, and nobody else learns that they are yours.</p>
+        <p>The books on your shelf are copies you own and added yourself. No other game master can open them, or learns that they are yours.</p>
       </Passage>
       <Passage title="Assistants and accounts">
         <p>The names and marks of Google, Gemini, OpenAI, ChatGPT, Claude, GitHub and Discord belong to their owners, and only show what you are connected to.</p>
