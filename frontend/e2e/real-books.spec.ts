@@ -8,6 +8,8 @@ test.skip(!process.env.REAL_API, 'Set REAL_API=http://localhost:8080 to run agai
 test.describe.configure({ mode: 'serial', timeout: 240_000 })
 test.use({ actionTimeout: 10_000, contextOptions: { reducedMotion: 'reduce' } })
 
+/** What PDF.js says to itself when a book is closed before it was open. */
+const CLOSED_WHILE_OPENING = 'Worker was terminated'
 const WORD = 'Tidewrestling'
 const MISTYPED = 'tidewrestlng'
 const CREATURE = 'Brinewarden'
@@ -19,7 +21,9 @@ let copied: string | null = null
 
 test.beforeEach(({ page }, { retry }) => {
   title = `Ropes and Piers ${Date.now()}${retry}`
-  page.on('pageerror', (error) => { throw error })
+  page.on('pageerror', (error) => {
+    if (error.message !== CLOSED_WHILE_OPENING) throw error
+  })
 })
 
 /** Also after a test that failed halfway, so that no book of a test stays on the shelf. */
