@@ -96,8 +96,9 @@ test('words that are still being saved are saved before signing out', async ({ p
 test('nobody is signed out while words cannot be saved', async ({ page }) => {
   const server = await useFakeApi(page)
   await page.goto('/campaigns/harmon/people/tolliver')
-  server.fail('PUT', /people/, 422)
+  server.fail('PUT', /people/, 422, { times: 100 })
   await page.getByLabel('Name', { exact: true }).fill('Tolliver the Second')
+  await expect(page.getByRole('alert')).toContainText('is not saved yet')
   await signOut(page)
   await expect(page.getByText('Not everything is saved yet, so you are still signed in.')).toBeVisible()
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Tolliver the Second')
