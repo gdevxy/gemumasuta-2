@@ -20,6 +20,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import ch.gdevxy.gemumasuta.TestDatabase;
 import ch.gdevxy.gemumasuta.bookshelf.Bookshelf;
 import ch.gdevxy.gemumasuta.illustration.PictureUsers;
+import ch.gdevxy.gemumasuta.illustration.PicturesOfPlaces;
+import ch.gdevxy.gemumasuta.illustration.PicturesOfPlaces.Place;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.script.application.ScriptService;
 import ch.gdevxy.gemumasuta.shared.AccountRemoved;
@@ -77,6 +79,8 @@ class ScriptModuleTest {
 	Worlds worlds;
 	@MockitoBean
 	Bookshelf bookshelf;
+	@MockitoBean
+	PicturesOfPlaces pictures;
 	@Autowired
 	MockMvc mvc;
 	@Autowired
@@ -443,6 +447,54 @@ class ScriptModuleTest {
 	}
 
 	@Test
+	void a_scene_shows_the_picture_it_was_given_until_it_is_taken_away() throws Exception {
+		var session = session("Friday", "The yard");
+		var picture = brought();
+
+		rewrite(session, pictured("The yard", picture, 1)).andExpect(status().isOk()).andExpect(jsonPath("$.pictureId").value(picture.toString()));
+		send(gm, get("/api/sessions/{id}", session.id().value())).andExpect(jsonPath("$.scenes[0].pictureId").value(picture.toString()));
+		assertThat(users.inUse(List.of(picture, UUID.randomUUID()))).containsExactly(picture);
+
+		rewrite(session, pictured("The yard", null, 2)).andExpect(status().isOk()).andExpect(jsonPath("$.pictureId").isEmpty());
+		assertThat(users.inUse(List.of(picture))).isEmpty();
+	}
+
+	@Test
+	void whoever_only_writes_leaves_the_picture_of_a_scene_alone() throws Exception {
+		var session = session("Friday", "The yard", "The dock");
+		var yard = session.scenes().getFirst().id();
+		var picture = brought();
+		rewrite(session, pictured("The yard", picture, 1)).andExpect(status().isOk());
+
+		scripts.rewriteScene(gm, session.id(), yard, draft("The quay"), 2);
+		send(gm, put("/api/sessions/{id}", session.id().value()), HEAD.formatted("Friday", "\"%s\"".formatted(session.scenes().getLast().id()), 1)).andExpect(status().isOk());
+
+		assertThat(scripts.view(gm, session.id()).scenes().getLast())
+				.returns("The quay", SessionView.SceneView::name).returns(picture, SessionView.SceneView::pictureId);
+	}
+
+	@Test
+	void words_are_kept_without_a_picture_that_the_campaign_does_not_have() throws Exception {
+		var session = session("Friday", "The yard");
+
+		rewrite(session, pictured("The quay", UUID.randomUUID(), 1)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.name").value("The quay")).andExpect(jsonPath("$.pictureId").isEmpty());
+	}
+
+	@Test
+	void a_painter_is_told_what_visitors_see_and_nothing_else() throws Exception {
+		var session = session("Friday");
+		var scene = id(send(gm, post("/api/sessions/{id}/scenes", session.id().value()), atmospheric("{\"time\": \"NIGHT\", \"weather\": \"SNOW\"}", 0)));
+		var place = new Place("The yard", "Docks", "interior", "night", null, "snow", List.of("Rain."));
+		doReturn("Paint a yard").when(pictures).describe(gm, campaign, place);
+
+		send(gm, get("/api/sessions/{id}/scenes/{scene}/picture/description", session.id().value(), scene))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.text").value("Paint a yard"));
+		send(gm, get("/api/sessions/{id}/scenes/{scene}/picture/description", session.id().value(), UUID.randomUUID())).andExpect(status().isNotFound());
+		send(stranger, get("/api/sessions/{id}/scenes/{scene}/picture/description", session.id().value(), scene)).andExpect(status().isNotFound());
+	}
+
+	@Test
 	void a_scene_is_added_to_the_end_of_a_session() {
 		var session = session("Friday", "The booth").id();
 
@@ -500,6 +552,21 @@ class ScriptModuleTest {
 		assertThat(tidy.people()).containsExactly(ann);
 		assertThat(tidy.fight()).hasNoNullFieldsOrProperties();
 		assertThat(tidy.fight().map().pieces()).isEmpty();
+	}
+
+	private UUID brought() {
+		var picture = UUID.randomUUID();
+		doReturn(true).when(pictures).has(gm, campaign, picture);
+		return picture;
+	}
+
+	private ResultActions rewrite(SessionView session, String scene) throws Exception {
+		return send(gm, put("/api/sessions/{id}/scenes/{scene}", session.id().value(), session.scenes().getFirst().id()), scene);
+	}
+
+	private String pictured(String name, UUID picture, int version) {
+		var id = picture == null ? "null" : "\"" + picture + "\"";
+		return versioned("{\"pictureId\": %s, %s".formatted(id, scene(name).strip().substring(1)), version);
 	}
 
 	private void untilSomeoneWaitsForALock() {

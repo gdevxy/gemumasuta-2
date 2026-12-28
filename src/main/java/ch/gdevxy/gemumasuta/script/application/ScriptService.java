@@ -1,5 +1,8 @@
 package ch.gdevxy.gemumasuta.script.application;
 
+import ch.gdevxy.gemumasuta.illustration.PicturesOfPlaces;
+import ch.gdevxy.gemumasuta.illustration.PicturesOfPlaces.Place;
+import ch.gdevxy.gemumasuta.script.Atmosphere;
 import ch.gdevxy.gemumasuta.script.Scripts;
 import ch.gdevxy.gemumasuta.script.SessionCard;
 import ch.gdevxy.gemumasuta.script.SessionId;
@@ -24,6 +27,7 @@ import ch.gdevxy.gemumasuta.world.WorldView.SecretView;
 import ch.gdevxy.gemumasuta.world.Worlds;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +44,7 @@ public class ScriptService implements Scripts {
 	private final Worlds worlds;
 	private final Sessions sessions;
 	private final Scenes scenes;
+	private final PicturesOfPlaces pictures;
 	private final ApplicationEventPublisher events;
 
 	@Override
@@ -161,9 +166,39 @@ public class ScriptService implements Scripts {
 	public SceneView rewriteScene(GmId gm, SessionId id, UUID sceneId, NewScene draft, long readVersion) {
 		var session = sessions.find(gm, id).orElseThrow(ScriptService::noSession);
 		var cast = cast(gm, session.campaign());
-		var scene = lockScene(session, sceneId).rewrite(cast.onlyKnown(textOf(draft)), readVersion);
+		return keep(lockScene(session, sceneId).rewrite(cast.onlyKnown(textOf(draft)), readVersion), cast);
+	}
+
+	/** @param picture null for none. One that the campaign does not have is left out, so that the words are kept all the same */
+	public SceneView rewriteScene(GmId gm, SessionId id, UUID sceneId, NewScene draft, UUID picture, long readVersion) {
+		var session = sessions.find(gm, id).orElseThrow(ScriptService::noSession);
+		var cast = cast(gm, session.campaign());
+		var scene = lockScene(session, sceneId);
+		var known = picture == null || picture.equals(scene.picture()) || pictures.has(gm, session.campaign(), picture);
+		return keep(scene.rewrite(cast.onlyKnown(textOf(draft)), known ? picture : null, readVersion), cast);
+	}
+
+	private SceneView keep(Scene scene, Cast cast) {
 		scenes.update(scene);
 		return ScriptViews.of(scene, cast);
+	}
+
+	/** @return what a painter needs to know about the place, and nothing that only the game master knows */
+	@Transactional(readOnly = true)
+	public String describePicture(GmId gm, SessionId id, UUID sceneId) {
+		var session = sessions.find(gm, id).orElseThrow(ScriptService::noSession);
+		var scene = scenes.of(session).stream().filter(one -> one.id().equals(sceneId)).findFirst().orElseThrow(ScriptService::noScene);
+		return pictures.describe(gm, session.campaign(), placeOf(scene.text()));
+	}
+
+	private static Place placeOf(SceneText text) {
+		var atmosphere = text.atmosphere() == null ? new Atmosphere(null, null, null) : text.atmosphere();
+		return new Place(text.name(), text.place(), inWords(text.mood()), inWords(atmosphere.time()), inWords(atmosphere.season()),
+				inWords(atmosphere.weather()), text.readAloud());
+	}
+
+	private static String inWords(Enum<?> choice) {
+		return choice == null ? null : choice.name().toLowerCase(Locale.ROOT).replace('_', ' ');
 	}
 
 	public void removeScene(GmId gm, SessionId id, UUID sceneId) {
@@ -177,7 +212,7 @@ public class ScriptService implements Scripts {
 	}
 
 	private Scene lockScene(Session session, UUID id) {
-		return scenes.lock(session, id).orElseThrow(() -> new NotFoundException("Scene"));
+		return scenes.lock(session, id).orElseThrow(ScriptService::noScene);
 	}
 
 	private Cast cast(GmId gm, CampaignId campaign) {
@@ -209,5 +244,9 @@ public class ScriptService implements Scripts {
 
 	private static NotFoundException noSession() {
 		return new NotFoundException("Session");
+	}
+
+	private static NotFoundException noScene() {
+		return new NotFoundException("Scene");
 	}
 }

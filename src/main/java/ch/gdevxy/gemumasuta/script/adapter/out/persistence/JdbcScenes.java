@@ -41,16 +41,16 @@ class JdbcScenes implements Scenes {
 
 	@Override
 	public void add(Scene scene) {
-		jdbc.sql("INSERT INTO script.scene (id, owner_id, session_id, content, version) VALUES (:id, :owner, :session, :content, :version)")
+		jdbc.sql("INSERT INTO script.scene (id, owner_id, session_id, content, picture_id, version) VALUES (:id, :owner, :session, :content, :picture, :version)")
 				.param("id", scene.id()).param("owner", scene.owner().value()).param("session", scene.session().value())
-				.param("content", json.write(StoredScene.of(scene.text()))).param("version", scene.version())
+				.param("content", json.write(StoredScene.of(scene.text()))).param("picture", scene.picture()).param("version", scene.version())
 				.update();
 	}
 
 	@Override
 	public void update(Scene scene) {
-		jdbc.sql("UPDATE script.scene SET content = :content, version = :version WHERE id = :id AND owner_id = :owner")
-				.param("content", json.write(StoredScene.of(scene.text()))).param("version", scene.version())
+		jdbc.sql("UPDATE script.scene SET content = :content, picture_id = :picture, version = :version WHERE id = :id AND owner_id = :owner")
+				.param("content", json.write(StoredScene.of(scene.text()))).param("picture", scene.picture()).param("version", scene.version())
 				.param("id", scene.id()).param("owner", scene.owner().value())
 				.update();
 	}
@@ -64,6 +64,7 @@ class JdbcScenes implements Scenes {
 
 	private Scene read(ResultSet row, int index) throws SQLException {
 		return new Scene(row.getObject("id", UUID.class), new GmId(row.getObject("owner_id", UUID.class)),
-				new SessionId(row.getObject("session_id", UUID.class)), json.read(row, "content", StoredScene.class).toText(), row.getLong("version"));
+				new SessionId(row.getObject("session_id", UUID.class)), json.read(row, "content", StoredScene.class).toText(),
+				row.getObject("picture_id", UUID.class), row.getLong("version"));
 	}
 }

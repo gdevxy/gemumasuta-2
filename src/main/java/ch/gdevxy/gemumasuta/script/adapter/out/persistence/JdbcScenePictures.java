@@ -19,9 +19,12 @@ class JdbcScenePictures implements PictureUsers {
 		if (pictures.isEmpty()) {
 			return Set.of();
 		}
-		return jdbc.sql("SELECT DISTINCT content #>> '{fight,map,pictureId}' FROM script.scene WHERE content #>> '{fight,map,pictureId}' IN (:pictures)")
-				.param("pictures", pictures.stream().map(UUID::toString).toList())
-				.query((row, _) -> UUID.fromString(row.getString(1)))
+		return jdbc.sql("""
+				SELECT picture_id FROM script.scene WHERE picture_id IN (:pictures)
+				UNION
+				SELECT (content #>> '{fight,map,pictureId}')::uuid FROM script.scene WHERE content #>> '{fight,map,pictureId}' IN (:names)""")
+				.param("pictures", pictures).param("names", pictures.stream().map(UUID::toString).toList())
+				.query(UUID.class)
 				.set();
 	}
 }

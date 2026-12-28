@@ -33,6 +33,11 @@ It now follows the atmosphere, and the spots of lamps and fires come from the mo
 
 Paranoia keeps its drawn posters, which have no weather.
 
+A game master can bring a picture of their own instead, which the scene then shows everywhere.
+It belongs to the scene and not to its text, so whoever only writes, such as an assistant, can neither set nor lose it.
+Nobody knows what it shows, so it has no atmosphere to choose, and only dust moves in front of it.
+A scene only accepts a picture of a place from its own story, and leaves any other out without refusing the words.
+
 ## Consequences
 - A new place is one file in `scenery/places`, and all its variations come with it.
 - Changing a place means painting it again, which takes a graphics chip about a minute for each picture.

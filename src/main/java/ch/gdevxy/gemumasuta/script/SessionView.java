@@ -10,8 +10,9 @@ public record SessionView(SessionId id, CampaignId campaignId, int number, Strin
 		List<Hour> timeline, List<SceneView> scenes, long version) {
 
 	/**
-	 * @param mood one of the {@link Mood} values, which picks a backdrop until a picture is painted
+	 * @param mood one of the {@link Mood} values, which picks a backdrop unless there is a picture
 	 * @param atmosphere null for the usual one of its place
+	 * @param pictureId null unless the game master brought one
 	 * @param music of this scene and its fight
 	 */
 	public record SceneView(UUID id, String name, String place, Mood mood, Atmosphere atmosphere, UUID pictureId, List<String> readAloud,

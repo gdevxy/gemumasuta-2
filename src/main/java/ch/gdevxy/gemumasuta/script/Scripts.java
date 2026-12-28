@@ -37,7 +37,7 @@ public interface Scripts {
 	/** Rewrites what is written before the scenes. Those stay as they are, whatever is given. An old version is a StaleVersionException. */
 	SessionView rewrite(GmId gm, SessionId session, NewSession head, long readVersion);
 
-	/** Without people and secrets the campaign does not have. An old version is a StaleVersionException. */
+	/** Without people and secrets the campaign does not have. Its own picture stays. An old version is a StaleVersionException. */
 	SceneView rewriteScene(GmId gm, SessionId session, UUID scene, NewScene text, long readVersion);
 
 	/** Refuses when the session has as many scenes as it can have. Stores nothing. */

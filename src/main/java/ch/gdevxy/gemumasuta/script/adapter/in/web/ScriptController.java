@@ -72,7 +72,12 @@ class ScriptController {
 
 	@PutMapping("/sessions/{id}/scenes/{scene}")
 	SceneView rewriteScene(GmId gm, @PathVariable UUID id, @PathVariable UUID scene, @RequestBody SceneRequest request) {
-		return scripts.rewriteScene(gm, new SessionId(id), scene, request.text(), request.version());
+		return scripts.rewriteScene(gm, new SessionId(id), scene, request.text(), request.pictureId(), request.version());
+	}
+
+	@GetMapping("/sessions/{id}/scenes/{scene}/picture/description")
+	Description pictureDescription(GmId gm, @PathVariable UUID id, @PathVariable UUID scene) {
+		return new Description(scripts.describePicture(gm, new SessionId(id), scene));
 	}
 
 	@DeleteMapping("/sessions/{id}/scenes/{scene}")
@@ -81,13 +86,16 @@ class ScriptController {
 		scripts.removeScene(gm, new SessionId(id), scene);
 	}
 
+	record Description(String text) {
+	}
+
 	record SessionRequest(String title, String recap, String opening, List<Hour> timeline, List<NewScene> scenes) {
 	}
 
 	record HeadRequest(String title, String recap, String opening, List<Hour> timeline, List<UUID> sceneOrder, long version) {
 	}
 
-	record SceneRequest(String name, String place, Mood mood, Atmosphere atmosphere, List<String> readAloud, List<Detail> lookCloser, List<Detail> notes,
+	record SceneRequest(String name, String place, Mood mood, Atmosphere atmosphere, UUID pictureId, List<String> readAloud, List<Detail> lookCloser, List<Detail> notes,
 			List<UUID> people, List<UUID> secrets, List<String> moments, FightView fight, List<Track> music, long version) {
 
 		NewScene text() {
