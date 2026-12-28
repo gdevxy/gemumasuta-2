@@ -4,8 +4,7 @@ import { isAbort } from '@/api/client'
 import type { Id, Person } from '@/api/contract'
 import { usePaintPortrait, usePortraitDescription, useRemovePortrait, useUploadPortrait } from '@/api/illustration'
 import { KeysLink } from '@/app/KeysLink'
-import { Busy, Button, ErrorNote, UploadPicture } from '@/ui'
-import { CopyDescription } from './CopyDescription'
+import { Busy, Button, CopyDescription, ErrorNote, UploadPicture } from '@/ui'
 import { PortraitFrame } from './PortraitFrame'
 
 export function PortraitStudio({ campaignId, person, save }: { campaignId: Id; person: Person; save: () => Promise<void> }) {

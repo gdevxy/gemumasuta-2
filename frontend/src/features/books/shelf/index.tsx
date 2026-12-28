@@ -6,7 +6,7 @@ import { useGames } from '@/api/ruleset'
 import { PageBar } from '@/app/PageBar'
 import { Loading, Trouble } from '@/app/states'
 import { useUsualLanguage } from '@/language'
-import { Backdrop, Icon, type IconName } from '@/ui'
+import { Backdrop, Icon, type IconName, useDroppedFiles } from '@/ui'
 import { guessFrom } from '../guess'
 import { useSending } from '../sending'
 import { useSettled } from '../useSettled'
@@ -17,7 +17,6 @@ import { EditBook, RemoveBook } from './ChangeBook'
 import { ChooseFiles } from './ChooseFiles'
 import { GameShelf } from './GameShelf'
 import { OnTheirWay } from './OnTheirWay'
-import { useDroppedFiles } from './useDroppedFiles'
 
 const QUIET = 150
 
