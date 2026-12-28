@@ -8,6 +8,7 @@ import ch.gdevxy.gemumasuta.script.Ending;
 import ch.gdevxy.gemumasuta.script.Hour;
 import ch.gdevxy.gemumasuta.script.Mood;
 import ch.gdevxy.gemumasuta.script.Spot;
+import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.world.WorldView.Attack;
 import ch.gdevxy.gemumasuta.world.WorldView.Line;
 import ch.gdevxy.gemumasuta.world.WorldView.Skill;
@@ -20,6 +21,12 @@ import java.util.Map;
  * @param line what the GM reads when choosing
  */
 public record Story(String key, GameKey game, String line, Campaign campaign, Session session) {
+
+	private static final Language WRITTEN_IN = Language.ENGLISH;
+
+	public Language language() {
+		return WRITTEN_IN;
+	}
 
 	public String title() {
 		return session.title();

@@ -4,6 +4,7 @@ import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.samples.application.Samples;
 import ch.gdevxy.gemumasuta.samples.domain.Story;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.Language;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,10 +32,10 @@ class SamplesController {
 		return samples.open(gm, key);
 	}
 
-	record Sample(String key, GameKey game, String title, String line) {
+	record Sample(String key, GameKey game, String title, String line, Language language) {
 
 		static Sample of(Story story) {
-			return new Sample(story.key(), story.game(), story.title(), story.line());
+			return new Sample(story.key(), story.game(), story.title(), story.line(), story.language());
 		}
 	}
 }

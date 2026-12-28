@@ -10,7 +10,6 @@ import ch.gdevxy.gemumasuta.script.Foe;
 import ch.gdevxy.gemumasuta.script.Scripts.NewScene;
 import ch.gdevxy.gemumasuta.script.Scripts.NewSession;
 import ch.gdevxy.gemumasuta.script.SessionView.FightView;
-import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.WorldView.SecretView;
 import ch.gdevxy.gemumasuta.world.Worlds.NewPerson;
@@ -22,8 +21,6 @@ import java.util.function.Function;
 
 /** One GM's copy of a story, in which every handle became an id of its own. */
 public final class StoryCopy {
-
-	private static final Language WRITTEN_IN = Language.ENGLISH;
 
 	private final Story story;
 	private final Map<String, UUID> people;
@@ -37,7 +34,7 @@ public final class StoryCopy {
 
 	public NewWorld world() {
 		var campaign = story.campaign();
-		return new NewWorld(story.game(), WRITTEN_IN, campaign.title(), campaign.premise(), campaign.tone(), campaign.players(),
+		return new NewWorld(story.game(), story.language(), campaign.title(), campaign.premise(), campaign.tone(), campaign.players(),
 				campaign.people().stream().map(this::copy).toList(),
 				campaign.secrets().stream().map(secret -> new SecretView(secrets.get(secret.id()), secret.text())).toList());
 	}

@@ -1,6 +1,8 @@
 package ch.gdevxy.gemumasuta.samples;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -80,6 +82,7 @@ class SamplesTest {
 				.andExpect(jsonPath("$[0].game").value("shadowrun-6e"))
 				.andExpect(jsonPath("$[0].title").value("Berth Nine"))
 				.andExpect(jsonPath("$[0].line").isNotEmpty())
+				.andExpect(jsonPath("$[*].language", everyItem(is("en"))))
 				.andExpect(jsonPath("$[1].key").value("missing-minute"))
 				.andExpect(jsonPath("$[1].game").value("paranoia-perfect"))
 				.andExpect(jsonPath("$[2].game").value("draw-steel"))
