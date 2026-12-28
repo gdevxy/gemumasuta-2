@@ -6,8 +6,8 @@ Gemumasuta is one deployable Spring Boot application, split into bounded context
 
 | Context | Owns | May use |
 |---|---|---|
-| `shared` | The GM's identity type, the languages to play in, common errors, JSON columns | nothing |
-| `identity` | Accounts with the GM's usual language, sign-in, and connections of assistants with what each may read | `shared`, `bookshelf` |
+| `shared` | The GM's identity type, the event that an account was removed, the languages to play in, common errors, JSON columns | nothing |
+| `identity` | Accounts with the GM's usual language and their ways to sign in, sessions, deleting an account, and connections of assistants with what each may read | `shared`, `bookshelf` |
 | `ruleset` | What a game is: sheet, damage, initiative, vocabulary, guidance | `shared` |
 | `world` | Campaigns with their language, people and the page they come from, secrets, kept facts | `shared`, `ruleset`, `bookshelf` |
 | `bookshelf` | The books a GM brought, their files, their text and the search in them | `shared`, `ruleset` |
@@ -38,6 +38,7 @@ Everything outside the root package is invisible to other contexts, and package-
 
 - Every use case takes a `GmId`, and every query filters on it. Something that belongs to another GM is "not found".
 - The AI only drafts, and a connected assistant only suggests. Storing is always a separate decision by the GM.
+- When an account is deleted, `identity` publishes `AccountRemoved`, and every context removes what it kept for that GM, see [022](../adr/022-anyone-may-come-in.md). Whoever adds a table for a GM adds its removal too.
 - A GM's key never leaves `provider`. Other contexts get a client that is ready to use, and close it.
 - A book is seen only by a GM who brought it. Other contexts read it through `Bookshelf`, which takes the GM, and never through its tables.
 - An assistant that is connected reads books only when the GM allowed it for this connection, see [012](../adr/012-assistants-come-to-us.md).

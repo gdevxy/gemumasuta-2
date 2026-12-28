@@ -1,32 +1,104 @@
 # Gemumasuta
 
-A game master's companion for games played in person: write a story, know it by heart, tell it without getting stuck.
+A companion for game masters who play in person, around a table.
+Write your story, know it by heart, and have an answer ready when your players do something else entirely.
 
-## Run it
+**[www.gemumasuta.com](https://www.gemumasuta.com)**
 
-Needs JDK 25 or later, Docker and pnpm.
+![A scene during the evening: the text to read aloud in the middle, the scenes and the hours on the left, the people who are here and the secrets on the right](docs/images/reading-a-scene.webp)
 
-```
-./mvnw spring-boot:run -Dspring-boot.run.profiles=local
-cd frontend && pnpm install && pnpm dev
-```
+## Who it is for
 
-Open http://localhost:3000 and sign in locally.
-PostgreSQL starts by itself on port 5433, and pictures are kept in `.local/`.
-For writing help and painted portraits, add your own key for Gemini or OpenAI under "AI" in the menu. Everything else works without one.
+You prepare your sessions, and you would rather read a good sentence aloud than make one up on the spot.
+Your players do things nobody could have planned.
+Gemumasuta gives you full words instead of hints, and never expects your players to follow a path.
 
-## Settings
+## An evening with it
 
-| Variable | For |
-|---|---|
-| `AI_KEYS_SECRET` | Encrypts the keys that game masters add. Make it with `openssl rand -base64 32`. The application refuses to start without it, and the profile `local` has one of its own |
-| `AI_TEXT_MODEL`, `AI_IMAGE_MODEL` | Other Gemini models |
-| `AI_DAILY_CALLS`, `PAINTINGS_PER_DAY` | How much writing and painting one game master may ask for in a day |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Google and GitHub sign-in |
+**Before.**
+A story is made of scenes, people and secrets.
+A scene has a text to read aloud, things to find for those who look closer, notes that only you see, and a fight if there is one.
+People have what they want, what they hide, and their exact words for what they will be asked.
+When a secret can come out in one scene only, you are told.
 
-## Read more
+**During the game.**
+You read paragraph by paragraph, and see who is here and what your players have learned so far.
+Scenes can be opened in any order.
+"Buy me time" gives you something small to read while you think.
+When the players do what nobody prepared, say what happened, and the AI you brought answers with words that fit your story.
+You decide whether they become part of the evening.
 
-- [Vision](docs/product/vision.md)
-- [Architecture](docs/architecture/overview.md)
-- [Decisions](docs/adr/README.md)
-- [Going live](docs/going-live.md)
+**When it comes to a fight.**
+The map, the turns, the wounds and the words for how it begins and ends are on one page.
+Open the table on a television or a tablet, and your players see the map, but nobody who is hiding and nobody's numbers.
+
+**Afterwards.**
+What happened is written down.
+The AI you brought can suggest what the world does next.
+You choose what becomes true, and it can prepare the next session from that.
+
+![A fight: the map with everybody on it, whose turn it is, and the text to read when it begins](docs/images/a-fight.webp)
+
+## Four games
+
+- Shadowrun, Sixth World
+- Paranoia, Perfect Edition
+- Fifth Edition
+- Draw Steel
+
+Each has its own look, its own sheets and its own way to fight.
+For each there is a complete story, ready to play, and opening it gives you your own copy to change.
+
+![Choosing a game: Shadowrun, Paranoia, Fifth Edition and Draw Steel](docs/images/the-four-games.webp)
+
+You can write in English, French, German, Italian, Spanish, Portuguese or Dutch.
+The buttons and menus are in English.
+
+## Your rulebooks
+
+Add your own copies as PDF files, and look up a rule in the middle of a game without leaving your scene.
+You get the page itself, and can keep the pages of a story at hand.
+Only you can open your books.
+
+There is room for 40 books and 2 GB, with up to 300 MB for one book.
+Books that are only scanned pictures can be read but not searched.
+
+## With an AI of your own, or without
+
+Everything can be written by hand, and playing, maps and searching your books need no AI.
+If you want help, there are two ways, and you can use both:
+
+- **Your own key** for Gemini or OpenAI. It writes scenes, people and answers, finds holes in your story, answers questions from your books and paints portraits.
+  Google or OpenAI bills you for each use, apart from any subscription.
+- **Your own assistant**, Claude or ChatGPT. It reads your stories from its own app and suggests new ones or changes.
+  It reads your books only if you allow it.
+
+Whatever an AI writes is a proposal.
+It becomes part of your story when you keep it, and not before.
+
+## How to begin
+
+1. Open [www.gemumasuta.com](https://www.gemumasuta.com) and sign in with Google, GitHub or Discord.
+2. Open one of the stories under "Ready to play" and press "Start the session" to see how an evening feels.
+3. Press "New story" for one of your own.
+   With a key, one idea and five questions become a first session to change.
+   Without one, you start by hand.
+4. Add a key or connect your assistant under "AI" in the menu, if you like.
+
+In your profile you can connect several ways to sign in to the same stories.
+You can also delete your account there, with everything in it.
+
+## What it does not do
+
+- It is not for playing online.
+  Your players need no account, and sit at your table.
+- It does not play for your players.
+  They roll their own dice and keep their own sheets, and only the initiative of their opponents is rolled for you, in games that have it.
+- It brings no rulebooks.
+  You need the rules of your game, and its numbers have not been compared with the books yet, so when in doubt, trust the book.
+- It has no connection with the publishers of these games.
+  Whose work is in it is named in the [credits](https://www.gemumasuta.com/credits).
+
+---
+
+Developers find everything they need in [docs/development.md](docs/development.md).

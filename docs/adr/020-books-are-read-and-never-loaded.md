@@ -107,4 +107,4 @@ A piece takes one of six places in memory only when all of it is there, so slow 
 - Pages that are only pictures have no text. Such a book can be opened but not searched.
 - The rules for layouts are judged with real books, so a strange layout can give odd headings or a table that is only text. The page itself is always one click away.
 - When the rules for reading become better, books have to be read again. Nothing does this yet.
-- The application needs memory and disk beside its own for the process that reads, see [going live](../going-live.md).
+- The application needs memory and disk beside its own for the process that reads, see [operations](../operations.md#what-books-need).
