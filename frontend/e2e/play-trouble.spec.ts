@@ -214,11 +214,11 @@ test('the table waits for the first turn, and never tells that somebody hidden a
   const [first, second] = battle?.combatants ?? []
   await act('hide', { combatantId: second?.id, hidden: true })
   await act('turn')
-  await expect(page.locator('.table-turn')).toHaveText(first?.name ?? '')
+  await expect(page.locator('.table-turn')).toMatchAriaSnapshot(`- status: ${first?.name}`)
   await act('turn')
   expect(battle?.turnOf).toBe(second?.id)
   await expect(page.locator(`[aria-label^="${second?.name},"]`)).toHaveCount(0)
-  await expect(page.locator('.table-turn')).toHaveText(first?.name ?? '')
+  await expect(page.locator('.table-turn')).toMatchAriaSnapshot(`- status: ${first?.name}`)
 })
 
 test('what was improvised in a scene that is gone is still there afterwards', async ({ page }) => {
