@@ -74,6 +74,7 @@ Use any of them to get to the same stories.
 - On return the provider is added to the account that started, and the GM lands on the profile with a confirmation.
 - When that sign-in already belongs to another account, nothing changes, and the GM is told: "This Discord account already has stories of its own here. Sign in with it and delete that account first, if you want to connect it to this one."
 - When it belongs to this account already, that counts as success.
+- Whoever comes back too late, or with an attempt that was used already, is not signed in with it and opens no new account. They land on the profile, or on the sign-in page when they are signed out, and are asked to try again. So an attempt to connect stays recognisable after it has expired, for example by the `state` of the request.
 - One account has at most one sign-in of each provider.
 - **Remove** is not offered for the last one, and the server refuses it too, also when two removals arrive at the same time.
 - Removing one signs nobody out.
@@ -95,6 +96,8 @@ The GM types `delete` to confirm.
   - `bookshelf` takes every book off the shelf and gives up every upload the way it is done for one. A file that another GM also has stays.
   - `provider` removes keys and choices, `assistant` its daily use, `illustration` the painting allowance, `suggestion` what is waiting.
 - Something that was still being written or painted at that moment must not remain either. How is left to the builder.
+- The event log keeps no trace of the account once every context is done.
+- Sessions are deleted in the transaction of the account. Spring Session's own repository uses a transaction of its own, so it does not do for this.
 - Signing in again afterwards opens a new, empty account.
 - Backups of the database keep the data until they expire. The privacy policy says so.
 
@@ -113,7 +116,9 @@ The books page shows how much is used, and the refusal says how much is free.
 They are written in plain English.
 
 The privacy policy says who runs the site and how to reach them, what is stored, why, where (Railway, Cloudflare), for how long, which cookies there are, and how to delete it.
-It says that stories go to Google or OpenAI only with the GM's own key, and to an assistant only when the GM connects it.
+It says that stories, and passages of the GM's books that belong to a question, go to Google or OpenAI only with the GM's own key.
+It says that a connected assistant reads stories, and books only when the GM allows it.
+It names Grafana if telemetry is switched on in production, and says how long backups are kept.
 Every statement is checked against the code before it is published.
 
 The terms cover: own copies of books only, nothing unlawful, no guarantee, and that the service may change or end.
@@ -121,14 +126,15 @@ Gabriel reads both before they go live. They are not legal advice.
 
 The operator's name, country and contact address come from Gabriel.
 Without them the two pages are not published.
+Everything else goes live without waiting for them.
 
 ## Removing the invitation list
 
 `GuestList`, `WithdrawnInvitations`, the setting `invited`, the check when tokens are renewed, the message "not invited" and their tests go.
 What those tests also prove about ending sessions and connections moves to the tests of deleting an account.
 
-The version that is running does not start without `INVITED_EMAILS`.
-So the variable stays on Railway until the new version is up, and is removed only then.
+Without `INVITED_EMAILS` the version that is running starts, but invites nobody: it signs everybody out and ends every connection of an assistant.
+So the variable stays on Railway until the new version is up and nobody wants to go back to the old one, and is removed only then.
 
 ## Order
 
@@ -145,10 +151,10 @@ It must cope with a backend that does not know the new addresses and fields yet.
 ## Proof
 
 - Domain rules have unit tests, and adapters tests against real PostgreSQL.
-- One test fills an account in every context, deletes it, and looks for its id in every table that has a GM. A table added later without clean-up makes it fail.
+- One test fills an account in every context, deletes it, and looks for its id in every table, the event log included. A table added later without clean-up makes it fail.
 - A test proves that a plain link connects nothing.
 - Playwright covers connecting, removing, deleting, a full shelf and both pages, on a phone and a desktop.
-- Discord is tried for real, locally and in production.
+- Discord is tried for real in production, and locally when a client secret is there.
 
 ## Documentation
 
