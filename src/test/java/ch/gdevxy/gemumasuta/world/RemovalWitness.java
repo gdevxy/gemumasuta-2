@@ -26,11 +26,22 @@ class RemovalWitness {
 		}
 	}
 
+	@EventListener
+	void on(PlayerRemoved removed) {
+		if (TransactionSynchronizationManager.isActualTransactionActive()) {
+			announcedInTransaction.add(removed);
+		}
+	}
+
 	boolean heardOf(CampaignId campaign) {
 		return announcedInTransaction.contains(campaign);
 	}
 
 	boolean heardOf(PersonRemoved person) {
 		return announcedInTransaction.contains(person);
+	}
+
+	boolean heardOf(PlayerRemoved player) {
+		return announcedInTransaction.contains(player);
 	}
 }

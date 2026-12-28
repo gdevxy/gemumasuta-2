@@ -16,6 +16,7 @@ import ch.gdevxy.gemumasuta.world.domain.Campaign;
 import ch.gdevxy.gemumasuta.world.domain.CampaignDetails;
 import ch.gdevxy.gemumasuta.world.domain.Campaigns;
 import ch.gdevxy.gemumasuta.world.domain.Facts;
+import ch.gdevxy.gemumasuta.world.domain.Party;
 import ch.gdevxy.gemumasuta.world.domain.People;
 import ch.gdevxy.gemumasuta.world.domain.Profile;
 import ch.gdevxy.gemumasuta.world.domain.Secret;
@@ -38,6 +39,7 @@ class WorldService implements Worlds {
 	private final Secrets secrets;
 	private final Facts facts;
 	private final CampaignFinder finder;
+	private final CampaignService campaignService;
 	private final PeopleService peopleService;
 	private final SecretService secretService;
 	private final FactService factService;
@@ -85,7 +87,7 @@ class WorldService implements Worlds {
 	@Override
 	public CampaignView revise(GmId gm, CampaignId id, String title, String premise, String tone, long readVersion) {
 		var campaign = finder.toChange(gm, id);
-		var revised = campaign.revise(campaign.game(), CampaignDetails.written(title, premise, tone, campaign.details().players(), null), readVersion);
+		var revised = campaign.revise(campaign.game(), CampaignDetails.written(title, premise, tone, campaign.details().party(), null), readVersion);
 		campaigns.update(revised);
 		return Views.of(revised);
 	}
@@ -105,7 +107,7 @@ class WorldService implements Worlds {
 	public NewWorld check(NewWorld world) {
 		var game = supported(world.game());
 		var details = details(world);
-		return new NewWorld(game, details.language(), details.title(), details.premise(), details.tone(), details.players(),
+		return new NewWorld(game, details.language(), details.title(), details.premise(), details.tone(), details.party().names(),
 				people(world).stream().map(person -> check(game, person)).toList(),
 				secrets(world).stream().map(this::check).toList());
 	}
@@ -148,8 +150,13 @@ class WorldService implements Worlds {
 		return peopleService.givePortrait(gm, campaign, person, picture);
 	}
 
+	@Override
+	public Optional<UUID> givePlayerPortrait(GmId gm, CampaignId campaign, UUID player, UUID picture) {
+		return campaignService.givePlayerPortrait(gm, campaign, player, picture);
+	}
+
 	private static CampaignDetails details(NewWorld world) {
-		return CampaignDetails.written(world.title(), world.premise(), world.tone(), world.players(), world.language());
+		return CampaignDetails.written(world.title(), world.premise(), world.tone(), Party.called(world.players()), world.language());
 	}
 
 	private static List<NewPerson> people(NewWorld world) {

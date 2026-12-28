@@ -5,6 +5,7 @@ import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.StaleVersionException;
 import ch.gdevxy.gemumasuta.world.CampaignId;
+import java.util.UUID;
 
 public record Campaign(CampaignId id, GmId gm, GameKey game, CampaignDetails details, long version) {
 
@@ -32,6 +33,11 @@ public record Campaign(CampaignId id, GmId gm, GameKey game, CampaignDetails det
 			throw new InvalidInputException("A campaign keeps the game it was started with");
 		}
 		return new Campaign(id, gm, game, details.unlessSaid(this.details), version + 1);
+	}
+
+	/** Stays the same version, because nobody who edits the campaign has anything to settle with a portrait. */
+	public Campaign withPortrait(UUID player, UUID picture) {
+		return new Campaign(id, gm, game, details.with(details.party().withPortrait(player, picture)), version);
 	}
 
 	public void checkRoomForPeople(int count) {

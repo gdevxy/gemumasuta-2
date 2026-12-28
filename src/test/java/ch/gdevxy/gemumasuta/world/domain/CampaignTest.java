@@ -42,11 +42,6 @@ class CampaignTest {
 	}
 
 	@Test
-	void empty_player_names_are_left_out() {
-		assertThat(CampaignDetails.written("Wet Neon", null, null, List.of("Ana", " "), null).players()).containsExactly("Ana");
-	}
-
-	@Test
 	void a_campaign_has_room_for_a_lot_but_not_for_everything() {
 		campaign.checkRoomForPeople(300);
 
@@ -56,10 +51,10 @@ class CampaignTest {
 
 	@Test
 	void a_language_changes_only_when_another_is_named() {
-		var french = campaign.revise(GameKey.SHADOWRUN, CampaignDetails.written("Wet Neon", "", "", List.of(), Language.FRENCH), 0);
+		var french = campaign.revise(GameKey.SHADOWRUN, CampaignDetails.written("Wet Neon", "", "", Party.called(List.of()), Language.FRENCH), 0);
 
 		var renamed = french.revise(GameKey.SHADOWRUN, details("Dry Neon"), 1);
-		var german = renamed.revise(GameKey.SHADOWRUN, CampaignDetails.written("Dry Neon", "", "", List.of(), Language.GERMAN), 2);
+		var german = renamed.revise(GameKey.SHADOWRUN, CampaignDetails.written("Dry Neon", "", "", Party.called(List.of()), Language.GERMAN), 2);
 
 		assertThat(campaign.details().language()).isNull();
 		assertThat(renamed.details().language()).isEqualTo(Language.FRENCH);
@@ -80,6 +75,6 @@ class CampaignTest {
 	}
 
 	private static CampaignDetails details(String title) {
-		return CampaignDetails.written(title, "", "", List.of(), null);
+		return CampaignDetails.written(title, "", "", Party.called(List.of()), null);
 	}
 }

@@ -12,6 +12,7 @@ import ch.gdevxy.gemumasuta.world.Worlds.NewWorld;
 import ch.gdevxy.gemumasuta.world.application.CampaignService;
 import ch.gdevxy.gemumasuta.world.domain.CampaignCard;
 import ch.gdevxy.gemumasuta.world.domain.CampaignDetails;
+import ch.gdevxy.gemumasuta.world.domain.Party;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -51,7 +52,7 @@ class CampaignController {
 
 	@PutMapping("/{id}")
 	CampaignView revise(GmId gm, @PathVariable UUID id, @RequestBody CampaignRequest request) {
-		return campaigns.revise(gm, new CampaignId(id), request.game(), request.details(), request.version());
+		return campaigns.revise(gm, new CampaignId(id), request.game(), request::details, request.version());
 	}
 
 	@DeleteMapping("/{id}")
@@ -60,11 +61,18 @@ class CampaignController {
 		campaigns.remove(gm, new CampaignId(id));
 	}
 
-	record CampaignRequest(GameKey game, Language language, String title, String premise, String tone, List<String> players,
+	record CampaignRequest(GameKey game, Language language, String title, String premise, String tone, List<String> players, List<Party.Entry> party,
 			List<Track> music, long version) {
 
-		CampaignDetails details() {
-			return CampaignDetails.written(title, premise, tone, players, language).withMusic(music);
+		CampaignDetails details(Party before) {
+			return CampaignDetails.written(title, premise, tone, after(before), language).withMusic(music);
+		}
+
+		private Party after(Party before) {
+			if (party != null) {
+				return before.revised(party);
+			}
+			return players == null ? before : before.renamed(players);
 		}
 	}
 }

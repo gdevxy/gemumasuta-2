@@ -96,6 +96,56 @@ class WorldApiTest {
 	}
 
 	@Test
+	void whoever_sends_only_names_gets_the_same_players_back() {
+		var before = send(gm, HttpMethod.PUT, campaign, CAMPAIGN.formatted("Soap", 0));
+		String ana = read(before, "$.party[0].id");
+
+		var after = send(gm, HttpMethod.PUT, campaign, CAMPAIGN.formatted("Soap", 1).replace("[\"Ana\"]", "[\"Bo\", \"Ana\"]"));
+
+		assertThat(this.<List<String>>read(after, "$.players")).containsExactly("Bo", "Ana");
+		assertThat(this.<List<String>>read(after, "$.party[*].name")).containsExactly("Bo", "Ana");
+		assertThat(this.<String>read(after, "$.party[1].id")).isEqualTo(ana);
+	}
+
+	@Test
+	void the_party_decides_who_plays_and_nobody_is_given_a_portrait_that_way() {
+		var id = UUID.randomUUID();
+		var saved = send(gm, HttpMethod.PUT, campaign, withParty(0, "{\"id\": \"%s\", \"name\": \"Bo\", \"portraitId\": \"%s\"}, {\"id\": \"%s\", \"name\": \"\"}"
+				.formatted(id, UUID.randomUUID(), UUID.randomUUID())));
+
+		assertThat(this.<List<String>>read(saved, "$.players")).containsExactly("Bo");
+		assertThat(this.<List<String>>read(saved, "$.party[*].name")).containsExactly("Bo", "");
+		assertThat(this.<String>read(saved, "$.party[0].id")).isEqualTo(id.toString());
+		assertThat(this.<Object>read(saved, "$.party[0].portraitId")).isNull();
+		assertThat(send(gm, HttpMethod.PUT, campaign, withParty(1, "null"))).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+	}
+
+	@Test
+	void whoever_says_nothing_about_players_changes_nobody() {
+		send(gm, HttpMethod.PUT, campaign, CAMPAIGN.formatted("Soap", 0));
+
+		var saved = send(gm, HttpMethod.PUT, campaign, "{\"game\": \"paranoia-perfect\", \"title\": \"Foam\", \"party\": null, \"version\": 1}");
+
+		assertThat(this.<List<String>>read(saved, "$.players")).containsExactly("Ana");
+	}
+
+	@Test
+	void a_player_who_is_no_longer_listed_is_announced_as_removed() {
+		var ana = UUID.randomUUID();
+		var bo = UUID.randomUUID();
+		send(gm, HttpMethod.PUT, campaign, withParty(0, "{\"id\": \"%s\", \"name\": \"Ana\"}, {\"id\": \"%s\", \"name\": \"Bo\"}".formatted(ana, bo)));
+
+		send(gm, HttpMethod.PUT, campaign, withParty(1, "{\"id\": \"%s\", \"name\": \"Bob\"}".formatted(bo)));
+
+		assertThat(witness.heardOf(new PlayerRemoved(campaignId(), ana))).isTrue();
+		assertThat(witness.heardOf(new PlayerRemoved(campaignId(), bo))).isFalse();
+	}
+
+	private static String withParty(int version, String players) {
+		return "{\"game\": \"paranoia-perfect\", \"title\": \"Soap\", \"players\": [\"Ignored\"], \"party\": [%s], \"version\": %d}".formatted(players, version);
+	}
+
+	@Test
 	void keeping_a_fact_does_not_disturb_the_campaign_being_edited() {
 		send(gm, HttpMethod.POST, campaign + "/facts", "{\"text\": \"It snowed.\", \"origin\": \"INVENTED\"}");
 

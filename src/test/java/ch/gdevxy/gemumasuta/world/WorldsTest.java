@@ -13,6 +13,7 @@ import ch.gdevxy.gemumasuta.world.WorldView.CampaignView;
 import ch.gdevxy.gemumasuta.world.WorldView.Line;
 import ch.gdevxy.gemumasuta.world.WorldView.Origin;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
+import ch.gdevxy.gemumasuta.world.WorldView.PlayerView;
 import ch.gdevxy.gemumasuta.world.WorldView.SecretView;
 import ch.gdevxy.gemumasuta.world.WorldView.Skill;
 import ch.gdevxy.gemumasuta.world.Worlds.NewPerson;
@@ -109,6 +110,23 @@ class WorldsTest {
 	}
 
 	@Test
+	void a_portrait_for_a_player_disturbs_nobody_who_edits_the_campaign() {
+		var campaign = worlds.create(gm, world(List.of(), List.of()));
+		var read = worlds.view(gm, campaign).campaign();
+		var ana = read.party().getFirst();
+		var picture = UUID.randomUUID();
+
+		assertThat(worlds.givePlayerPortrait(gm, campaign, ana.id(), picture)).isEmpty();
+
+		var saved = worlds.revise(gm, campaign, "Dry Neon", "", "", read.version());
+		assertThat(saved.party()).containsExactly(new PlayerView(ana.id(), ana.name(), picture), read.party().getLast());
+		assertThat(worlds.givePlayerPortrait(gm, campaign, ana.id(), null)).contains(picture);
+		assertThat(worlds.view(gm, campaign).campaign().party()).isEqualTo(read.party());
+		assertNotFound(() -> worlds.givePlayerPortrait(stranger, campaign, ana.id(), picture));
+		assertNotFound(() -> worlds.givePlayerPortrait(gm, campaign, UUID.randomUUID(), picture));
+	}
+
+	@Test
 	void portraits_given_at_the_same_time_replace_each_other_one_by_one() {
 		var person = person(UUID.randomUUID(), Map.of());
 		var campaign = worlds.create(gm, world(List.of(person), List.of()));
@@ -167,7 +185,7 @@ class WorldsTest {
 
 		var revised = worlds.view(gm, campaign);
 		assertThat(revised.campaign()).isEqualTo(new CampaignView(campaign, GameKey.SHADOWRUN, read.campaign().language(), "Dry Neon", "A loud job", "Awake",
-				read.campaign().players(), read.campaign().version() + 1));
+				read.campaign().party(), read.campaign().version() + 1));
 		assertThat(revised.people()).singleElement().satisfies(person -> {
 			assertThat(person.sheet()).isEqualTo(Map.of("body", "6"));
 			assertThat(person.portraitId()).isEqualTo(portrait);

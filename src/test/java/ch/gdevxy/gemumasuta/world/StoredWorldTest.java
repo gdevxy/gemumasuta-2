@@ -2,11 +2,14 @@ package ch.gdevxy.gemumasuta.world;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.world.WorldView.Attack;
 import ch.gdevxy.gemumasuta.world.WorldView.Line;
 import ch.gdevxy.gemumasuta.world.WorldView.Origin;
+import ch.gdevxy.gemumasuta.world.WorldView.PlayerView;
 import ch.gdevxy.gemumasuta.world.WorldView.Skill;
+import ch.gdevxy.gemumasuta.world.Worlds.NewWorld;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -64,6 +67,41 @@ class StoredWorldTest {
 		});
 		assertThat(world.secrets()).extracting("text").containsExactly("The well is dry.");
 		assertThat(world.facts()).extracting("origin").containsExactly(Origin.INVENTED);
+	}
+
+	@Test
+	void players_stored_as_names_have_the_same_id_every_time_and_keep_it_once_stored_again() {
+		storeCampaign("{\"title\": \"Wet Neon\", \"players\": [\"Ana\", \"Bo\", \"Ana\"]}");
+		var read = worlds.view(gm, campaign).campaign();
+		assertThat(read.players()).containsExactly("Ana", "Bo", "Ana");
+		assertThat(read.party()).extracting(PlayerView::id).doesNotContainNull().doesNotHaveDuplicates();
+		assertThat(worlds.view(gm, campaign).campaign()).isEqualTo(read);
+
+		var portrait = UUID.randomUUID();
+		var bo = read.party().get(1);
+		assertThat(worlds.givePlayerPortrait(gm, campaign, bo.id(), portrait)).isEmpty();
+		worlds.revise(gm, campaign, "Dry Neon", "", "", read.version());
+
+		assertThat(worlds.view(gm, campaign).campaign().party())
+				.containsExactly(read.party().getFirst(), new PlayerView(bo.id(), "Bo", portrait), read.party().getLast());
+	}
+
+	@Test
+	void the_same_place_in_another_campaign_is_somebody_else() {
+		storeCampaign("{\"players\": [\"Ana\"]}");
+		var ana = worlds.view(gm, campaign).campaign().party().getFirst();
+		campaign = CampaignId.random();
+		storeCampaign("{\"players\": [\"Ana\"]}");
+
+		assertThat(worlds.view(gm, campaign).campaign().party().getFirst().id()).isNotEqualTo(ana.id());
+	}
+
+	@Test
+	void names_are_still_stored_where_the_version_before_reads_them() {
+		campaign = worlds.create(gm, new NewWorld(GameKey.SHADOWRUN, null, "Wet Neon", "", "", List.of("Ana", "Bo"), List.of(), List.of()));
+
+		assertThat(jdbc.sql("SELECT jsonb_array_elements_text(content -> 'players') FROM world.campaign WHERE id = :id")
+				.param("id", campaign.value()).query(String.class).list()).containsExactly("Ana", "Bo");
 	}
 
 	@Test

@@ -3,6 +3,7 @@ package ch.gdevxy.gemumasuta.world;
 import ch.gdevxy.gemumasuta.bookshelf.PageRef;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.shared.Language;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -15,11 +16,26 @@ public record WorldView(CampaignView campaign, List<PersonView> people, List<Sec
 	 * @param music for any scene
 	 */
 	public record CampaignView(CampaignId id, GameKey game, Language language, String title, String premise, String tone,
-			List<String> players, List<Track> music, long version) {
+			List<PlayerView> party, List<Track> music, long version) {
 
 		/** A story nobody chose music for. */
-		public CampaignView(CampaignId id, GameKey game, Language language, String title, String premise, String tone, List<String> players, long version) {
-			this(id, game, language, title, premise, tone, players, List.of(), version);
+		public CampaignView(CampaignId id, GameKey game, Language language, String title, String premise, String tone, List<PlayerView> party, long version) {
+			this(id, game, language, title, premise, tone, party, List.of(), version);
+		}
+
+		/** What they are called. Leaves out whoever has no name yet. */
+		@JsonProperty
+		public List<String> players() {
+			return party.stream().map(PlayerView::name).filter(name -> !name.isEmpty()).toList();
+		}
+	}
+
+	/** @param name empty while nobody wrote one */
+	public record PlayerView(UUID id, String name, UUID portraitId) {
+
+		/** Neither a name nor a face: a line somebody added and never filled in. */
+		public boolean blank() {
+			return name.isEmpty() && portraitId == null;
 		}
 	}
 

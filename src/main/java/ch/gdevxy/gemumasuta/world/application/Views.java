@@ -4,6 +4,7 @@ import ch.gdevxy.gemumasuta.bookshelf.PageRef;
 import ch.gdevxy.gemumasuta.world.WorldView.CampaignView;
 import ch.gdevxy.gemumasuta.world.WorldView.FactView;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
+import ch.gdevxy.gemumasuta.world.WorldView.PlayerView;
 import ch.gdevxy.gemumasuta.world.WorldView.SecretView;
 import ch.gdevxy.gemumasuta.world.domain.Campaign;
 import ch.gdevxy.gemumasuta.world.domain.Fact;
@@ -18,7 +19,8 @@ final class Views {
 	static CampaignView of(Campaign campaign) {
 		var details = campaign.details();
 		return new CampaignView(campaign.id(), campaign.game(), details.language(), details.title(), details.premise(), details.tone(),
-				details.players(), details.music(), campaign.version());
+				details.party().players().stream().map(player -> new PlayerView(player.id(), player.name(), player.portrait())).toList(),
+				details.music(), campaign.version());
 	}
 
 	static PersonView of(Person person, PageRef source) {

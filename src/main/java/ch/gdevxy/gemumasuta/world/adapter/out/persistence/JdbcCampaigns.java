@@ -11,11 +11,15 @@ import ch.gdevxy.gemumasuta.world.domain.Campaign;
 import ch.gdevxy.gemumasuta.world.domain.CampaignCard;
 import ch.gdevxy.gemumasuta.world.domain.CampaignDetails;
 import ch.gdevxy.gemumasuta.world.domain.Campaigns;
+import ch.gdevxy.gemumasuta.world.domain.Party;
+import ch.gdevxy.gemumasuta.world.domain.Player;
+import java.nio.charset.StandardCharsets;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -77,6 +81,13 @@ class JdbcCampaigns implements Campaigns {
 	}
 
 	@Override
+	public void updateQuietly(Campaign campaign) {
+		jdbc.sql("UPDATE world.campaign SET content = :content WHERE id = :id AND gm_id = :gm")
+				.param("id", campaign.id().value()).param("gm", campaign.gm().value())
+				.param("content", json.write(StoredCampaign.of(campaign.details()))).update();
+	}
+
+	@Override
 	public void remove(Campaign campaign) {
 		jdbc.sql("DELETE FROM world.campaign WHERE id = :id AND gm_id = :gm")
 				.param("id", campaign.id().value()).param("gm", campaign.gm().value()).update();
@@ -89,7 +100,7 @@ class JdbcCampaigns implements Campaigns {
 
 	private Campaign campaign(ResultSet row) throws SQLException {
 		return new Campaign(id(row), new GmId(row.getObject("gm_id", UUID.class)), game(row),
-				content(row).toDetails(), row.getLong("version"));
+				content(row).toDetails(id(row)), row.getLong("version"));
 	}
 
 	private CampaignCard card(ResultSet row) throws SQLException {
@@ -109,7 +120,12 @@ class JdbcCampaigns implements Campaigns {
 		return new GameKey(row.getString("game"));
 	}
 
-	private record StoredCampaign(String title, String premise, String tone, List<String> players, Language language, List<Track> music) {
+	/**
+	 * @param players the names alone, as they were stored before players had a portrait. A version from then still reads them.
+	 * @param party null in campaigns that nobody changed since then
+	 */
+	private record StoredCampaign(String title, String premise, String tone, List<String> players, List<StoredPlayer> party, Language language,
+			List<Track> music) {
 
 		StoredCampaign {
 			title = Missing.asEmpty(title);
@@ -120,11 +136,26 @@ class JdbcCampaigns implements Campaigns {
 		}
 
 		static StoredCampaign of(CampaignDetails details) {
-			return new StoredCampaign(details.title(), details.premise(), details.tone(), details.players(), details.language(), details.music());
+			return new StoredCampaign(details.title(), details.premise(), details.tone(), details.party().names(),
+					details.party().players().stream().map(player -> new StoredPlayer(player.id(), player.name(), player.portrait())).toList(), details.language(),
+					details.music());
 		}
 
-		CampaignDetails toDetails() {
-			return new CampaignDetails(title, premise, tone, players, language, music);
+		CampaignDetails toDetails(CampaignId campaign) {
+			var known = party == null ? named(campaign) : party.stream().map(player -> new Player(player.id, Missing.asEmpty(player.name), player.portrait)).toList();
+			return new CampaignDetails(title, premise, tone, new Party(known), language, music);
 		}
+
+		/** Their ids follow from their place, so that everybody has the same one until the campaign is stored again. */
+		private List<Player> named(CampaignId campaign) {
+			return IntStream.range(0, players.size()).mapToObj(place -> new Player(idOf(campaign, place), players.get(place), null)).toList();
+		}
+
+		private static UUID idOf(CampaignId campaign, int place) {
+			return UUID.nameUUIDFromBytes("%s/players/%d".formatted(campaign.value(), place).getBytes(StandardCharsets.UTF_8));
+		}
+	}
+
+	private record StoredPlayer(UUID id, String name, UUID portrait) {
 	}
 }

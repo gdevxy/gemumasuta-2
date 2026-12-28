@@ -21,6 +21,7 @@ import ch.gdevxy.gemumasuta.world.WorldView.FactView;
 import ch.gdevxy.gemumasuta.world.WorldView.Line;
 import ch.gdevxy.gemumasuta.world.WorldView.Origin;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
+import ch.gdevxy.gemumasuta.world.WorldView.PlayerView;
 import ch.gdevxy.gemumasuta.world.WorldView.SecretView;
 import ch.gdevxy.gemumasuta.world.WorldView.Skill;
 import java.util.List;
@@ -28,6 +29,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /** A Shadowrun story halfway through its evening. */
 public final class BerthNine {
@@ -49,7 +51,7 @@ public final class BerthNine {
 	public static final WorldView WORLD = new WorldView(
 			new CampaignView(CAMPAIGN, GameKey.SHADOWRUN, null, "Berth Nine",
 					"Ines Marrow hires the runners to steal a truck of tuna. The tuna is her father, an engineer everyone thinks is dead, kept frozen by Meridian Cold Chain.",
-					"Rain, tired people, dry jokes", List.of("Vesper", "Latch", "Psalm", "Old Nine"), 3),
+					"Rain, tired people, dry jokes", Stream.of("Vesper", "Latch", "Psalm", "Old Nine").map(name -> new PlayerView(UUID.randomUUID(), name, null)).toList(), 3),
 			List.of(new PersonView(INES, "Ines Marrow", "The client", false, "Her father home before morning", "That he won't know her",
 							"Early thirties, a good coat worn three winters too long, a full glass in front of her.",
 							"Precise and quiet. When she is tired she stops choosing her words.", "You came. Good. Please sit where I can see the door.",
@@ -115,7 +117,7 @@ public final class BerthNine {
 
 	public static WorldView worldIn(Language language) {
 		var story = WORLD.campaign();
-		return new WorldView(new CampaignView(story.id(), story.game(), language, story.title(), story.premise(), story.tone(), story.players(), story.version()),
+		return new WorldView(new CampaignView(story.id(), story.game(), language, story.title(), story.premise(), story.tone(), story.party(), story.version()),
 				WORLD.people(), WORLD.secrets(), WORLD.facts());
 	}
 

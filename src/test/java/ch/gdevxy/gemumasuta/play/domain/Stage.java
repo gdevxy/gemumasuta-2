@@ -25,11 +25,13 @@ import ch.gdevxy.gemumasuta.world.WorldView;
 import ch.gdevxy.gemumasuta.world.WorldView.Attack;
 import ch.gdevxy.gemumasuta.world.WorldView.CampaignView;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
+import ch.gdevxy.gemumasuta.world.WorldView.PlayerView;
 import ch.gdevxy.gemumasuta.world.WorldView.SecretView;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /** A small story to play in tests: two guards at the dock, two secrets, two players. */
 public final class Stage {
@@ -49,7 +51,11 @@ public final class Stage {
 	}
 
 	public static WorldView world(CampaignId campaign, String... players) {
-		return new WorldView(new CampaignView(campaign, GameKey.SHADOWRUN, null, "Rain", "", "", List.of(players), 1),
+		return world(campaign, Stream.of(players).map(name -> new PlayerView(UUID.randomUUID(), name, null)).toList());
+	}
+
+	public static WorldView world(CampaignId campaign, List<PlayerView> party) {
+		return new WorldView(new CampaignView(campaign, GameKey.SHADOWRUN, null, "Rain", "", "", party, 1),
 				List.of(person(GUARD, "Guard"), person(MAGE, "Mage")),
 				List.of(new SecretView(EMPTY_VAN, "The van is empty"), new SecretView(TRAITOR, "Mr. Johnson lies!")), List.of());
 	}
@@ -78,6 +84,11 @@ public final class Stage {
 	public static Story story(String... players) {
 		var campaign = CampaignId.random();
 		return new Story(world(campaign, players), session(SessionId.random(), campaign));
+	}
+
+	static Story story(List<PlayerView> party) {
+		var campaign = CampaignId.random();
+		return new Story(world(campaign, party), session(SessionId.random(), campaign));
 	}
 
 	static Story storyOn(BattleMap map, String... players) {

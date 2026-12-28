@@ -21,5 +21,8 @@ public interface Campaigns {
 
 	void update(Campaign campaign);
 
+	/** Stores a campaign that stayed the same version. */
+	void updateQuietly(Campaign campaign);
+
 	void remove(Campaign campaign);
 }

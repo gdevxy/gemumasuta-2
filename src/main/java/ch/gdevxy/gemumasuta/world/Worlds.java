@@ -68,6 +68,14 @@ public interface Worlds {
 	 */
 	Optional<UUID> givePortrait(GmId gm, CampaignId campaign, UUID person, UUID picture);
 
+	/**
+	 * Leaves the version of the campaign as it is, so that nobody who edits it is disturbed.
+	 *
+	 * @param picture null takes the portrait away
+	 * @return the portrait this one replaced, which nobody else is told about
+	 */
+	Optional<UUID> givePlayerPortrait(GmId gm, CampaignId campaign, UUID player, UUID picture);
+
 	record StoryCard(CampaignId id, GameKey game, Language language, String title, String premise) {
 	}
 
