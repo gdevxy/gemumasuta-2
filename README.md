@@ -99,6 +99,22 @@ You can also delete your account there, with everything in it.
 - It has no connection with the publishers of these games.
   Whose work is in it is named in the [credits](https://www.gemumasuta.com/credits).
 
+## Licence
+
+Copyright Gabriel Dinant.
+Gemumasuta is free software under the [GNU Affero General Public License, version 3](LICENSE).
+Anyone may use, change and host it, and whoever hosts a changed version offers its source to the people who use it.
+
+The pictures of the scenes are the project's own, modelled in [scenery](scenery/README.md) and rendered with Blender, and are under the same licence.
+
+The licence does not cover what belongs to others:
+
+- **Fifth Edition**: This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd.
+  The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+- **Draw Steel**: Gemumasuta is an independent product published under the DRAW STEEL Creator License and is not affiliated with MCDM Productions, LLC.
+  DRAW STEEL © 2026 MCDM Productions, LLC.
+- The names and marks of games and companies belong to their owners.
+
 ---
 
 Developers find everything they need in [docs/development.md](docs/development.md).

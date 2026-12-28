@@ -1,6 +1,7 @@
 # Development
 
 What Gemumasuta is for game masters is in the [README](../README.md).
+The code is under the [GNU Affero General Public License, version 3](../LICENSE), and what the licence does not cover is in the [README](../README.md#licence).
 
 ## Read first
 
