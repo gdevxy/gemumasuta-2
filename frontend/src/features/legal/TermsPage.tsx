@@ -1,5 +1,5 @@
-import { External, Internal, Passage, ReadingPage } from '@/app/ReadingPage'
-import { LAST_CHANGED, Mail, SOURCE } from './operator'
+import { Internal, Passage, ReadingPage, SourceLink } from '@/app/ReadingPage'
+import { LAST_CHANGED, Mail } from './operator'
 
 export function TermsPage() {
   return (
@@ -29,7 +29,7 @@ export function TermsPage() {
         <p>Gabriel Dinant can also close an account, for example when it is used against these terms.</p>
       </Passage>
       <Passage title="The software">
-        <p>These terms are about the site. The software behind it is free, under the GNU Affero General Public License, version 3: <External to={SOURCE}>github.com/gdevxy/gemumasuta-2</External></p>
+        <p>These terms are about the site. The software behind it is free, under the GNU Affero General Public License, version 3: <SourceLink /></p>
       </Passage>
     </ReadingPage>
   )

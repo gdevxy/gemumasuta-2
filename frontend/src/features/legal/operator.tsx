@@ -1,5 +1,4 @@
 export const LAST_CHANGED = 'Last changed on 28 December 2026'
-export const SOURCE = 'https://github.com/gdevxy/gemumasuta-2'
 
 const ADDRESS = 'gdevxy@gmail.com'
 

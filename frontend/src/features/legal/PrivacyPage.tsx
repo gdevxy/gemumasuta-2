@@ -1,5 +1,5 @@
-import { External, Internal, Passage, Points, ReadingPage } from '@/app/ReadingPage'
-import { LAST_CHANGED, Mail, SOURCE } from './operator'
+import { Internal, Passage, Points, ReadingPage, SourceLink } from '@/app/ReadingPage'
+import { LAST_CHANGED, Mail } from './operator'
 
 /** Promises only what the application does. Whoever changes what is kept, or where it goes, changes this page too. */
 export function PrivacyPage() {
@@ -14,7 +14,7 @@ export function PrivacyPage() {
         </Points>
       </Passage>
       <Passage title="Who runs it">
-        <p>Gabriel Dinant, in Switzerland, runs www.gemumasuta.com. For anything about your data, write to <Mail />. The source is public: <External to={SOURCE}>github.com/gdevxy/gemumasuta-2</External></p>
+        <p>Gabriel Dinant, in Switzerland, runs www.gemumasuta.com. For anything about your data, write to <Mail />. The source is public: <SourceLink /></p>
       </Passage>
       <Passage title="What is kept">
         <Points>

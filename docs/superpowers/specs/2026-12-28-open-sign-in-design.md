@@ -162,7 +162,7 @@ A new record, 022, replaces the part of [010](../../adr/010-production.md) about
 `contract.ts` follows.
 The README is written for game masters, and what developers need moves to `docs/`.
 `going-live.md` goes, because the site is live. What is still needed to run it moves to `docs/operations.md`.
-The credits link to the public repository, `https://github.com/gdevxy/gemumasuta-2`.
+The credits link to the public repository, `https://github.com/gdevxy/gemumasuta-app`.
 
 ## Left to the builder
 

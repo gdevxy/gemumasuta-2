@@ -116,7 +116,7 @@ The invitation list goes.
 - [ ] **Step 1: Write the failing Playwright tests:** Discord is offered on the sign-in page with its own mark, connecting shows a confirmation, each of `taken`, `expired` and `failed` shows its message once and leaves the address clean, the last way has no "Remove", removing asks first, deleting needs the word `delete` and ends on the sign-in page, a 401 while deleting ends there too, and both sections are hidden when `/me/sign-ins` answers 404. The test about people who are not invited goes.
 - [ ] **Step 2: Run them.** Expected: FAIL.
 - [ ] **Step 3: Implement** with the components of `@/ui`, following the sketch in the spec. The text for `taken` is the one in the spec. The dialog names what goes: stories, people, pictures, books, AI keys and connected assistants. After deleting, everything cached in the browser is cleared.
-- [ ] **Step 4: Add Discord** to the sentence about marks in the credits, and a section "Source" that links to `https://github.com/gdevxy/gemumasuta-2`.
+- [ ] **Step 4: Add Discord** to the sentence about marks in the credits, and a section "Source" that links to `https://github.com/gdevxy/gemumasuta-app`.
 - [ ] **Step 5: Look at** the sign-in page and the profile at 390, 768 and 1440 pixels, and correct what looks off.
 - [ ] **Step 6: Run** `pnpm check` and `pnpm e2e`. Expected: PASS.
 - [ ] **Step 7: Commit** `Show the ways to sign in, and the way out`.

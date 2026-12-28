@@ -1,11 +1,18 @@
 import { type ReactNode, useId } from 'react'
 import { Link } from 'react-router'
-import { Backdrop, classes } from '@/ui'
+import { Backdrop, BrandMark, classes } from '@/ui'
 import { PageBar } from './PageBar'
 
+const SOURCE = 'https://github.com/gdevxy/gemumasuta-app'
 const LINK = 'underline decoration-line decoration-2 underline-offset-4 hover:decoration-current'
 
 export const External = ({ to, children = to }: { to: string; children?: string }) => <a href={to} rel="noreferrer" target="_blank" className={classes('wrap-anywhere', LINK)}>{children}</a>
+
+export const SourceLink = () => (
+  <a href={SOURCE} rel="noreferrer" target="_blank" className={LINK}>
+    <span className="whitespace-nowrap"><BrandMark of="github" className="mr-1.5 inline size-[1em] align-[-0.125em]" />github.com/</span><wbr />gdevxy/<wbr />gemumasuta-app
+  </a>
+)
 
 export const Internal = ({ to, children }: { to: string; children: string }) => <Link to={to} className={LINK}>{children}</Link>
 

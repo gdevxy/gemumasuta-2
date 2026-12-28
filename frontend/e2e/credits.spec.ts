@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { useFakeApi } from './fake'
+import { expectNoSidewaysScroll, picture } from './helpers'
 
 test('whoever made the games is named, one step from the menu', async ({ page }) => {
   await useFakeApi(page)
@@ -31,5 +32,18 @@ test('the source is offered with its licence', async ({ page }) => {
   await page.goto('/credits')
   const source = page.getByRole('region', { name: 'Source' })
   await expect(source).toContainText('GNU Affero General Public License')
-  await expect(source.getByRole('link', { name: 'github.com/gdevxy/gemumasuta-2' })).toHaveAttribute('href', 'https://github.com/gdevxy/gemumasuta-2')
+  await expect(source.getByRole('link', { name: 'github.com/gdevxy/gemumasuta-app' })).toHaveAttribute('href', 'https://github.com/gdevxy/gemumasuta-app')
 })
+
+for (const path of ['/credits', '/privacy', '/terms']) {
+  test(`the source on ${path} is recognised by its mark`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 })
+    await useFakeApi(page)
+    await page.goto(path)
+    const source = page.getByRole('link', { name: 'github.com/gdevxy/gemumasuta-app' })
+    await expect(source.locator('[data-brand="github"]')).toBeVisible()
+    await expectNoSidewaysScroll(page)
+    await source.scrollIntoViewIfNeeded()
+    await picture(page, `source-${path.slice(1)}`, false)
+  })
+}

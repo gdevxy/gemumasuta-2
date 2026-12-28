@@ -1,8 +1,7 @@
-import { External, Internal, Passage, ReadingPage } from '@/app/ReadingPage'
+import { External, Internal, Passage, ReadingPage, SourceLink } from '@/app/ReadingPage'
 
 const SRD = 'https://www.dndbeyond.com/srd'
 const APACHE = 'https://www.apache.org/licenses/LICENSE-2.0'
-const SOURCE = 'https://github.com/gdevxy/gemumasuta-2'
 const CC_BY = 'https://creativecommons.org/licenses/by/4.0/legalcode'
 
 /** The wording of the first two is prescribed by their licences. */
@@ -37,7 +36,7 @@ export function CreditsPage() {
       </Passage>
       <Passage title="Source">
         <p>Gemumasuta is free software under the GNU Affero General Public License, version 3. You can read its source, change it and run your own.</p>
-        <p><External to={SOURCE}>github.com/gdevxy/gemumasuta-2</External></p>
+        <p><SourceLink /></p>
       </Passage>
       <Passage title="Privacy and terms">
         <p>What is kept about you is written under <Internal to="/privacy">Privacy</Internal>, and the rules for using Gemumasuta under <Internal to="/terms">Terms</Internal>.</p>
