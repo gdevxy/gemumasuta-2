@@ -317,6 +317,7 @@
 .map-token[data-side='player'] .map-initials { fill: var(--on-player); }
 .map-face { --rim: var(--foe); flex-shrink: 0; padding: 3px; background: var(--rim); transition: opacity 0.2s; }
 .map-face[data-side='player'] { --rim: var(--player); }
+[aria-current='true'] .map-face[data-side='foe'] { --rim: currentColor; }
 .map-face[data-out='true'] { opacity: 0.5; filter: grayscale(1); }
 .map-face-corners { clip-path: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29%); }
 .map-face text { transform: scale(1.35); transform-origin: 50px 50px; }
