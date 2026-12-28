@@ -122,6 +122,9 @@ Afterwards, `https://<the backend's address on Railway>/actuator/health` must an
   With the version before several ways to sign in, signing in with a second way changes the name and address of the account, until the oldest way is used again.
   With the version before accounts could be deleted, a removal that is not finished is skipped with a warning, and goes on once the newer version runs again.
   With the version before pictures had a limit, files noted in `illustration.discarded` stay until the newer version runs again, and pictures added meanwhile count as nothing.
+  With the version before scenes had pictures of a GM's own, the hourly clean-up deletes every one of them that is older than a day, and nothing brings them back.
+  Run `UPDATE illustration.picture SET created_at = now() + interval '30 days' WHERE id IN (SELECT picture_id FROM script.scene)` before that version starts, and be back within 30 days.
+  That version also drops the music of every story and scene it saves, and the portraits of the players of every story it saves.
 
 ## Trying the connector
 
