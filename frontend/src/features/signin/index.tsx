@@ -6,6 +6,8 @@ import { Loading } from '@/app/states'
 import { rememberWayBack } from '@/app/wayBack'
 import { BrandMark, Button, classes, ErrorNote, FullMark, GameFace, Mark, SceneArt, worldOf } from '@/ui'
 
+const ABOUT = [{ to: '/privacy', name: 'Privacy' }, { to: '/terms', name: 'Terms' }, { to: '/credits', name: 'Credits' }]
+
 const askedFor = (state: unknown) =>
   typeof state === 'object' && state !== null && 'from' in state && typeof state.from === 'string' ? state.from : undefined
 
@@ -36,7 +38,9 @@ export function SignInPage() {
             : 'Write your story, know it by heart, and have an answer ready when your players do something else entirely.'}
         </p>
         <SignInChoices />
-        <p className="mt-5"><Link to="/credits" className="inline-flex min-h-11 items-center underline underline-offset-4">Credits</Link></p>
+        <p className="mt-5 flex flex-wrap gap-x-6">
+          {ABOUT.map(({ to, name }) => <Link key={to} to={to} className="inline-flex min-h-11 items-center underline underline-offset-4">{name}</Link>)}
+        </p>
       </div>
     </main>
   )

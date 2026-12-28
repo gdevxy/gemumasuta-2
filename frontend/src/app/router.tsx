@@ -32,6 +32,8 @@ export const routes: RouteObject[] = [
     children: [
       { path: '/sign-in', Component: SignInPage },
       { path: '/credits', lazy: async () => ({ Component: (await import('@/features/credits')).CreditsPage }) },
+      { path: '/privacy', lazy: async () => ({ Component: (await import('@/features/legal/PrivacyPage')).PrivacyPage }) },
+      { path: '/terms', lazy: async () => ({ Component: (await import('@/features/legal/TermsPage')).TermsPage }) },
       { path: '/table/:code', lazy: async () => ({ Component: (await import('@/features/table')).TablePage }) },
       {
         Component: SignedIn,

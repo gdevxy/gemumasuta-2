@@ -42,7 +42,7 @@ These are set outside the repository:
 | `AI_DAILY_CALLS`, `PAINTINGS_PER_DAY` | Optional. What one game master may use in a day, 240 and 40 by default |
 | `AI_TEXT_MODEL`, `AI_IMAGE_MODEL` | Optional. Other Gemini models |
 | `PUBLIC_ADDRESS` | Optional. `https://www.gemumasuta.com` by default |
-| `OTEL_JAVAAGENT_ENABLED` | Optional. `true`, together with the `OTEL_EXPORTER_OTLP_*` variables, sends telemetry to Grafana |
+| `OTEL_JAVAAGENT_ENABLED` | Optional. `true`, together with the `OTEL_EXPORTER_OTLP_*` variables, sends telemetry to Grafana. Before it is switched on, the privacy page (`frontend/src/features/legal/PrivacyPage.tsx`) has to say so |
 
 `INVITED_EMAILS` is not used any more and can be removed once this version runs, but the version before invites nobody without it, so set it to `*` before going back to that version.
 

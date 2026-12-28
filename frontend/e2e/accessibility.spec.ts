@@ -35,6 +35,15 @@ test('the way in', async ({ page }) => {
   await expectAccessible(page, 'choosing a game')
 })
 
+test('what is kept, on which terms, and whose work it is', async ({ page }) => {
+  await useFakeApi(page, { signedIn: false })
+  for (const path of ['/privacy', '/terms', '/credits']) {
+    await page.goto(path)
+    await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible()
+    await expectAccessible(page, path)
+  }
+})
+
 test('the profile, its ways to sign in and the way out', async ({ page }) => {
   const since = '2026-05-09T18:00:00Z'
   await useFakeApi(page, { signIns: [{ provider: 'google', name: 'Robin', email: 'robin@example.org', since }, { provider: 'discord', name: 'Nova', email: null, since }] })
