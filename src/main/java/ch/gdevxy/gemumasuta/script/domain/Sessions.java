@@ -31,4 +31,6 @@ public interface Sessions {
 	void remove(Session session);
 
 	List<SessionId> removeAll(CampaignId campaign);
+
+	List<SessionId> removeAll(GmId owner);
 }

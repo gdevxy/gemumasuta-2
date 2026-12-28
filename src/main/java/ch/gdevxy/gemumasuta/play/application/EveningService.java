@@ -74,6 +74,10 @@ public class EveningService implements Evenings {
 		removeAll(evenings.lockAll(campaign));
 	}
 
+	public void removeAll(GmId gm) {
+		removeAll(evenings.lockAll(gm));
+	}
+
 	public EveningView enter(GmId gm, UUID id, UUID scene) {
 		return change(gm, id, (evening, story) -> evening.enter(story.scene(scene)));
 	}

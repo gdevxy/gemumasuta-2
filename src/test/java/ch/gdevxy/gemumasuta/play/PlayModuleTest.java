@@ -43,6 +43,7 @@ import ch.gdevxy.gemumasuta.script.Scripts;
 import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.script.SessionRemoved;
 import ch.gdevxy.gemumasuta.script.SessionView;
+import ch.gdevxy.gemumasuta.shared.AccountRemoved;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import ch.gdevxy.gemumasuta.world.CampaignId;
@@ -545,6 +546,18 @@ class PlayModuleTest {
 		try (var table = watch(battle)) {
 			table.nextTable();
 			scenario.publish(new SessionRemoved(session)).andWaitForStateChange(() -> evenings.of(gm, session).isEmpty(), gone -> gone).andVerify(gone -> assertThat(gone).isTrue());
+
+			assertThat(table.next().name()).isEqualTo("closed");
+		}
+	}
+
+	@Test
+	void removing_the_account_removes_its_evenings_and_closes_the_table(Scenario scenario) throws Exception {
+		var battle = fight(start());
+
+		try (var table = watch(battle)) {
+			table.nextTable();
+			scenario.publish(new AccountRemoved(gm)).andWaitForStateChange(() -> evenings.of(gm, session).isEmpty(), gone -> gone).andVerify(gone -> assertThat(gone).isTrue());
 
 			assertThat(table.next().name()).isEqualTo("closed");
 		}

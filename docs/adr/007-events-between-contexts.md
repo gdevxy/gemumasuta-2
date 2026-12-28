@@ -12,3 +12,4 @@ Side effects are triggered by published events, handled with `@ApplicationModule
 ## Consequences
 - Clean-up happens shortly after the removal, and is retried on restart if it failed.
 - Listeners must tolerate the same event twice.
+- A listener that asks the file storage is `@Async` and `@TransactionalEventListener` instead, because `@ApplicationModuleListener` holds a database connection until it ends, whatever its propagation. The registry records both.

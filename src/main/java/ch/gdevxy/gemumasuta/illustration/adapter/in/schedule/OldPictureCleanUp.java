@@ -24,4 +24,9 @@ class OldPictureCleanUp {
 	void clearUnusedPlaces() {
 		gallery.clearUnusedPlaces(Instant.now());
 	}
+
+	@Scheduled(fixedDelay = 1, timeUnit = TimeUnit.HOURS)
+	void clearDiscarded() {
+		gallery.clearDiscarded(Instant.now());
+	}
 }

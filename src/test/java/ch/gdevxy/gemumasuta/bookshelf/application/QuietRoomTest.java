@@ -14,6 +14,7 @@ import static org.mockito.Mockito.when;
 import ch.gdevxy.gemumasuta.bookshelf.domain.BookFiles;
 import ch.gdevxy.gemumasuta.bookshelf.domain.BookReader;
 import ch.gdevxy.gemumasuta.bookshelf.domain.ReadingQueue;
+import ch.gdevxy.gemumasuta.bookshelf.domain.StoredFiles;
 import java.time.Duration;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
@@ -31,7 +32,7 @@ class QuietRoomTest {
 		queue = mock();
 		when(queue.next(any())).thenReturn(Optional.empty());
 		when(queue.untilNext()).thenReturn(Optional.empty());
-		room = new ReadingRoom(queue, mock(BookFiles.class), mock(BookReader.class), mock(Desk.class), new BookshelfSettings(null, Duration.ZERO, Duration.ofMinutes(2), Duration.ZERO, Duration.ZERO));
+		room = new ReadingRoom(queue, mock(BookFiles.class), mock(StoredFiles.class), mock(Disposal.class), mock(BookReader.class), mock(Desk.class), new BookshelfSettings(null, Duration.ZERO, Duration.ofMinutes(2), Duration.ZERO, Duration.ZERO));
 	}
 
 	@AfterEach

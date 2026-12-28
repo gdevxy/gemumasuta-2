@@ -133,7 +133,15 @@ public class ScriptService implements Scripts {
 
 	public void removeAll(CampaignId campaign) {
 		sessions.reserve(campaign);
-		sessions.removeAll(campaign).forEach(id -> events.publishEvent(new SessionRemoved(id)));
+		announce(sessions.removeAll(campaign));
+	}
+
+	public void removeAll(GmId gm) {
+		announce(sessions.removeAll(gm));
+	}
+
+	private void announce(List<SessionId> removed) {
+		removed.forEach(id -> events.publishEvent(new SessionRemoved(id)));
 	}
 
 	@Override

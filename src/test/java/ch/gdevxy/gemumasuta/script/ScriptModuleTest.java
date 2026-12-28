@@ -22,6 +22,7 @@ import ch.gdevxy.gemumasuta.bookshelf.Bookshelf;
 import ch.gdevxy.gemumasuta.illustration.PictureUsers;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.script.application.ScriptService;
+import ch.gdevxy.gemumasuta.shared.AccountRemoved;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
@@ -324,6 +325,24 @@ class ScriptModuleTest {
 				.toArrive();
 
 		send(gm, get("/api/sessions/{id}", session.value())).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void removing_the_account_removes_every_session_and_nobody_elses(Scenario scenario) throws Exception {
+		var one = session("Friday", "The booth").id();
+		var two = session("Saturday").id();
+		var sameStory = worlds.view(gm, campaign);
+		doReturn(sameStory).when(worlds).view(stranger, campaign);
+		var kept = scripts.create(stranger, new Scripts.NewSession(campaign, "Sunday", "", "", List.of(), List.of())).id();
+
+		scenario.publish(new AccountRemoved(gm))
+				.andWaitForStateChange(() -> jdbc.sql("SELECT count(*) FROM script.session WHERE owner_id = :gm").param("gm", gm.value()).query(Integer.class).single(), count -> count == 0)
+				.andExpect(SessionRemoved.class).matching(event -> event.sessionId().equals(two)).toArrive();
+
+		for (var gone : List.of(one, two)) {
+			send(gm, get("/api/sessions/{id}", gone.value())).andExpect(status().isNotFound());
+		}
+		send(stranger, get("/api/sessions/{id}", kept.value())).andExpect(status().isOk());
 	}
 
 	@Test

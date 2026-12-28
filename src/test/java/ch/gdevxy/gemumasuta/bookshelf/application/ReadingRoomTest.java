@@ -4,10 +4,15 @@ import static ch.gdevxy.gemumasuta.bookshelf.Reader.read;
 import static ch.gdevxy.gemumasuta.bookshelf.Reader.somebody;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doCallRealMethod;
 
 import ch.gdevxy.gemumasuta.bookshelf.BookshelfTest;
 import ch.gdevxy.gemumasuta.bookshelf.PassageKind;
 import ch.gdevxy.gemumasuta.bookshelf.Reader;
+import ch.gdevxy.gemumasuta.bookshelf.domain.BookFiles;
 import ch.gdevxy.gemumasuta.bookshelf.domain.BookReader;
 import ch.gdevxy.gemumasuta.bookshelf.domain.layout.Heading;
 import ch.gdevxy.gemumasuta.bookshelf.domain.layout.PagePassage;
@@ -20,6 +25,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -36,6 +42,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 /** With a reader that fails on demand. */
@@ -53,6 +60,10 @@ class ReadingRoomTest {
 	ReadingRoom room;
 	@Autowired
 	JdbcClient jdbc;
+	@Autowired
+	Arrivals arrivals;
+	@MockitoSpyBean
+	BookFiles files;
 
 	private String gm;
 
@@ -63,6 +74,8 @@ class ReadingRoomTest {
 		script.opened.clear();
 		script.gate = new CountDownLatch(0);
 		script.inTheWay = false;
+		script.cover = Optional.empty();
+		script.whilePainting = () -> { };
 	}
 
 	@Test
@@ -179,6 +192,37 @@ class ReadingRoomTest {
 		assertThat(script.opened).hasSize(ScriptedReader.PAGES);
 	}
 
+	@Test
+	void a_cover_that_arrives_after_its_book_went_is_removed_later_when_the_storage_fails() {
+		script.cover = Optional.of(new byte[] {1, 2, 3});
+		var painting = new CountDownLatch(1);
+		var goOn = new CountDownLatch(1);
+		script.whilePainting = () -> {
+			painting.countDown();
+			goOn.await();
+		};
+		var book = reader.add(gm, file(), "Kettles");
+		var stored = jdbc.sql("SELECT file_id FROM bookshelf.book WHERE id = :id").param("id", UUID.fromString(book)).query(UUID.class).single();
+		var deleted = new CountDownLatch(1);
+		try {
+			await().atMost(Duration.ofSeconds(30)).until(() -> painting.getCount() == 0);
+			reader.delete(gm, "/books/" + book);
+			doAnswer(_ -> {
+				deleted.countDown();
+				throw new IllegalStateException("storage");
+			}).when(files).delete(eq(stored), any());
+		} finally {
+			goOn.countDown();
+		}
+		await().atMost(Duration.ofSeconds(30)).until(() -> deleted.getCount() == 0);
+		assertThat(files.cover(stored)).isPresent();
+		doCallRealMethod().when(files).delete(any(), any());
+
+		arrivals.clearOld(Instant.now());
+
+		assertThat(files.cover(stored)).isEmpty();
+	}
+
 	private static byte[] file() {
 		return ("%PDF-" + UUID.randomUUID()).getBytes(StandardCharsets.UTF_8);
 	}
@@ -201,6 +245,11 @@ class ReadingRoomTest {
 		}
 	}
 
+	interface Wait {
+
+		void run() throws InterruptedException;
+	}
+
 	static class ScriptedReader implements BookReader {
 
 		static final int PAGES = 20;
@@ -208,6 +257,8 @@ class ReadingRoomTest {
 		final Set<Integer> deadly = ConcurrentHashMap.newKeySet();
 		final List<Path> opened = new CopyOnWriteArrayList<>();
 		volatile boolean inTheWay;
+		volatile Optional<byte[]> cover = Optional.empty();
+		volatile Wait whilePainting = () -> { };
 		volatile CountDownLatch gate = new CountDownLatch(0);
 
 		@Override
@@ -217,7 +268,12 @@ class ReadingRoomTest {
 
 		@Override
 		public Optional<byte[]> cover(Path book) {
-			return Optional.empty();
+			try {
+				whilePainting.run();
+			} catch (InterruptedException e) {
+				throw new GaveUpException("Interrupted");
+			}
+			return cover;
 		}
 
 		@Override

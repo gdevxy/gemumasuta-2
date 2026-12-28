@@ -24,7 +24,9 @@ import ch.gdevxy.gemumasuta.identity.application.SignIn;
 import ch.gdevxy.gemumasuta.identity.application.WaysToSignIn;
 import ch.gdevxy.gemumasuta.identity.domain.Account;
 import ch.gdevxy.gemumasuta.identity.domain.ExternalIdentity;
+import ch.gdevxy.gemumasuta.illustration.application.Gallery;
 import ch.gdevxy.gemumasuta.illustration.domain.ImageFormat;
+import ch.gdevxy.gemumasuta.illustration.domain.PictureEditor;
 import ch.gdevxy.gemumasuta.illustration.domain.PictureFiles;
 import ch.gdevxy.gemumasuta.illustration.domain.PortraitPainter;
 import ch.gdevxy.gemumasuta.illustration.domain.PortraitPainter.Painting;
@@ -42,16 +44,19 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.StreamSupport;
 import javax.imageio.ImageIO;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,8 +72,10 @@ import org.springframework.session.Session;
 import org.springframework.session.SessionRepository;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -103,9 +110,15 @@ class AccountRemovalTest {
 	@Autowired
 	private Arrival suggestions;
 	@Autowired
+	private DataSource dataSource;
+	@MockitoSpyBean
 	private PictureFiles pictures;
-	@Autowired
+	@MockitoSpyBean
 	private BookFiles books;
+	@Autowired
+	private Gallery gallery;
+	@MockitoSpyBean
+	private PictureEditor editor;
 	@MockitoBean
 	private PortraitPainters painters;
 	@MockitoBean
@@ -140,7 +153,7 @@ class AccountRemovalTest {
 		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(tablesWith(gm)).containsExactly("identity.removed_account"));
 		farewell.sweep(Instant.now().plus(LATER));
 		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(tablesWith(gm)).isEmpty());
-		assertThat(mine.pictures()).allSatisfy(picture -> assertThat(pictures.read(picture)).isEmpty());
+		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(mine.pictures()).allSatisfy(picture -> assertThat(pictures.read(picture)).isEmpty()));
 		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(isStored(mine.ownFile())).isFalse());
 
 		assertThat(rowsOf(other)).isEqualTo(before);
@@ -152,9 +165,37 @@ class AccountRemovalTest {
 		farewell.close(other);
 		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(tablesWith(other)).containsExactly("identity.removed_account"));
 		farewell.sweep(Instant.now().plus(LATER));
-		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(tables()).filteredOn(table -> !NOBODYS.contains(table))
-				.allSatisfy(table -> assertThat(database.sql("SELECT count(*) FROM " + table).query(Integer.class).single()).as(table).isZero()));
+		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> {
+			gallery.clearDiscarded(Instant.now().plus(LATER));
+			assertThat(tables()).filteredOn(table -> !NOBODYS.contains(table))
+					.allSatisfy(table -> assertThat(database.sql("SELECT count(*) FROM " + table).query(Integer.class).single()).as(table).isZero());
+		});
 		assertThat(isStored(theirs.sharedFile())).isFalse();
+	}
+
+	/** The storage can be slow, and an account can have so many files that nobody else would get a connection. */
+	@Test
+	void no_database_connection_is_held_while_the_storage_deletes_files() throws Exception {
+		var files = new ArrayList<UUID>();
+		for (int story = 0; story < 2; story++) {
+			var campaign = post(gm, "/samples/berth-nine", Map.of()).get("campaignId").asString();
+			files.add(UUID.fromString(json.readTree(send(gm, "/campaigns/" + campaign + "/pictures", picture("jpg"))).get("id").asString()));
+		}
+		files.add(fileOf(reader.add(gm.value().toString(), new BookPress().page("Kettles", "A kettle " + gm.value()).print(), "Kettles")));
+		var heldForFile = new ConcurrentHashMap<UUID, Boolean>();
+		org.mockito.stubbing.Answer<?> watched = call -> {
+			heldForFile.merge(call.getArgument(0), TransactionSynchronizationManager.hasResource(dataSource), Boolean::logicalOr);
+			return call.callRealMethod();
+		};
+		doAnswer(watched).when(pictures).delete(any());
+		doAnswer(watched).when(books).delete(any(), any());
+
+		farewell.close(gm);
+
+		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(heldForFile).containsKeys(files.toArray(UUID[]::new)));
+		assertThat(heldForFile).doesNotContainValue(true);
+		farewell.close(other);
+		farewell.sweep(Instant.now().plus(LATER));
 	}
 
 	@Test
@@ -183,6 +224,36 @@ class AccountRemovalTest {
 		farewell.sweep(Instant.now().plus(LATER));
 
 		await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> assertThat(tablesWith(gm)).isEmpty());
+		farewell.close(other);
+		farewell.sweep(Instant.now().plus(LATER));
+	}
+
+	@Test
+	void a_picture_that_arrived_after_its_story_went_goes_with_the_sweep() throws Exception {
+		var story = post(gm, "/samples/berth-nine", Map.of()).get("campaignId").asString();
+		var begun = new CountDownLatch(1);
+		var goOn = new CountDownLatch(1);
+		doAnswer(call -> {
+			begun.countDown();
+			assertThat(goOn.await(30, TimeUnit.SECONDS)).isTrue();
+			return call.callRealMethod();
+		}).when(editor).redraw(any());
+
+		UUID picture;
+		try (var background = Executors.newVirtualThreadPerTaskExecutor()) {
+			var upload = background.submit(() -> send(gm, "/campaigns/" + story + "/pictures", picture("jpg")));
+			assertThat(begun.await(30, TimeUnit.SECONDS)).isTrue();
+			farewell.close(gm);
+			await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(tablesWith(gm)).containsExactly("identity.removed_account"));
+			goOn.countDown();
+			picture = UUID.fromString(json.readTree(upload.get(30, TimeUnit.SECONDS)).get("id").asString());
+		}
+		assertThat(tablesWith(gm)).contains("illustration.picture");
+
+		farewell.sweep(Instant.now().plus(LATER));
+
+		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(tablesWith(gm)).isEmpty());
+		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(pictures.read(picture)).isEmpty());
 		farewell.close(other);
 		farewell.sweep(Instant.now().plus(LATER));
 	}

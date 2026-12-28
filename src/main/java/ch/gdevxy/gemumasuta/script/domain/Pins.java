@@ -19,4 +19,6 @@ public interface Pins {
 	void removeAll(CampaignId campaign);
 
 	void removeAll(UUID book);
+
+	void removeAll(GmId owner);
 }

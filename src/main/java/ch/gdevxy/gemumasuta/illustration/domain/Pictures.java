@@ -3,6 +3,7 @@ package ch.gdevxy.gemumasuta.illustration.domain;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -39,5 +40,16 @@ public interface Pictures {
 	/** @param size of the file in bytes */
 	void add(Picture picture, long size);
 
-	void remove(Picture picture);
+	/**
+	 * Removes the pictures and remembers their files, in one step.
+	 *
+	 * @return those that were still there
+	 */
+	List<UUID> discard(Collection<UUID> ids);
+
+	/** Pictures that are gone while their files may still be there. */
+	List<UUID> discarded();
+
+	/** Once the file is deleted. Does nothing while somebody may still be writing it, so that it is deleted once more later. */
+	void forget(UUID id, Instant now);
 }

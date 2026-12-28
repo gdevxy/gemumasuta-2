@@ -24,6 +24,8 @@ public interface EveningRepository {
 
 	List<Evening> lockAll(CampaignId campaign);
 
+	List<Evening> lockAll(GmId owner);
+
 	/** Does nothing when the session already has an evening. */
 	void addIfFirst(Evening evening);
 

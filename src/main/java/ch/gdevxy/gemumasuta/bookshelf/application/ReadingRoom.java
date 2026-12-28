@@ -4,6 +4,8 @@ import ch.gdevxy.gemumasuta.bookshelf.domain.BookFiles;
 import ch.gdevxy.gemumasuta.bookshelf.domain.BookReader;
 import ch.gdevxy.gemumasuta.bookshelf.domain.BookReader.GaveUpException;
 import ch.gdevxy.gemumasuta.bookshelf.domain.ReadingQueue;
+import ch.gdevxy.gemumasuta.bookshelf.domain.StoredFiles;
+import ch.gdevxy.gemumasuta.bookshelf.domain.StoredFiles.Discarded;
 import ch.gdevxy.gemumasuta.bookshelf.domain.Turn;
 import ch.gdevxy.gemumasuta.bookshelf.domain.layout.PageText;
 import jakarta.annotation.PreDestroy;
@@ -36,6 +38,8 @@ public class ReadingRoom {
 
 	private final ReadingQueue queue;
 	private final BookFiles files;
+	private final StoredFiles stored;
+	private final Disposal disposal;
 	private final BookReader reader;
 	private final Desk desk;
 	private final BookshelfSettings settings;
@@ -160,7 +164,8 @@ public class ReadingRoom {
 			files.writeCover(turn.file(), cover);
 			queue.hasCover(turn, true);
 			if (queue.isGone(turn)) {
-				files.delete(turn.file(), null);
+				stored.discard(new Discarded(turn.file(), null));
+				disposal.clear();
 			}
 		});
 	}

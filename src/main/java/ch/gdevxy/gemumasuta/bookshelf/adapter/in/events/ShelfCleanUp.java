@@ -4,9 +4,9 @@ import ch.gdevxy.gemumasuta.bookshelf.application.Arrivals;
 import ch.gdevxy.gemumasuta.bookshelf.application.Shelf;
 import ch.gdevxy.gemumasuta.shared.AccountRemoved;
 import lombok.RequiredArgsConstructor;
-import org.springframework.modulith.events.ApplicationModuleListener;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 @Component
 @RequiredArgsConstructor
@@ -18,8 +18,10 @@ class ShelfCleanUp {
 	/**
 	 * Uploads first, because one that is just being finished becomes a book.
 	 * Every book has a transaction of its own: its file may only go from the storage once it is certain that nobody has it.
+	 * No {@code @ApplicationModuleListener}, because its {@code @Transactional} would hold a connection while files are deleted, even with NOT_SUPPORTED.
 	 */
-	@ApplicationModuleListener(propagation = Propagation.NOT_SUPPORTED)
+	@Async
+	@TransactionalEventListener
 	void on(AccountRemoved event) {
 		arrivals.cancelAll(event.gm());
 		shelf.removeAll(event.gm());

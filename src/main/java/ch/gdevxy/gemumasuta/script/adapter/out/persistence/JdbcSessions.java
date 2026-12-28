@@ -88,8 +88,18 @@ class JdbcSessions implements Sessions {
 
 	@Override
 	public List<SessionId> removeAll(CampaignId campaign) {
-		return jdbc.sql("DELETE FROM script.session WHERE campaign_id = :campaign RETURNING id")
-				.param("campaign", campaign.value())
+		return removeAll("campaign_id", campaign.value());
+	}
+
+	@Override
+	public List<SessionId> removeAll(GmId owner) {
+		return removeAll("owner_id", owner.value());
+	}
+
+	/** Always in the same order, because an account and its stories are removed at the same time. */
+	private List<SessionId> removeAll(String column, UUID value) {
+		return jdbc.sql("DELETE FROM script.session WHERE id IN (SELECT id FROM script.session WHERE %s = :value ORDER BY id FOR UPDATE) RETURNING id".formatted(column))
+				.param("value", value)
 				.query((row, index) -> new SessionId(row.getObject("id", UUID.class))).list();
 	}
 

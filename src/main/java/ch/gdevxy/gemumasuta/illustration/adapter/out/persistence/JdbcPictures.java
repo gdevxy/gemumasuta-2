@@ -9,6 +9,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -115,9 +116,28 @@ class JdbcPictures implements Pictures {
 				.update();
 	}
 
+	/** Always in the same order, because an account and its stories are removed at the same time. */
 	@Override
-	public void remove(Picture picture) {
-		jdbc.sql("DELETE FROM illustration.picture WHERE id = :id").param("id", picture.id()).update();
+	public List<UUID> discard(Collection<UUID> ids) {
+		return jdbc.sql("""
+				WITH gone AS (
+				  DELETE FROM illustration.picture
+				  WHERE id IN (SELECT id FROM illustration.picture WHERE id = ANY (:ids) ORDER BY id FOR UPDATE)
+				  RETURNING id, created_at)
+				INSERT INTO illustration.discarded (picture_id, may_arrive_until)
+				SELECT id, created_at + interval '1 hour' FROM gone RETURNING picture_id""")
+				.param("ids", ids.toArray(UUID[]::new)).query(UUID.class).list();
+	}
+
+	@Override
+	public List<UUID> discarded() {
+		return jdbc.sql("SELECT picture_id FROM illustration.discarded").query(UUID.class).list();
+	}
+
+	@Override
+	public void forget(UUID id, Instant now) {
+		jdbc.sql("DELETE FROM illustration.discarded WHERE picture_id = :id AND may_arrive_until < :now")
+				.param("id", id).param("now", now.atOffset(ZoneOffset.UTC)).update();
 	}
 
 	private static Picture picture(ResultSet row, int index) throws SQLException {

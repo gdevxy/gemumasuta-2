@@ -73,6 +73,10 @@ public class PinService {
 		pins.removeAll(book);
 	}
 
+	public void forget(GmId gm) {
+		pins.removeAll(gm);
+	}
+
 	/** Leaves out pages of a book that was just removed. */
 	private List<PinnedPage> withTheirPages(GmId gm, List<Pin> pinned) {
 		var pages = bookshelf.find(gm, pinned.stream().map(pin -> new Place(pin.book(), pin.page())).distinct().toList()).stream()

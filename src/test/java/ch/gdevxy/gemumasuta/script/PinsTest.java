@@ -13,6 +13,7 @@ import ch.gdevxy.gemumasuta.bookshelf.BookRemoved;
 import ch.gdevxy.gemumasuta.bookshelf.Bookshelf;
 import ch.gdevxy.gemumasuta.bookshelf.Bookshelf.Place;
 import ch.gdevxy.gemumasuta.bookshelf.PageRef;
+import ch.gdevxy.gemumasuta.shared.AccountRemoved;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import ch.gdevxy.gemumasuta.world.CampaignId;
@@ -129,6 +130,13 @@ class PinsTest {
 		pin(gm, 9, "Whistling");
 
 		scenario.publish(new CampaignRemoved(campaign)).andWaitForStateChange(this::count, count -> count == 0).andVerify(count -> assertThat(count).isZero());
+	}
+
+	@Test
+	void pins_go_with_the_account(Scenario scenario) {
+		pin(gm, 9, "Whistling");
+
+		scenario.publish(new AccountRemoved(gm)).andWaitForStateChange(this::count, count -> count == 0).andVerify(count -> assertThat(count).isZero());
 	}
 
 	@Test

@@ -69,6 +69,13 @@ class JdbcEvenings implements EveningRepository {
 	}
 
 	@Override
+	public List<Evening> lockAll(GmId owner) {
+		return jdbc.sql("SELECT * FROM play.evening WHERE owner_id = :owner ORDER BY id FOR UPDATE")
+				.param("owner", owner.value())
+				.query(this::read).list();
+	}
+
+	@Override
 	public void addIfFirst(Evening evening) {
 		jdbc.sql("""
 				INSERT INTO play.evening (id, owner_id, campaign_id, session_id, content)
