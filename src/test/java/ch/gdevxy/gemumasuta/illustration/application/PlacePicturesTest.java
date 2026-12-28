@@ -20,6 +20,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
+import org.springframework.transaction.support.TransactionOperations;
 
 class PlacePicturesTest {
 
@@ -29,7 +30,8 @@ class PlacePicturesTest {
 	private final Pictures pictures = mock(Pictures.class);
 	private final PictureFiles files = mock(PictureFiles.class);
 	private final PictureEditor editor = mock(PictureEditor.class);
-	private final PlacePictures places = new PlacePictures(mock(Worlds.class), new Gallery(pictures, files, List.of()), new UploadedPictures(editor), editor);
+	private final Gallery gallery = new Gallery(pictures, files, List.of(), TransactionOperations.withoutTransaction());
+	private final PlacePictures places = new PlacePictures(mock(Worlds.class), gallery, new UploadedPictures(editor), editor);
 
 	@Test
 	void a_picture_that_is_slow_to_arrive_does_not_hold_up_the_others() throws Exception {

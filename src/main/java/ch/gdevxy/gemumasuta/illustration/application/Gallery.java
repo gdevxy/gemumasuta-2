@@ -16,8 +16,9 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionOperations;
 
-/** Keeps each picture's record and file together. Files go first when removing, so a failure can be repeated. */
+/** Keeps each picture's record and file together. When a file cannot be removed its record stays, so that it can be repeated. */
 @Service
 @RequiredArgsConstructor
 public class Gallery {
@@ -28,6 +29,7 @@ public class Gallery {
 	private final Pictures pictures;
 	private final PictureFiles files;
 	private final List<PictureUsers> users;
+	private final TransactionOperations transaction;
 
 	public record Exhibit(String mediaType, byte[] content) {
 	}
@@ -54,6 +56,10 @@ public class Gallery {
 		} catch (RuntimeException e) {
 			abandon(picture, e);
 			throw e;
+		}
+		if (!pictures.isStillThere(picture.id())) {
+			files.delete(picture.id());
+			throw new NotFoundException("Campaign");
 		}
 		return picture;
 	}
@@ -101,6 +107,11 @@ public class Gallery {
 		pictures.replacedOf(campaign, person).forEach(this::remove);
 	}
 
+	/** Each picture on its own, so that what is done stays done when the storage fails. */
+	public void clear(GmId owner) {
+		pictures.ofOwner(owner).forEach(this::remove);
+	}
+
 	public void clear(CampaignId campaign) {
 		pictures.ofCampaign(campaign).forEach(this::remove);
 	}
@@ -109,8 +120,11 @@ public class Gallery {
 		pictures.ofPerson(campaign, person).forEach(this::remove);
 	}
 
+	/** The record first: whoever is still writing the file then sees that it is gone, and deletes the file again. */
 	void remove(Picture picture) {
-		files.delete(picture.id());
-		pictures.remove(picture);
+		transaction.executeWithoutResult(_ -> {
+			pictures.remove(picture);
+			files.delete(picture.id());
+		});
 	}
 }

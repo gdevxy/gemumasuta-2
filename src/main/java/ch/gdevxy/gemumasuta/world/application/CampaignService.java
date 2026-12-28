@@ -5,6 +5,7 @@ import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.CampaignRemoved;
 import ch.gdevxy.gemumasuta.world.WorldView.CampaignView;
+import ch.gdevxy.gemumasuta.world.domain.Campaign;
 import ch.gdevxy.gemumasuta.world.domain.CampaignCard;
 import ch.gdevxy.gemumasuta.world.domain.CampaignDetails;
 import ch.gdevxy.gemumasuta.world.domain.Campaigns;
@@ -35,7 +36,16 @@ public class CampaignService {
 	}
 
 	public void remove(GmId gm, CampaignId id) {
-		campaigns.remove(finder.toChange(gm, id));
-		events.publishEvent(new CampaignRemoved(id));
+		remove(finder.toChange(gm, id));
+	}
+
+	/** Leaves out what somebody else removes at the same moment. */
+	public void removeAll(GmId gm) {
+		campaigns.cards(gm).forEach(card -> campaigns.findToChange(gm, card.id()).ifPresent(this::remove));
+	}
+
+	private void remove(Campaign campaign) {
+		campaigns.remove(campaign);
+		events.publishEvent(new CampaignRemoved(campaign.id()));
 	}
 }

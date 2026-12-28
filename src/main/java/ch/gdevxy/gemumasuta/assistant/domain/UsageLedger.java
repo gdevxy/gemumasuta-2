@@ -13,4 +13,6 @@ public interface UsageLedger {
 	Optional<LocalDate> take(GmId gm, int calls, int limit);
 
 	void giveBack(GmId gm, LocalDate day, int calls);
+
+	void forget(GmId gm);
 }

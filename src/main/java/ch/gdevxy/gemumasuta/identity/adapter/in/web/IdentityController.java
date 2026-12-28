@@ -1,5 +1,6 @@
 package ch.gdevxy.gemumasuta.identity.adapter.in.web;
 
+import ch.gdevxy.gemumasuta.identity.application.Farewell;
 import ch.gdevxy.gemumasuta.identity.application.SignIn;
 import ch.gdevxy.gemumasuta.identity.domain.Account;
 import ch.gdevxy.gemumasuta.identity.domain.Vignette;
@@ -10,11 +11,14 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.session.web.http.CookieSerializer;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -23,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 class IdentityController {
 
 	private final SignIn signIn;
+	private final Farewell farewell;
 	private final SignInProviders providers;
 	private final CookieSerializer cookies;
 	private final Optional<LocalSignInController> localSignIn;
@@ -37,6 +42,16 @@ class IdentityController {
 	@PutMapping("/me")
 	MeResponse change(GmId gm, @RequestBody Wishes wishes) {
 		return MeResponse.of(signIn.change(gm, wishes.name(), wishes.vignette(), wishes.language()));
+	}
+
+	@DeleteMapping("/me")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void leave(GmId gm, HttpServletRequest request) {
+		farewell.close(gm);
+		var session = request.getSession(false);
+		if (session != null) {
+			session.invalidate();
+		}
 	}
 
 	@GetMapping("/sign-in-options")

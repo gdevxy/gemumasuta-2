@@ -63,6 +63,11 @@ public class Inbox {
 		}
 	}
 
+	public void removeAll(GmId gm) {
+		suggestions.reserve(gm);
+		suggestions.removeAll(gm);
+	}
+
 	public void removeAll(CampaignId campaign) {
 		suggestions.reserve(campaign);
 		suggestions.removeAll(campaign);

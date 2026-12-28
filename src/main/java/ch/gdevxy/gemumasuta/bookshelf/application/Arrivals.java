@@ -301,6 +301,11 @@ public class Arrivals {
 		disposal.clear();
 	}
 
+	public void cancelAll(GmId gm) {
+		uploads.of(gm).forEach(shelving::discard);
+		disposal.clear();
+	}
+
 	/** Forgets uploads that nobody went on with. */
 	public void clearOld(Instant now) {
 		uploads.untouchedSince(now.minus(STAYS_FOR)).forEach(shelving::discard);

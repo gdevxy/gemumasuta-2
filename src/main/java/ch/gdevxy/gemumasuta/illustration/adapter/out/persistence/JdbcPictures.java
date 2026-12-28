@@ -31,6 +31,19 @@ class JdbcPictures implements Pictures {
 	}
 
 	@Override
+	public boolean isStillThere(UUID id) {
+		return jdbc.sql("SELECT id FROM illustration.picture WHERE id = :id FOR KEY SHARE").param("id", id).query(UUID.class).optional().isPresent();
+	}
+
+	@Override
+	public List<Picture> ofOwner(GmId owner) {
+		return jdbc.sql("SELECT * FROM illustration.picture WHERE owner_id = :owner")
+				.param("owner", owner.value())
+				.query(JdbcPictures::picture)
+				.list();
+	}
+
+	@Override
 	public List<Picture> ofCampaign(CampaignId campaign) {
 		return jdbc.sql("SELECT * FROM illustration.picture WHERE campaign_id = :campaign")
 				.param("campaign", campaign.value())

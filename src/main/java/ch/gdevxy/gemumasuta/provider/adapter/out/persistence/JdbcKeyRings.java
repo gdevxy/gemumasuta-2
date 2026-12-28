@@ -68,6 +68,13 @@ class JdbcKeyRings implements KeyRings {
 		delete("DELETE FROM provider.wish WHERE gm_id = :gm AND provider = :provider", gm, provider);
 	}
 
+	@Override
+	@Transactional
+	public void removeAll(GmId gm) {
+		jdbc.sql("DELETE FROM provider.api_key WHERE gm_id = :gm").param("gm", gm.value()).update();
+		jdbc.sql("DELETE FROM provider.wish WHERE gm_id = :gm").param("gm", gm.value()).update();
+	}
+
 	private void delete(String sql, GmId gm, AiProvider provider) {
 		jdbc.sql(sql).param("gm", gm.value()).param("provider", provider.name()).update();
 	}

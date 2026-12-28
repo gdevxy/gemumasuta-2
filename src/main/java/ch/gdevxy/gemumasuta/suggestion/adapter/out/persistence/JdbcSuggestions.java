@@ -118,13 +118,24 @@ class JdbcSuggestions implements Suggestions {
 	}
 
 	@Override
+	public void removeAll(GmId gm) {
+		removeAll("owner_id", gm.value());
+	}
+
+	@Override
 	public void removeAll(CampaignId campaign) {
-		jdbc.sql("DELETE FROM suggestion.waiting WHERE campaign_id = :campaign").param("campaign", campaign.value()).update();
+		removeAll("campaign_id", campaign.value());
 	}
 
 	@Override
 	public void removeAll(SessionId session) {
-		jdbc.sql("DELETE FROM suggestion.waiting WHERE session_id = :session").param("session", session.value()).update();
+		removeAll("session_id", session.value());
+	}
+
+	/** Always in the same order, because an account, its stories and its sessions are removed at the same time. */
+	private void removeAll(String column, UUID value) {
+		jdbc.sql("DELETE FROM suggestion.waiting WHERE id IN (SELECT id FROM suggestion.waiting WHERE %s = :value ORDER BY id FOR UPDATE)".formatted(column))
+				.param("value", value).update();
 	}
 
 	private void reserve(String what) {

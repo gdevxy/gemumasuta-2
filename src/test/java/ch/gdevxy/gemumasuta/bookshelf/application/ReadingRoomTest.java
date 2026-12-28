@@ -14,7 +14,10 @@ import ch.gdevxy.gemumasuta.bookshelf.domain.layout.PagePassage;
 import ch.gdevxy.gemumasuta.bookshelf.domain.layout.PageText;
 import ch.gdevxy.gemumasuta.bookshelf.domain.layout.Spot;
 import ch.gdevxy.gemumasuta.shared.Language;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
@@ -121,6 +124,30 @@ class ReadingRoomTest {
 
 		var next = reader.addAndRead(gm, file(), "Ladles");
 		assertThat(reader.state(gm, next)).isEqualTo("READY");
+	}
+
+	@Test
+	void the_copy_of_a_book_removed_while_its_reader_dies_does_not_stay_on_the_desk() {
+		script.gate = new CountDownLatch(1);
+		script.deadly.add(1);
+		var book = reader.add(gm, file(), "Kettles");
+		await().atMost(Duration.ofSeconds(10)).until(() -> !script.opened.isEmpty());
+		var copy = script.opened.getFirst();
+		reader.delete(gm, "/books/" + book);
+		assertThat(Files.exists(copy)).isFalse();
+		copyAgain(copy);
+		script.gate.countDown();
+
+		await().atMost(Duration.ofSeconds(10)).until(() -> !Files.exists(copy));
+	}
+
+	/** As if it had been removed just before it was laid down. */
+	private static void copyAgain(Path copy) {
+		try {
+			Files.writeString(copy, "%PDF-");
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
 	}
 
 	@Test

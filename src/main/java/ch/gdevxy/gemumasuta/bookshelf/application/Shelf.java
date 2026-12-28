@@ -18,9 +18,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /** What a game master does with the books they have. */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class Shelf {
@@ -73,6 +75,19 @@ public class Shelf {
 	public void remove(GmId gm, UUID id) {
 		shelving.remove(gm, id);
 		disposal.clear();
+	}
+
+	public void removeAll(GmId gm) {
+		books.of(gm).forEach(book -> removeIfThere(gm, book.id()));
+		disposal.clear();
+	}
+
+	private void removeIfThere(GmId gm, UUID id) {
+		try {
+			shelving.remove(gm, id);
+		} catch (NotFoundException e) {
+			log.debug("Somebody else removed book {} first", id, e);
+		}
 	}
 
 	/** Whoever asks closes the stream, also before its end. */

@@ -41,11 +41,17 @@ class JdbcPins implements Pins {
 
 	@Override
 	public void removeAll(CampaignId campaign) {
-		jdbc.sql("DELETE FROM script.pin WHERE campaign_id = :campaign").param("campaign", campaign.value()).update();
+		removeAll("campaign_id", campaign.value());
 	}
 
 	@Override
 	public void removeAll(UUID book) {
-		jdbc.sql("DELETE FROM script.pin WHERE book_id = :book").param("book", book).update();
+		removeAll("book_id", book);
+	}
+
+	/** Always in the same order, because all stories and books of an account are removed at the same time. */
+	private void removeAll(String column, UUID value) {
+		jdbc.sql("DELETE FROM script.pin WHERE id IN (SELECT id FROM script.pin WHERE %s = :value ORDER BY id FOR UPDATE)".formatted(column))
+				.param("value", value).update();
 	}
 }

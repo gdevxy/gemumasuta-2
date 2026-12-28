@@ -321,5 +321,10 @@ class AllowanceTest {
 		public void giveBack(GmId gm, LocalDate day, int calls) {
 			used -= calls;
 		}
+
+		@Override
+		public void forget(GmId gm) {
+			used = 0;
+		}
 	}
 }

@@ -34,4 +34,9 @@ class JdbcUsageLedger implements UsageLedger {
 		jdbc.sql("UPDATE assistant.daily_usage SET used = greatest(0, used - :calls) WHERE gm_id = :gm AND day = :day")
 				.param("gm", gm.value()).param("day", day).param("calls", calls).update();
 	}
+
+	@Override
+	public void forget(GmId gm) {
+		jdbc.sql("DELETE FROM assistant.daily_usage WHERE gm_id = :gm").param("gm", gm.value()).update();
+	}
 }

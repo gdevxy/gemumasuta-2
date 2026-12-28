@@ -15,6 +15,8 @@ public interface KeyRings {
 	/** Forgets the wishes for this provider too, so that a key added later changes nothing by itself. */
 	void remove(GmId gm, AiProvider provider);
 
+	void removeAll(GmId gm);
+
 	/** Skips a provider whose key is gone, so that no wish outlives its key. */
 	void wish(GmId gm, Map<Job, AiProvider> wishes);
 }

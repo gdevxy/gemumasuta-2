@@ -11,4 +11,6 @@ public interface PaintingAllowance {
 
 	/** Gives back what was taken for a painting nobody has to pay for. */
 	void giveBack(GmId gm, LocalDate day);
+
+	void forget(GmId gm);
 }

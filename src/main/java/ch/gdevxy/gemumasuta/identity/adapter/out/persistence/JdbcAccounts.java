@@ -8,6 +8,8 @@ import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.Language;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -90,6 +92,33 @@ class JdbcAccounts implements Accounts {
 				.param("id", id.value())
 				.param("language", language.code())
 				.update();
+	}
+
+	@Override
+	public boolean remove(GmId id) {
+		return jdbc.sql("DELETE FROM identity.account WHERE id = :id").param("id", id.value()).update() == 1;
+	}
+
+	/** Not through the repository of Spring Session, which has a transaction of its own. */
+	@Override
+	public boolean signOut(GmId id) {
+		return jdbc.sql("DELETE FROM identity.web_session WHERE principal_name = :id").param("id", id.value().toString()).update() > 0;
+	}
+
+	@Override
+	public void rememberRemoved(GmId id, Instant moment) {
+		jdbc.sql("INSERT INTO identity.removed_account (id, removed_at) VALUES (:id, :moment)")
+				.param("id", id.value())
+				.param("moment", moment.atOffset(ZoneOffset.UTC))
+				.update();
+	}
+
+	@Override
+	public List<GmId> forgetRemovedBefore(Instant moment) {
+		return jdbc.sql("DELETE FROM identity.removed_account WHERE removed_at < :moment RETURNING id")
+				.param("moment", moment.atOffset(ZoneOffset.UTC))
+				.query((row, _) -> new GmId(row.getObject("id", UUID.class)))
+				.list();
 	}
 
 	private static Account account(ResultSet row, int index) throws SQLException {

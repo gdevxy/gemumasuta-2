@@ -33,4 +33,9 @@ class JdbcPaintingAllowance implements PaintingAllowance {
 				.param("day", day)
 				.update();
 	}
+
+	@Override
+	public void forget(GmId gm) {
+		jdbc.sql("DELETE FROM illustration.painting_allowance WHERE owner_id = :gm").param("gm", gm.value()).update();
+	}
 }

@@ -33,7 +33,7 @@ A story keeps at most 500 pictures of people, those replaced within the last day
 ## Consequences
 - A story goes only to the provider its game master chose.
 - When the secret is lost or changed, no stored key opens any more. They count as missing, everything else works, and every game master adds their key again.
-- Deleting an account, once that exists, must delete its rows in `provider.api_key` and `provider.wish` too.
+- Deleting an account deletes its rows in `provider.api_key` and `provider.wish` too.
 - A third provider needs a value in `AiProvider` with its advice for a key that may not do something yet, a `ClientFactory`, an `AiClient` and its settings, plus its name and link in the frontend. No other context changes.
 - Whether a provider still accepts a key shows only when it is used. The message then names the provider and the cause.
 - A key is called refused only when the provider says that the key itself is the problem. A key whose account must first be verified, or needs billing, is told so, because a new key would not help.

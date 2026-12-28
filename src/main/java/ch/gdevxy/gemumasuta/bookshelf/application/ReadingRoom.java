@@ -113,6 +113,9 @@ public class ReadingRoom {
 				rest = longerRest();
 			} finally {
 				queue.leave(turn, rest);
+				if (queue.isGone(turn)) {
+					desk.clear(turn.file());
+				}
 			}
 		});
 		return next.isPresent();

@@ -2,6 +2,7 @@ package ch.gdevxy.gemumasuta.identity.domain;
 
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.Language;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,4 +23,15 @@ public interface Accounts {
 	void changeLook(GmId id, Account.Look look);
 
 	void changeLanguage(GmId id, Language language);
+
+	/** Its ways to sign in and its connections go with it. @return false when it is gone already */
+	boolean remove(GmId id);
+
+	/** On every device. @return false when nobody was signed in */
+	boolean signOut(GmId id);
+
+	void rememberRemoved(GmId id, Instant moment);
+
+	/** @return the ones that are forgotten now */
+	List<GmId> forgetRemovedBefore(Instant moment);
 }

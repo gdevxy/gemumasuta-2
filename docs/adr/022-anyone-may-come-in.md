@@ -44,5 +44,8 @@ Steam, Facebook, Apple and passwords were left out.
 - A context that stores something new for a game master has to remove it on `AccountRemoved`.
   A test looks for a deleted account in every table and fails when something is left.
 - Contexts clean up after the transaction and not in it, so the last of it goes a moment later, also after a restart.
+- What a request that was running at that moment still stores goes when `identity` announces the removal once more, an hour later or at the next start after that.
+  Until then only the id of the account is remembered.
+- An event that every context dealt with is deleted, so the event log names nobody who left.
 - Backups of the database keep a deleted account until they expire.
 - A further provider that speaks OAuth 2.0 or OpenID Connect in the usual way needs one entry in the backend, and a name and mark in the frontend.

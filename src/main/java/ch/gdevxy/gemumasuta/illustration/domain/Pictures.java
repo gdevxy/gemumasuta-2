@@ -1,5 +1,6 @@
 package ch.gdevxy.gemumasuta.illustration.domain;
 
+import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import java.time.Instant;
 import java.util.List;
@@ -9,6 +10,11 @@ import java.util.UUID;
 public interface Pictures {
 
 	Optional<Picture> find(UUID id);
+
+	/** Waits for whoever is just removing it. @return false when it is gone */
+	boolean isStillThere(UUID id);
+
+	List<Picture> ofOwner(GmId owner);
 
 	List<Picture> ofCampaign(CampaignId campaign);
 

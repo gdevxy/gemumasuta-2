@@ -36,6 +36,8 @@ public interface Suggestions {
 	/** @return false when there is no such suggestion */
 	boolean remove(GmId gm, SuggestionId id);
 
+	void removeAll(GmId gm);
+
 	void removeAll(CampaignId campaign);
 
 	void removeAll(SessionId session);

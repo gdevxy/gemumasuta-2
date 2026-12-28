@@ -27,6 +27,7 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.transaction.support.TransactionOperations;
 
 class PortraitsTest {
 
@@ -40,12 +41,13 @@ class PortraitsTest {
 	private final Pictures pictures = mock();
 	private final PictureEditor editor = mock();
 	private final Portraits portraits = new Portraits(worlds, mock(Rulesets.class), mock(Studio.class), new UploadedPictures(editor),
-			new Gallery(pictures, mock(PictureFiles.class), List.of()));
+			new Gallery(pictures, mock(PictureFiles.class), List.of(), TransactionOperations.withoutTransaction()));
 
 	@BeforeEach
 	void a_story_with_one_person() {
 		when(worlds.view(gm, campaign)).thenReturn(People.worldOf(campaign, person));
 		when(worlds.givePortrait(any(), any(), any(), any())).thenReturn(Optional.empty());
+		when(pictures.isStillThere(any())).thenReturn(true);
 		when(editor.redraw(any())).thenReturn(Optional.of(new byte[] {1}));
 	}
 
