@@ -10,7 +10,7 @@ import { PieceForm } from './PieceForm'
 import { type Keeper, usePieces } from './pieces'
 import { useIdeas } from './useIdeas'
 
-interface Props { keeper: Keeper; sessionId: Id; sceneId: Id | null; setting: Setting; about: string }
+interface Props { keeper: Keeper; sessionId: Id; sceneId: Id | null; setting: Setting; about?: string }
 
 function Music({ keeper, sessionId, sceneId, setting, about }: Props) {
   const pieces = usePieces(keeper)
@@ -27,8 +27,8 @@ function Music({ keeper, sessionId, sceneId, setting, about }: Props) {
   return (
     <div className="min-w-0">
       <SectionTitle icon="music">Music</SectionTitle>
-      <p className="mt-1 mb-3 text-pretty text-mute">{about}</p>
-      <div className="grid gap-4">
+      {about && <p className="mt-1 text-pretty text-mute">{about}</p>}
+      <div className="mt-3 grid gap-4">
         {groups.map(({ during, name, tracks }) => (
           <div key={during}>
             {hasFights && <h3 className="mb-1.5 flex items-center gap-2 font-semibold text-mute">{during === 'FIGHT' && <Icon name="swords" size={18} />}{name}</h3>}
@@ -56,8 +56,7 @@ function Music({ keeper, sessionId, sceneId, setting, about }: Props) {
 export const SceneMusic = ({ editor, sessionId, game }: { editor: Editor<Scene>; sessionId: Id; game: Campaign['game'] }) => {
   const { id, music, mood, atmosphere, fight } = editor.value
   return music && (
-    <Music keeper={editor} sessionId={sessionId} sceneId={id} setting={{ game, mood, atmosphere, fight: fight !== null }}
-      about="What they hear while they are here. It is offered when you come here in play, and never starts by itself." />
+    <Music keeper={editor} sessionId={sessionId} sceneId={id} setting={{ game, mood, atmosphere, fight: fight !== null }} />
   )
 }
 
@@ -65,6 +64,6 @@ export function StoryMusic({ campaign, sessionId }: { campaign: Campaign; sessio
   const editor = useCampaignEditor(campaign)
   return editor.value.music && (
     <Music keeper={editor} sessionId={sessionId} sceneId={null} setting={{ game: campaign.game, fight: true }}
-      about="For the whole story, wherever a scene has no music of its own." />
+      about="Used in scenes without their own music." />
   )
 }
