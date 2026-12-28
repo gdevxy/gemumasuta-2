@@ -1,10 +1,11 @@
 import { useRef } from 'react'
 import { flushSync } from 'react-dom'
-import type { Atmosphere, Mood } from '@/api/contract'
+import type { Atmosphere, Id, Mood } from '@/api/contract'
 import { useStory } from '@/app/story'
 import { atmosphereOf, Button, chosen as chosenIn, classes, SceneArt, SectionTitle, useWorld, variesIn } from '@/ui'
 import { DAY_TIMES, MOODS, SEASONS, WEATHERS } from '@/writing/words'
 import { withCurrent } from './map'
+import { OwnPicture } from './OwnPicture'
 
 const PARTS = {
   time: { title: 'Time of day', words: DAY_TIMES },
@@ -17,29 +18,36 @@ interface Look<Value extends string> { value: Value; name: string; mood: Mood; a
 interface Props {
   mood: Mood
   atmosphere: Atmosphere | null
-  /** What the scene brought along instead of one of our pictures. */
-  hasOwnPicture: boolean
+  /** What the game master brought instead of one of our pictures. */
+  pictureId: Id | null
+  pictureRefused: boolean
   seed: string
   onMood: (mood: Mood) => void
   onAtmosphere: (atmosphere: Atmosphere | null) => void
+  onPicture: (picture: Id | null) => void
+  describe: () => Promise<string>
 }
 
 /** The place of a scene, and how it feels there. */
-export function Looks({ mood, atmosphere, hasOwnPicture, seed, onMood, onAtmosphere }: Props) {
+export function Looks({ mood, atmosphere, pictureId, pictureRefused, seed, onMood, onAtmosphere, onPicture, describe }: Props) {
   const { moods } = useStory().game.battlefield.scenery
   const { pictures } = useWorld()
   const section = useRef<HTMLElement>(null)
   const now = atmosphereOf(mood, atmosphere, seed)
-  const parts = pictures === 'photos' && !hasOwnPicture ? variesIn(mood) : []
+  const parts = pictures === 'photos' && !pictureId ? variesIn(mood) : []
   const goBack = () => {
     flushSync(() => onAtmosphere(null))
     section.current?.querySelector<HTMLInputElement>('input[name=time]:checked')?.focus()
   }
   return (
-    <section ref={section} className="grid gap-5">
+    <section ref={section} aria-label="What it looks like" className="grid grid-cols-[minmax(0,1fr)] gap-5">
+      <div>
+        <SectionTitle icon="picture" className="mb-3 font-display text-title">What it looks like</SectionTitle>
+        <OwnPicture pictureId={pictureId} refused={pictureRefused} describe={describe} onPicture={onPicture} />
+      </div>
       <Pictures
-        group="mood" legend={<SectionTitle icon="picture">What it looks like</SectionTitle>} className="grid-cols-3" tile="h-24 text-[14px]" seed={seed}
-        looks={withCurrent(moods, mood).map((value) => ({ value, name: MOODS[value], mood: value, atmosphere }))} chosen={mood} onChoose={onMood}
+        group="mood" legend={<span className="font-semibold">{pictureId ? 'Or go back to one of ours' : 'Or one of ours'}</span>} className="grid-cols-3" tile="h-24 text-[14px]" seed={seed}
+        looks={withCurrent(moods, mood).map((value) => ({ value, name: MOODS[value], mood: value, atmosphere }))} chosen={pictureId ? null : mood} onChoose={onMood}
       />
       {parts.map((part) => {
         const { title, words } = PARTS[part]
@@ -57,7 +65,7 @@ export function Looks({ mood, atmosphere, hasOwnPicture, seed, onMood, onAtmosph
 }
 
 function Pictures<Value extends string>({ group, legend, looks, chosen, seed, onChoose, className, tile }: {
-  group: string; legend: React.ReactNode; looks: Look<Value>[]; chosen: Value; seed: string; onChoose: (value: Value) => void; className: string; tile: string
+  group: string; legend: React.ReactNode; looks: Look<Value>[]; chosen: Value | null; seed: string; onChoose: (value: Value) => void; className: string; tile: string
 }) {
   return (
     <fieldset className="min-w-0">

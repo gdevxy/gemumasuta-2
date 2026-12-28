@@ -278,6 +278,23 @@
   margin-block: -0.28em;
 }
 
+/* A picture that somebody brought can be white or full of detail. Words that stand on it bring some of the veil along. */
+body:has(.brought) :is(.hero, .play-title, .near-title, main h2, main legend):not(.bg-panel *) {
+  text-shadow: 0 0 0.12em rgb(var(--shade) / 0.9), 0 0 0.3em rgb(var(--shade) / 0.8), 0 0 0.5em rgb(var(--shade) / 0.8), 0 0 1.2em rgb(var(--shade) / 0.6);
+}
+[data-game='paranoia-perfect'] body:has(.brought) :is(.hero, .play-title, .near-title, main h2, main legend):not(.bg-panel *) {
+  text-shadow: none;
+}
+@media (width >= 768px) {
+  [data-game='paranoia-perfect'] body:has(.brought) .hero > :not(.sr-only) {
+    width: fit-content;
+    max-width: 100%;
+    padding: 6px 18px;
+    border-radius: var(--round-panel);
+    background: var(--panel);
+  }
+}
+
 /* Light from the top left on a coin of glass, and a dark rim so that letters stay readable on any picture. */
 .vignette {
   color: #fff8ea;

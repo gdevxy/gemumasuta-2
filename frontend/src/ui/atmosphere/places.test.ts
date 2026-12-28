@@ -31,6 +31,7 @@ it('moves the fires and lamps that are in the picture', () => {
   expect(happenings).toContain('vec2(300.0, 200.0)')
 })
 
-it.each(MOODS)('knows weather for a picture of a %s that somebody brought', (mood) => {
-  expect(happeningsOf(mood, null, [])).toMatch(/\b(rain|snow|mist|dust)\(/)
+it.each(MOODS)('never rains or snows in a picture that somebody brought for a %s', (mood) => {
+  expect(happeningsOf(mood, null, [])).toContain('dust(')
+  expect(happeningsOf(mood, null, [])).not.toMatch(FALLING)
 })

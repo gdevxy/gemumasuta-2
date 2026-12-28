@@ -69,6 +69,8 @@ export interface FakeServerOptions {
   answers?: boolean
   /** False for a server from before stories had music. */
   music?: boolean
+  /** False for a server from before scenes had pictures of their own. */
+  scenePictures?: boolean
   /** Bytes in a piece of a book that is sent. */
   pieceSize?: number
 }
@@ -216,6 +218,7 @@ export function createFakeServer({
   books,
   answers = true,
   music = true,
+  scenePictures = true,
   pieceSize,
 }: FakeServerOptions = {}) {
   let me: Me | null = signedIn ? { id: 'gm-robin', name: 'Robin', email: 'robin@example.org', vignette: null, language: null } : null
@@ -667,7 +670,12 @@ export function createFakeServer({
     ['PUT', '/sessions/:id/scenes/:scene', ({ id, scene }, sent: Scene) => {
       const stored = among(known(sessions, id).scenes, scene)
       current(stored, sent)
-      return change(stored, { ...sent, version: sent.version + 1 })
+      return change(stored, { ...sent, pictureId: scenePictures ? sent.pictureId : null, version: sent.version + 1 })
+    }],
+    ['GET', '/sessions/:id/scenes/:scene/picture/description', ({ id, scene }) => {
+      const { name, place, readAloud } = among(known(sessions, id).scenes, scene)
+      if (!scenePictures) throw new Refusal(404, 'No such endpoint')
+      return { text: `Paint one wide picture of a place for a tabletop roleplaying game, in landscape format, 16:9.\n\nName: ${name}\nWhere it is: ${place}\nWhat visitors are told: ${readAloud.join(' ')}` }
     }],
     ['DELETE', '/sessions/:id/scenes/:scene', ({ id, scene }) => {
       dropFrom(known(sessions, id).scenes, scene)

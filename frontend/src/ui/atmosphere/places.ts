@@ -9,18 +9,14 @@ const float = (value: number) => value.toFixed(1)
 const WARM = 'vec3(1., .78, .5)'
 const GREEN: readonly Mood[] = ['VILLAGE', 'FOREST', 'OPEN_ROAD']
 
-/** What the air of a room carries, and that of a picture which nobody here has seen. */
-const USUAL: Record<Mood, string> = {
-  STREET: 'rain(.8);',
-  SKYLINE: 'rain(.75);',
+/** Nobody here knows what a picture shows that somebody brought. A little dust is at home everywhere. */
+const UNKNOWN = 'dust(.6, vec3(1., .96, .9));'
+
+/** What the air of a room carries. */
+const INSIDE: Partial<Record<Mood, string>> = {
   INTERIOR: 'mist(1., .1, 380., vec2(.014, .008)); dust(.8, vec3(1., .86, .72));',
-  INDUSTRIAL: 'mist(1., .34, 420., vec2(.02, .004)); dust(.35, vec3(.9));',
   CLINICAL: 'mist(1., .14, 460., vec2(.012, -.01)); dust(.7, vec3(.8, 1., .95));',
-  OPEN_ROAD: 'mist(1., .26, 480., vec2(.03, .003)); dust(.7, vec3(1., .88, .74));',
   TAVERN: `dust(1.4, ${WARM});`,
-  VILLAGE: 'mist(1., .22, 420., vec2(.014, .003));',
-  FOREST: 'mist(1., .3, 440., vec2(.016, .003)); dust(.5, vec3(1., .95, .75));',
-  MOUNTAINS: 'snow(.85, vec3(1., .97, .96));',
   DUNGEON: `mist(1., .2, 360., vec2(.012, -.004)); dust(1.3, ${WARM});`,
   HALL: `dust(1.5, ${WARM});`,
 }
@@ -56,8 +52,8 @@ function shining([kind, x, y, reach]: Shining, index: number) {
   }
 }
 
-/** What happens behind a page. Without an atmosphere it is a picture that somebody brought, and nobody knows what it shows. */
+/** What happens behind a page. Without an atmosphere it is a picture that somebody brought. */
 export function happeningsOf(mood: Mood, atmosphere: Feeling | null, lights: readonly Shining[]) {
-  const happening = atmosphere && variesIn(mood).includes('weather') ? weather(mood, visibleIn(mood, atmosphere)) : USUAL[mood]
+  const happening = !atmosphere ? UNKNOWN : variesIn(mood).includes('weather') ? weather(mood, visibleIn(mood, atmosphere)) : INSIDE[mood] ?? ''
   return `void happen() {\n${lights.map(shining).join('\n')}\n${happening}\n}`
 }

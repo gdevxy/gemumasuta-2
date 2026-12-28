@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import type { Id, Scene } from '@/api/contract'
+import type { Id, Mood, Scene } from '@/api/contract'
+import { describePlace } from '@/api/illustration'
 import { useRemoveScene } from '@/api/script'
 import { useCurrentSession, useStory } from '@/app/story'
 import { useMapAhead } from '@/battleground'
@@ -8,7 +9,7 @@ import { Pins } from '@/features/books/Pins'
 import { SceneMusic } from '@/features/music'
 import { useRemoval, useSceneEditor } from '@/editing'
 import { passagesOf, voicesOf } from '@/speech'
-import { Backdrop, Button, ButtonLink, classes, EditableText, EmptyState, EntryList, SectionTitle } from '@/ui'
+import { Backdrop, Button, ButtonLink, classes, EditableText, EmptyState, EntryList, SectionTitle, useToast } from '@/ui'
 import { Contents } from './Contents'
 import { FightEditor } from './FightEditor'
 import { Looks } from './Looks'
@@ -37,7 +38,7 @@ export function ScenePage() {
 
 function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene: Scene; next: Scene | undefined }) {
   const editor = useSceneEditor(sessionId, stored)
-  const { value: scene, change, flush } = editor
+  const { value: scene, status, change, flush } = editor
   const removeScene = useRemoveScene(sessionId)
   const { remove, isRemoved } = useRemoval()
   const { world } = useStory()
@@ -47,10 +48,23 @@ function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene:
   const passages = passagesOf(paragraphs, here, everyone)
   const voices = voicesOf(passages)
   const navigate = useNavigate()
+  const toast = useToast()
+  const pictureRefused = status === 'saved' && scene.version === stored.version && scene.pictureId !== null && stored.pictureId === null
+  const pictureId = pictureRefused ? null : scene.pictureId
 
   /** A picture takes a while to arrive, so it goes under the map as it is by then. */
   const lay = (pictureId: Id | null) =>
     change((now) => ({ fight: now.fight && { ...now.fight, map: { ...now.fight.map, pictureId } } }))
+
+  const describe = async () => {
+    await flush()
+    return describePlace(sessionId, scene.id)
+  }
+
+  const choose = (mood: Mood) => {
+    change({ mood, pictureId: null })
+    if (pictureId) toast('Your picture is gone from this scene', { undo: () => change({ mood: scene.mood, pictureId }) })
+  }
 
   const removeThis = async () => {
     await flush()
@@ -60,7 +74,7 @@ function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene:
 
   return (
     <main className="gutter flex-1 pb-20 wrap-anywhere">
-      <Backdrop mood={scene.mood} atmosphere={scene.atmosphere} pictureId={scene.pictureId} seed={scene.id} />
+      <Backdrop mood={scene.mood} atmosphere={scene.atmosphere} pictureId={pictureId} seed={scene.id} />
       <header className="hero">
         <h1 className="sr-only">{scene.name || 'Untitled scene'}</h1>
         <EditableText
@@ -130,8 +144,8 @@ function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene:
           <Pins campaignId={world.campaign.id} />
           {scene.music && <Part id="music"><SceneMusic editor={editor} sessionId={sessionId} game={world.campaign.game} /></Part>}
           <Looks
-            mood={scene.mood} atmosphere={scene.atmosphere} hasOwnPicture={scene.pictureId !== null} seed={scene.id}
-            onMood={(mood) => change({ mood })} onAtmosphere={(atmosphere) => change({ atmosphere })}
+            mood={scene.mood} atmosphere={scene.atmosphere} pictureId={pictureId} pictureRefused={pictureRefused} seed={scene.id}
+            onMood={choose} onAtmosphere={(atmosphere) => change({ atmosphere })} onPicture={(picture) => change({ pictureId: picture })} describe={describe}
           />
         </aside>
       </div>

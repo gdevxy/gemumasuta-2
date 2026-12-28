@@ -77,11 +77,12 @@ export const RunningEvening = ({ evening: known }: { evening: Evening }) => {
   const search = afterFight && afterFight.lying.length > 0 ? searchFor(afterFight.lying) : undefined
   const likelyIn = (at: Scene) => (search && at.id === afterFight?.sceneId && !answeredBefore(evening.cues, at.id, search) ? search : undefined)
   const present = (at: Scene) => at.people.flatMap((id) => world.people.find((person) => person.id === id) ?? [])
+  const shown = scene ?? session.scenes[0]
   const voices = voicesOf(scene ? passagesOf(scene.readAloud, present(scene), world.people) : [])
 
   return (
     <>
-      <Backdrop mood={(scene ?? session.scenes[0])?.mood} atmosphere={(scene ?? session.scenes[0])?.atmosphere} pictureId={scene?.pictureId} seed={(scene ?? session.scenes[0])?.id} />
+      <Backdrop mood={shown?.mood} atmosphere={shown?.atmosphere} pictureId={shown?.pictureId} seed={shown?.id} />
       <main className="gutter grid flex-1 grid-cols-[minmax(0,1fr)] items-start gap-x-[clamp(20px,3.2vw,56px)] md:max-wide:gap-y-4 max-md:in-data-room:gap-y-4 pt-4 pb-24 wrap-anywhere md:grid-cols-[minmax(0,1fr)_300px] wide:grid-cols-[210px_minmax(0,1fr)_minmax(290px,350px)] wide:pt-5">
         <SceneRail evening={evening} scenes={session.scenes} timeline={session.timeline} atOpening={atOpening} hasOpening={hasOpening}
           onOpening={() => setShowingOpening(true)} onScene={enter} onElsewhere={() => places.setOpen(true)} onHour={(hour) => void actions.setHour(hour)} />
