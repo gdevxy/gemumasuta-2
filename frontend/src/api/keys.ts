@@ -3,6 +3,7 @@ import type { GameKey, Id } from './contract'
 export const keys = {
   me: ['me'] as const,
   signInOptions: ['sign-in-options'] as const,
+  signIns: ['sign-ins'] as const,
   games: ['games'] as const,
   samples: ['samples'] as const,
   assistant: ['assistant'] as const,

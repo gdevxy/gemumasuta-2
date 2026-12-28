@@ -17,7 +17,7 @@ export function EditBook({ book, games, onClose }: { book: Book; games: Game[]; 
     <Dialog wide open onClose={onClose} title="What is this book?"
       actions={<><Button look="go" onClick={save} disabled={write.isPending}>Save</Button><Button onClick={onClose}>Leave it as it was</Button></>}>
       <BookFields words={words} games={games} onChange={setWords} error={tried && !words.title.trim() ? 'Give it a name.' : undefined} />
-      {write.isError && <ErrorNote error={write.error} className="mt-4 px-0!" />}
+      {write.isError && <ErrorNote error={write.error} className="mt-4 bg-transparent! p-0!" />}
     </Dialog>
   )
 }
@@ -35,7 +35,7 @@ export function RemoveBook({ book, onClose }: { book: Book; onClose: () => void 
     <Dialog open onClose={onClose} title={`Remove ${book.title}?`}
       actions={<><Button look="go" onClick={go} disabled={remove.isPending}>Remove it</Button><Button onClick={onClose}>Keep it</Button></>}>
       <p className="text-pretty">Its pages can no longer be looked up, and stories lose those they keep at hand. The file on your own device stays where it is.</p>
-      {remove.isError && <ErrorNote error={remove.error} className="mt-4 px-0!" />}
+      {remove.isError && <ErrorNote error={remove.error} className="mt-4 bg-transparent! p-0!" />}
     </Dialog>
   )
 }

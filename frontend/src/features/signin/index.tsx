@@ -1,12 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
-import type { GameKey, SignInOptions } from '@/api/contract'
-import { signInUrl, useLocalSignIn, useMe, useSignInOptions } from '@/api/identity'
+import type { GameKey } from '@/api/contract'
+import { SIGN_IN_NAMES, signInUrl, useLocalSignIn, useMe, useSignInOptions } from '@/api/identity'
 import { Loading } from '@/app/states'
 import { rememberWayBack } from '@/app/wayBack'
 import { BrandMark, Button, classes, ErrorNote, FullMark, GameFace, Mark, SceneArt, worldOf } from '@/ui'
-
-const PROVIDERS: Record<SignInOptions['providers'][number], string> = { google: 'Google', github: 'GitHub' }
 
 const askedFor = (state: unknown) =>
   typeof state === 'object' && state !== null && 'from' in state && typeof state.from === 'string' ? state.from : undefined
@@ -18,9 +16,9 @@ export function SignInPage() {
   if (me.data) return connecting ? <BackToTheQuestion /> : <Navigate to={askedFor(state) ?? '/'} replace />
 
   return (
-    <main className="relative isolate flex min-h-dvh items-end overflow-hidden">
+    <main className="relative isolate flex min-h-dvh flex-col overflow-hidden">
       <Worlds />
-      <div className="gutter w-full pt-40 pb-[max(6vh,28px)]">
+      <div className="gutter mt-auto w-full pt-7 pb-[max(6vh,28px)] lg:pt-40">
         <div className="flex items-center gap-3 roomy:block">
           <Mark place className="size-17 roomy:hidden" />
           <div className="relative mb-5 -ml-1 hidden w-fit roomy:block">
@@ -52,16 +50,9 @@ function BackToTheQuestion() {
   return <Loading />
 }
 
-const refusal = (search: string) => {
-  if (search === '?not-invited') return 'This account is not invited yet. Ask the owner of Gemumasuta to add your email address. With GitHub, your address has to be public on your profile.'
-  if (search === '?failed') return "Signing in didn't work. Please try again."
-  return null
-}
-
 function SignInChoices() {
   const { search, state } = useLocation()
   const from = askedFor(state)
-  const trouble = refusal(search)
   const options = useSignInOptions()
   const local = useLocalSignIn()
 
@@ -76,7 +67,7 @@ function SignInChoices() {
   }
   return (
     <div className="mt-8 grid max-w-[560px] gap-3">
-      {trouble && <p role="alert" className="bg-panel p-4.5">{trouble}</p>}
+      {search === '?failed' && <p role="alert" className="bg-panel p-4.5">Signing in didn't work. Please try again.</p>}
       <div className="flex flex-wrap gap-2.5">
         {providers.map((provider, index) => (
           <a
@@ -86,15 +77,15 @@ function SignInChoices() {
             className={classes('inline-flex min-h-14 items-center gap-3 px-6 text-lg font-bold transition-colors max-sm:w-full', index === 0 ? 'bg-ink text-ground hover:bg-white' : 'bg-sheet text-ink inset-ring inset-ring-line hover:bg-panel')}
           >
             <BrandMark of={provider} className="size-6" />
-            Sign in with {PROVIDERS[provider]}
+            Sign in with {SIGN_IN_NAMES[provider]}
           </a>
         ))}
-        {localAllowed && (
-          <Button look={providers.length === 0 ? 'go' : 'plain'} className={classes('min-h-14 px-6 text-lg max-sm:w-full', providers.length > 0 && 'bg-transparent! px-0! underline decoration-line decoration-2 underline-offset-4 hover:decoration-current')} disabled={local.isPending} onClick={() => local.mutate()}>
-            Go on without an account
-          </Button>
-        )}
       </div>
+      {localAllowed && (
+        <Button look={providers.length === 0 ? 'go' : 'quiet'} className={classes('min-h-14 justify-self-start text-lg', providers.length === 0 ? 'px-6 max-sm:w-full' : 'px-0!')} disabled={local.isPending} onClick={() => local.mutate()}>
+          Go on without an account
+        </Button>
+      )}
       {local.isError && <ErrorNote error={local.error} onRetry={() => local.mutate()} />}
     </div>
   )
@@ -107,17 +98,21 @@ const SLICES: { game: GameKey; clip: string }[] = [
 ]
 const CENTRED: Partial<Record<GameKey, string>> = { 'draw-steel': 'lg:translate-x-[9%]', 'paranoia-perfect': 'lg:translate-x-[6%]', 'fifth-edition': 'lg:translate-x-[34%]' }
 
-/** One slice of every game. */
+/** One slice of every game. On a narrow screen they stand above the words, in the room those leave. */
 function Worlds() {
   return (
-    <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden bg-ground">
-      <SceneArt mood="STREET" alive="scene" className="object-[30%_50%]" />
-      <div className="absolute inset-0 bg-[linear-gradient(0deg,rgb(6_15_14/.95)_6%,rgb(6_15_14/.7)_45%,rgb(6_15_14/.1)_85%)]" />
-      {SLICES.map(({ game, clip }) => (
-        <GameFace key={game} game={game} className={classes('absolute inset-0 overflow-hidden max-lg:bottom-auto max-lg:h-[min(38%,calc(100%-390px))] max-sm:h-[min(38%,calc(100%-510px))]', clip)}>
-          <SceneArt mood={worldOf(game).covers[0]} className={CENTRED[game]} />
-        </GameFace>
-      ))}
-    </div>
+    <>
+      <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden bg-ground">
+        <SceneArt mood="STREET" alive="scene" className="object-[30%_50%]" />
+        <div className="absolute inset-0 bg-[linear-gradient(0deg,rgb(6_15_14/.95)_6%,rgb(6_15_14/.7)_45%,rgb(6_15_14/.1)_85%)]" />
+      </div>
+      <div aria-hidden="true" className="absolute inset-0 -z-10 max-lg:relative max-lg:max-h-[38dvh] max-lg:min-h-40 max-lg:grow">
+        {SLICES.map(({ game, clip }) => (
+          <GameFace key={game} game={game} className={classes('absolute inset-0 overflow-hidden', clip)}>
+            <SceneArt mood={worldOf(game).covers[0]} className={CENTRED[game]} />
+          </GameFace>
+        ))}
+      </div>
+    </>
   )
 }

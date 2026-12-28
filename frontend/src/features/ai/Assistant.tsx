@@ -2,10 +2,9 @@ import { useState } from 'react'
 import { explain } from '@/api/client'
 import { useConnections, useLetReadBooks, useRemoveConnection } from '@/api/connection'
 import type { Connection } from '@/api/contract'
-import { brandOfAssistant, Button, Dialog, Disclosure, ErrorNote, IconButton, Switch, useToast } from '@/ui'
+import { brandOfAssistant, Button, Dialog, Disclosure, ErrorNote, IconButton, Switch, Tile, useToast } from '@/ui'
 import { dayOf } from '@/ui/days'
 import { Steps } from './Steps'
-import { Tile } from './Tile'
 
 export function Assistant() {
   const connections = useConnections()
@@ -84,7 +83,7 @@ function RemoveConnection({ connection, onClose }: { connection: Connection; onC
       }
     >
       <p>It can't read your stories or suggest anything from now on. To use it again, connect it once more.</p>
-      {removeConnection.isError && <ErrorNote error={removeConnection.error} className="mt-4 px-0!" />}
+      {removeConnection.isError && <ErrorNote error={removeConnection.error} className="mt-4 bg-transparent! p-0!" />}
     </Dialog>
   )
 }

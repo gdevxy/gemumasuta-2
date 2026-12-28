@@ -147,7 +147,7 @@ function RemoveStory({ campaign, onClose }: { campaign: CampaignCard | null; onC
       }
     >
       <p>Its people and sessions go with it, with everything that was played. This can't be undone.</p>
-      {removeCampaign.isError && <ErrorNote error={removeCampaign.error} className="mt-4 px-0!" />}
+      {removeCampaign.isError && <ErrorNote error={removeCampaign.error} className="mt-4 bg-transparent! p-0!" />}
     </Dialog>
   )
 }

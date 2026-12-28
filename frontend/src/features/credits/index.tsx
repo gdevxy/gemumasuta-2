@@ -1,17 +1,19 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useId } from 'react'
 import { PageBar } from '@/app/PageBar'
 import { Backdrop } from '@/ui'
 
 const SRD = 'https://www.dndbeyond.com/srd'
 const APACHE = 'https://www.apache.org/licenses/LICENSE-2.0'
+const SOURCE = 'https://github.com/gdevxy/gemumasuta-2'
 const CC_BY = 'https://creativecommons.org/licenses/by/4.0/legalcode'
 
-const External = ({ to }: { to: string }) => <a href={to} rel="noreferrer" target="_blank" className="wrap-anywhere underline decoration-line decoration-2 underline-offset-4 hover:decoration-current">{to}</a>
+const External = ({ to, children = to }: { to: string; children?: string }) => <a href={to} rel="noreferrer" target="_blank" className="wrap-anywhere underline decoration-line decoration-2 underline-offset-4 hover:decoration-current">{children}</a>
 
 function Credit({ title, children }: { title: string; children: ReactNode }) {
+  const heading = useId()
   return (
-    <section className="mt-10 grid gap-x-14 gap-y-2 border-t border-line pt-8 lg:grid-cols-[300px_minmax(0,1fr)]">
-      <h2 className="font-display text-title">{title}</h2>
+    <section aria-labelledby={heading} className="mt-10 grid gap-x-14 gap-y-2 border-t border-line pt-8 lg:grid-cols-[300px_minmax(0,1fr)]">
+      <h2 id={heading} className="font-display text-title">{title}</h2>
       <div className="grid max-w-[720px] gap-3 text-read text-pretty">{children}</div>
     </section>
   )
@@ -43,7 +45,7 @@ export function CreditsPage() {
             <p>The books on your shelf are copies you own and added yourself. Only you can open them, and nobody else learns that they are yours.</p>
           </Credit>
           <Credit title="Assistants and accounts">
-            <p>The names and marks of Google, Gemini, OpenAI, ChatGPT, Claude and GitHub belong to their owners, and only show what you are connected to.</p>
+            <p>The names and marks of Google, Gemini, OpenAI, ChatGPT, Claude, GitHub and Discord belong to their owners, and only show what you are connected to.</p>
           </Credit>
           <Credit title="Showing your books">
             <p>
@@ -51,6 +53,10 @@ export function CreditsPage() {
               Its letters and decoders come with it: the Foxit fonts by the PDFium authors, the Liberation fonts under the SIL Open Font License, the character maps by Adobe, and OpenJPEG, JBIG2 and QCMS.
             </p>
             <p>Files are recognised with noble-hashes by Paul Miller, under the MIT License.</p>
+          </Credit>
+          <Credit title="Source">
+            <p>Gemumasuta is free software under the GNU Affero General Public License, version 3. You can read its source, change it and run your own.</p>
+            <p><External to={SOURCE}>github.com/gdevxy/gemumasuta-2</External></p>
           </Credit>
         </div>
       </main>

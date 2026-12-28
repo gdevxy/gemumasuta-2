@@ -124,3 +124,14 @@ test('signing out and in again starts in the menu, with the keyboard alone', asy
   await page.getByRole('link', { name: 'Sign in', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Go on without an account' })).toBeVisible()
 })
+
+test('a name that is not saved stays in the field, to be tried again', async ({ page }) => {
+  const server = await useFakeApi(page)
+  await page.goto('/profile')
+  server.fail('PUT', /^\/me$/, 500)
+  await page.getByLabel('Your name').fill('Vader')
+  await page.getByLabel('Your name').press('Enter')
+  await expect(page.getByText(/^Not saved/)).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Robin' })).toBeVisible()
+  await expect(page.getByLabel('Your name')).toHaveValue('Vader')
+})

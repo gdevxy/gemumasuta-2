@@ -7,13 +7,15 @@ interface Props {
   line: ReactNode
   /** Says that nothing on the page will move any more, so that a link to a section ends at the right place. */
   settled?: boolean
+  /** The page opens at this section, whatever the address says. */
+  opensHere?: boolean
   children: ReactNode
 }
 
 /** One subject of a page about the person: what it is on the left, what can be done on the right. */
-export function Section({ id, title, line, settled = true, children }: Props) {
+export function Section({ id, title, line, settled = true, opensHere = false, children }: Props) {
   const { hash } = useLocation()
-  const asked = hash === `#${id}`
+  const asked = opensHere || hash === `#${id}`
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     if (asked) heading.current?.focus({ preventScroll: true })

@@ -1,6 +1,6 @@
 const KEY = 'way-back'
 
-/** Google and GitHub always lead back to the page with all stories, so the page that was asked for waits in the tab. */
+/** Signing in elsewhere always leads back to the page with all stories, so the page that was asked for waits in the tab. */
 export function rememberWayBack(address: string) {
   try {
     sessionStorage.setItem(KEY, address)

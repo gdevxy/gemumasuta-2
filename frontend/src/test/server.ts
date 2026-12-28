@@ -13,6 +13,7 @@ import type {
   ChangeField,
   Combatant,
   Condition,
+  ConnectedSignIn,
   Connection,
   ConnectionQuestion,
   CueDraft,
@@ -55,6 +56,8 @@ import { fakeLibrary } from './library'
 export interface FakeServerOptions {
   signedIn?: boolean
   signInOptions?: SignInOptions
+  /** The ways to sign in that are connected, oldest first, or a server from before there could be several. */
+  signIns?: ConnectedSignIn[] | 'unknown'
   /** The ending of each key that is kept. */
   keys?: Partial<Record<AiProvider, string>>
   /** Starts with the Shadowrun and the Paranoia story, or with nothing. */
@@ -203,7 +206,8 @@ function aiSources(keys: Partial<Record<AiProvider, string>>) {
 /** A small in-memory stand-in for the backend that follows contract.ts. */
 export function createFakeServer({
   signedIn = true,
-  signInOptions = { providers: ['google', 'github'], local: true },
+  signInOptions = { providers: ['google', 'github', 'discord'], local: true },
+  signIns = [{ provider: 'google', name: 'Robin', email: 'robin@example.org', since: '2026-03-02T18:00:00Z' }],
   keys = { GEMINI: '4f2a' },
   stories = true,
   books,
@@ -211,6 +215,7 @@ export function createFakeServer({
   pieceSize,
 }: FakeServerOptions = {}) {
   let me: Me | null = signedIn ? { name: 'Robin', email: 'robin@example.org', vignette: null, language: null } : null
+  let ways = signIns === 'unknown' ? [] : copy(signIns)
   let nextId = 1
   let leftToday = 40
   const worlds = new Map<Id, World>(stories ? [harmonFiles, smileQuota, ...fantasyStories.map(({ world }) => world)].map((world) => [world.campaign.id, copy(world)]) : [])
@@ -533,6 +538,14 @@ export function createFakeServer({
   const change = <T extends object>(target: T, patch: Partial<T>) => Object.assign(target, patch)
   const dropFrom = <T extends { id: Id }>(items: T[], id: Id | undefined) => items.splice(items.indexOf(among(items, id)), 1)
 
+  function removeWay(provider: string | undefined) {
+    if (ways.length === 1) throw new Refusal(422, 'This is your last way to sign in. Connect another one first.')
+    const [oldest] = ways
+    ways = ways.filter((way) => way.provider !== provider)
+    const [next] = ways
+    if (me && oldest && next && oldest !== next) me = { ...me, name: me.name === oldest.name ? next.name ?? me.name : me.name, email: next.email }
+  }
+
   const routes: Route[] = [
     ...library.routes,
 
@@ -542,8 +555,21 @@ export function createFakeServer({
       return (me = { ...me, name: name.trim() || 'Robin', vignette, language: language ?? me.language })
     }],
     ['GET', '/sign-in-options', () => signInOptions],
-    ['POST', '/sign-in/local', () => (me = { name: 'Local GM', email: null, vignette: null, language: null })],
+    ['POST', '/sign-in/local', () => {
+      ways = []
+      return (me = { name: 'Local GM', email: null, vignette: null, language: null })
+    }],
     ['POST', '/sign-out', () => { me = null }],
+    ...(signIns === 'unknown' ? [] : [
+      ['GET', '/me/sign-ins', () => ways],
+      ['POST', '/me/sign-ins/:provider', () => undefined],
+      ['DELETE', '/me/sign-ins/:provider', ({ provider }) => removeWay(provider)],
+      ['DELETE', '/me', () => {
+        me = null
+        ways = []
+        for (const kept of [worlds, sessions, evenings, battles, suggestions]) kept.clear()
+      }],
+    ] satisfies Route[]),
 
     ['GET', '/games', () => games],
     ['POST', '/games/:game/combat-profile', ({ game }, { sheet }: { sheet: Record<string, string> }) => combatProfile(game as GameKey, sheet)],
@@ -889,6 +915,8 @@ export function createFakeServer({
     ai,
     library,
     pictures,
+    /** What happens at the other end while the GM is away to connect it. */
+    connectWay: (way: ConnectedSignIn) => { ways = [...ways, way] },
     /** The next matching requests are refused. */
     fail(method: Method, path: RegExp, status: number, { times = 1, detail }: { times?: number; detail?: string } = {}) {
       failures.push({ method, path, status, detail, times })

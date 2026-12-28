@@ -1,7 +1,12 @@
 import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, hasStatus } from './client'
-import type { Me, SignInOptions } from './contract'
+import type { ConnectedSignIn, Me, SignInOptions, SignInProvider } from './contract'
 import { keys } from './keys'
+
+export const SIGN_IN_NAMES: Record<SignInProvider, string> = { google: 'Google', github: 'GitHub', discord: 'Discord' }
+
+/** A newer server may name more than this page knows, and in an address anything can stand. */
+export const isKnownSignIn = (name: string | null): name is SignInProvider => name !== null && Object.hasOwn(SIGN_IN_NAMES, name)
 
 /** null when signed out. */
 export function useMe() {
@@ -16,14 +21,46 @@ export function useMe() {
   })
 }
 
+const onlyKnown = (options: SignInOptions): SignInOptions => ({ ...options, providers: options.providers.filter(isKnownSignIn) })
+
 export function useSignInOptions() {
   return useQuery({
     queryKey: keys.signInOptions,
     queryFn: ({ signal }) => api.get<SignInOptions>('/sign-in-options', { signal }),
+    select: onlyKnown,
   })
 }
 
-export const signInUrl = (provider: SignInOptions['providers'][number]) => `/oauth2/authorization/${provider}`
+export const signInUrl = (provider: SignInProvider) => `/oauth2/authorization/${provider}`
+
+/** null while the server knows of only one way for each account. */
+export function useSignIns() {
+  return useQuery({
+    queryKey: keys.signIns,
+    queryFn: ({ signal }) =>
+      api.get<ConnectedSignIn[]>('/me/sign-ins', { signal }).catch((error: unknown) => {
+        if (hasStatus(error, 404)) return null
+        throw error
+      }),
+  })
+}
+
+/** The server connects only what was noted before the browser leaves, so that no link can connect a stranger. */
+export function useConnectSignIn() {
+  return useMutation({
+    mutationFn: (provider: SignInProvider) => api.post<undefined>(`/me/sign-ins/${provider}`),
+    onSuccess: (_, provider) => window.location.assign(`${signInUrl(provider)}?connect`),
+  })
+}
+
+/** The name and email address can be those of another way afterwards. */
+export function useRemoveSignIn() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (provider: SignInProvider) => api.delete(`/me/sign-ins/${provider}`),
+    onSettled: () => Promise.all([client.invalidateQueries({ queryKey: keys.signIns }), client.invalidateQueries({ queryKey: keys.me })]),
+  })
+}
 
 export function useLocalSignIn() {
   const client = useQueryClient()
@@ -65,13 +102,28 @@ export function useChangeMe() {
   })
 }
 
+const forgetEverything = (client: QueryClient) => {
+  client.setQueryData(keys.me, null)
+  client.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== keys.me[0] })
+}
+
+/** Answers whether it was deleted just now. Whoever is signed out already has nothing left to delete here. */
+export function useDeleteAccount() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () =>
+      api.delete('/me').then(() => true, (error: unknown) => {
+        if (hasStatus(error, 401)) return false
+        throw error
+      }),
+    onSuccess: () => forgetEverything(client),
+  })
+}
+
 export function useSignOut() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: () => api.post<undefined>('/sign-out', undefined, { keepalive: true }),
-    onSuccess: () => {
-      client.setQueryData(keys.me, null)
-      client.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== keys.me[0] })
-    },
+    onSuccess: () => forgetEverything(client),
   })
 }

@@ -35,6 +35,19 @@ test('the way in', async ({ page }) => {
   await expectAccessible(page, 'choosing a game')
 })
 
+test('the profile, its ways to sign in and the way out', async ({ page }) => {
+  const since = '2026-05-09T18:00:00Z'
+  await useFakeApi(page, { signIns: [{ provider: 'google', name: 'Robin', email: 'robin@example.org', since }, { provider: 'discord', name: 'Nova', email: null, since }] })
+  await page.goto('/profile?connect=taken&with=github')
+  await expect(page.getByRole('alert')).toBeVisible()
+  await expectAccessible(page, 'profile')
+  await page.getByRole('button', { name: 'Remove Discord' }).click()
+  await expectAccessible(page, 'removing a way to sign in')
+  await page.getByRole('button', { name: 'Keep it' }).click()
+  await page.getByRole('button', { name: 'Delete my account' }).click()
+  await expectAccessible(page, 'deleting the account')
+})
+
 for (const story of STORIES) {
   test(`preparing ${story.game}`, async ({ page }) => {
     await useFakeApi(page)

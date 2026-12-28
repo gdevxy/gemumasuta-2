@@ -3,8 +3,7 @@ import { flushSync } from 'react-dom'
 import { type Choice, useAiSources, useChooseSources, useKeepKey, useRemoveKey } from '@/api/ai'
 import { explain } from '@/api/client'
 import type { AiProvider, AiSources } from '@/api/contract'
-import { type Brand, BrandMark, Button, Dialog, ErrorNote, Icon, IconButton, type IconName, Segments, TextField, useToast } from '@/ui'
-import { Tile } from './Tile'
+import { type Brand, BrandMark, Button, classes, Dialog, ErrorNote, Icon, IconButton, type IconName, Segments, TextField, Tile, useToast } from '@/ui'
 
 type Source = AiSources['providers'][number]
 
@@ -46,7 +45,7 @@ function SourceRow({ source, sources }: { source: Source; sources: AiSources }) 
           {keyEnding ? <KeyEnding ending={keyEnding} /> : <p className="leading-snug text-mute">Not connected</p>}
         </div>
         {open !== 'key' && (
-          <div className="-mr-1.5 flex shrink-0 items-center sm:mr-0 sm:gap-1.5">
+          <div className={classes('flex shrink-0 items-center sm:gap-1.5', keyEnding && 'max-sm:-mr-1.5')}>
             <Button ref={change} className="max-sm:px-3" aria-label={keyEnding ? `Replace the key for ${name}` : `Add a key for ${name}`} onClick={() => setOpen('key')}>
               {!keyEnding && <span className="max-sm:hidden"><Icon name="key" /></span>}{keyEnding ? 'Replace' : 'Add a key'}
             </Button>
@@ -132,7 +131,7 @@ function RemoveKey({ source: { provider, name }, consequence, onClose, onRemoved
       }
     >
       <p>{consequence}</p>
-      {removeKey.isError && <ErrorNote error={removeKey.error} className="mt-4 px-0!" />}
+      {removeKey.isError && <ErrorNote error={removeKey.error} className="mt-4 bg-transparent! p-0!" />}
     </Dialog>
   )
 }

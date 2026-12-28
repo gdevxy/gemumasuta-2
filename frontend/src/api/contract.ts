@@ -19,13 +19,22 @@ export type Id = string
  * GET    /sign-in-options            PUBLIC         -> SignInOptions
  * POST   /sign-in/local              PUBLIC         -> Me           only with the local profile
  * POST   /sign-out                                  -> 204
- * GET    /oauth2/authorization/{provider}  PUBLIC   (not under /api) starts Google or GitHub sign-in, ends on /
+ * GET    /oauth2/authorization/{provider}  PUBLIC   (not under /api) starts signing in, ends on / or /sign-in?failed
+ * GET    /me/sign-ins                               -> ConnectedSignIn[]   oldest first, empty with only the local profile
+ * POST   /me/sign-ins/{provider}                    -> 204          notes that this GM is about to connect it, for ten minutes and one attempt
+ * GET    /oauth2/authorization/{provider}?connect   (not under /api) connects it when it was noted before, and ends on /profile?connected={provider},
+ *                                                   /profile?connect=taken&with={provider}, /profile?connect=expired or /profile?connect=failed,
+ *                                                   and on /sign-in?failed for whoever is signed out by then
+ * DELETE /me/sign-ins/{provider}                    -> 204          422 for the last one. Name and email follow the oldest that is left
+ * DELETE /me                                        -> 204          the account with everything in it, on every device. 401 when it is gone already
  */
 /** The languages a story can be written in. Any other is refused with 422. */
 export type Language = 'en' | 'fr' | 'de' | 'it' | 'es' | 'pt' | 'nl'
 /** `vignette` is the painted place behind their initials, `language` the one their new stories start in. Both are null until they choose. */
 export interface Me { name: string; email: string | null; vignette: Mood | null; language: Language | null }
-export interface SignInOptions { providers: ('google' | 'github')[]; local: boolean }
+export type SignInProvider = 'google' | 'github' | 'discord'
+export interface SignInOptions { providers: SignInProvider[]; local: boolean }
+export interface ConnectedSignIn { provider: SignInProvider; name: string | null; email: string | null; since: string }
 
 /* Connections: assistants the GM lets into their stories.
  * GET    /connections                               -> Connection[]     newest first

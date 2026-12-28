@@ -2,11 +2,14 @@ import { useState } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import type { Me, Mood } from '@/api/contract'
 import { explain } from '@/api/client'
-import { useChangeMe, useMe } from '@/api/identity'
+import { useChangeMe, useMe, useSignInOptions, useSignIns } from '@/api/identity'
 import { PageBar } from '@/app/PageBar'
 import { Section } from '@/app/Section'
 import { LanguageChoice, useUsualLanguage } from '@/language'
 import { Backdrop, classes, Icon, TextField, useToast, Vignette, VignetteArt, VIGNETTES, vignetteOf } from '@/ui'
+import { DeleteAccount } from './DeleteAccount'
+import { useOutcome } from './outcome'
+import { WaysToSignIn } from './WaysToSignIn'
 
 const LONGEST_NAME = 60
 
@@ -45,24 +48,40 @@ const Places = ({ me, onChoose }: { me: Me; onChoose: (mood: Mood) => void }) =>
   )
 }
 
-const Profile = ({ me }: { me: Me }) => {
-  const [name, setName] = useState(me.name)
+const useSayNotSaved = () => {
+  const toast = useToast()
+  return (error: Error) => toast(`Not saved. ${explain(error)}`)
+}
+
+/** Shows what is typed only until it is saved, because the name can also change without it. */
+const Name = ({ me }: { me: Me }) => {
+  const [typed, setTyped] = useState<string | null>(null)
   const rename = useChangeMe()
+  const onError = useSayNotSaved()
+  const saveName = () => {
+    if (typed === null) return
+    if (typed.trim() === me.name) return setTyped(null)
+    rename.mutate({ name: typed }, { onSuccess: () => setTyped((now) => now === typed ? null : now), onError })
+  }
+  return (
+    <TextField label="Your name" hideLabel maxLength={LONGEST_NAME} autoComplete="nickname" value={typed ?? me.name} onChange={setTyped} className="max-w-[560px]"
+      onBlur={saveName} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur() }} />
+  )
+}
+
+const Profile = ({ me }: { me: Me }) => {
   const redecorate = useChangeMe()
   const translate = useChangeMe()
   const language = useUsualLanguage()
-  const toast = useToast()
-  const onError = (error: Error) => toast(`Not saved. ${explain(error)}`)
-  const saveName = () => {
-    if (name.trim() === me.name) return
-    rename.mutate({ name }, { onSuccess: (saved) => setName((typed) => typed === name ? saved.name : typed), onError })
-  }
+  const onError = useSayNotSaved()
+  const outcome = useOutcome()
+  const signIns = useSignIns()
+  const options = useSignInOptions()
   return (
     <>
       <Hero me={me} />
       <Section id="name" title="Name" line="Leave it empty to use the name of your account.">
-        <TextField label="Your name" hideLabel maxLength={LONGEST_NAME} autoComplete="nickname" value={name} onChange={setName} className="max-w-[560px]"
-          onBlur={saveName} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur() }} />
+        <Name me={me} />
       </Section>
       <Section id="language" title="Language" line="New stories are written in it. The ones you have keep theirs.">
         <LanguageChoice chosen={language} onChoose={(chosen) => translate.mutate({ language: chosen }, { onError })} />
@@ -70,6 +89,12 @@ const Profile = ({ me }: { me: Me }) => {
       <Section id="vignette" title="Vignette" line="The place behind your initials, wherever you are signed in.">
         <Places me={me} onChoose={(vignette) => redecorate.mutate({ vignette }, { onError })} />
       </Section>
+      {!signIns.isPending && !options.isPending && signIns.data !== null && (
+        <>
+          <WaysToSignIn outcome={outcome} signIns={signIns} options={options} />
+          <DeleteAccount />
+        </>
+      )}
     </>
   )
 }
