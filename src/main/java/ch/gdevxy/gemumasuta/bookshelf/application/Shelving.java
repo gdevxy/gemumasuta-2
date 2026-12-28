@@ -30,6 +30,8 @@ import org.springframework.transaction.annotation.Transactional;
 class Shelving {
 
 	static final int MOST_BOOKS = 40;
+	static final long ROOM = 2L * 1024 * 1024 * 1024;
+	private static final long MEGABYTE = 1024 * 1024;
 	private static final int SAME_FILE_ATTEMPTS = 5;
 
 	private final Books books;
@@ -53,6 +55,7 @@ class Shelving {
 		if (books.count(gm) + uploads.count(gm) >= MOST_BOOKS) {
 			throw full();
 		}
+		requireRoom(used(gm), pieces);
 		var upload = Upload.begin(gm, words, pieces, fingerprint, files.find(fingerprint, pieces).orElse(null), random);
 		uploads.add(upload);
 		return upload;
@@ -93,11 +96,24 @@ class Shelving {
 		if (books.count(upload.gm()) >= MOST_BOOKS) {
 			throw full();
 		}
+		requireRoom(books.bytes(upload.gm()), upload.pieces());
 		var id = UUID.randomUUID();
 		if (!books.add(upload.gm(), id, file, upload.id(), upload.words())) {
 			throw ConflictException.alreadyThere();
 		}
 		return books.find(upload.gm(), id).orElseThrow();
+	}
+
+	/** Of the books on the shelf and of those on their way. */
+	long used(GmId gm) {
+		return books.bytes(gm) + uploads.bytes(gm);
+	}
+
+	private static void requireRoom(long used, Pieces pieces) {
+		if (used + pieces.size() > ROOM) {
+			throw new InvalidInputException("There is not enough room for this book. You have %d MB left of %d GB."
+					.formatted(Math.max(0, ROOM - used) / MEGABYTE, ROOM / MEGABYTE / 1024));
+		}
 	}
 
 	private static InvalidInputException full() {

@@ -21,6 +21,9 @@ public interface Books {
 
 	int count(GmId gm);
 
+	/** Of the files on the shelf, each in full whoever else has it. */
+	long bytes(GmId gm);
+
 	/** Keeps others from adding a book or an upload for this game master until the transaction ends. */
 	void reserve(GmId gm);
 

@@ -60,6 +60,11 @@ class JdbcUploads implements Uploads {
 	}
 
 	@Override
+	public long bytes(GmId gm) {
+		return jdbc.sql("SELECT coalesce(sum(size), 0) FROM bookshelf.upload WHERE gm_id = :gm").param("gm", gm.value()).query(Long.class).single();
+	}
+
+	@Override
 	public void add(Upload upload) {
 		jdbc.sql("""
 				INSERT INTO bookshelf.upload (id, gm_id, file_id, known_file, asked_for, sha256, size, game, title, kind, language, began_at, touched_at)

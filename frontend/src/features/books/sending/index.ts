@@ -41,9 +41,15 @@ function stopCurrent() {
 function sendingOf(client: QueryClient, account: string | null): Sending {
   if (current?.account === account) return current.sending
   stopCurrent()
+  const changingRoom = <T,>(asked: Promise<T>) => asked.finally(() => void client.invalidateQueries({ queryKey: keys.shelf }))
   const sending = new Sending({
     owner: account, claim, store: account ? browserStore : keepsNothing, fingerprint: fingerprintOf,
-    backend: { list: listUploads, open: openUpload, piece: sendPiece, finish: finishUpload, drop: dropUpload },
+    backend: {
+      list: listUploads, piece: sendPiece,
+      open: (book, options) => changingRoom(openUpload(book, options)),
+      finish: (id, options) => changingRoom(finishUpload(id, options)),
+      drop: (id, options) => changingRoom(dropUpload(id, options)),
+    },
     onArrived: (title, book) => putOnShelf(client, title, book),
   })
   sending.subscribe(() => {

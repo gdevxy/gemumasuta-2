@@ -375,7 +375,7 @@ export interface Sample { key: string; game: GameKey; title: string; line: strin
 
 /* Books: what a GM brings to their own shelf. Nobody else ever sees that they have it.
  * GET    /books                                     -> Shelf            by game and title
- * POST   /books/uploads              NewBook        -> Upload           422 over 300 MB, over 40 books, or without `mine`. The same file again
+ * POST   /books/uploads              NewBook        -> Upload           422 over 300 MB, over 40 books, over 2 GB together, or without `mine`. The same file again
  *                                                                       goes on with the upload that is open. 409 when it is on the shelf already
  * GET    /books/uploads                             -> Upload[]         those that were not finished, kept for a week
  * PUT    /books/uploads/{id}/pieces/{number}   application/octet-stream -> Upload   exactly the bytes of that piece. Sending one twice is fine
@@ -415,7 +415,8 @@ export interface Upload extends BookWords { id: Id; size: number; sha256: string
  */
 export type BookState = 'READING' | 'READY' | 'PICTURES' | 'FAILED'
 export interface Book extends BookWords { id: Id; size: number; pages: number; read: number; state: BookState; place: number; cover: boolean; added: string }
-export interface Shelf { books: Book[]; most: number /* a GM can have */ }
+/** `used` and `room` are bytes. `used` counts the books on the shelf and those on their way. */
+export interface Shelf { books: Book[]; most: number /* a GM can have */; used?: number; room?: number }
 /** Pages count from 1 in the file. `printed` is the number on the paper, null when there is none. */
 export interface PageRef { bookId: Id; book: string; page: number; printed: string | null }
 export interface Chapter { title: string; page: number; printed: string | null; chapters: Chapter[] }

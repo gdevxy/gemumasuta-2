@@ -31,4 +31,13 @@ const MEGABYTE = 1024 * 1024
 
 export const sizeText = (bytes: number) => (bytes < MEGABYTE ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / MEGABYTE).toFixed(bytes < 10 * MEGABYTE ? 1 : 0)} MB`)
 
+const GIGABYTE = 1024 * MEGABYTE
+/** Gigabytes are rounded down, so that a shelf with room left never reads as full. */
+const shelfSizeText = (bytes: number) => {
+  if (bytes === 0) return '0 MB'
+  return bytes < GIGABYTE ? sizeText(bytes) : `${Math.floor((bytes / GIGABYTE) * 10) / 10} GB`
+}
+
+export const roomText = (used: number, room: number) => `${shelfSizeText(used)} of ${shelfSizeText(room)} used`
+
 export const timeText = (seconds: number) => (seconds < 60 ? 'Less than a minute left' : `About ${Math.round(seconds / 60)} min left`)

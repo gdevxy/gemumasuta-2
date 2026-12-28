@@ -6,6 +6,8 @@ import { coverPicture, type TestBook, type TestPassage, testBooks, wordsOfText }
 
 const MOST_BOOKS = 40
 const LARGEST = 300 * 1024 * 1024
+const MEGABYTE = 1024 * 1024
+const ROOM = 2048 * MEGABYTE
 const AROUND = 90
 
 interface Stored { book: Book; source: TestBook | null; bytes: Uint8Array<ArrayBuffer> }
@@ -131,6 +133,8 @@ export function fakeLibrary({ books = 'some', pieceSize = 64 * 1024 }: { books?:
     }
   }
 
+  const used = () => [...[...shelf.values()].map(({ book }) => book), ...[...uploads.values()].map(({ upload }) => upload)].reduce((sum, { size }) => sum + size, 0)
+
   function begin({ mine, size, sha256: print, ...words }: NewBook): Upload {
     if (!mine) throw new Refusal(422, 'Confirm first that this is your own copy.')
     if (size > LARGEST) throw new Refusal(422, 'This book is larger than 300 MB.')
@@ -138,6 +142,7 @@ export function fakeLibrary({ books = 'some', pieceSize = 64 * 1024 }: { books?:
     if ([...shelf.values()].some(({ bytes }) => bytes.length === size && digest(bytes) === print)) throw conflict('Already there', 'ALREADY_THERE')
     const open = [...uploads.values()].find(({ upload }) => upload.sha256 === print)
     if (open) return open.upload
+    if (used() + size > ROOM) throw new Refusal(422, `There is not enough room for this book. You have ${Math.floor(Math.max(0, ROOM - used()) / MEGABYTE)} MB left of 2 GB.`)
     const upload: Upload = {
       ...words, id: `upload-${nextId++}`, size, sha256: print, pieceSize,
       wanted: Array.from({ length: Math.ceil(size / pieceSize) }, (_, index) => index), since: new Date().toISOString(),
@@ -179,7 +184,7 @@ export function fakeLibrary({ books = 'some', pieceSize = 64 * 1024 }: { books?:
     ['GET', '/books', () => {
       readOn()
       const all = [...shelf.values()].map(({ book }) => book)
-      return { books: all.sort((one, other) => one.game.localeCompare(other.game) || one.title.localeCompare(other.title)), most: MOST_BOOKS }
+      return { books: all.sort((one, other) => one.game.localeCompare(other.game) || one.title.localeCompare(other.title)), most: MOST_BOOKS, used: used(), room: ROOM }
     }],
     ['POST', '/books/uploads', (_, book: NewBook) => begin(book)],
     ['GET', '/books/uploads', () => [...uploads.values()].map(({ upload }) => upload)],

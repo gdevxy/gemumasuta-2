@@ -68,6 +68,29 @@ test.describe('sourcebooks', () => {
     await expect(shelf.getByText(/^Reading/)).toHaveCount(0)
   })
 
+  for (const [size, viewport] of [['phone', PHONE], ['desktop', DESKTOP]] as const) {
+    test(`a full shelf says how much is used and how much is free, ${size}`, async ({ page }) => {
+      await page.setViewportSize(viewport)
+      const server = await useFakeApi(page)
+      const [first, ...others] = [...server.library.shelf.values()].map(({ book }) => book)
+      for (const book of others) book.size = 0
+      if (first) first.size = 2048 * 1024 * 1024 - 100
+      await page.goto('/books')
+      await expect(page.getByText(/1\.9 GB of 2 GB used\./)).toBeVisible()
+      await addFiles(page, [pdf('Tides')])
+      await expect(page.getByRole('article', { name: 'Tides' }).getByText('There is not enough room for this book. You have 0 MB left of 2 GB.')).toBeVisible()
+      await expectNoSidewaysScroll(page)
+    })
+  }
+
+  test('a server that does not count the room leaves it unsaid', async ({ page }) => {
+    const server = await useFakeApi(page)
+    const books = [...server.library.shelf.values()].map(({ book }) => book)
+    await page.route('**/api/books', (route) => route.fulfill({ json: { books, most: 40 } }))
+    await page.goto('/books')
+    await expect(page.getByText(`${books.length} of 40. Visible only to this account.`)).toBeVisible()
+  })
+
   test('the page of all stories leaves books to the menu', async ({ page }) => {
     await useFakeApi(page)
     const shelf = page.waitForResponse('**/api/books')

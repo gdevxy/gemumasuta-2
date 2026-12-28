@@ -45,7 +45,7 @@ class BookController {
 
 	@GetMapping
 	ShelfResponse shelf(GmId gm) {
-		return new ShelfResponse(shelf.books(gm).stream().map(BookResponse::of).toList(), shelf.most());
+		return new ShelfResponse(shelf.books(gm).stream().map(BookResponse::of).toList(), shelf.most(), shelf.used(gm), shelf.room());
 	}
 
 	@PostMapping("/uploads")

@@ -66,6 +66,12 @@ class JdbcBooks implements Books {
 	}
 
 	@Override
+	public long bytes(GmId gm) {
+		return jdbc.sql("SELECT coalesce(sum(f.size), 0) FROM bookshelf.book b JOIN bookshelf.file f ON f.id = b.file_id WHERE b.gm_id = :gm")
+				.param("gm", gm.value()).query(Long.class).single();
+	}
+
+	@Override
 	public void reserve(GmId gm) {
 		jdbc.sql("SELECT pg_advisory_xact_lock(hashtextextended('bookshelf ' || :gm, 0))").param("gm", gm.value().toString())
 				.query((row, _) -> true).single();

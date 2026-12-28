@@ -18,6 +18,9 @@ public interface Uploads {
 
 	int count(GmId gm);
 
+	/** Of the files on their way. */
+	long bytes(GmId gm);
+
 	void add(Upload upload);
 
 	void revise(Upload upload, BookWords words);

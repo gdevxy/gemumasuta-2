@@ -43,6 +43,14 @@ public class Shelf {
 		return Shelving.MOST_BOOKS;
 	}
 
+	public long used(GmId gm) {
+		return shelving.used(gm);
+	}
+
+	public long room() {
+		return Shelving.ROOM;
+	}
+
 	public ShelvedBook book(GmId gm, UUID id) {
 		return books.find(gm, id).orElseThrow(Shelf::noBook);
 	}

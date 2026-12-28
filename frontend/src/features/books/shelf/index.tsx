@@ -10,7 +10,7 @@ import { Backdrop, Icon, type IconName } from '@/ui'
 import { guessFrom } from '../guess'
 import { useSending } from '../sending'
 import { useSettled } from '../useSettled'
-import { KINDS } from '../words'
+import { KINDS, roomText } from '../words'
 import { AddBooks } from './AddBooks'
 import { type Candidate, problemWith, roomLeft } from './candidates'
 import { EditBook, RemoveBook } from './ChangeBook'
@@ -33,7 +33,7 @@ export function MyBooksPage() {
   return <Loading />
 }
 
-function MyBooks({ shelf: { books, most }, games }: { shelf: Shelf; games: Game[] }) {
+function MyBooks({ shelf: { books, most, used, room }, games }: { shelf: Shelf; games: Game[] }) {
   const { sending, parcels } = useSending()
   const language = useUsualLanguage()
   const [asked] = useSearchParams()
@@ -75,7 +75,7 @@ function MyBooks({ shelf: { books, most }, games }: { shelf: Shelf; games: Game[
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 pt-[clamp(8px,3vh,32px)] pb-8">
             <div>
               <h1 className="font-display text-hero">Sourcebooks</h1>
-              {!isEmpty && <p className="mt-1 text-mute">{books.length} of {most}. Visible only to this account.</p>}
+              {!isEmpty && <p className="mt-1 text-mute">{books.length} of {most}. {used !== undefined && room !== undefined && `${roomText(used, room)}. `}Visible only to this account.</p>}
             </div>
             {!isEmpty && <ChooseFiles look="go" onFiles={(files) => void take(files)} className="mb-2 px-7 text-lg">Add books</ChooseFiles>}
           </div>
