@@ -31,6 +31,7 @@ public class Portraits {
 
 	public PersonView paint(GmId gm, CampaignId campaign, UUID personId) {
 		var description = describe(gm, campaign, personId);
+		gallery.requireRoom(gm);
 		return portray(gm, campaign, personId, studio.paint(gm, description));
 	}
 

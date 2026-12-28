@@ -3,6 +3,7 @@ package ch.gdevxy.gemumasuta.illustration.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -59,7 +60,7 @@ class PortraitsTest {
 				.hasMessage("This story already has 500 pictures of people. Remove some, or try again tomorrow.");
 
 		verify(editor, never()).redraw(any());
-		verify(pictures, never()).add(any());
+		verify(pictures, never()).add(any(), anyLong());
 	}
 
 	@Test
@@ -68,7 +69,7 @@ class PortraitsTest {
 
 		assertThat(portraits.upload(gm, campaign, person.id(), PNG)).isEqualTo(person);
 
-		verify(pictures).add(any());
+		verify(pictures).add(any(), anyLong());
 	}
 
 	private List<Picture> ofPeople(int count) {

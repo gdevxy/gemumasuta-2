@@ -91,13 +91,27 @@ class JdbcPictures implements Pictures {
 	}
 
 	@Override
-	public void add(Picture picture) {
-		jdbc.sql("INSERT INTO illustration.picture (id, campaign_id, person_id, owner_id, media_type) VALUES (:id, :campaign, :person, :owner, :mediaType)")
+	public void reserve(GmId owner) {
+		jdbc.sql("SELECT pg_advisory_xact_lock(hashtextextended('illustration ' || :owner, 0))").param("owner", owner.value().toString())
+				.query((_, _) -> true).single();
+	}
+
+	@Override
+	public long bytes(GmId owner) {
+		return jdbc.sql("SELECT coalesce(sum(size), 0) FROM illustration.picture WHERE owner_id = :owner").param("owner", owner.value()).query(Long.class).single();
+	}
+
+	@Override
+	public void add(Picture picture, long size) {
+		jdbc.sql("""
+				INSERT INTO illustration.picture (id, campaign_id, person_id, owner_id, media_type, size)
+				VALUES (:id, :campaign, :person, :owner, :mediaType, :size)""")
 				.param("id", picture.id())
 				.param("campaign", picture.campaign().value())
 				.param("person", picture.person())
 				.param("owner", picture.owner().value())
 				.param("mediaType", picture.format().mediaType())
+				.param("size", size)
 				.update();
 	}
 

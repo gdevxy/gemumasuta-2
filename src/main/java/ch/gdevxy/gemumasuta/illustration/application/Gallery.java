@@ -6,6 +6,7 @@ import ch.gdevxy.gemumasuta.illustration.domain.PictureFiles;
 import ch.gdevxy.gemumasuta.illustration.domain.Pictures;
 import ch.gdevxy.gemumasuta.illustration.domain.PortraitPainter.Painting;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import java.time.Duration;
@@ -25,6 +26,8 @@ public class Gallery {
 
 	private static final Duration REPLACED_STAYS_FOR = Duration.ofDays(1);
 	private static final Duration UNUSED_STAYS_FOR = Duration.ofDays(1);
+	private static final long MEGABYTE = 1024 * 1024;
+	private static final long ROOM = 2048 * MEGABYTE;
 
 	private final Pictures pictures;
 	private final PictureFiles files;
@@ -50,7 +53,7 @@ public class Gallery {
 
 	Picture hang(GmId gm, CampaignId campaign, UUID person, Painting painting) {
 		var picture = new Picture(UUID.randomUUID(), campaign, person, gm, painting.format());
-		pictures.add(picture);
+		transaction.executeWithoutResult(_ -> add(picture, painting.content().length));
 		try {
 			files.write(picture.id(), painting.content());
 		} catch (RuntimeException e) {
@@ -62,6 +65,25 @@ public class Gallery {
 			throw new NotFoundException("Campaign");
 		}
 		return picture;
+	}
+
+	private void add(Picture picture, long size) {
+		pictures.reserve(picture.owner());
+		requireRoom(picture.owner(), size);
+		pictures.add(picture, size);
+	}
+
+	/** Refuses once no picture at all would fit. How large the next one is may only be known when it is painted and paid for. */
+	void requireRoom(GmId gm) {
+		requireRoom(gm, 1);
+	}
+
+	private void requireRoom(GmId gm, long size) {
+		var used = pictures.bytes(gm);
+		if (used + size > ROOM) {
+			throw new InvalidInputException("There is not enough room for this picture. You have %d MB left of %d GB."
+					.formatted(Math.max(0, ROOM - used) / MEGABYTE, ROOM / MEGABYTE / 1024));
+		}
 	}
 
 	/** When the files cannot be reached at all, the regular clean-up tries again later. */

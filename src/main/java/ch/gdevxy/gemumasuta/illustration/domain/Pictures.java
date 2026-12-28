@@ -30,7 +30,14 @@ public interface Pictures {
 
 	void markReplaced(UUID id);
 
-	void add(Picture picture);
+	/** Makes everyone else who adds pictures of this game master wait until the transaction ends. */
+	void reserve(GmId owner);
+
+	/** What all their pictures take, as far as it is known. */
+	long bytes(GmId owner);
+
+	/** @param size of the file in bytes */
+	void add(Picture picture, long size);
 
 	void remove(Picture picture);
 }
