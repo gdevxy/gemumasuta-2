@@ -25,8 +25,6 @@ public interface Connections {
 	/** @return false when there is no such connection of this game master */
 	boolean end(GmId gm, UUID connection);
 
-	void endAll(GmId gm);
-
 	/** Removes what expired, spent tokens included, and registrations older than a day that never became a connection. */
 	void cleanUp();
 }

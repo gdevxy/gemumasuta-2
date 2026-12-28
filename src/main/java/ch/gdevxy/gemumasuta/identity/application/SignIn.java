@@ -7,7 +7,6 @@ import ch.gdevxy.gemumasuta.identity.domain.Vignette;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -48,11 +47,6 @@ public class SignIn {
 		}
 		accounts.changeLanguage(gm, language);
 		return account.playingIn(language);
-	}
-
-	@Transactional(readOnly = true)
-	public List<Account> accounts() {
-		return accounts.all();
 	}
 
 	private Account refresh(Account known, ExternalIdentity identity, Account.Profile profile) {

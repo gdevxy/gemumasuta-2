@@ -3,7 +3,6 @@ package ch.gdevxy.gemumasuta.identity.adapter.in.web;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import org.springframework.security.config.oauth2.client.CommonOAuth2Provider;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.stereotype.Component;
@@ -19,13 +18,14 @@ class SignInProviders implements ClientRegistrationRepository {
 
 	SignInProviders(IdentitySettings settings) {
 		publicAddress = settings.publicAddress();
-		register("google", CommonOAuth2Provider.GOOGLE, settings.google());
-		register("github", CommonOAuth2Provider.GITHUB, settings.github());
+		for (var provider : SignInProvider.values()) {
+			register(provider, provider.clientIn(settings));
+		}
 	}
 
-	private void register(String id, CommonOAuth2Provider provider, IdentitySettings.Client client) {
+	private void register(SignInProvider provider, IdentitySettings.Client client) {
 		if (client.isConfigured()) {
-			registrations.put(id, provider.getBuilder(id)
+			registrations.put(provider.id(), provider.registration()
 					.clientId(client.clientId())
 					.clientSecret(client.clientSecret())
 					.redirectUri(publicAddress + CALLBACK_PATH + "{registrationId}")

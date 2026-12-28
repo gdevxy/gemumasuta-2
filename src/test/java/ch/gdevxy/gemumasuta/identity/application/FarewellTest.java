@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import ch.gdevxy.gemumasuta.identity.IdentityTest;
 import ch.gdevxy.gemumasuta.identity.adapter.in.web.AssistantFlow;
 import ch.gdevxy.gemumasuta.identity.domain.Account;
+import ch.gdevxy.gemumasuta.identity.domain.Connections;
 import ch.gdevxy.gemumasuta.identity.domain.ExternalIdentity;
 import ch.gdevxy.gemumasuta.shared.AccountRemoved;
 import ch.gdevxy.gemumasuta.shared.GmId;
@@ -44,6 +45,8 @@ class FarewellTest {
 	@Autowired
 	SessionRepository<? extends Session> sessions;
 	@Autowired
+	Connections connections;
+	@Autowired
 	JdbcClient jdbc;
 
 	@Test
@@ -51,12 +54,15 @@ class FarewellTest {
 		var phone = signInLocally();
 		var laptop = signInLocally();
 		var gm = localGm();
+		var other = account();
+		signedIn(sessions, other);
 
 		http.perform(delete("/api/me").with(csrf()).cookie(phone)).andExpect(status().isNoContent()).andExpect(cookie().maxAge("SESSION", 0));
 
 		http.perform(get("/api/me").cookie(phone)).andExpect(status().isUnauthorized());
 		http.perform(get("/api/me").cookie(laptop)).andExpect(status().isUnauthorized());
 		assertThat(sessionsOf(gm)).isZero();
+		assertThat(sessionsOf(other)).isOne();
 		assertThat(announced(events, gm)).hasSize(1);
 	}
 
@@ -70,6 +76,9 @@ class FarewellTest {
 
 		farewell.close(gm);
 
+		assertThat(connections.using(tokens.access())).isEmpty();
+		assertThat(connections.of(gm)).isEmpty();
+		assertThat(connections.using(others.access())).isPresent();
 		var claude = AssistantFlow.clientOf(AssistantFlow.CLAUDE);
 		http.perform(post("/mcp").header("Authorization", "Bearer " + tokens.access())).andExpect(status().isUnauthorized());
 		assertThat(assistant.renew(claude, tokens.refresh()).getStatus()).isEqualTo(400);

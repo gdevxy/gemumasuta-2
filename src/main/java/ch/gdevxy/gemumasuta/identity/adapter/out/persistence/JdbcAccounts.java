@@ -34,11 +34,6 @@ class JdbcAccounts implements Accounts {
 	}
 
 	@Override
-	public List<Account> all() {
-		return jdbc.sql("SELECT id, name, email, chosen_name, vignette, language FROM identity.account").query(JdbcAccounts::account).list();
-	}
-
-	@Override
 	public Optional<Account> findAndLock(ExternalIdentity identity) {
 		jdbc.sql("SELECT pg_advisory_xact_lock(hashtextextended(:provider || ':' || :subject, 0))::text")
 				.param("provider", identity.provider())

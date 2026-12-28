@@ -70,6 +70,9 @@ gemumasuta:
     github:
       client-id: ${GITHUB_CLIENT_ID:}
       client-secret: ${GITHUB_CLIENT_SECRET:}
+    discord:
+      client-id: ${DISCORD_CLIENT_ID:}
+      client-secret: ${DISCORD_CLIENT_SECRET:}
     # Only these can ask for access: Claude, Claude Code and ChatGPT.
     assistants.documents:
       - https://claude.ai/oauth/mcp-oauth-client-metadata

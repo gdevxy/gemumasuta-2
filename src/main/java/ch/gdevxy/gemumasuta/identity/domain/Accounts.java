@@ -10,8 +10,6 @@ public interface Accounts {
 
 	Optional<Account> find(GmId id);
 
-	List<Account> all();
-
 	/** Lets everybody else who asks for this identity, or changes its account, wait until the transaction ends. */
 	Optional<Account> findAndLock(ExternalIdentity identity);
 

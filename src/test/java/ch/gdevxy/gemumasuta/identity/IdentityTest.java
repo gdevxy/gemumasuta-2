@@ -18,7 +18,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @ActiveProfiles("test")
 @TestPropertySource(properties = {
 		"gemumasuta.identity.google.client-id=google-id", "gemumasuta.identity.google.client-secret=google-secret",
-		"gemumasuta.identity.github.client-id=github-id", "gemumasuta.identity.github.client-secret=github-secret"
+		"gemumasuta.identity.github.client-id=github-id", "gemumasuta.identity.github.client-secret=github-secret",
+		"gemumasuta.identity.discord.client-id=discord-id", "gemumasuta.identity.discord.client-secret=discord-secret"
 })
 @MockitoBean(types = Bookshelf.class)
 public @interface IdentityTest {

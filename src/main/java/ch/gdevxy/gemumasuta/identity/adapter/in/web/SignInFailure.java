@@ -31,9 +31,6 @@ class SignInFailure implements AuthenticationFailureHandler {
 		if (failure.getCause() != null) {
 			log.warn("Signing in failed: {}", failure.getCause().getClass().getName());
 		}
-		if (failure instanceof OAuth2AuthenticationException refusal && GuestList.NOT_INVITED.equals(refusal.getError().getErrorCode())) {
-			return "/sign-in?not-invited";
-		}
 		if (!ConnectRequests.isAnswered(request) || !sessions.containsContext(request)) {
 			return SIGN_IN_PAGE;
 		}

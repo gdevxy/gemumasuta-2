@@ -13,7 +13,6 @@ gemumasuta:
   identity:
     public-address: http://localhost:3000
     local-sign-in: true
-    invited: "*"
     # A list replaces the whole list of application.yml. The last one is published by real-connect.spec.ts.
     assistants.documents:
       - https://claude.ai/oauth/mcp-oauth-client-metadata

@@ -57,20 +57,28 @@ class ProviderSignInTest {
 	JdbcClient jdbc;
 
 	private PretendProvider github;
+	private PretendProvider discord;
 
 	@BeforeEach
-	void startGithub() throws IOException {
-		github = new PretendProvider();
-		doReturn(github.insteadOf(providers.findByRegistrationId("github"))).when(providers).findByRegistrationId("github");
+	void startProviders() throws IOException {
+		github = standingInFor("github");
+		discord = standingInFor("discord");
+	}
+
+	private PretendProvider standingInFor(String name) throws IOException {
+		var provider = new PretendProvider();
+		doReturn(provider.insteadOf(providers.findByRegistrationId(name))).when(providers).findByRegistrationId(name);
+		return provider;
 	}
 
 	@AfterEach
-	void stopGithub() {
+	void stopProviders() {
 		github.close();
+		discord.close();
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = {"google", "github"})
+	@ValueSource(strings = {"google", "github", "discord"})
 	void sign_in_keeps_the_callback_address_the_providers_already_know(String provider) throws Exception {
 		http.perform(get("/oauth2/authorization/" + provider))
 				.andExpect(status().isFound())
@@ -108,6 +116,68 @@ class ProviderSignInTest {
 
 		assertThat(viaGoogle.id()).isNotEqualTo(viaGithub);
 		assertThat(viaGoogle.profile()).isEqualTo(new Account.Profile("Nova", "nova@example.org"));
+	}
+
+	@Test
+	void discord_is_asked_for_the_name_and_the_address_and_nothing_else() throws Exception {
+		http.perform(get("/oauth2/authorization/discord"))
+				.andExpect(header().string("Location", startsWith("https://discord.com/oauth2/authorize?")))
+				.andExpect(header().string("Location", containsString("scope=identify%20email&")));
+	}
+
+	@Test
+	void a_discord_user_is_recognised_by_their_id_and_not_by_their_username() throws Exception {
+		var id = UUID.randomUUID().toString();
+		discord.knows("nova", discordUser(id, "\"username\": \"nova\""));
+		var before = signInWith("discord");
+
+		discord.knows("nova", discordUser(id, "\"username\": \"reyes\""));
+		var renamed = signInWith("discord");
+		discord.knows("nova", discordUser(UUID.randomUUID().toString(), "\"username\": \"nova\""));
+		var whoeverHasTheNameNow = signInWith("discord");
+
+		assertThat(accountOf(renamed)).isEqualTo(accountOf(before));
+		me(renamed).andExpect(jsonPath("$.name").value("reyes"));
+		assertThat(accountOf(whoeverHasTheNameNow)).isNotEqualTo(accountOf(before));
+	}
+
+	@Test
+	void the_display_name_wins_over_the_username() throws Exception {
+		discord.knows("nova", discordUser("\"username\": \"nova\", \"global_name\": \"Nova Reyes\", \"email\": \"nova@example.org\", \"verified\": true"));
+
+		me(signInWith("discord")).andExpect(jsonPath("$.name").value("Nova Reyes")).andExpect(jsonPath("$.email").value("nova@example.org"));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"\"username\": \"nova\"", "\"username\": \"nova\", \"global_name\": null, \"email\": null, \"verified\": false"})
+	void a_discord_user_without_an_email_address_comes_in(String user) throws Exception {
+		discord.knows("nova", discordUser(user));
+
+		me(signInWith("discord")).andExpect(jsonPath("$.name").value("nova")).andExpect(jsonPath("$.email").isEmpty());
+	}
+
+	@Test
+	void a_name_of_only_emoji_is_kept() throws Exception {
+		discord.knows("nova", discordUser("\"username\": \"nova\", \"global_name\": \"\ud83c\udfb2\ud83d\udc09\""));
+
+		me(signInWith("discord")).andExpect(jsonPath("$.name").value("\ud83c\udfb2\ud83d\udc09"));
+	}
+
+	@Test
+	void an_unverified_address_is_not_kept() throws Exception {
+		discord.knows("nova", discordUser("\"username\": \"nova\", \"email\": \"nova@example.org\", \"verified\": false"));
+
+		me(signInWith("discord")).andExpect(jsonPath("$.email").isEmpty());
+		assertThat(accountOfGoogleUser(Map.of("name", "Nova", "email", "nova@example.org", "email_verified", false)).profile().email()).isNull();
+		assertThat(accountOfGoogleUser(Map.of("name", "Nova", "email", "nova@example.org", "email_verified", true)).profile().email()).isEqualTo("nova@example.org");
+	}
+
+	private static String discordUser(String fields) {
+		return discordUser(UUID.randomUUID().toString(), fields);
+	}
+
+	private static String discordUser(String id, String fields) {
+		return "{\"id\": \"%s\", %s}".formatted(id, fields);
 	}
 
 	@Test

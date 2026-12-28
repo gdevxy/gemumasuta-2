@@ -4,8 +4,6 @@ import static ch.gdevxy.gemumasuta.identity.adapter.in.web.AssistantFlow.CLAUDE;
 import static ch.gdevxy.gemumasuta.identity.adapter.in.web.AssistantFlow.clientOf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -36,8 +34,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockHttpServletResponse;
-import org.springframework.session.FindByIndexNameSessionRepository;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.util.LinkedMultiValueMap;
@@ -54,10 +50,6 @@ class ConnectionTest {
 	Connections connections;
 	@Autowired
 	JdbcClient jdbc;
-	@Autowired
-	FindByIndexNameSessionRepository<?> sessions;
-	@MockitoSpyBean
-	GuestList guests;
 	@Autowired
 	Bookshelf bookshelf;
 
@@ -204,30 +196,7 @@ class ConnectionTest {
 		assertThat(connections.using(tokens.access())).isPresent();
 	}
 
-	@Test
-	void whoever_is_not_invited_any_more_loses_their_connections_when_the_application_starts() throws Exception {
-		var withdrawn = assistant.connect(CLAUDE, gm);
-		var kept = assistant.connect(CLAUDE, other);
-		doReturn(false).when(guests).invites("nova@example.org");
 
-		new WithdrawnInvitations(signIn, guests, sessions, connections).run(null);
-
-		assertThat(connections.using(withdrawn.access())).isEmpty();
-		assertThat(connections.of(gm)).isEmpty();
-		assertThat(connections.using(kept.access())).isPresent();
-	}
-
-	@Test
-	void whoever_is_not_invited_any_more_cannot_renew() throws Exception {
-		var clientId = clientOf(CLAUDE);
-		var tokens = assistant.allow(clientId, assistant.askFor(clientId, CLAUDE, gm), gm);
-		doReturn(false).when(guests).invites(any());
-
-		assertInvalidGrant(assistant.renew(clientId, tokens.refresh()));
-
-		assertThat(connections.using(tokens.access())).isEmpty();
-		assertThat(connections.of(gm)).isEmpty();
-	}
 
 	@Test
 	void a_connection_unused_for_30_days_ends() throws Exception {

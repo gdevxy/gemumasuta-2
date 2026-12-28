@@ -87,11 +87,6 @@ class JdbcConnections implements Connections {
 	}
 
 	@Override
-	public void endAll(GmId gm) {
-		jdbc.sql("DELETE FROM identity.connection WHERE account_id = :gm").param("gm", gm.value()).update();
-	}
-
-	@Override
 	@Transactional
 	public void cleanUp() {
 		jdbc.sql("""

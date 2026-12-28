@@ -14,13 +14,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import ch.gdevxy.gemumasuta.identity.IdentityTest;
-import ch.gdevxy.gemumasuta.identity.application.SignIn;
-import ch.gdevxy.gemumasuta.identity.domain.Connections;
 import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Base64;
-import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -45,17 +42,13 @@ class SessionTest {
 	@Autowired
 	FindByIndexNameSessionRepository<?> sessions;
 	@Autowired
-	SignIn signIn;
-	@Autowired
-	Connections connections;
-	@Autowired
 	JdbcClient jdbc;
 
 	@Test
 	void the_sign_in_options_are_public_and_hand_out_the_csrf_cookie() throws Exception {
 		http.perform(get("/api/sign-in-options"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.providers", contains("google", "github")))
+				.andExpect(jsonPath("$.providers", contains("google", "github", "discord")))
 				.andExpect(jsonPath("$.local").value(true))
 				.andExpect(cookie().exists("XSRF-TOKEN"))
 				.andExpect(cookie().httpOnly("XSRF-TOKEN", false));
@@ -129,16 +122,6 @@ class SessionTest {
 				.andExpect(cookie().value(SESSION, session.getValue()));
 	}
 
-	@Test
-	void whoever_is_not_invited_any_more_is_signed_out_when_the_application_starts() throws Exception {
-		var session = signInLocally();
-		withdrawnInvitations("*").run(null);
-		http.perform(get("/api/me").cookie(session)).andExpect(status().isOk());
-
-		withdrawnInvitations("somebody.else@example.org").run(null);
-
-		http.perform(get("/api/me").cookie(session)).andExpect(status().isUnauthorized());
-	}
 
 	@Test
 	void a_session_this_version_cannot_read_counts_as_signed_out() throws Exception {
@@ -213,11 +196,6 @@ class SessionTest {
 				.andExpect(header().string("X-Content-Type-Options", "nosniff"))
 				.andExpect(header().string("X-Frame-Options", "DENY"))
 				.andExpect(header().exists("Content-Security-Policy"));
-	}
-
-	private WithdrawnInvitations withdrawnInvitations(String invited) {
-		var nobody = new IdentitySettings.Client("", "");
-		return new WithdrawnInvitations(signIn, new GuestList(new IdentitySettings(nobody, nobody, "", Set.of(invited))), sessions, connections);
 	}
 
 	private Cookie signInLocally() throws Exception {

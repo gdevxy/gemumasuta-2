@@ -12,7 +12,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.client.authentication.OAuth2LoginAuthenticationToken;
 import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
-import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Component;
 
 /** Turns whoever the provider vouches for into a principal named after their account, or connects them to the account that asked for it. */
@@ -23,20 +22,19 @@ class ProviderSignIn {
 	private static final String ACCOUNT = "gemumasuta_account";
 
 	private final SignIn signIn;
-	private final GuestList guests;
 	private final WaysToSignIn ways;
 	private final ConnectRequests requests;
 
 	/** The session keeps the result, so nothing else of what the provider said goes into it. */
 	OAuth2AuthenticationToken signIn(OAuth2LoginAuthenticationToken answer) {
 		var user = answer.getPrincipal();
-		guests.check(user);
+		var profile = SignInProvider.of(answer.getClientRegistration()).profileOf(user);
 		var identity = new ExternalIdentity(answer.getClientRegistration().getRegistrationId(), user.getName());
 		var attempt = ConnectRequests.attemptIn(answer.getAuthorizationExchange().getAuthorizationRequest());
 		if (attempt != null) {
-			throw connect(attempt, identity, profileOf(user));
+			throw connect(attempt, identity, profile);
 		}
-		var account = signIn.with(identity, profileOf(user)).id().value().toString();
+		var account = signIn.with(identity, profile).id().value().toString();
 		return new OAuth2AuthenticationToken(new DefaultOAuth2User(List.of(), Map.of(ACCOUNT, account), ACCOUNT), List.of(), identity.provider());
 	}
 
@@ -57,11 +55,5 @@ class ProviderSignIn {
 			case ANOTHER_OF_THIS_KIND -> ConnectEnded.failed();
 			case NO_ACCOUNT -> ConnectEnded.signedOut();
 		};
-	}
-
-	private static Account.Profile profileOf(OAuth2User user) {
-		String name = user.getAttribute("name");
-		String login = user.getAttribute("login");
-		return new Account.Profile(name == null || name.isBlank() ? login : name, user.getAttribute("email"));
 	}
 }
