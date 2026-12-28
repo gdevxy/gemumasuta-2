@@ -77,6 +77,18 @@ public class ParanoiaPerfectEdition implements GameRules {
 			Avoid realism, neon, rain, gore, grim shadows, lettering, logos, real political symbols \
 			and any resemblance to existing characters or artwork.""";
 
+	private static final String SCENERY_GUIDANCE = """
+			A mid-century propaganda poster of a sealed underground city that is perfectly happy. \
+			Gouache and screen print: flat, bold shapes, hard-edged shadows, slight misregistration of the inks and visible paper grain. \
+			Three or four bright inks on cream, seen straight on, almost symmetrical.
+
+			Even, merciless fluorescent light, with no sky, no night and no mystery. \
+			Pipes, ducts, rounded doors, conveyor belts and colored stripes on the floor that say who may walk where. \
+			A round camera lens watches from somewhere. \
+			Everything is tidy apart from one small thing that has gone wrong: a leak, a scorch mark, a door hung upside down.
+
+			Avoid realism, neon, rain, gore, grim shadows and real political symbols.""";
+
 	private static final List<String> CONDITIONS = List.of("Confused", "On fire", "Prone", "Radioactive", "Stunned", "Stuck", "Under arrest");
 
 	private static final CreatureSigns CREATURES = new CreatureSigns(List.of(
@@ -102,7 +114,7 @@ public class ParanoiaPerfectEdition implements GameRules {
 							number("treason", "Treason stars")))),
 			TurnOrder.CALLED, new Words("Troubleshooter", "Troubleshooters", "Gamemaster", "mission", "badly hurt"),
 			new Battlefield(new Measure("m", 1, false), CONDITIONS, Sceneries.MODERN, AREAS, null),
-			WRITING_GUIDANCE, PAINTING_GUIDANCE);
+			WRITING_GUIDANCE, PAINTING_GUIDANCE, SCENERY_GUIDANCE);
 
 	@Override
 	public GameSystem system() {

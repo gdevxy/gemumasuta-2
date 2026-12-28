@@ -86,7 +86,7 @@ public final class Stage {
 	}
 
 	public static GameSystem game(TurnOrder order) {
-		return new GameSystem(GameKey.SHADOWRUN, "Shadowrun", "", false, List.of(), order, new Words("", "", "", "", ""), null, "", "");
+		return new GameSystem(GameKey.SHADOWRUN, "Shadowrun", "", false, List.of(), order, new Words("", "", "", "", ""), null, "", "", "");
 	}
 
 	static FightView ambush() {

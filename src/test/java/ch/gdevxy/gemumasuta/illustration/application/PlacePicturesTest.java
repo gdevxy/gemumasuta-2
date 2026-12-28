@@ -10,6 +10,7 @@ import ch.gdevxy.gemumasuta.illustration.domain.Picture;
 import ch.gdevxy.gemumasuta.illustration.domain.PictureEditor;
 import ch.gdevxy.gemumasuta.illustration.domain.PictureFiles;
 import ch.gdevxy.gemumasuta.illustration.domain.Pictures;
+import ch.gdevxy.gemumasuta.ruleset.Rulesets;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.world.CampaignId;
 import ch.gdevxy.gemumasuta.world.Worlds;
@@ -31,7 +32,7 @@ class PlacePicturesTest {
 	private final PictureFiles files = mock(PictureFiles.class);
 	private final PictureEditor editor = mock(PictureEditor.class);
 	private final Gallery gallery = new Gallery(pictures, files, List.of(), TransactionOperations.withoutTransaction());
-	private final PlacePictures places = new PlacePictures(mock(Worlds.class), gallery, new UploadedPictures(editor), editor);
+	private final PlacePictures places = new PlacePictures(mock(Worlds.class), mock(Rulesets.class), gallery, new UploadedPictures(editor), editor);
 
 	@Test
 	void a_picture_that_is_slow_to_arrive_does_not_hold_up_the_others() throws Exception {

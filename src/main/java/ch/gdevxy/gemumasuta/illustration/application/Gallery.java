@@ -103,6 +103,12 @@ public class Gallery {
 		}
 	}
 
+	boolean hasPlace(GmId owner, CampaignId campaign, UUID id) {
+		return pictures.find(id)
+				.filter(picture -> picture.owner().equals(owner) && picture.campaign().equals(campaign) && picture.person() == null)
+				.isPresent();
+	}
+
 	long placesOf(CampaignId campaign) {
 		return pictures.ofCampaign(campaign).stream().filter(picture -> picture.person() == null).count();
 	}

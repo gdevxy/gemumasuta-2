@@ -74,6 +74,18 @@ public class DrawSteel implements GameRules {
 			Avoid glossy skin, plastic or wooden textures, pin-up poses, raised weapons, symmetrical studio light, \
 			lettering, logos, frames and any resemblance to existing characters, creatures or actors.""";
 
+	private static final String SCENERY_GUIDANCE = """
+			A bold painting of a place where something is about to be decided, seen from slightly below. \
+			Hard light from behind in one strong color, a burning gate, a storm or a rising sun, and a cool fill from the front. \
+			Broad, confident strokes, large clear shapes and a wide sky, smoke or a high ceiling.
+
+			The place invites a fight: ledges, chains, braziers, a bridge, a river with ice on it. \
+			It was built by an empire that is gone, and people have repaired it with rope and timber since. \
+			Wind moves whatever can move. \
+			Magic is a color in the light.
+
+			Avoid glossy surfaces, grim hopelessness, heaps of skulls and glowing runes.""";
+
 	private static final CreatureSigns CREATURES = new CreatureSigns(List.of(
 			"(?i)\\blevel \\d+ (minion|horde|platoon|elite|leader|solo)\\b",
 			"\\bEV\\s*:?\\s*\\d+",
@@ -100,7 +112,7 @@ public class DrawSteel implements GameRules {
 			TurnOrder.SIDES, new Words("hero", "heroes", "Director", "adventure", "winded"),
 			new Battlefield(new Measure("squares", 1, true), CONDITIONS, Sceneries.FANTASTIC, AREAS,
 					new Pool("Malice", "Begin with the average Victories of the heroes. Each round adds one for every hero, and the number of the round", 1, 1)),
-			WRITING_GUIDANCE, PAINTING_GUIDANCE);
+			WRITING_GUIDANCE, PAINTING_GUIDANCE, SCENERY_GUIDANCE);
 
 	@Override
 	public GameSystem system() {

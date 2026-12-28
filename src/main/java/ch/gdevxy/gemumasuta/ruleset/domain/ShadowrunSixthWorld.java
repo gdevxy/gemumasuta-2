@@ -73,6 +73,18 @@ public class ShadowrunSixthWorld implements GameRules {
 			Avoid glossy skin, plastic or wooden textures, pin-up poses, raised weapons, symmetrical studio light, \
 			lettering, logos, frames and any resemblance to existing characters or actors.""";
 
+	private static final String SCENERY_GUIDANCE = """
+			A cinematic painting of a near-future city that never dries: night or grey daylight, wet ground that doubles every lamp. \
+			One strong colored light, magenta or cyan, against a weak warm one from a window, a stove or a screen. \
+			The rest falls into deep blue-black shadow. \
+			Loose, visible brushwork at the edges and careful detail where the eye rests.
+
+			Everything is used and repaired: cables along a wall, a dented shutter, steam from a grate, a plastic chair somebody mended. \
+			Large, clean corporate buildings stand far off and look down on it. \
+			Magic is a small wrong thing in the light, never fireworks.
+
+			Avoid glossy surfaces, spotless streets, flying cars and glowing signs with letters on them.""";
+
 	private static final List<String> CONDITIONS = List.of("Blinded", "Burning", "Confused", "Corrosive", "Dazed", "Deafened", "Frightened",
 			"Hobbled", "Immobilized", "Invisible", "Nauseated", "Panicked", "Poisoned", "Prone", "Stunned", "Zapped");
 
@@ -100,7 +112,7 @@ public class ShadowrunSixthWorld implements GameRules {
 							number("initiativeDice", "Initiative dice")))),
 			TurnOrder.INITIATIVE, new Words("runner", "runners", "gamemaster", "run", "badly hurt"),
 			new Battlefield(new Measure("m", 1, false), CONDITIONS, Sceneries.MODERN, AREAS, null),
-			WRITING_GUIDANCE, PAINTING_GUIDANCE);
+			WRITING_GUIDANCE, PAINTING_GUIDANCE, SCENERY_GUIDANCE);
 
 	@Override
 	public GameSystem system() {

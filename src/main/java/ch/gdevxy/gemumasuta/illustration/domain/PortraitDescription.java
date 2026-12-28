@@ -16,8 +16,6 @@ import java.util.stream.Stream;
  */
 public final class PortraitDescription {
 
-	private static final int LONGEST_FACT = 1200;
-
 	private static final String TEMPLATE = """
 			Paint one character portrait for a tabletop roleplaying game.
 
@@ -53,9 +51,9 @@ public final class PortraitDescription {
 
 	private static String factsAbout(PersonView person, GameSystem game) {
 		var written = Stream.of(
-				fact("Look", person.look()),
-				fact("Role", person.role()),
-				fact("Way of speaking, as a hint of temperament", person.voice()),
+				Fact.of("Look", person.look()),
+				Fact.of("Role", person.role()),
+				Fact.of("Way of speaking, as a hint of temperament", person.voice()),
 				person.group() ? "One typical member of a group" : null);
 		return Stream.concat(written, chosenOnSheet(person.sheet(), game))
 				.filter(Objects::nonNull)
@@ -71,14 +69,6 @@ public final class PortraitDescription {
 	}
 
 	private static String chosen(SheetField field, Map<String, String> sheet) {
-		return fact(field.label(), sheet.get(field.key()));
-	}
-
-	private static String fact(String label, String value) {
-		if (value == null || value.isBlank()) {
-			return null;
-		}
-		var plain = value.replaceAll("[<>\\s]+", " ").strip();
-		return label + ": " + plain.substring(0, Math.min(plain.length(), LONGEST_FACT));
+		return Fact.of(field.label(), sheet.get(field.key()));
 	}
 }

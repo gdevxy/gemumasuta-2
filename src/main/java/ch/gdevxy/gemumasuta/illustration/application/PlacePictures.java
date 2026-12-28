@@ -1,7 +1,10 @@
 package ch.gdevxy.gemumasuta.illustration.application;
 
 import ch.gdevxy.gemumasuta.illustration.MapPictures;
+import ch.gdevxy.gemumasuta.illustration.PicturesOfPlaces;
 import ch.gdevxy.gemumasuta.illustration.domain.PictureEditor;
+import ch.gdevxy.gemumasuta.illustration.domain.PlaceDescription;
+import ch.gdevxy.gemumasuta.ruleset.Rulesets;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.world.CampaignId;
@@ -13,15 +16,15 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-/** Pictures of places that game masters bring themselves. */
 @Service
 @RequiredArgsConstructor
-public class PlacePictures implements MapPictures {
+public class PlacePictures implements MapPictures, PicturesOfPlaces {
 
 	private static final int MOST_PER_CAMPAIGN = 200;
 	private static final int MOST_RECENT = 16;
 
 	private final Worlds worlds;
+	private final Rulesets rulesets;
 	private final Gallery gallery;
 	private final UploadedPictures uploaded;
 	private final PictureEditor editor;
@@ -38,6 +41,16 @@ public class PlacePictures implements MapPictures {
 			throw new InvalidInputException("This story already has %d pictures of places.".formatted(MOST_PER_CAMPAIGN));
 		}
 		return gallery.hang(gm, campaign, null, uploaded.accept(content)).id();
+	}
+
+	@Override
+	public boolean has(GmId gm, CampaignId campaign, UUID picture) {
+		return gallery.hasPlace(gm, campaign, picture);
+	}
+
+	@Override
+	public String describe(GmId gm, CampaignId campaign, Place place) {
+		return PlaceDescription.of(place, rulesets.get(worlds.view(gm, campaign).campaign().game()));
 	}
 
 	@Override

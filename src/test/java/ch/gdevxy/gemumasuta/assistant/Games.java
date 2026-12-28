@@ -33,7 +33,7 @@ public final class Games implements Rulesets {
 			TurnOrder.INITIATIVE, new Words("runner", "runners", "game master", "run", "badly hurt"), MODERN,
 			"Neon, rain and paperwork. Corporations are banal rather than evil: someone signed a form. Working people have tired jokes and good manners. "
 					+ "Attributes run from 1 to 6, 3 is ordinary, orks and trolls are stronger. Leave magic out for people without it. "
-					+ "Rating is how professional someone is as an opponent, from 0 to 10. Attack effects are short, such as 3P or 5S.", "Rain and neon.");
+					+ "Rating is how professional someone is as an opponent, from 0 to 10. Attack effects are short, such as 3P or 5S.", "Rain and neon.", "Wet streets.");
 
 	public static final GameSystem PARANOIA = new GameSystem(GameKey.PARANOIA, "Paranoia, Perfect Edition",
 			"Alpha Complex, an underground city run by a well-meaning and dangerously confused computer. Everyone is a mutant, everyone is in a secret society, both are treason.",
@@ -45,7 +45,7 @@ public final class Games implements Rulesets {
 			TurnOrder.CALLED, new Words("Troubleshooter", "Troubleshooters", "Gamemaster", "mission", "badly hurt"), MODERN,
 			"Deadpan bureaucratic comedy. Fear and ignorance, cheerfully announced. Friend Computer is kind, literal and always listening. Happiness is mandatory. "
 					+ "Names look like Name-R-SEC-1: a pun, a clearance letter, a three-letter sector and a clone number. "
-					+ "Skills run from 0 to 5. Attack effects are short, such as Hurt or Maimed.", "Bright and cheerful surveillance.");
+					+ "Skills run from 0 to 5. Attack effects are short, such as Hurt or Maimed.", "Bright and cheerful surveillance.", "Clean corridors.");
 
 	private static SheetField number(String key) {
 		return new SheetField(key, key.substring(0, 1).toUpperCase() + key.substring(1), FieldKind.NUMBER, List.of(), 0, 99);

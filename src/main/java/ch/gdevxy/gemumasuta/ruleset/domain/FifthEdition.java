@@ -83,6 +83,17 @@ public class FifthEdition implements GameRules {
 			Avoid glossy skin, plastic or wooden textures, pin-up poses, raised weapons, symmetrical studio light, \
 			lettering, logos, frames and any resemblance to existing characters, creatures or actors.""";
 
+	private static final String SCENERY_GUIDANCE = """
+			A painting in oils of a wide old world where wonder and supper stand side by side. \
+			Warm light from low on one side, a hearth, a lantern or a late sun, against cool green or blue shadow. \
+			Loose, visible brushwork in the distance and careful detail where the eye rests.
+
+			Places are built by hand from stone, timber and thatch, and have been lived in: a worn step, a mended roof, washing on a line, moss on a wall. \
+			Nature is larger than people. Ruins once were somebody's home. \
+			Magic is a small wrong thing in the light, never fireworks.
+
+			Avoid glossy surfaces, castles without a purpose, floating rocks and glowing runes.""";
+
 	private static final CreatureSigns CREATURES = new CreatureSigns(List.of(
 			"(?i)\\b(tiny|small|medium|large|huge|gargantuan|winzige?r?|kleine?r?|mittelgroße?r?|große?r?|riesige?r?|gigantische?r?|très petite?|petite?|moyenne?|grande?|énorme|gigantesque)\\b[^\\n.]{3,80},",
 			"(?i)\\b(ac|armor class|rk|rüstungsklasse|ca|classe d.armure)\\s*:?\\s*\\d{1,2}\\b",
@@ -107,7 +118,7 @@ public class FifthEdition implements GameRules {
 							text("saves", "Trained saves"), text("resistances", "Resists or ignores"), text("senses", "Senses")))),
 			TurnOrder.INITIATIVE, new Words("adventurer", "adventurers", "Game Master", "adventure", "bloodied"),
 			new Battlefield(new Measure("ft", 5, true), CONDITIONS, Sceneries.FANTASTIC, AREAS, null),
-			WRITING_GUIDANCE, PAINTING_GUIDANCE);
+			WRITING_GUIDANCE, PAINTING_GUIDANCE, SCENERY_GUIDANCE);
 
 	@Override
 	public GameSystem system() {

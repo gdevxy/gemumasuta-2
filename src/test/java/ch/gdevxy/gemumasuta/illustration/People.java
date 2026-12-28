@@ -56,6 +56,6 @@ public final class People {
 	private static GameSystem game(GameKey key, SheetField choice, String painting) {
 		var body = new SheetField("body", "Body", FieldKind.NUMBER, List.of(), 0, 99);
 		return new GameSystem(key, key.value(), "", false, List.of(new SheetSection("Who they are", List.of(choice, body))),
-				TurnOrder.INITIATIVE, new Words("", "", "", "", ""), null, "", painting);
+				TurnOrder.INITIATIVE, new Words("", "", "", "", ""), null, "", painting, "Scenery: " + painting);
 	}
 }
