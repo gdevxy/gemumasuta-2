@@ -100,15 +100,17 @@ for (const { name: size, ...viewport } of SCREENS) {
       await picture(page, `language-review-${size}`)
     })
 
-    test('the library marks stories in another language', async ({ page }) => {
+    test('the library shows the language of every story that has one', async ({ page }) => {
       const server = await useFakeApi(page)
       const languages = ['en', 'de', 'pt', null] as const
       for (const [index, { campaign }] of [...server.worlds.values()].entries()) campaign.language = languages[index] ?? null
       server.suggestions.set('waiting-story', { ...waitingStory(), language: 'es' })
       await page.goto('/')
       await expect(page.locator('article', { hasText: 'The Smile Quota' })).toContainText('Deutsch')
-      await expect(page.locator('main [data-flag]')).toHaveCount(3)
-      await expect(page.locator('article', { hasText: 'The Harmon Files' }).locator('[data-flag]')).toHaveCount(0)
+      await expect(page.locator('article', { hasText: 'The Harmon Files' }).locator('[data-flag="en"]')).toBeVisible()
+      await expect(page.locator('article', { hasText: 'The Bridge of Nine Saints' }).locator('[data-flag]')).toHaveCount(0)
+      await expect(page.getByRole('region', { name: 'Waiting for you' }).locator('[data-flag="es"]')).toBeVisible()
+      await expect(page.getByRole('region', { name: 'Waiting for you' }).locator('[data-ribbon]')).toBeVisible()
       await expectNoSidewaysScroll(page)
       await picture(page, `language-library-${size}`)
     })

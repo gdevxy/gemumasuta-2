@@ -34,7 +34,10 @@ export async function expectComfortableTargets(page: Page) {
 }
 
 export async function picture(page: Page, name: string, fullPage = true) {
-  await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((image) => image.decode().catch(() => undefined))]))
+  await page.evaluate(() => {
+    for (const image of document.images) image.loading = 'eager'
+    return Promise.all([document.fonts.ready, ...[...document.images].map((image) => image.decode().catch(() => undefined))])
+  })
   await page.screenshot({ path: `test-results/pictures/${name}.png`, fullPage, animations: 'disabled' })
 }
 

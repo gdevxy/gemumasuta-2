@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { additionOf } from '../src/test/data/books'
+import { fillLibrary } from '../src/test/data/manyStories'
 import { waitingChanges, waitingChangesIn, waitingPerson, waitingScene, waitingSession, waitingStory } from '../src/test/data/suggestions'
 import { useFakeApi } from './fake'
 import { SIZES, STORIES } from './helpers'
@@ -33,6 +34,19 @@ test('the way in', async ({ page }) => {
   await page.goto('/new')
   await expect(page.getByRole('heading', { name: 'What are you playing?' })).toBeVisible()
   await expectAccessible(page, 'choosing a game')
+})
+
+test('a library that is used, and a search that finds nothing', async ({ page }) => {
+  const server = await useFakeApi(page)
+  fillLibrary(server, 9)
+  server.pinned.add('harmon').add('smile-quota')
+  server.played.set('the-night-mill-1', '2026-02-06T19:30:00Z')
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: 'Go on' })).toBeVisible()
+  await expectAccessible(page, 'a library that is used')
+  await page.getByRole('searchbox', { name: 'Find a story' }).fill('submarine')
+  await expect(page.getByRole('heading', { name: 'No story like that' })).toBeVisible()
+  await expectAccessible(page, 'nothing found')
 })
 
 test('what is kept, on which terms, and whose work it is', async ({ page }) => {
