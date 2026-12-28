@@ -4,7 +4,7 @@ import { useSuggestions } from '@/api/suggestion'
 import { useStory } from '@/app/story'
 import { LanguageMark } from '@/language'
 import { useRemoval } from '@/editing'
-import { ButtonLink, ErrorNote } from '@/ui'
+import { ButtonLink, ErrorNote, GameRibbon } from '@/ui'
 import { dayOf } from '@/ui/days'
 import { bringsOf } from './model'
 
@@ -39,7 +39,7 @@ export function WaitingForYou() {
               <h3 className="text-xl leading-snug font-bold">{titleOf(card)}</h3>
               <p className="text-mute empty:hidden">{bringsOf(card)}</p>
             </div>
-            <p className="flex flex-wrap items-center gap-x-4 gap-y-1">{card.story ?? 'new story'}<LanguageMark language={card.language} /></p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 max-md:mt-1"><GameRibbon game={card.game} /><p className="flex flex-wrap items-center gap-x-4 gap-y-1">{card.story ?? 'new story'}<LanguageMark language={card.language} /></p></div>
             <ReadIt card={card} className="justify-self-start max-md:mt-2" />
           </li>
         ))}

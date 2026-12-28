@@ -18,10 +18,12 @@ export interface SceneArtProps {
   size?: PictureSize
   /** Lets the place come alive. Only for the one picture a whole page happens in. */
   alive?: Presence
+  /** For one of many pictures on a page: it is fetched when somebody comes near. */
+  lazy?: boolean
 }
 
 /** Decoration that fills its box: the scene's own picture, or the game's picture for its mood. */
-export function SceneArt({ mood, atmosphere = null, pictureId, seed = '', className, size = 'full', alive }: SceneArtProps) {
+export function SceneArt({ mood, atmosphere = null, pictureId, seed = '', className, size = 'full', alive, lazy = false }: SceneArtProps) {
   const { pictures } = useWorld()
   const picture = useRef<HTMLImageElement>(null)
   const fill = classes('absolute inset-0 size-full object-cover', className)
@@ -30,7 +32,7 @@ export function SceneArt({ mood, atmosphere = null, pictureId, seed = '', classN
   const address = pictureId ? pictureUrl(pictureId) : addressOf(pictureOf(mood, feeling), size)
   return (
     <>
-      <img ref={picture} src={address} alt="" className={fill} {...(pictureId && size !== 'full' && { loading: 'lazy', decoding: 'async' })} />
+      <img ref={picture} src={address} alt="" className={fill} {...((lazy || (pictureId && size !== 'full')) && { loading: 'lazy', decoding: 'async' })} />
       {alive && pictures === 'photos' && <Atmosphere picture={picture} mood={mood} atmosphere={pictureId ? null : feeling} presence={alive} />}
     </>
   )

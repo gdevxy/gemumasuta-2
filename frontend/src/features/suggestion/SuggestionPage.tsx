@@ -8,7 +8,7 @@ import { useWorld } from '@/api/world'
 import { Loading, Trouble } from '@/app/states'
 import { useRemoval } from '@/editing'
 import { LanguageMark } from '@/language'
-import { Backdrop, Button, ButtonLink, EditableText, EmptyState, ErrorNote, GamePage, KeepBar, StoryLanguage, StoryText, useToast } from '@/ui'
+import { Backdrop, Button, ButtonLink, EditableText, EmptyState, ErrorNote, GamePage, GameRibbon, KeepBar, StoryLanguage, StoryText, useToast } from '@/ui'
 import { dayOf } from '@/ui/days'
 import { useKeptInTab } from '@/ui/useKeptInTab'
 import { PersonPreview } from '@/writing/PersonPreview'
@@ -122,6 +122,7 @@ function Read({ suggestion, world, game }: { suggestion: Suggestion; world: Worl
         <legend className="sr-only">What {from} suggests</legend>
         <div className="grid max-w-[1000px] grid-cols-[minmax(0,1fr)] gap-12 wrap-anywhere">
           <header>
+            {story && <GameRibbon game={game.key} className="mb-3" />}
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-lg">From {from}, {dayOf(at)}<LanguageMark language={suggestion.language} /></p>
             <h1 className={story || session ? 'sr-only' : 'mt-1 font-display text-hero'}>{title}</h1>
             {story && (

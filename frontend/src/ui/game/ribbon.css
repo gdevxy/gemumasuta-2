@@ -1,0 +1,93 @@
+.ribbon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  height: 40px;
+  font-size: 17px;
+  line-height: 1;
+  white-space: nowrap;
+  filter: drop-shadow(0 2px 5px rgb(0 0 0 / 0.42));
+}
+.ribbon-emblem {
+  position: relative;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+}
+.ribbon-band {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  margin-left: -18px;
+  padding-inline: 26px 14px;
+}
+.ribbon-name {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+}
+.ribbon-rest {
+  display: none;
+}
+@container card (width >= 34rem) {
+  .ribbon-rest {
+    display: inline;
+  }
+}
+
+/* A sign that somebody left switched on. */
+.ribbon[data-game='shadowrun-6e'] .ribbon-band {
+  border: 2px solid #ff6a52;
+  border-left: 0;
+  border-radius: 0 5px 5px 0;
+  background: #0a1218;
+  box-shadow: 0 0 12px rgb(255 74 60 / 0.55), inset 0 0 9px rgb(255 74 60 / 0.4);
+}
+.ribbon[data-game='shadowrun-6e'] .ribbon-name {
+  color: #c9fff1;
+  font-size: 21px;
+  letter-spacing: 0.045em;
+  text-shadow: 0 0 9px rgb(79 245 208 / 0.85);
+}
+
+/* To be worn visibly at all times. */
+.ribbon[data-game='paranoia-perfect'] .ribbon-band {
+  height: 32px;
+  padding-bottom: 5px;
+  border: 3px solid #1b1240;
+  border-radius: 0 16px 16px 0;
+  background:
+    linear-gradient(90deg, #f0394b 0 14.3%, #ff9a3d 0 28.6%, #ffd23d 0 42.9%, #3fc779 0 57.2%, #3f9bf5 0 71.5%, #4a35a8 0 85.8%, #8c6cf0 0) right bottom / calc(100% - 15px) 5px no-repeat,
+    #fffefa;
+}
+.ribbon[data-game='paranoia-perfect'] .ribbon-name {
+  color: #1b1240;
+  font-size: 15px;
+}
+
+/* A pennant, held by a seal. */
+.ribbon[data-game='fifth-edition'] .ribbon-band {
+  padding-right: 26px;
+  background: linear-gradient(#e9c069, #e9c069) 0 3px / 100% 1.5px no-repeat, linear-gradient(#e9c069, #e9c069) 0 calc(100% - 3px) / 100% 1.5px no-repeat,
+    linear-gradient(180deg, #a8322a, #861f18);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 50%, 100% 100%, 0 100%);
+}
+.ribbon[data-game='fifth-edition'] .ribbon-name {
+  color: #fff3dc;
+  font-size: 17.5px;
+}
+
+/* Hammered flat, and the letters cut into it. */
+.ribbon[data-game='draw-steel'] .ribbon-band {
+  padding-right: 24px;
+  background:
+    radial-gradient(circle at calc(100% - 12px) 50%, #4c434c 0 2px, #f4f0ec 2.3px 3px, transparent 3.3px),
+    linear-gradient(180deg, #f3efeb 0 1.5px, transparent 1.5px calc(100% - 1.5px), #6e656d 0),
+    linear-gradient(174deg, #ddd7d3, #b4acae 48%, #cfc8c5 52%, #a39a9e);
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+}
+.ribbon[data-game='draw-steel'] .ribbon-name {
+  color: #241820;
+  font-size: 21px;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.55);
+}
