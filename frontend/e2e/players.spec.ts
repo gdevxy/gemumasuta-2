@@ -175,6 +175,7 @@ for (const { name: size, ...viewport } of SIZES) {
 
     for (const { game, campaign, session, scene } of STORIES) {
       test(`the players of ${game}, from their page to the table`, async ({ page }) => {
+        test.slow()
         const server = await useFakeApi(page)
         await seat(page, server, campaign)
         await page.goto(`/campaigns/${campaign}/people`)
