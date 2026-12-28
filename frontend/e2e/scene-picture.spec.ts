@@ -9,7 +9,7 @@ const BROUGHT = 'public/scenes/forest/day-autumn-clear.avif'
 const FLOOR = '/sessions/berth-nine/scenes/scene-floor'
 const floorOf = (server: FakeServer) => server.sessions.get('berth-nine')?.scenes.find(({ id }) => id === 'scene-floor')
 
-const looks = (page: Page) => page.getByRole('region', { name: 'What it looks like' })
+const looks = (page: Page) => page.getByRole('group', { name: 'What it looks like' })
 const mood = (page: Page, name: string) => looks(page).getByRole('radio', { name, exact: true })
 const backdrop = (page: Page) => page.locator('main > [aria-hidden] img').first()
 
@@ -95,7 +95,7 @@ test('a picture is dropped onto its place, and nowhere else', async ({ page }) =
   await expect(looks(page).getByText('Let go here')).toHaveCount(0)
   expect(server.pictures.size).toBe(0)
 
-  await (await drop(page, 'section label:has(input[type=file]):has(> .font-display)'))()
+  await (await drop(page, '[role=group] label:has(input[type=file]):has(> .font-display)'))()
   await expect.poll(() => floorOf(server)?.pictureId).toMatch(/picture/)
 })
 

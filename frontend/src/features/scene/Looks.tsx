@@ -32,7 +32,7 @@ interface Props {
 export function Looks({ mood, atmosphere, pictureId, pictureRefused, seed, onMood, onAtmosphere, onPicture, describe }: Props) {
   const { moods } = useStory().game.battlefield.scenery
   const { pictures } = useWorld()
-  const section = useRef<HTMLElement>(null)
+  const section = useRef<HTMLDivElement>(null)
   const now = atmosphereOf(mood, atmosphere, seed)
   const parts = pictures === 'photos' && !pictureId ? variesIn(mood) : []
   const goBack = () => {
@@ -40,7 +40,7 @@ export function Looks({ mood, atmosphere, pictureId, pictureRefused, seed, onMoo
     section.current?.querySelector<HTMLInputElement>('input[name=time]:checked')?.focus()
   }
   return (
-    <section ref={section} aria-label="What it looks like" className="grid grid-cols-[minmax(0,1fr)] gap-5">
+    <div ref={section} role="group" aria-label="What it looks like" className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <div>
         <SectionTitle icon="picture" className="mb-3 font-display text-title">What it looks like</SectionTitle>
         <OwnPicture pictureId={pictureId} refused={pictureRefused} describe={describe} onPicture={onPicture} />
@@ -60,7 +60,7 @@ export function Looks({ mood, atmosphere, pictureId, pictureRefused, seed, onMoo
         )
       })}
       {atmosphere && parts.length > 0 && <Button look="quiet" icon="undo" className="justify-self-start" onClick={goBack}>Back to the usual look</Button>}
-    </section>
+    </div>
   )
 }
 
