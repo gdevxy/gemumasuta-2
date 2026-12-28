@@ -21,6 +21,13 @@ public interface Sessions {
 	/** Makes everyone else who adds or removes sessions of the campaign wait until the transaction ends. */
 	void reserve(CampaignId campaign);
 
+	/** Makes everyone else who adds sessions of this game master wait until the transaction ends. Always after the campaign. */
+	void reserve(GmId owner);
+
+	int count(CampaignId campaign);
+
+	int count(GmId owner);
+
 	int nextNumber(CampaignId campaign);
 
 	void add(Session session);

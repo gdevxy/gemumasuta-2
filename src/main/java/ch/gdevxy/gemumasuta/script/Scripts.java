@@ -21,6 +21,8 @@ public interface Scripts {
 	void hold(GmId gm, SessionId session);
 
 	/**
+	 * Refuses when the story or the game master has as many sessions as they can have.
+	 *
 	 * @return the session's scenes in the order given, whose ids and versions are assigned here, without people and
 	 * secrets the campaign does not have
 	 */

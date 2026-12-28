@@ -82,6 +82,8 @@ public class ScriptService implements Scripts {
 		sessions.reserve(draft.campaign());
 		var cast = cast(gm, draft.campaign());
 		var head = headOf(draft);
+		sessions.reserve(gm);
+		Session.checkRoomForAnother(sessions.count(draft.campaign()), sessions.count(gm));
 		var session = Session.begin(gm, draft.campaign(), sessions.nextNumber(draft.campaign()), head);
 		var written = new ArrayList<Scene>();
 		for (var sceneDraft : scenesOf(draft)) {
@@ -137,6 +139,7 @@ public class ScriptService implements Scripts {
 	}
 
 	public void removeAll(GmId gm) {
+		sessions.reserve(gm);
 		announce(sessions.removeAll(gm));
 	}
 

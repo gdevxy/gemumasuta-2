@@ -50,8 +50,31 @@ class JdbcSessions implements Sessions {
 
 	@Override
 	public void reserve(CampaignId campaign) {
-		jdbc.sql("SELECT pg_advisory_xact_lock(hashtextextended(:campaign, 0))").param("campaign", "script.session " + campaign.value())
+		reserve("script.session " + campaign.value());
+	}
+
+	@Override
+	public void reserve(GmId owner) {
+		reserve("script.owner " + owner.value());
+	}
+
+	private void reserve(String what) {
+		jdbc.sql("SELECT pg_advisory_xact_lock(hashtextextended(:what, 0))").param("what", what)
 				.query((row, index) -> true).single();
+	}
+
+	@Override
+	public int count(CampaignId campaign) {
+		return count("campaign_id", campaign.value());
+	}
+
+	@Override
+	public int count(GmId owner) {
+		return count("owner_id", owner.value());
+	}
+
+	private int count(String column, UUID value) {
+		return jdbc.sql("SELECT count(*) FROM script.session WHERE %s = :value".formatted(column)).param("value", value).query(Integer.class).single();
 	}
 
 	@Override

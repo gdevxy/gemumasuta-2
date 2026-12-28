@@ -19,9 +19,21 @@ public record Session(SessionId id, GmId owner, CampaignId campaign, int number,
 		List<UUID> sceneOrder, long version) {
 
 	private static final int MOST_SCENES = 100;
+	private static final int MOST_IN_STORY = 100;
+	private static final int MOST_IN_ALL_STORIES = 500;
 
 	public Session {
 		sceneOrder = List.copyOf(sceneOrder);
+	}
+
+	public static void checkRoomForAnother(int inStory, int inAllStories) {
+		if (inStory >= MOST_IN_STORY) {
+			throw new InvalidInputException("This story already has %d sessions, which is the most. Remove one you no longer need first.".formatted(MOST_IN_STORY));
+		}
+		if (inAllStories >= MOST_IN_ALL_STORIES) {
+			throw new InvalidInputException("Your stories already have %d sessions together, which is the most. Remove one you no longer need first."
+					.formatted(MOST_IN_ALL_STORIES));
+		}
 	}
 
 	public static Session begin(GmId owner, CampaignId campaign, int number, SessionHead head) {
