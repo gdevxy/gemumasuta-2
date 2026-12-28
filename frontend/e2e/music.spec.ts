@@ -241,6 +241,18 @@ test.describe('playing', () => {
   })
 })
 
+test('on a phone held sideways the player stands at the end of the page and leaves the screen to the reading', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 })
+  const server = withMusic(await useFakeApi(page))
+  await startPlaying(page)
+  await goToTheScene(page, server)
+  await page.getByRole('button', { name: 'Play it' }).click()
+  await expect(player(page)).toBeInViewport({ ratio: 0.9 })
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect(dock(page)).not.toBeInViewport()
+  await expectNoSidewaysScroll(page)
+})
+
 test('a server from before music shows no sign of it', async ({ page }) => {
   const server = await useFakeApi(page, { music: false })
   await page.goto(BASE)
