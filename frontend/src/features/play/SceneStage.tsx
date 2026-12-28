@@ -90,7 +90,7 @@ export const SceneStage = ({ sessionId, scene: known, evening, onRead, onMoment,
             ? <ReadAloud passages={passages} voices={voices} read={read} onRead={onRead} />
             : <p className={classes('rounded-t-panel bg-panel p-5 text-lg text-mute', !hasMoments && 'rounded-b-panel')}>Nothing to read here yet. Tell it in your own words, or write it now.</p>}
         {(reading || hasMoments) && (
-          <div className={classes('z-10 flex flex-wrap items-center gap-2.5 rounded-b-panel border-t border-line bg-sheet px-4 py-3', canReadOn || hasMoments ? 'sticky bottom-0' : 'relative')}>
+          <div className={classes('z-10 flex flex-wrap items-center gap-2.5 rounded-b-panel border-t border-line bg-sheet px-4 py-3', canReadOn || hasMoments ? 'sticky bottom-(--music-bar)' : 'relative')}>
             {canReadOn && (
               <Button look="go" aria-keyshortcuts="Space" onClick={() => onRead(read + 1)}>
                 Read, next

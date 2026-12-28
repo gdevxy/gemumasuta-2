@@ -5,6 +5,7 @@ import { useRemoveScene } from '@/api/script'
 import { useCurrentSession, useStory } from '@/app/story'
 import { useMapAhead } from '@/battleground'
 import { Pins } from '@/features/books/Pins'
+import { SceneMusic } from '@/features/music'
 import { useRemoval, useSceneEditor } from '@/editing'
 import { passagesOf, voicesOf } from '@/speech'
 import { Backdrop, Button, ButtonLink, classes, EditableText, EmptyState, EntryList, SectionTitle } from '@/ui'
@@ -35,7 +36,8 @@ export function ScenePage() {
 }
 
 function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene: Scene; next: Scene | undefined }) {
-  const { value: scene, change, flush } = useSceneEditor(sessionId, stored)
+  const editor = useSceneEditor(sessionId, stored)
+  const { value: scene, change, flush } = editor
   const removeScene = useRemoveScene(sessionId)
   const { remove, isRemoved } = useRemoval()
   const { world } = useStory()
@@ -126,6 +128,7 @@ function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene:
           <Part id="people"><People chosen={scene.people} voices={voices} onChange={(people) => change({ people })} /></Part>
           <Part id="secrets"><Secrets sceneId={scene.id} chosen={scene.secrets} onChange={(secrets) => change({ secrets })} /></Part>
           <Pins campaignId={world.campaign.id} />
+          {scene.music && <Part id="music"><SceneMusic editor={editor} sessionId={sessionId} game={world.campaign.game} /></Part>}
           <Looks
             mood={scene.mood} atmosphere={scene.atmosphere} hasOwnPicture={scene.pictureId !== null} seed={scene.id}
             onMood={(mood) => change({ mood })} onAtmosphere={(atmosphere) => change({ atmosphere })}

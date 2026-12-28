@@ -47,6 +47,11 @@ export function PrivacyPage() {
         </Points>
         <p>What Google or OpenAI does with it depends on your own agreement with them.</p>
       </Passage>
+      <Passage title="Music">
+        <p>The music you choose for a story is kept with it: titles, names, notes and the addresses you paste. Gemumasuta keeps no music itself. It comes from YouTube, Spotify or wherever the address leads.</p>
+        <p>Nothing goes to YouTube or Spotify until you press play, or open a search or an address. From then on they see what your browser tells every site: your IP address, your browser and what you play or search for. While something plays here, they also see that it plays at www.gemumasuta.com. They can recognise you if you are signed in there, and set cookies of their own. Gemumasuta has no say in what they do with it. Your players' screen plays nothing.</p>
+        <p>When you ask your AI for music, your wish goes to it together with your story and the music that is there already.</p>
+      </Passage>
       <Passage title="Your own assistant">
         <p>If you connect Claude or ChatGPT, it can read all your stories, with their secrets, the names of your players and what happened in play. It can search and read your books only if you allow that. What it reads goes to Anthropic, which makes Claude, or to OpenAI, which makes ChatGPT.</p>
         <p>You can change your mind about books, or end the connection, under “AI” in the menu. Both count at once.</p>
@@ -65,6 +70,7 @@ export function PrivacyPage() {
           <li>SESSION knows that you are signed in. It comes when you begin to sign in, and ends 30 days after you last opened Gemumasuta, or when you sign out.</li>
           <li>XSRF-TOKEN keeps other sites from doing something in your name. It is also set on your players' screen, and is meant to go when the browser is closed.</li>
         </Points>
+        <p>YouTube and Spotify may set their own once you play music from them. “Music” above says more.</p>
       </Passage>
       <Passage title="In your browser">
         <p>Your browser keeps some things too, so that they are still there when you reload:</p>

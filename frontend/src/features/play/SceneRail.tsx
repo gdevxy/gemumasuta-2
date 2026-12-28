@@ -60,7 +60,7 @@ interface Props {
 }
 
 export const SceneRail = ({ evening, scenes, timeline, atOpening, hasOpening, onOpening, onScene, onElsewhere, onHour }: Props) => (
-  <div className="min-w-0 max-wide:col-span-full wide:sticky wide:top-21 wide:max-h-[calc(100dvh-6.25rem)] wide:overflow-y-auto wide:p-1">
+  <div className="min-w-0 max-wide:col-span-full wide:sticky wide:top-21 wide:max-h-[calc(100dvh-6.25rem-var(--music-bar))] wide:overflow-y-auto wide:p-1">
     <nav aria-label="Scenes" data-strip className="relative flex gap-1.5 overflow-x-auto p-1 [scrollbar-width:thin] wide:flex-col wide:overflow-visible wide:p-0">
       {hasOpening && (
         <Entry current={atOpening} onOpen={onOpening}

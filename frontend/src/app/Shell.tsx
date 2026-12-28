@@ -6,6 +6,7 @@ import { SavingNote, SavingTrouble } from '@/editing'
 import { BooksBeside } from '@/features/books/BooksBeside'
 import { LookUpButton } from '@/features/books/LookUpButton'
 import { KeepSending } from '@/features/books/sending/KeepSending'
+import { MusicAtHand } from '@/features/music'
 import { WaitingForStory } from '@/features/suggestion/WaitingForYou'
 import { classes, StoryText } from '@/ui'
 import { ProfileMenu } from './ProfileMenu'
@@ -53,18 +54,20 @@ export function SignedIn() {
 
 export function StoryShell() {
   return (
-    <StoryProvider>
-      <div className="relative isolate flex min-h-dvh flex-col">
-        <BooksBeside bar={<StoryBar />}>
-          <WaitingForStory />
-          <div className="relative isolate flex flex-1 flex-col">
-            <Suspense fallback={<Loading />}>
-              <Outlet />
-            </Suspense>
-          </div>
-        </BooksBeside>
-      </div>
-    </StoryProvider>
+    <MusicAtHand>
+      <StoryProvider>
+        <div className="relative isolate flex min-h-dvh flex-col">
+          <BooksBeside bar={<StoryBar />}>
+            <WaitingForStory />
+            <div className="relative isolate flex flex-1 flex-col">
+              <Suspense fallback={<Loading />}>
+                <Outlet />
+              </Suspense>
+            </div>
+          </BooksBeside>
+        </div>
+      </StoryProvider>
+    </MusicAtHand>
   )
 }
 

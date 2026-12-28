@@ -64,7 +64,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext value={show}>
       {children}
       {/* Said out loud although the role says it already: without it, an open dialog hides messages from screen readers. */}
-      <div role="status" aria-live="polite" className="pointer-events-none fixed right-[calc(var(--beside,0px)+12px)] left-3 bottom-(--toast-bottom) z-60 flex justify-center">
+      <div role="status" aria-live="polite" className="pointer-events-none fixed right-[calc(var(--beside,0px)+var(--music-aside)+12px)] left-3 bottom-[calc(var(--toast-bottom)+var(--music-bar))] z-60 flex justify-center">
         {message !== null && (
           <div
             onPointerEnter={wait}

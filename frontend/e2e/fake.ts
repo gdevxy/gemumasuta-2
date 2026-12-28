@@ -7,6 +7,9 @@ const sent = (request: Request): unknown => {
   return type.startsWith('image/') || type === 'application/octet-stream' ? (request.postDataBuffer() ?? undefined) : undefined
 }
 
+/** Music lives there, and no test ever really goes. */
+const ELSEWHERE = [/^https:\/\/([\w-]+\.)?(youtube|youtube-nocookie|spotify)\.com\//, /^https:\/\/youtu\.be\//]
+
 /** Answers every API request from memory, of one page or of all the pages in a browser. */
 export async function useFakeApi(page: Page | BrowserContext, options?: FakeServerOptions): Promise<FakeServer> {
   const server = createFakeServer(options)
@@ -22,5 +25,12 @@ export async function useFakeApi(page: Page | BrowserContext, options?: FakeServ
     const picture = server.pictures.get(new URL(route.request().url()).pathname.split('/').at(-1) ?? '')
     return picture ? route.fulfill({ contentType: 'image/jpeg', body: Buffer.from(picture) }) : route.fallback()
   })
+  const everyPage = 'context' in page ? page.context() : page
+  for (const elsewhere of ELSEWHERE) {
+    await everyPage.route(elsewhere, (route) => {
+      const { hostname, pathname } = new URL(route.request().url())
+      return route.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="en"><title>${hostname}</title><body style="margin:0;display:grid;place-items:center;height:100vh;background:#1c1c1c;color:#fff;font:600 15px sans-serif">${hostname}<br>${pathname}` })
+    })
+  }
   return server
 }

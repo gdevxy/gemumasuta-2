@@ -56,7 +56,7 @@ function Beside({ book, start, campaignId, onWidth, onPage, onClose, screen }: I
     remember(WIDTH_KEY, next)
   }
   return (
-    <aside aria-label="Your book" data-beside-story className="fixed right-0 bottom-0 z-15 top-(--story-bar) animate-[slide-in_.25s_cubic-bezier(.2,.8,.2,1)] border-l border-line shadow-[-18px_0_50px_-20px_rgb(0_0_0/.5)]" style={{ width }}>
+    <aside aria-label="Your book" data-beside-story className="fixed right-0 bottom-(--music-bar) z-15 top-(--story-bar) animate-[slide-in_.25s_cubic-bezier(.2,.8,.2,1)] border-l border-line shadow-[-18px_0_50px_-20px_rgb(0_0_0/.5)]" style={{ width }}>
       <Edge width={width} widest={widest} screen={screen} onChange={change} />
       <Reader book={book} start={first} onPage={onPage} onClose={onClose} takesFocus
         actions={({ page, title, printed }) => <><BringFromPage book={book} page={page} printed={printed} /><PinPage campaignId={campaignId} bookId={book.id} page={page} title={title} /><FullPage book={book} page={page} words={first.words} /></>} />

@@ -149,6 +149,9 @@
   html {
     --toast-bottom: 20px;
     --story-bar: 66px;
+    --music-bar: 0px;
+    --music-corner: 0px;
+    --music-aside: 0px;
     background: var(--ground);
   }
   body,

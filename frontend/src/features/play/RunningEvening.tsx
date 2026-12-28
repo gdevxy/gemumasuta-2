@@ -5,6 +5,7 @@ import { explain } from '@/api/client'
 import { useResetEvening, useStartBattle } from '@/api/play'
 import { useCurrentSession, useStory } from '@/app/story'
 import { Pins } from '@/features/books/Pins'
+import { MusicNow, MusicOffer, useClearOfDock } from '@/features/music'
 import { passagesOf, voicesOf } from '@/speech'
 import { Backdrop, Busy, Button, ErrorNote, useToast, worldOf } from '@/ui'
 import { Elsewhere } from './Elsewhere'
@@ -39,6 +40,9 @@ export const RunningEvening = ({ evening: known }: { evening: Evening }) => {
 
   const whereTheyAre = useRef(evening.currentSceneId)
   useEffect(() => { whereTheyAre.current = evening.currentSceneId }, [evening.currentSceneId])
+
+  const glance = useRef<HTMLElement>(null)
+  useClearOfDock(glance)
 
   const scene = session.scenes.find(({ id }) => id === evening.currentSceneId)
   const atOpening = showingOpening || !scene
@@ -82,6 +86,7 @@ export const RunningEvening = ({ evening: known }: { evening: Evening }) => {
         <SceneRail evening={evening} scenes={session.scenes} timeline={session.timeline} atOpening={atOpening} hasOpening={hasOpening}
           onOpening={() => setShowingOpening(true)} onScene={enter} onElsewhere={() => places.setOpen(true)} onHour={(hour) => void actions.setHour(hour)} />
         <div className={atOpening ? 'min-w-0 md:col-span-2' : 'min-w-0'}>
+          {!atOpening && <MusicOffer sessionId={session.id} scene={scene} during="SCENE" className="mt-4" />}
           {places.draft.startedAt !== null && (
             <div className="mt-4"><Busy what={`Writing ${places.typed.trim() || 'the place'}`} hint="Keep them talking, you'll go there as soon as it is ready." startedAt={places.draft.startedAt} onStop={places.draft.stop} /></div>
           )}
@@ -108,10 +113,11 @@ export const RunningEvening = ({ evening: known }: { evening: Evening }) => {
             </SceneStage>}
         </div>
         {!atOpening && (
-          <aside aria-label="At a glance" className="grid grid-cols-[minmax(0,1fr)] gap-7 max-md:mt-9 md:sticky md:top-21 md:max-h-[calc(100dvh-6.25rem)] md:overflow-y-auto md:p-1">
+          <aside ref={glance} aria-label="At a glance" className="grid grid-cols-[minmax(0,1fr)] gap-7 max-md:mt-9 md:sticky md:top-21 md:max-h-[calc(100dvh-6.25rem-var(--music-bar)-var(--music-corner))] md:overflow-y-auto md:p-1">
             {fightButton(scene, 'w-full min-h-15 font-display text-[27px]! max-md:hidden')}
             <Pins campaignId={world.campaign.id} titleClass="near-title" />
             <WhosHere voices={voices} here={present(scene)} elsewhere={world.people.filter(({ id }) => !scene.people.includes(id))} onOpen={setPersonId} />
+            <MusicNow sessionId={session.id} scene={scene} during="SCENE" />
             <Learned items={learnables(world.secrets, session.scenes, evening, scene)} onSet={(secretId, learned) => void actions.setLearned(secretId, learned)} />
           </aside>
         )}

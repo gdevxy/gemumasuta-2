@@ -53,7 +53,7 @@ export function MapEditor({ fight, suggested, onChange, onPicture }: { fight: Fi
           onChange={onChange}
           onRemove={remove}
         />
-        <div className="sticky bottom-0 z-10 -mx-3 -mb-3 flex min-h-17 flex-wrap items-center gap-1.5 rounded-b-panel bg-sheet p-3">
+        <div className="sticky bottom-(--music-bar) z-10 -mx-3 -mb-3 flex min-h-17 flex-wrap items-center gap-1.5 rounded-b-panel bg-sheet p-3">
           {selected ? (
             <SelectionControls spaceOf={spaceOf} grounds={grounds} fight={fight} item={selected} onChange={onChange} onRemove={() => remove(selected)} />
           ) : tool === 'MOVE' ? (

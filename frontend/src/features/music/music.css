@@ -1,0 +1,101 @@
+.sleeve .turns {
+  animation: turn 2.6s linear infinite paused;
+}
+.sleeve .turns-slowly {
+  animation-duration: 14s;
+}
+.sleeve[data-turning] .turns {
+  animation-play-state: running;
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The player has a place of its own, so that nothing ever lies on it and it never lies on anything that is read. */
+.with-music {
+  padding-bottom: calc(var(--music-bar) + var(--music-corner));
+}
+.dock {
+  z-index: 20;
+  display: grid;
+  background: var(--sheet);
+  animation: rise 0.25s;
+}
+.dock iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: #000;
+}
+.dock[data-by='YouTube'] iframe {
+  height: 200px;
+  min-width: 200px;
+}
+.dock[data-by='Spotify'] iframe {
+  min-width: 280px;
+  background: transparent;
+}
+
+.dock[data-place='corner'] {
+  position: fixed;
+  right: calc(var(--beside, 0px) + max(3.4vw, 16px));
+  bottom: 16px;
+  width: 300px;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--round-panel);
+  box-shadow: 0 18px 44px -14px rgb(0 0 0 / 0.6);
+}
+.dock[data-place='corner'][data-roomy] {
+  width: 350px;
+}
+.dock[data-place='corner'] iframe {
+  border-radius: min(var(--round-panel), 12px);
+}
+.dock[data-place='corner'][data-by='Spotify'] iframe {
+  height: 152px;
+}
+
+.dock[data-place='bar'],
+.dock[data-place='page'] {
+  gap: 10px 14px;
+  padding: 10px max(3.4vw, 12px) max(10px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+.dock[data-place='bar'] {
+  position: fixed;
+  inset: auto 0 0;
+  box-shadow: 0 -14px 34px -18px rgb(0 0 0 / 0.55);
+}
+.dock:not([data-place='corner'])[data-by='YouTube'] {
+  grid-template-columns: minmax(0, 1fr) min(356px, 58%);
+}
+.dock:not([data-place='corner'])[data-by='Spotify'] iframe {
+  height: 80px;
+}
+@media (width >= 640px) {
+  .dock:not([data-place='corner'])[data-by='Spotify'] {
+    grid-template-columns: minmax(0, 1fr) min(420px, 55%);
+    align-items: center;
+  }
+}
+@media (width < 640px) {
+  .dock:not([data-place='corner'])[data-by='YouTube'] {
+    grid-template-columns: minmax(0, 1fr) max(200px, 54%);
+  }
+  .dock:not([data-place='corner'])[data-by='YouTube'] .dock-words {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .dock:not([data-place='corner'])[data-by='YouTube'] .dock-buttons {
+    margin-top: auto;
+    margin-left: -8px;
+  }
+  .dock:not([data-place='corner'])[data-by='YouTube'] .dock-title {
+    -webkit-line-clamp: 3;
+  }
+}

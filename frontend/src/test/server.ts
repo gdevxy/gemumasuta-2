@@ -51,6 +51,7 @@ import { combatProfile, games, samples } from './data/games'
 import { afterLunch, lostProperty, perfectDay, reportThemselves, smileQuota, theFrownInquiry } from './data/paranoia'
 import { berthNine, buyTheCompany, harmonFiles, morningAfter, theNinthFloor, tolliversFlat } from './data/shadowrun'
 import { fromBooks, isAboutThings, isExplained, nobodyYet } from './data/fromBooks'
+import { musicIdeas } from './data/music'
 import { fakeLibrary } from './library'
 
 export interface FakeServerOptions {
@@ -66,6 +67,8 @@ export interface FakeServerOptions {
   books?: 'some' | 'none' | 'unknown'
   /** False for a server from before books were asked questions. */
   answers?: boolean
+  /** False for a server from before stories had music. */
+  music?: boolean
   /** Bytes in a piece of a book that is sent. */
   pieceSize?: number
 }
@@ -212,6 +215,7 @@ export function createFakeServer({
   stories = true,
   books,
   answers = true,
+  music = true,
   pieceSize,
 }: FakeServerOptions = {}) {
   let me: Me | null = signedIn ? { id: 'gm-robin', name: 'Robin', email: 'robin@example.org', vignette: null, language: null } : null
@@ -264,11 +268,16 @@ export function createFakeServer({
     return evening
   }
   const gameOf = (sessionId: Id) => known(worlds, known(sessions, sessionId).campaignId).campaign.game
-  const written = (scene: SceneDraft): Scene => ({ ...copy(scene), id: newId('scene'), pictureId: null, version: 1 })
+  const written = (scene: SceneDraft): Scene => ({ ...copy(silent), ...copy(scene), id: newId('scene'), pictureId: null, version: 1 })
+
+  /** What a story and a scene have before anybody chose music. */
+  const silent = music ? { music: [] } : {}
+  for (const { campaign } of worlds.values()) Object.assign(campaign, { ...copy(silent), ...campaign })
+  for (const { scenes } of sessions.values()) for (const scene of scenes) Object.assign(scene, { ...copy(silent), ...scene })
 
   function addWorld({ people, secrets, ...head }: NewCampaign): World {
     const world: World = {
-      campaign: { ...head, id: newId('campaign'), version: 1 },
+      campaign: { ...copy(silent), ...head, id: newId('campaign'), version: 1 },
       people: people.map((person) => ({ ...copy(person), portraitId: null, source: person.source ?? null, version: 1 })),
       secrets: copy(secrets),
       facts: [],
@@ -584,7 +593,7 @@ export function createFakeServer({
     ['PUT', '/campaigns/:id', ({ id }, sent: Campaign) => {
       const world = known(worlds, id)
       current(world.campaign, sent)
-      return (world.campaign = { ...sent, language: sent.language ?? world.campaign.language, version: sent.version + 1 })
+      return (world.campaign = { ...sent, ...(music && { music: sent.music ?? world.campaign.music }), language: sent.language ?? world.campaign.language, version: sent.version + 1 })
     }],
     ['DELETE', '/campaigns/:id', ({ id }) => {
       worlds.delete(known(worlds, id).campaign.id)
@@ -829,6 +838,10 @@ export function createFakeServer({
       if (!answers) return { ...cue, prompt }
       return isAboutThings(prompt) ? { ...cue, prompt, ...onTheBody, finds: findsIn(gameOf(sessionId)) } : { ...cue, prompt, finds: [] }
     }],
+    ...(music ? [['POST', '/assistant/music', (_, { sessionId }: { sessionId: Id }) => {
+      draft(gameOf(sessionId))
+      return { tracks: musicIdeas[gameOf(sessionId)] }
+    }] satisfies Route] : []),
     ...(answers ? [
       ['POST', '/assistant/look-up', (_, asked: { game: GameKey; question: string }) => lookUp(asked)],
       ['POST', '/assistant/from-book', (_, asked: { campaignId: Id; bookId: Id; page: number; name: string }) => somebodyFrom(asked)],

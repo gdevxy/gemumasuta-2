@@ -6,13 +6,14 @@ interface Part { id: string; name: string; icon: IconName; count: number }
 
 const written = (texts: string[]) => texts.filter((text) => text.trim()).length
 
-const partsOf = ({ readAloud, lookCloser, notes, moments, people, secrets, fight }: Scene): Part[] => [
+const partsOf = ({ readAloud, lookCloser, notes, moments, people, secrets, fight, music }: Scene): Part[] => [
   { id: 'read-aloud', name: 'Read aloud', icon: 'voice', count: written(readAloud) },
   { id: 'look-closer', name: 'If they look closer', icon: 'look', count: lookCloser.length },
   { id: 'notes', name: 'Your notes', icon: 'unseen', count: notes.length },
   { id: 'moments', name: 'To buy yourself time', icon: 'hourglass', count: moments.length },
   { id: 'people', name: "Who's here", icon: 'people', count: people.length },
   { id: 'secrets', name: 'What can come out', icon: 'lock', count: secrets.length },
+  ...(music ? [{ id: 'music', name: 'Music', icon: 'music' as const, count: music.length }] : []),
   { id: 'fight', name: 'The fight', icon: 'swords', count: fight ? 1 : 0 },
 ]
 

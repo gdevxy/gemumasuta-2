@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router'
 import type { Id, Session, SessionHead } from '@/api/contract'
 import { useEvening, useStartEvening } from '@/api/play'
 import { useCurrentSession, useStory } from '@/app/story'
+import { StoryMusic } from '@/features/music'
 import { useRemoval, useSavers, useSessionEditor } from '@/editing'
 import { Backdrop, Button, EditableText, ErrorNote, SectionTitle, worldOf } from '@/ui'
 import { AboutTheStory } from './AboutTheStory'
@@ -61,6 +62,7 @@ function Script({ session }: { session: Session }) {
         <div className="grid min-w-0 gap-12">
           <Timeline hours={head.timeline} onChange={(timeline) => change({ timeline })} />
           <Gaps sessionId={session.id} campaignId={world.campaign.id} />
+          <StoryMusic campaign={world.campaign} sessionId={session.id} />
           <Facts campaignId={world.campaign.id} facts={world.facts} />
         </div>
         <OtherSessions campaignId={world.campaign.id} currentId={session.id} />

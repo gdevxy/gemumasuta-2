@@ -6,6 +6,7 @@ import { useBattle } from '@/api/play'
 import { Loading, Trouble } from '@/app/states'
 import { useCurrentSession, useStory } from '@/app/story'
 import { Pins } from '@/features/books/Pins'
+import { MusicButton, MusicOffer, useClearOfDock } from '@/features/music'
 import { PersonDrawer } from '@/features/play/PersonDrawer'
 import type { AfterFight } from '@/features/play/evening'
 import { useReplies } from '@/features/play/useReplies'
@@ -53,6 +54,7 @@ const RunningFight = ({ battle: known }: { battle: Battle }) => {
   const person = (id: Id | null) => world.people.find((one) => one.id === id)
   const selected = battle.combatants.find(({ id }) => id === (chosenId ?? battle.turnOf))
   const { ground, side, turns, details, showTurns, showDetails } = useSidePanel(chosenId, aim !== null)
+  useClearOfDock(side)
   const besideTheMap = useBesideTheMap()
   const title = scene?.fight?.name || scene?.name || 'The fight'
 
@@ -83,10 +85,12 @@ const RunningFight = ({ battle: known }: { battle: Battle }) => {
         <header className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
           <h1 className="near-title mb-0! text-[clamp(30px,3.4vw,50px)]!">{title}</h1>
           <div className="flex flex-wrap gap-2">
+            {scene && <MusicButton sessionId={session.id} scene={scene} during="FIGHT" />}
             <ShowTable tableCode={battle.tableCode} />
             <ButtonLink to={`/sessions/${session.id}/play`} className="bg-panel!">Back to the scene</ButtonLink>
           </div>
         </header>
+        {scene && <MusicOffer sessionId={session.id} scene={scene} during="FIGHT" className="mb-3.5" />}
         <Pins campaignId={world.campaign.id} look="strip" className="-mx-1 mb-2.5" />
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4.5 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]">
           <div ref={ground} data-aiming={aim !== null} className="fight-ground scroll-mt-28 overflow-clip rounded-panel bg-panel sm:scroll-mt-18">
@@ -107,7 +111,7 @@ const RunningFight = ({ battle: known }: { battle: Battle }) => {
             {!besideTheMap && areaBar}
             {place && !aim && <PlaceBar place={place} actions={actions} onClose={() => setPlace(null)} />}
           </div>
-          <aside ref={side} aria-label="Who is fighting" className="grid min-w-0 gap-3.5 lg:sticky lg:row-span-2 lg:top-21 lg:max-h-[calc(100dvh-6.25rem)] lg:overflow-y-auto">
+          <aside ref={side} aria-label="Who is fighting" className="grid min-w-0 gap-3.5 lg:sticky lg:row-span-2 lg:top-21 lg:max-h-[calc(100dvh-6.25rem-var(--music-bar)-var(--music-corner))] lg:overflow-y-auto">
             {besideTheMap && areaBar}
             {game.battlefield.pool && <Reserve pool={game.battlefield.pool} actions={actions} />}
             <div ref={turns} className="scroll-mt-28"><TurnOrder game={game} actions={actions} selectedId={selected?.id ?? null} onSelect={setChosenId} onTurn={() => setChosenId(null)} /></div>

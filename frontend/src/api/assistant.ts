@@ -1,12 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, type RequestOptions } from './client'
-import type { CueDraft, GameKey, Id, Language, Line, NewSession, Outline, PersonDraft, SceneDraft } from './contract'
+import type { CueDraft, GameKey, Id, Language, Line, NewSession, Outline, PersonDraft, SceneDraft, Track } from './contract'
 import { keys } from './keys'
 
 export interface Question { question: string; suggestions: string[] }
 export interface Answer { question: string; answer: string }
 export interface Gap { question: string; why: string; suggestion: string }
+export type MusicIdea = Omit<Track, 'id' | 'link'>
 export interface Move { personId: Id | null; text: string }
 
 export function useAssistant() {
@@ -86,6 +87,7 @@ const askPerson = drafting<{ campaignId: Id; brief: string }, PersonDraft>('pers
 const askScene = drafting<{ sessionId: Id; brief: string }, SceneDraft>('scene')
 const askCue = drafting<{ sessionId: Id; sceneId: Id; prompt: string }, CueDraft>('cue')
 const askReply = drafting<{ sessionId: Id; sceneId: Id; personId: Id; said: string }, Line>('reply')
+const askMusic = drafting<{ sessionId: Id; sceneId: Id | null; wish: string }, { tracks: MusicIdea[] }>('music')
 const askGaps = drafting<{ sessionId: Id }, { gaps: Gap[] }>('gaps')
 const askAftermath = drafting<{ sessionId: Id; told: string }, { moves: Move[] }>('aftermath')
 const askNextSession = drafting<{ sessionId: Id; moves: string[] }, NewSession>('next-session')
@@ -96,6 +98,7 @@ export const usePersonDraft = () => useDrafting(askPerson)
 export const useSceneDraft = () => useDrafting(askScene)
 export const useCueDraft = () => useDrafting(askCue)
 export const useReply = () => useDrafting(askReply)
+export const useMusicIdeas = () => useDrafting(askMusic)
 export const useGaps = () => useDrafting(askGaps)
 export const useAftermath = () => useDrafting(askAftermath)
 export const useNextSession = () => useDrafting(askNextSession)
