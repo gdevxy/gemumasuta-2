@@ -186,6 +186,7 @@ for (const { name: size, ...viewport } of SIZES) {
         await looks(page).screenshot({ path: `test-results/pictures/scene-picture-${game}-${size}-own.png` })
         await expectNoSidewaysScroll(page)
         await expectComfortableTargets(page)
+        await page.evaluate(() => window.scrollTo(0, 0))
         const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
         expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical').map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target.join(' ')).join()}`)).toEqual([])
 
