@@ -1,6 +1,6 @@
 # Open sign-in, with several providers for one account
 
-**Status**: Proposed, 2026-12-28
+**Status**: Approved, 2026-12-28
 
 ## Intent
 
@@ -159,7 +159,10 @@ It must cope with a backend that does not know the new addresses and fields yet.
 ## Documentation
 
 A new record, 022, replaces the part of [010](../../adr/010-production.md) about invited people.
-`going-live.md` and `contract.ts` follow, and "Deleting an account" leaves the list of what is still open.
+`contract.ts` follows.
+The README is written for game masters, and what developers need moves to `docs/`.
+`going-live.md` goes, because the site is live. What is still needed to run it moves to `docs/operations.md`.
+The credits link to the public repository, `https://github.com/gdevxy/gemumasuta-2`.
 
 ## Left to the builder
 
