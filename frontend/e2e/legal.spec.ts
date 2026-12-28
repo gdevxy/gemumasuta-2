@@ -40,8 +40,8 @@ for (const { path, link, title, other } of PAGES) {
 test('the page says what signing out leaves behind', async ({ page }) => {
   await useFakeApi(page)
   await page.goto('/privacy')
-  const kept = page.getByRole('region', { name: 'In your browser' })
-  await expect(kept).toContainText('Signing out removes all of it, in every open tab. Only the pictures and the parts of books remain')
+  const kept = page.getByRole('region', { name: 'Cookies and your browser' })
+  await expect(kept).toContainText('Signing out removes it, except for pictures and parts of books in the cache of the browser')
 })
 
 test('the next page is read from its beginning', async ({ page }) => {
