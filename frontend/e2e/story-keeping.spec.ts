@@ -50,9 +50,11 @@ test('players are added, renamed and removed, and stand in the next fight', asyn
   await page.getByLabel('Name of player 1').fill('Vesper Lind')
   await page.getByRole('button', { name: 'Add a player' }).click()
   await page.getByLabel('Name of player 5').fill('Moth')
-  await page.getByRole('button', { name: 'Remove Latch' }).click()
-  await expect.poll(players).toEqual(['Vesper Lind', 'Psalm', 'Old Nine', 'Moth'])
+  await page.getByRole('button', { name: 'More for Latch' }).click()
+  await page.getByRole('menuitem', { name: 'Remove Latch' }).click()
+  await expect(page.getByLabel('Name of player 5')).toHaveCount(0)
   await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByLabel('Name of player 5')).toHaveValue('Moth')
   await expect.poll(players).toEqual(['Vesper Lind', 'Latch', 'Psalm', 'Old Nine', 'Moth'])
 
   await page.getByRole('link', { name: 'Play', exact: true }).click()

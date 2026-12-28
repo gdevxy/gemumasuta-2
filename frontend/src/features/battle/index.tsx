@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useAssistant } from '@/api/assistant'
-import type { Battle, Id } from '@/api/contract'
+import type { Battle, Combatant, Id } from '@/api/contract'
 import { useBattle } from '@/api/play'
 import { Loading, Trouble } from '@/app/states'
 import { useCurrentSession, useStory } from '@/app/story'
@@ -16,6 +16,7 @@ import { AreaOnMap, BattleMapView, type MapPlace, tokensOfBattle, useMapAhead } 
 import { AimLayer } from './AimLayer'
 import { placeOf } from './aiming'
 import { AreaBar } from './AreaBar'
+import { isPlayer } from './battle'
 import { ChosenBar } from './ChosenBar'
 import { MapTools } from './MapTools'
 import { Newcomers } from './Newcomers'
@@ -52,6 +53,7 @@ const RunningFight = ({ battle: known }: { battle: Battle }) => {
 
   const scene = session.scenes.find(({ id }) => id === battle.sceneId)
   const person = (id: Id | null) => world.people.find((one) => one.id === id)
+  const portraitOf = (combatant: Combatant) => (isPlayer(combatant) ? combatant.portraitId : person(combatant.personId)?.portraitId) ?? null
   const selected = battle.combatants.find(({ id }) => id === (chosenId ?? battle.turnOf))
   const { ground, side, turns, details, showTurns, showDetails } = useSidePanel(chosenId, aim !== null)
   useClearOfDock(side)
@@ -100,23 +102,23 @@ const RunningFight = ({ battle: known }: { battle: Battle }) => {
                 if (aim?.shape === kind.shape) aiming.stop()
                 else aiming.start(kind, selected?.id ?? null)
               }} />
-            <BattleMapView map={battle.map} label={`Map: ${title}`} measure={game.battlefield.measure} tokens={tokensOfBattle(battle, (id) => person(id)?.portraitId ?? null)}
+            <BattleMapView map={battle.map} label={`Map: ${title}`} measure={game.battlefield.measure} tokens={tokensOfBattle(battle, portraitOf)}
               turnOf={battle.turnOf} selectedId={selected?.id ?? null} onSelect={setChosenId} onMove={(id, to) => void actions.move(id, to)}
               picture={battle.map.pictureId && pictureUrl(battle.map.pictureId)} selectedPlace={place} onSelectPlace={choosePlace}
               areas={battle.areas.filter(({ id }) => id !== aim?.id)} overlay={aim && <AimLayer aim={aim} aiming={aiming} battle={battle} />}>
               {aim && <AreaOnMap area={{ ...placeOf(aim, battle), name: aim.name }} map={battle.map} aiming />}
               {selected && !aim && <SightLines from={selected} battle={battle} />}
             </BattleMapView>
-            {selected && chosenId && !place && !aim && <ChosenBar combatant={selected} onDetails={showDetails} />}
+            {selected && chosenId && !place && !aim && <ChosenBar combatant={selected} portraitId={portraitOf(selected)} onDetails={showDetails} />}
             {!besideTheMap && areaBar}
             {place && !aim && <PlaceBar place={place} actions={actions} onClose={() => setPlace(null)} />}
           </div>
           <aside ref={side} aria-label="Who is fighting" className="grid min-w-0 gap-3.5 lg:sticky lg:row-span-2 lg:top-21 lg:max-h-[calc(100dvh-6.25rem-var(--music-bar)-var(--music-corner))] lg:overflow-y-auto">
             {besideTheMap && areaBar}
             {game.battlefield.pool && <Reserve pool={game.battlefield.pool} actions={actions} />}
-            <div ref={turns} className="scroll-mt-28"><TurnOrder game={game} actions={actions} selectedId={selected?.id ?? null} onSelect={setChosenId} onTurn={() => setChosenId(null)} /></div>
+            <div ref={turns} className="scroll-mt-28"><TurnOrder game={game} actions={actions} portraitOf={portraitOf} selectedId={selected?.id ?? null} onSelect={setChosenId} onTurn={() => setChosenId(null)} /></div>
             <Newcomers people={world.people} players={game.words.players} actions={actions} onCome={setChosenId} />
-            {selected && <div ref={details} className="scroll-mt-28"><Selected key={selected.id} combatant={selected} battlefield={game.battlefield} players={game.words.players} actions={actions} onTalk={setPersonId} onSearch={canSearch ? setSearchedId : undefined} onBack={showTurns} /></div>}
+            {selected && <div ref={details} className="scroll-mt-28"><Selected key={selected.id} combatant={selected} portraitId={portraitOf(selected)} battlefield={game.battlefield} players={game.words.players} actions={actions} onTalk={setPersonId} onSearch={canSearch ? setSearchedId : undefined} onBack={showTurns} /></div>}
           </aside>
           <Texts fight={scene?.fight ?? null} round={battle.round} onEnd={end} />
         </div>

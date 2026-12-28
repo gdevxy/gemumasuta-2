@@ -26,14 +26,14 @@ export const labelOf = ({ name, condition, marks = [] }: MapToken, badlyHurt?: s
 export const strengthOf = ({ profile, damage }: Combatant) =>
   Math.min(1, ...(profile?.tracks ?? []).map(({ key, outAt }) => Math.max(0, 1 - (damage[key] ?? 0) / Math.max(1, outAt))))
 
-export const tokensOfBattle = (battle: Battle, portraitOf: (personId: Id) => Id | null): MapToken[] =>
+export const tokensOfBattle = (battle: Battle, portraitOf: (combatant: Combatant) => Id | null): MapToken[] =>
   battle.combatants.map((combatant) => {
     const { id, name, x, y, hidden, personId, side, condition, space, marks } = combatant
     return {
     id, name, x, y, hidden, condition, space, marks, strength: strengthOf(combatant),
     player: personId === null,
     ally: personId !== null && side === 'PLAYERS',
-    portraitId: personId === null ? null : portraitOf(personId),
+    portraitId: portraitOf(combatant),
     }
   })
 

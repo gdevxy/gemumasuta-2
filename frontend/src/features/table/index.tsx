@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useParams } from 'react-router'
 import type { TableView } from '@/api/contract'
 import { useTableStream } from '@/api/play'
-import { BattleMapView, tokensOfTable } from '@/battleground'
+import { BattleMapView, Face, tokensOfTable } from '@/battleground'
 import { GamePage } from '@/ui'
 import { useAwakeScreen } from './useAwakeScreen'
 import './table.css'
@@ -28,6 +28,7 @@ const Battleground = ({ code, view, live }: { code: string; view: TableView; liv
       </div>
       <footer className="table-foot">
         <p role="status" data-side={now && (now.player || now.ally ? 'player' : 'foe')} className="table-turn font-display">
+          {now && <Face name={now.name} portraitId={now.portraitId} player={now.player} friend={now.player || now.ally} className="table-face" />}
           {view.turnOf === null ? 'Get ready' : now?.name}
         </p>
         {!live && <p className="table-quiet animate-[fade_.3s_3s_both]">Reconnecting</p>}

@@ -1,15 +1,15 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { usePersonDraft } from '@/api/assistant'
-import type { Campaign, Id, PersonDraft } from '@/api/contract'
+import type { Id, PersonDraft } from '@/api/contract'
 import { useAddPerson } from '@/api/world'
 import { useStory } from '@/app/story'
-import { useCampaignEditor, useRemoval } from '@/editing'
+import { useRemoval } from '@/editing'
 import { Truth } from '@/features/books/Truth'
-import { Backdrop, Button, Drawer, EditableText, ErrorNote, IconButton, PictureCard, Portrait, SectionTitle, StoryText, useFocusAdded, useToast } from '@/ui'
-import { removeAt, replaceAt } from '@/ui/lists'
+import { Backdrop, Button, Drawer, ErrorNote, PictureCard, Portrait, StoryText } from '@/ui'
 import { PersonPreview } from '@/writing/PersonPreview'
 import { WriteForMe } from '@/writing/WritingHelp'
+import { Players } from './Players'
 
 const NOBODY: PersonDraft = {
   name: '',
@@ -105,44 +105,5 @@ function AddPerson({ campaignId, first }: { campaignId: Id; first: boolean }) {
         </WriteForMe>
       </Drawer>
     </div>
-  )
-}
-
-function Players({ campaign, word }: { campaign: Campaign; word: string }) {
-  const { value, change } = useCampaignEditor(campaign)
-  const toast = useToast()
-  const { players } = value
-  const [list, expectOne] = useFocusAdded<HTMLUListElement>(players.length)
-  const add = () => {
-    expectOne()
-    change({ players: [...players, ''] })
-  }
-  const remove = (index: number) => {
-    change({ players: removeAt(players, index) })
-    toast('Player removed', { undo: () => change({ players }) })
-  }
-  return (
-    <section className="mt-14 max-w-[900px]">
-      <SectionTitle icon="people">Your players</SectionTitle>
-      <p className="mt-1 mb-3 text-mute">The names of their {word}, as they appear on the map and in the turn order.</p>
-      <ul ref={list} className="grid gap-2 sm:grid-cols-2">
-        {players.map((name, index) => (
-          <li key={index} data-entry className="flex items-center gap-2 rounded-panel bg-panel py-1.5 pr-1.5 pl-5">
-            <EditableText
-              singleLine
-              label={`Name of player ${index + 1}`}
-              placeholder="Name"
-              value={name}
-              onChange={(text) => change({ players: replaceAt(players, index, text) })}
-              className="min-w-0 flex-1 text-lg font-bold"
-            />
-            <IconButton icon="remove" label={`Remove ${name || `player ${index + 1}`}`} onClick={() => remove(index)} />
-          </li>
-        ))}
-      </ul>
-      <Button icon="add" className="mt-3" onClick={add}>
-        Add a player
-      </Button>
-    </section>
   )
 }

@@ -1,5 +1,5 @@
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useMemo, useRef, useState } from 'react'
-import type { Fight, Id } from '@/api/contract'
+import type { Fight, Id, Player } from '@/api/contract'
 import { centreOf, conditionOf, labelSizeForDesk, type MapToken, modelOf, placeLabels, Scenery, SQUARE, Token } from '@/battleground'
 import { between, type Cell, draw, growBy, insideMap, type Item, moveBy, type SpaceOf, type Tool } from './map'
 
@@ -30,7 +30,7 @@ export function MapBoard({
   onRemove,
 }: {
   fight: Fight
-  players: string[]
+  players: Pick<Player, 'name' | 'portraitId'>[]
   portraitOf: (personId: Id) => Id | null
   spaceOf: SpaceOf
   picture: string | null
@@ -108,7 +108,7 @@ export function MapBoard({
 
   const selectedBlock = selected?.type === 'piece' ? map.pieces[selected.index] : selected?.type === 'room' ? map.rooms[selected.index] : undefined
   const tokens = [
-    ...playerSpots.map((spot, index) => ({ item: { type: 'spot', index } as Item, token: standing(`spot:${index}`, players[index] ?? `Player ${index + 1}`, spot, true, null, 1) })),
+    ...playerSpots.map((spot, index) => ({ item: { type: 'spot', index } as Item, token: standing(`spot:${index}`, players[index]?.name || `Player ${index + 1}`, spot, true, players[index]?.portraitId ?? null, 1) })),
     ...foes.map((foe, index) => ({ item: { type: 'foe', index } as Item, token: standing(`foe:${index}`, foe.name, foe, false, portraitOf(foe.personId), spaceOf(foe.personId)) })),
   ]
 

@@ -69,7 +69,7 @@ function Badge({ name }: { name: string }) {
   const { band, onBand } = clearanceOf(name)
   const signs = initials(name)
   return (
-    <span className="absolute inset-0 block bg-[#fffefa]">
+    <span className="absolute inset-0 block rounded-[inherit] bg-[#fffefa]">
       <span className="absolute inset-[4%] block overflow-hidden rounded-[inherit]" style={{ background: band, color: onBand }}>
         <span className="absolute top-[5%] left-1/2 h-[4%] w-[26%] -translate-x-1/2 rounded-full bg-current opacity-80" />
         <span className="absolute inset-x-[-30%] top-[38%] aspect-square rounded-full bg-current opacity-12" />

@@ -4,6 +4,7 @@ import { Facts, factsOfAttacks, initiativeText } from '@/features/play/Sheet'
 import { Button, classes, Dialog } from '@/ui'
 import { isAlly, isPlayer, isPool, levelAfterPress } from './battle'
 import { Conditions } from './Conditions'
+import { FaceOf } from './FaceOf'
 import { Points } from './Points'
 import { Standing } from './Standing'
 import type { BattleActions } from './useBattleActions'
@@ -37,9 +38,9 @@ const Track = ({ track, level, onSet }: { track: CombatProfile['tracks'][number]
   )
 }
 
-interface Props { combatant: Combatant; battlefield: Battlefield; players: string; actions: BattleActions; onTalk: (personId: Id) => void; /** Missing when nobody can say what they carry. */ onSearch?: (combatantId: Id) => void; onBack: () => void }
+interface Props { combatant: Combatant; portraitId: Id | null; battlefield: Battlefield; players: string; actions: BattleActions; onTalk: (personId: Id) => void; /** Missing when nobody can say what they carry. */ onSearch?: (combatantId: Id) => void; onBack: () => void }
 
-export const Selected = ({ combatant, battlefield, players, actions, onTalk, onSearch, onBack }: Props) => {
+export const Selected = ({ combatant, portraitId, battlefield, players, actions, onTalk, onSearch, onBack }: Props) => {
   const [leaving, setLeaving] = useState(false)
   const { id, name, personId, profile, damage, attacks, hidden, out } = combatant
   const facts = [
@@ -50,7 +51,8 @@ export const Selected = ({ combatant, battlefield, players, actions, onTalk, onS
   return (
     <section aria-label={name} className="rounded-panel bg-panel px-4.5 py-4">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="min-w-0 font-display text-heading">{name}</h3>
+        <FaceOf combatant={combatant} portraitId={portraitId} className="size-13" />
+        <h3 className="min-w-0 flex-1 font-display text-heading wrap-anywhere">{name}</h3>
         <Button look="quiet" className="shrink-0 px-0!" onClick={onBack}>Back to the turns</Button>
       </div>
       {isPlayer(combatant) && <p className="mt-1 text-mute">The player keeps their own sheet.</p>}

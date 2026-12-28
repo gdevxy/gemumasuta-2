@@ -31,6 +31,7 @@ import type {
   Outline,
   Person,
   PersonDraft,
+  Player,
   Scene,
   SceneDraft,
   Secret,
@@ -71,6 +72,8 @@ export interface FakeServerOptions {
   music?: boolean
   /** False for a server from before scenes had pictures of their own. */
   scenePictures?: boolean
+  /** False for a server from before players had a portrait. */
+  portraitsOfPlayers?: boolean
   /** Bytes in a piece of a book that is sent. */
   pieceSize?: number
 }
@@ -208,6 +211,8 @@ function aiSources(keys: Partial<Record<AiProvider, string>>) {
   }
 }
 
+const partyOf = (players: string[]): Player[] => players.map((name, index) => ({ id: `player-${index + 1}`, name, portraitId: null }))
+
 /** A small in-memory stand-in for the backend that follows contract.ts. */
 export function createFakeServer({
   signedIn = true,
@@ -219,6 +224,7 @@ export function createFakeServer({
   answers = true,
   music = true,
   scenePictures = true,
+  portraitsOfPlayers = true,
   pieceSize,
 }: FakeServerOptions = {}) {
   let me: Me | null = signedIn ? { id: 'gm-robin', name: 'Robin', email: 'robin@example.org', vignette: null, language: null } : null
@@ -227,12 +233,15 @@ export function createFakeServer({
   let leftToday = 40
   const worlds = new Map<Id, World>(stories ? [harmonFiles, smileQuota, ...fantasyStories.map(({ world }) => world)].map((world) => [world.campaign.id, copy(world)]) : [])
   const sessions = new Map<Id, Session>(stories ? [berthNine, perfectDay, ...fantasyStories.map(({ session }) => session)].map((session) => [session.id, copy(session)]) : [])
+  if (portraitsOfPlayers) for (const { campaign } of worlds.values()) campaign.party = partyOf(campaign.players)
   const evenings = new Map<Id, Evening>()
   const battles = new Map<Id, Battle>()
   const suggestions = new Map<Id, Suggestion>()
   const acted = new Map<Id, Set<Id>>()
   const turnsShown = new Map<Id, Id>()
   const firstSides = new Map<Id, Side>()
+  /** Who of the story a combatant is. */
+  const playedBy = new Map<Id, Id>()
   const steps = new Map<Id, { battle: Battle; done: Set<Id> }[]>()
   const failures: { method: Method; path: RegExp; status: number; detail?: string; times: number }[] = []
   const delays: { path: RegExp; milliseconds: number }[] = []
@@ -280,7 +289,7 @@ export function createFakeServer({
 
   function addWorld({ people, secrets, ...head }: NewCampaign): World {
     const world: World = {
-      campaign: { ...copy(silent), ...head, id: newId('campaign'), version: 1 },
+      campaign: { ...copy(silent), ...head, ...(portraitsOfPlayers && { party: partyOf(head.players) }), id: newId('campaign'), version: 1 },
       people: people.map((person) => ({ ...copy(person), portraitId: null, source: person.source ?? null, version: 1 })),
       secrets: copy(secrets),
       facts: [],
@@ -422,9 +431,15 @@ export function createFakeServer({
     const byInitiative = games.find(({ key }) => key === campaign.game)?.turnOrder === 'INITIATIVE'
     const blank = { hidden: false, damage: {}, out: false, condition: 'UNHURT' as const, space: 1, marks: [], hadTheirTurn: false }
     const foes = fight.foes.map(({ personId, name, x, y }, index) => ({ ...foe(battleWorld, personId, name, index), x, y }))
-    const players = campaign.players.map((name, index): Combatant => {
+    const party = (campaign.party ?? partyOf(campaign.players)).filter(({ name, portraitId }) => name || portraitId)
+    const players = party.map(({ id: playerId, name, portraitId }, index): Combatant => {
       const { x, y } = fight.playerSpots[index] ?? { x: index, y: 0 }
-      return { ...blank, id: newId('player'), name, personId: null, side: 'PLAYERS', x, y, initiative: byInitiative ? 12 - index : null, profile: null, attacks: [] }
+      const id = newId('player')
+      playedBy.set(id, playerId)
+      return {
+        ...blank, id, name: name || `Player ${index + 1}`, personId: null, side: 'PLAYERS', x, y, initiative: byInitiative ? 12 - index : null, profile: null, attacks: [],
+        ...(portraitsOfPlayers && { portraitId }),
+      }
     })
     const combatants = [...foes, ...players].sort((one, other) => (other.initiative ?? 0) - (one.initiative ?? 0))
     const battle: Battle = {
@@ -527,14 +542,14 @@ export function createFakeServer({
       map: asPlayersSeeIt(battle.map),
       picture: battle.map.pictureId,
       areas: battle.areas,
-      tokens: visible.map(({ id, name, x, y, personId, side, condition: shown, space, marks }) => ({
+      tokens: visible.map(({ id, name, x, y, personId, side, condition: shown, space, marks, portraitId }) => ({
         id,
         name,
         x,
         y,
         player: personId === null,
         ally: personId !== null && side === 'PLAYERS',
-        portraitId: people.find((person) => person.id === personId)?.portraitId ?? null,
+        portraitId: (personId === null ? portraitId : people.find((person) => person.id === personId)?.portraitId) ?? null,
         condition: shown,
         space,
         marks,
@@ -546,6 +561,22 @@ export function createFakeServer({
     const id = newId('picture')
     if (picture) pictures.set(id, picture)
     return id
+  }
+  /** Whoever sends no party sends names, and the same place is the same player. */
+  function whoPlays({ party: before }: Campaign, { party, players }: Campaign): Pick<Campaign, 'party' | 'players'> {
+    if (!before) return { players: players.filter(Boolean) }
+    const listed = party
+      ? party.map(({ id, name }) => ({ id, name: name.trim(), portraitId: before.find((known) => known.id === id)?.portraitId ?? null }))
+      : players.filter(Boolean).map((name, place) => ({ ...(before.find((known) => known.name === name) ?? before[place] ?? { id: newId('player'), portraitId: null }), name }))
+    return { party: listed, players: listed.map(({ name }) => name).filter(Boolean) }
+  }
+
+  /** The story and every fight that is going on show it, without anything to take back. */
+  function portray({ campaign }: World, playerId: Id | undefined, portraitId: Id | null): Campaign {
+    change(among(campaign.party ?? [], playerId), { portraitId })
+    const fights = [...battles.values(), ...[...steps.values()].flat().map(({ battle }) => battle)]
+    for (const combatant of fights.flatMap(({ combatants }) => combatants)) if (playedBy.get(combatant.id) === playerId) combatant.portraitId = portraitId
+    return campaign
   }
   const change = <T extends object>(target: T, patch: Partial<T>) => Object.assign(target, patch)
   const dropFrom = <T extends { id: Id }>(items: T[], id: Id | undefined) => items.splice(items.indexOf(among(items, id)), 1)
@@ -596,13 +627,18 @@ export function createFakeServer({
     ['PUT', '/campaigns/:id', ({ id }, sent: Campaign) => {
       const world = known(worlds, id)
       current(world.campaign, sent)
-      return (world.campaign = { ...sent, ...(music && { music: sent.music ?? world.campaign.music }), language: sent.language ?? world.campaign.language, version: sent.version + 1 })
+      const party = whoPlays(world.campaign, sent)
+      return (world.campaign = { ...sent, ...party, ...(music && { music: sent.music ?? world.campaign.music }), language: sent.language ?? world.campaign.language, version: sent.version + 1 })
     }],
     ['DELETE', '/campaigns/:id', ({ id }) => {
       worlds.delete(known(worlds, id).campaign.id)
       for (const { id: waiting, campaignId } of [...suggestions.values()]) if (campaignId === id) suggestions.delete(waiting)
       for (const session of [...sessions.values()]) if (session.campaignId === id) sessions.delete(session.id)
     }],
+    ...(portraitsOfPlayers ? [
+      ['PUT', '/campaigns/:id/players/:player/portrait', ({ id, player }, picture: Uint8Array<ArrayBuffer>) => portray(known(worlds, id), player, hang(picture))],
+      ['DELETE', '/campaigns/:id/players/:player/portrait', ({ id, player }) => portray(known(worlds, id), player, null)],
+    ] satisfies Route[] : []),
     ['POST', '/campaigns/:id/people', ({ id }, sent: PersonDraft) => {
       const person: Person = { ...sent, id: newId('person'), portraitId: null, source: sent.source ?? null, version: 1 }
       known(worlds, id).people.push(person)

@@ -22,6 +22,7 @@ export function PrivacyPage() {
         <Points>
           <li>Your stories, with their people, secrets, scenes and sessions, and what happened when you played.</li>
           <li>The names you enter for your players. They appear on the map, and go to your AI together with the story. The name of the character is enough, so leave out real names.</li>
+          <li>The pictures you give your players. Everybody at the table sees them during a fight, so take a picture of the character, not of the person. They do not go to your AI.</li>
           <li>Pictures that you add or have painted.</li>
           <li>Your books, with their text for searching, the page where you stopped, and the pages you keep at hand.</li>
           <li>Your AI keys, and which one paints and which one writes.</li>
@@ -35,7 +36,7 @@ export function PrivacyPage() {
         <p>The file and its text are deleted when the last person who has it removes it.</p>
       </Passage>
       <Passage title="Your players' screen">
-        <p>Your players need no account. While a fight is running, whoever has the link to its table sees the map, and the names and portraits of everybody who is not hidden. Gemumasuta does not store who looks at it.</p>
+        <p>Your players need no account. While a fight is running, whoever has the link to its table sees the map, and the names and portraits of everybody who is not hidden, your players included. Gemumasuta does not store who looks at it.</p>
         <p>Each picture has a long, random address of its own. Whoever has that address can open the picture without signing in.</p>
       </Passage>
       <Passage title="Your own AI key">

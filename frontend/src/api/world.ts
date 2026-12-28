@@ -1,10 +1,13 @@
 import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, type RequestOptions } from './client'
-import type { Campaign, CampaignCard, Fact, Id, NewCampaign, Origin, Person, PersonDraft, Secret, World } from './contract'
+import type { Campaign, CampaignCard, Fact, Id, NewCampaign, Origin, Person, PersonDraft, Player, Secret, World } from './contract'
 import { keys } from './keys'
 
 export const readWorld = (campaignId: Id, options?: RequestOptions) => api.get<World>(`/campaigns/${campaignId}`, options)
-export const writeCampaign = (campaign: Campaign, options?: RequestOptions) =>
+/** A story as the GM writes it. The portraits of the players come and go on their own. */
+export type WrittenCampaign = Omit<Campaign, 'party'> & { party?: Omit<Player, 'portraitId'>[] }
+
+export const writeCampaign = (campaign: WrittenCampaign, options?: RequestOptions) =>
   api.put<Campaign>(`/campaigns/${campaign.id}`, campaign, options)
 export const writePerson = (campaignId: Id, person: Person, options?: RequestOptions) =>
   api.put<Person>(`/campaigns/${campaignId}/people/${person.id}`, person, options)
@@ -19,6 +22,10 @@ export function patchWorld(client: QueryClient, campaignId: Id, patch: (world: W
   void client.cancelQueries({ queryKey: keys.world(campaignId) })
   client.setQueryData<World>(keys.world(campaignId), (world) => world && patch(world))
 }
+
+/** Whoever would stand in a fight: a player with neither a name nor a face is nobody yet. */
+export const whoPlays = ({ party, players }: Campaign): Pick<Player, 'name' | 'portraitId'>[] =>
+  party?.filter(({ name, portraitId }) => name || portraitId) ?? players.map((name) => ({ name, portraitId: null }))
 
 export function useCampaigns() {
   return useQuery({ queryKey: keys.campaigns, queryFn: ({ signal }) => api.get<CampaignCard[]>('/campaigns', { signal }) })

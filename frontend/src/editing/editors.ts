@@ -1,8 +1,8 @@
 import { type QueryClient, useQueryClient } from '@tanstack/react-query'
-import type { Campaign, Id, Person, Scene, Secret, Session, SessionHead } from '@/api/contract'
+import type { Campaign, Id, Person, Player, Scene, Secret, Session, SessionHead } from '@/api/contract'
 import { keys } from '@/api/keys'
 import { patchScene, patchSession, readSession, writeScene, writeSessionHead } from '@/api/script'
-import { patchWorld, readWorld, replaceById, writeCampaign, writePerson, writeSecret } from '@/api/world'
+import { patchWorld, readWorld, replaceById, type WrittenCampaign, writeCampaign, writePerson, writeSecret } from '@/api/world'
 import { type Editor, useEditor } from './Savers'
 
 const KEEPALIVE = { keepalive: true }
@@ -43,14 +43,24 @@ export function useSecretEditor(campaignId: Id, secret: Secret): Editor<Secret> 
   })
 }
 
-export function useCampaignEditor(campaign: Campaign): Editor<Campaign> {
+const inWords = ({ party, ...campaign }: Campaign): WrittenCampaign =>
+  party ? { ...campaign, party: party.map(({ id, name }) => ({ id, name })) } : campaign
+
+/** An answer can be older than a portrait that was brought meanwhile, so the known portraits count. */
+const withPortraits = ({ party, ...campaign }: WrittenCampaign, known: Player[] = []): Campaign => {
+  const portraits = new Map(known.map(({ id, portraitId }) => [id, portraitId]))
+  return party ? { ...campaign, party: party.map((player) => ({ ...player, portraitId: portraits.get(player.id) ?? null })) } : campaign
+}
+
+/** Words only. The portraits of the players are in the story, and saved through their own address. */
+export function useCampaignEditor(campaign: Campaign): Editor<WrittenCampaign> {
   const client = useQueryClient()
-  return useEditor(`campaign-${campaign.id}`, campaign, {
+  return useEditor(`campaign-${campaign.id}`, inWords(campaign), {
     name: 'The story',
-    save: (value) => writeCampaign(value, KEEPALIVE),
-    load: async () => (await readWorld(campaign.id)).campaign,
+    save: async (value) => inWords(await writeCampaign(value, KEEPALIVE)),
+    load: async () => inWords((await readWorld(campaign.id)).campaign),
     onSaved: (saved) => {
-      patchWorld(client, campaign.id, (world) => ({ ...world, campaign: saved }))
+      patchWorld(client, campaign.id, (world) => ({ ...world, campaign: withPortraits(saved, world.campaign.party) }))
       void client.invalidateQueries({ queryKey: keys.campaigns })
     },
   })

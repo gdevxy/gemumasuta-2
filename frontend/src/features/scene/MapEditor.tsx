@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { BattleMap, Fight, Ground, Id } from '@/api/contract'
 import { pictureUrl } from '@/api/illustration'
+import { whoPlays } from '@/api/world'
 import { useSpaces } from '@/api/ruleset'
 import { useStory } from '@/app/story'
 import { useRemoval } from '@/editing'
@@ -42,7 +43,7 @@ export function MapEditor({ fight, suggested, onChange, onPicture }: { fight: Fi
         <Palette things={things} ground={grounds[0] ?? 'CONCRETE'} tool={tool} onChoose={choose} />
         <MapBoard
           fight={fight}
-          players={world.campaign.players}
+          players={whoPlays(world.campaign)}
           spaceOf={spaceOf}
           portraitOf={(personId) => world.people.find(({ id }) => id === personId)?.portraitId ?? null}
           picture={fight.map.pictureId && pictureUrl(fight.map.pictureId)}

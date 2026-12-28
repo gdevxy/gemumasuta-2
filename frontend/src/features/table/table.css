@@ -8,7 +8,7 @@
   background: var(--ground);
 }
 .table-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 3vmin; padding-inline: 1vmin; }
-.table-turn { flex: 1; min-width: 0; font-size: clamp(34px, 8.5vmin, 120px); line-height: 1.05; }
+.table-turn { flex: 1 1 auto; min-width: 0; max-width: 100%; font-size: clamp(34px, 8.5vmin, 120px); line-height: 1.05; }
 .table-turn::before {
   content: '';
   display: inline-block;
@@ -19,7 +19,8 @@
   background: var(--foe);
 }
 .table-turn[data-side='player']::before { border-radius: 50%; background: var(--player); }
-.table-turn:not([data-side])::before { display: none; }
+.table-turn:not([data-side])::before, .table-turn:has(.table-face)::before { display: none; }
+.table-face { display: inline-block; width: 1.05em; height: 1.05em; margin-right: 0.28em; padding: 0.05em; vertical-align: -0.2em; }
 .table-round { color: var(--mute); font-size: clamp(24px, 5.5vmin, 76px); }
 .table-quiet { color: var(--mute); font-size: clamp(18px, 3vmin, 40px); }
 .table-hint {

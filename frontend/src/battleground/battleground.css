@@ -315,6 +315,11 @@
 .map-token[data-hidden='true'] .map-token-rim { stroke-dasharray: 7 6; }
 .map-initials { font-family: var(--map-label-font); font-weight: var(--map-label-weight); text-anchor: middle; fill: var(--map-foe-ink); }
 .map-token[data-side='player'] .map-initials { fill: var(--on-player); }
+.map-face { --rim: var(--foe); flex-shrink: 0; padding: 3px; background: var(--rim); transition: opacity 0.2s; }
+.map-face[data-side='player'] { --rim: var(--player); }
+.map-face[data-out='true'] { opacity: 0.5; filter: grayscale(1); }
+.map-face-corners { clip-path: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29%); }
+.map-face text { transform: scale(1.35); transform-origin: 50px 50px; }
 .map-turn-ring { fill: none; stroke: var(--map-ring); stroke-width: 5; animation: map-turn 2.4s ease-in-out infinite; }
 .map-selected-ring { fill: none; stroke: var(--map-ring); stroke-width: 2.5; stroke-dasharray: 5 5; }
 .map-focus-ring { fill: none; stroke: none; stroke-width: 4; }

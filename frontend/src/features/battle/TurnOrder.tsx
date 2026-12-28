@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import type { Combatant, Game } from '@/api/contract'
+import type { Combatant, Game, Id } from '@/api/contract'
 import { Button, classes, Icon, initials, useToast, useWorld } from '@/ui'
 import { conditionWord } from '@/battleground'
 import { inSquads, isAlly, isPlayer, isPool, nameOfSquad } from './battle'
+import { FaceOf } from './FaceOf'
 import type { BattleActions } from './useBattleActions'
 
 const Score = ({ combatant, onSet }: { combatant: Combatant; onSet: (score: number) => void }) => {
@@ -43,7 +44,7 @@ const Go = ({ name, now, went, theirSide, onGo }: { name: string; now: boolean; 
 const Squad = ({ name, squad, selectedId, onSelect }: { name: string; squad: Combatant[]; selectedId: string | null; onSelect: (combatantId: string) => void }) => {
   const { badlyHurt } = useWorld()
   return (
-    <div role="group" aria-label={name} className="min-w-0 flex-1 py-2 pr-2 pl-4 leading-tight">
+    <div role="group" aria-label={name} className="min-w-0 flex-1 py-2 pr-2 pl-2.5 leading-tight">
       <b>{name}</b> <span className="text-[15px]">{squad.filter(({ out }) => !out).length} of {squad.length} standing</span>
       <div className="mt-1.5 flex flex-wrap gap-1">
         {squad.map((one) => (
@@ -60,12 +61,13 @@ const Squad = ({ name, squad, selectedId, onSelect }: { name: string; squad: Com
 interface Props {
   game: Game
   actions: BattleActions
+  portraitOf: (combatant: Combatant) => Id | null
   selectedId: string | null
   onSelect: (combatantId: string) => void
   onTurn: () => void
 }
 
-export const TurnOrder = ({ game, actions, selectedId, onSelect, onTurn }: Props) => {
+export const TurnOrder = ({ game, actions, portraitOf, selectedId, onSelect, onTurn }: Props) => {
   const { battle } = actions
   const toast = useToast()
   const { badlyHurt } = useWorld()
@@ -98,12 +100,20 @@ export const TurnOrder = ({ game, actions, selectedId, onSelect, onTurn }: Props
                 now ? 'bg-accent text-on-accent' : 'bg-panel', chosen && 'shadow-[inset_0_0_0_3px_var(--ink)]')}>
               {!called && <Score key={first.initiative} combatant={first} onSet={(score) => void actions.setInitiative(first.id, score)} />}
               {squad.length > 1
-                ? <Squad name={name} squad={squad} selectedId={selectedId} onSelect={onSelect} />
+                ? (
+                    <>
+                      <FaceOf combatant={first} portraitId={portraitOf(first)} out={!next} className={classes('mt-2 size-10 self-start', called && 'ml-2.5')} />
+                      <Squad name={name} squad={squad} selectedId={selectedId} onSelect={onSelect} />
+                    </>
+                  )
                 : (
                     <button type="button" onClick={() => onSelect(first.id)} aria-pressed={chosen}
-                      className={classes('min-h-12 min-w-0 flex-1 py-1.5 pr-3 text-left leading-tight', called && 'pl-4', first.out && 'opacity-60')}>
-                      <b className={classes('block truncate', first.out && 'line-through')}>{first.name}</b>
-                      <span className="block text-[15px]">{stateOf(first, !called && first.initiative === null, badlyHurt)}</span>
+                      className={classes('flex min-h-12 min-w-0 flex-1 items-center gap-2.5 py-1.5 pr-3 text-left leading-tight', called && 'pl-2.5')}>
+                      <FaceOf combatant={first} portraitId={portraitOf(first)} />
+                      <span className={classes('min-w-0', first.out && 'opacity-60')}>
+                        <b className={classes('block truncate', first.out && 'line-through')}>{first.name}</b>
+                        <span className="block text-[15px]">{stateOf(first, !called && first.initiative === null, badlyHurt)}</span>
+                      </span>
                     </button>
                   )}
               {called && next && (
