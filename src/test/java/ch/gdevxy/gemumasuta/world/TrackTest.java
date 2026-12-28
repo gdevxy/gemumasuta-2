@@ -47,7 +47,8 @@ class TrackTest {
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = {"https://www.youtube.com/watch?v=dQw4w9WgXcQ", "HTTPS://open.spotify.com/track/1", "https://example.org:8443/a%20b?x=1#t=3"})
+	@ValueSource(strings = {"https://www.youtube.com/watch?v=dQw4w9WgXcQ", "HTTPS://open.spotify.com/track/1", "https://example.org:8443/a%20b?x=1#t=3",
+			"https://my_band.bandcamp.com/track/rain", "https://example.org/listen?ids=1|2", "https://example.org/100%", "https://example.org?x=1"})
 	void a_link_leads_to_a_page(String link) {
 		assertThat(Track.written(List.of(linked(link)))).extracting(Track::link).containsExactly(link);
 	}
@@ -59,7 +60,7 @@ class TrackTest {
 
 	@ParameterizedTest
 	@ValueSource(strings = {"http://www.youtube.com/watch?v=dQw4w9WgXcQ", "javascript:alert(1)", "data:text/html,x", "www.youtube.com", "https://", "https:///path",
-			"https:youtube.com", "https://ann:secret@example.org/", "https://example.org/ x", "//example.org"})
+			"https:youtube.com", "https://ann:secret@example.org/", "https://ann@example.org/", "https://example.org/ x", "//example.org"})
 	void any_other_link_is_refused(String link) {
 		refused(linked(link), "The address of a piece of music has to start with https://");
 	}

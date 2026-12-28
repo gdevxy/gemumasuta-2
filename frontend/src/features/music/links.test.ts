@@ -77,6 +77,10 @@ describe('any other link', () => {
     expect(readLink(text)).toBeNull()
   })
 
+  it.each(['https://my_band.bandcamp.com/track/rain', 'https://example.org/listen?ids=1|2', 'https://example.org/100%'])('is taken as unusual as it is, and TrackTest takes it too: %s', (link) => {
+    expect(readLink(link)).toMatchObject({ address: link, player: null })
+  })
+
   it('is missing when there is none', () => {
     expect(readLink(null)).toBeNull()
     expect(readLink(undefined)).toBeNull()

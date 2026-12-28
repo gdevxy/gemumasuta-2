@@ -2,10 +2,9 @@ package ch.gdevxy.gemumasuta.world;
 
 import ch.gdevxy.gemumasuta.shared.Inputs;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.List;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 /**
  * A piece of music that exists somewhere else. Mirrors {@code Track} in frontend/src/api/contract.ts.
@@ -21,6 +20,8 @@ public record Track(UUID id, String title, String by, String why, String link, D
 	public static final int LONGEST_NAME = 200;
 	private static final int LONGEST_WHY = 500;
 	private static final int LONGEST_LINK = 1000;
+	/** As lenient as a browser, which takes more than {@link java.net.URI} does. The page reads a link again before it follows it. */
+	private static final Pattern PAGE = Pattern.compile("(?i)https://[^\\s\\p{Cntrl}/?#\\\\@:]+(:\\d+)?([/?#][^\\s\\p{Cntrl}]*)?");
 
 	/**
 	 * Checks what a game master wrote.
@@ -44,18 +45,9 @@ public record Track(UUID id, String title, String by, String why, String link, D
 		if (link.isEmpty()) {
 			return null;
 		}
-		if (!leadsToAPage(link)) {
+		if (!PAGE.matcher(link).matches()) {
 			throw new InvalidInputException("The address of a piece of music has to start with https:// and lead to a page");
 		}
 		return link;
-	}
-
-	private static boolean leadsToAPage(String link) {
-		try {
-			var address = new URI(link);
-			return "https".equalsIgnoreCase(address.getScheme()) && address.getHost() != null && address.getUserInfo() == null;
-		} catch (URISyntaxException _) {
-			return false;
-		}
 	}
 }
