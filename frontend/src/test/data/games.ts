@@ -80,8 +80,8 @@ export const games: Game[] = [
 ]
 
 export const samples: Sample[] = [
-  { key: 'berth-nine', game: 'shadowrun-6e', title: 'Berth Nine', line: 'A truck of tuna leaves the docks at four. There is no tuna.' },
-  { key: 'perfect-day', game: 'paranoia-perfect', title: 'A Perfect Day in QLT', line: '211 days of perfect happiness. Friend Computer would like to know how.' },
+  { key: 'berth-nine', game: 'shadowrun-6e', title: 'Berth Nine', line: 'A truck of tuna leaves the docks at four. There is no tuna.', language: 'en' },
+  { key: 'perfect-day', game: 'paranoia-perfect', title: 'A Perfect Day in QLT', line: '211 days of perfect happiness. Friend Computer would like to know how.', language: 'en' },
   ...fantasyStories.map(({ sample }) => sample),
 ]
 

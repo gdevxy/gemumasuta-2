@@ -1,7 +1,7 @@
-import { type QueryKey, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { type QueryClient, type QueryKey, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { api, hasStatus } from './client'
-import type { Area, Battle, Blow, Combatant, CueDraft, Evening, Id, PieceState, Side, TableView } from './contract'
+import { api, hasStatus, noneWhenUnknown } from './client'
+import type { Area, Battle, Blow, Combatant, CueDraft, Evening, Id, LastPlayed, PieceState, Side, TableView } from './contract'
 import { keys } from './keys'
 
 type Older<T, Added extends keyof T> = Omit<T, Added> & Partial<Pick<T, Added>>
@@ -11,6 +11,17 @@ const completed = ({ combatants, areas = [], undo = null, ...battle }: Older<Bat
   ...battle, areas, undo,
   combatants: combatants.map((one: Older<Combatant, 'side'>) => ({ ...one, side: one.side ?? (one.personId === null ? 'PLAYERS' : 'FOES') })),
 })
+
+/** Empty from a backend that never took note. */
+export function useLastPlayed() {
+  return useQuery({
+    queryKey: keys.lastPlayed,
+    queryFn: ({ signal }) => api.get<LastPlayed[]>('/evenings', { signal }).catch(noneWhenUnknown),
+  })
+}
+
+/** Forgotten and not read again, because nothing shows it while somebody plays. */
+const forgetLastPlayed = (client: QueryClient) => client.removeQueries({ queryKey: keys.lastPlayed })
 
 /** null when the evening was never started. */
 export function useEvening(sessionId: Id) {
@@ -28,7 +39,10 @@ export function useStartEvening(sessionId: Id) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: () => api.post<Evening>(`/sessions/${sessionId}/evening`),
-    onSuccess: (evening) => client.setQueryData(keys.evening(sessionId), evening),
+    onSuccess: (evening) => {
+      forgetLastPlayed(client)
+      client.setQueryData(keys.evening(sessionId), evening)
+    },
   })
 }
 
@@ -36,7 +50,10 @@ export function useResetEvening(sessionId: Id) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: () => api.delete(`/sessions/${sessionId}/evening`),
-    onSuccess: () => client.setQueryData(keys.evening(sessionId), null),
+    onSuccess: () => {
+      forgetLastPlayed(client)
+      client.setQueryData(keys.evening(sessionId), null)
+    },
   })
 }
 
@@ -47,6 +64,7 @@ function useCommand<Input, State>(scope: string, send: (input: Input) => Promise
     scope: { id: scope },
     mutationFn: send,
     onSuccess: async (state) => {
+      forgetLastPlayed(client)
       await client.cancelQueries({ queryKey: keyOf(state) })
       client.setQueryData(keyOf(state), state)
     },

@@ -14,6 +14,7 @@ export const keys = {
   world: (campaignId: Id) => ['world', campaignId] as const,
   sessions: (campaignId: Id) => ['sessions', campaignId] as const,
   session: (sessionId: Id) => ['session', sessionId] as const,
+  lastPlayed: ['last-played'] as const,
   evening: (sessionId: Id) => ['evening', sessionId] as const,
   battles: ['battle'] as const,
   battle: (battleId: Id) => ['battle', battleId] as const,

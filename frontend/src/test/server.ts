@@ -25,6 +25,7 @@ import type {
   Id,
   Kept,
   Language,
+  LastPlayed,
   Me,
   NewCampaign,
   NewSession,
@@ -74,6 +75,8 @@ export interface FakeServerOptions {
   scenePictures?: boolean
   /** False for a server from before players had a portrait. */
   portraitsOfPlayers?: boolean
+  /** False for a server from before stories were pinned, played ones were noted, and ready-made ones named their language. */
+  keepsLibrary?: boolean
   /** Bytes in a piece of a book that is sent. */
   pieceSize?: number
 }
@@ -225,6 +228,7 @@ export function createFakeServer({
   music = true,
   scenePictures = true,
   portraitsOfPlayers = true,
+  keepsLibrary = true,
   pieceSize,
 }: FakeServerOptions = {}) {
   let me: Me | null = signedIn ? { id: 'gm-robin', name: 'Robin', email: 'robin@example.org', vignette: null, language: null } : null
@@ -235,6 +239,9 @@ export function createFakeServer({
   const sessions = new Map<Id, Session>(stories ? [berthNine, perfectDay, ...fantasyStories.map(({ session }) => session)].map((session) => [session.id, copy(session)]) : [])
   if (portraitsOfPlayers) for (const { campaign } of worlds.values()) campaign.party = partyOf(campaign.players)
   const evenings = new Map<Id, Evening>()
+  const pinned = new Set<Id>()
+  /** When each session was played last, or null for one from before anybody took note. */
+  const played = new Map<Id, string | null>()
   const battles = new Map<Id, Battle>()
   const suggestions = new Map<Id, Suggestion>()
   const acted = new Map<Id, Set<Id>>()
@@ -274,11 +281,26 @@ export function createFakeServer({
   function current(stored: { version: number }, sent: { version: number }) {
     if (stored.version !== sent.version) throw new Refusal(409, 'Stale version')
   }
+  const notePlayed = (evening: Evening) => {
+    played.set(evening.sessionId, new Date().toISOString())
+    return evening
+  }
+  function lastPlayed(): LastPlayed[] {
+    if (!keepsLibrary) throw new Refusal(404, 'No such endpoint')
+    const latestFirst = [...played].filter(([session]) => sessions.has(session)).sort(([, one], [, other]) => (other ?? '').localeCompare(one ?? ''))
+    const stories = new Map<Id, LastPlayed>()
+    for (const [sessionId, at] of latestFirst) {
+      const { campaignId } = known(sessions, sessionId)
+      if (!stories.has(campaignId)) stories.set(campaignId, { campaignId, sessionId, at })
+    }
+    return [...stories.values()]
+  }
   const eveningById = (id: Id | undefined) => {
     const evening = [...evenings.values()].find((candidate) => candidate.id === id)
     if (!evening) throw new Refusal(404, 'Unknown')
     return evening
   }
+  const playing = (id: Id | undefined) => notePlayed(eveningById(id))
   const gameOf = (sessionId: Id) => known(worlds, known(sessions, sessionId).campaignId).campaign.game
   const written = (scene: SceneDraft): Scene => ({ ...copy(silent), ...copy(scene), id: newId('scene'), pictureId: null, version: 1 })
 
@@ -617,7 +639,12 @@ export function createFakeServer({
     ['GET', '/games', () => games],
     ['POST', '/games/:game/combat-profile', ({ game }, { sheet }: { sheet: Record<string, string> }) => combatProfile(game as GameKey, sheet)],
 
-    ['GET', '/campaigns', () => [...worlds.values()].reverse().map(({ campaign: { id, game, title, premise, language }, people }): CampaignCard => ({ id, game, title, premise, language, people: people.length }))],
+    ['GET', '/campaigns', () => [...worlds.values()].reverse().map(({ campaign: { id, game, title, premise, language }, people }): CampaignCard => ({ id, game, title, premise, language, people: people.length, ...(keepsLibrary && { pinned: pinned.has(id) }) }))],
+    ['PUT', '/campaigns/:id/pin', ({ id }, sent: { pinned: boolean }) => {
+      const { campaign } = known(worlds, id)
+      if (sent.pinned) pinned.add(campaign.id)
+      else pinned.delete(campaign.id)
+    }],
     ['POST', '/campaigns', (_, campaign: NewCampaign) => addWorld(campaign)],
     ['GET', '/campaigns/:id', ({ id }) => {
       const world = known(worlds, id)
@@ -724,35 +751,39 @@ export function createFakeServer({
       })
     }],
 
+    ['GET', '/evenings', lastPlayed],
     ['GET', '/sessions/:id/evening', ({ id }) => known(evenings, id)],
     ['POST', '/sessions/:id/evening', ({ id }) => {
       const session = known(sessions, id)
       const started: Evening = { id: newId('evening'), sessionId: session.id, currentSceneId: null, visited: [], hour: 0, readUpTo: {}, learned: [], cues: [], log: [], battleId: null }
       const evening = evenings.get(session.id) ?? started
       evenings.set(session.id, evening)
-      return evening
+      return notePlayed(evening)
     }],
-    ['DELETE', '/sessions/:id/evening', ({ id }) => void evenings.delete(id ?? '')],
+    ['DELETE', '/sessions/:id/evening', ({ id }) => {
+      evenings.delete(id ?? '')
+      played.delete(id ?? '')
+    }],
     ['POST', '/evenings/:id/scene', ({ id }, { sceneId }: { sceneId: Id }) => {
-      const evening = eveningById(id)
+      const evening = playing(id)
       return change(evening, { currentSceneId: sceneId, visited: [...new Set([...evening.visited, sceneId])] })
     }],
     ['POST', '/evenings/:id/reading', ({ id }, { sceneId, upTo }: { sceneId: Id; upTo: number }) => {
-      const evening = eveningById(id)
+      const evening = playing(id)
       return change(evening, { readUpTo: { ...evening.readUpTo, [sceneId]: upTo } })
     }],
-    ['POST', '/evenings/:id/hour', ({ id }, { hour }: { hour: number }) => change(eveningById(id), { hour })],
+    ['POST', '/evenings/:id/hour', ({ id }, { hour }: { hour: number }) => change(playing(id), { hour })],
     ['POST', '/evenings/:id/learned', ({ id }, { secretId, learned }: { secretId: Id; learned: boolean }) => {
-      const evening = eveningById(id)
+      const evening = playing(id)
       const others = evening.learned.filter((secret) => secret !== secretId)
       return change(evening, { learned: learned ? [...others, secretId] : others })
     }],
     ['POST', '/evenings/:id/cues', ({ id }, { sceneId, cue }: { sceneId: Id; cue: CueDraft }) => {
-      const evening = eveningById(id)
+      const evening = playing(id)
       return change(evening, { cues: [...evening.cues, { ...cue, id: newId('cue'), sceneId, kept: false }] })
     }],
     ['POST', '/evenings/:id/cues/:cue/keep', ({ id, cue }) => {
-      const evening = eveningById(id)
+      const evening = playing(id)
       const kept = among(evening.cues, cue)
       kept.kept = true
       evening.log.push([kept.prompt, kept.note || kept.read].filter(Boolean).map(asSentence).join(' '))
@@ -762,22 +793,22 @@ export function createFakeServer({
       return evening
     }],
     ...(answers ? [['POST', '/evenings/:id/cues/:cue/finds/:find/keep', ({ id, cue, find }) => {
-      const evening = eveningById(id)
+      const evening = playing(id)
       const taken = among(among(evening.cues, cue).finds ?? [], find)
       if (!taken.kept) evening.log.push(`They took ${taken.name} (${taken.amount}). ${taken.about}`)
       taken.kept = true
       return evening
     }] satisfies Route] : []),
     ['DELETE', '/evenings/:id/cues/:cue', ({ id, cue }) => {
-      const evening = eveningById(id)
+      const evening = playing(id)
       dropFrom(evening.cues, cue)
       return evening
     }],
     ['POST', '/evenings/:id/log', ({ id }, { text }: { text: string }) => {
-      const evening = eveningById(id)
+      const evening = playing(id)
       return change(evening, { log: [...evening.log, text] })
     }],
-    ['POST', '/evenings/:id/battle', ({ id }, { sceneId }: { sceneId: Id }) => startBattle(eveningById(id), sceneId)],
+    ['POST', '/evenings/:id/battle', ({ id }, { sceneId }: { sceneId: Id }) => startBattle(playing(id), sceneId)],
 
     ['GET', '/battles/:id', ({ id }) => known(battles, id)],
     ['POST', '/battles/:id/move', ({ id }, { combatantId, x, y }: { combatantId: Id; x: number; y: number }) => command(id, ({ combatants }) => change(among(combatants, combatantId), { x, y }), `${among(known(battles, id).combatants, combatantId).name} moved`)],
@@ -833,7 +864,7 @@ export function createFakeServer({
     ['POST', '/battles/:id/end', ({ id }, { ending }: { ending: string }) => {
       const battle = known(battles, id)
       battles.delete(battle.id)
-      const evening = eveningById(battle.eveningId)
+      const evening = playing(battle.eveningId)
       return change(evening, { battleId: null, log: [...evening.log, ending] })
     }],
     ['GET', '/table/:code', ({ code }) => table(code)],
@@ -909,7 +940,7 @@ export function createFakeServer({
     ['GET', '/table/:code/picture', () => new Raw('image/svg+xml', PAINTED)],
     ['GET', '/pictures/:id', () => new Raw('image/svg+xml', PAINTED)],
 
-    ['GET', '/samples', () => samples],
+    ['GET', '/samples', () => (keepsLibrary ? samples : samples.map(({ language: _, ...sample }) => sample))],
     ['POST', '/samples/:key', ({ key }) => {
       const sample = samples.find((candidate) => candidate.key === key)
       if (!sample) throw new Refusal(404, 'Unknown')
@@ -966,6 +997,8 @@ export function createFakeServer({
     worlds,
     sessions,
     evenings,
+    pinned,
+    played,
     battles,
     connecting,
     suggestions,

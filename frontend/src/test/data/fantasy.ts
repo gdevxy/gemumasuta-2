@@ -31,7 +31,7 @@ const sessionOf = (told: Told): Session => {
 export const nextSessionOf = ({ title, recap, opening, timeline, scenes }: Session): NewSession => ({ title, recap, opening, timeline, scenes })
 
 export const fantasyStories = [nightMill, nineSaints].map((told) => ({
-  sample: { key: told.key, game: told.game as GameKey, title: told.session.title, line: told.line }, world: worldOf(told), session: sessionOf(told),
+  sample: { key: told.key, game: told.game as GameKey, title: told.session.title, line: told.line, language: 'en' as const }, world: worldOf(told), session: sessionOf(told),
 }))
 
 const pool = (key: string, label: string, outAt: number, badlyHurtAt = Math.ceil(outAt / 2)) => ({ key, label, levels: [], outAt, badlyHurtAt })

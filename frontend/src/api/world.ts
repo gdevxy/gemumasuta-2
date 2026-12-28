@@ -58,6 +58,22 @@ export function useRemoveCampaign() {
   })
 }
 
+/** Shown at once, and taken back when it could not be kept. */
+export function usePinCampaign() {
+  const client = useQueryClient()
+  const show = (campaignId: Id, pinned: boolean) =>
+    client.setQueryData<CampaignCard[]>(keys.campaigns, (cards) => cards?.map((card) => (card.id === campaignId ? { ...card, pinned } : card)))
+  return useMutation({
+    scope: { id: 'pins-of-stories' },
+    mutationFn: ({ campaignId, pinned }: { campaignId: Id; pinned: boolean }) => api.put(`/campaigns/${campaignId}/pin`, { pinned }),
+    onMutate: async ({ campaignId, pinned }) => {
+      await client.cancelQueries({ queryKey: keys.campaigns })
+      show(campaignId, pinned)
+    },
+    onError: (_, { campaignId, pinned }) => show(campaignId, !pinned),
+  })
+}
+
 export function useAddPerson(campaignId: Id) {
   const client = useQueryClient()
   return useMutation({
