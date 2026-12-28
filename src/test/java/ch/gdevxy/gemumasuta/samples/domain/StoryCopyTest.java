@@ -20,6 +20,7 @@ class StoryCopyTest {
 
 		assertThat(session.campaign()).isEqualTo(campaign);
 		assertThat(session.scenes()).allSatisfy(scene -> {
+			assertThat(scene.atmosphere()).isEqualTo(SmallStory.AT_NIGHT);
 			assertThat(scene.people()).containsExactly(guard);
 			assertThat(scene.secrets()).containsExactly(world.secrets().getFirst().id());
 		});

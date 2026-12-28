@@ -150,6 +150,11 @@ function rewrite(target: object, { field, row, after }: Change) {
     for (const [key = '', value] of after) stored.sheet = { ...(stored.sheet as object), [key]: value }
     return
   }
+  if (field === 'ATMOSPHERE') {
+    const [[time, season, weather] = []] = after
+    stored.atmosphere = { time, season: season || null, weather: weather || null }
+    return
+  }
   const place = PLACES[field]
   if (!place) throw new Error(`The fake server cannot change ${field} yet`)
   const { key, cells } = place

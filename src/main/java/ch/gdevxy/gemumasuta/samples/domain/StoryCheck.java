@@ -71,6 +71,9 @@ public final class StoryCheck {
 		if (scene.mood() == null) {
 			flaws.add(scene.name() + " has no mood");
 		}
+		if (scene.atmosphere() != null && scene.atmosphere().time() == null) {
+			flaws.add(scene.name() + " has an atmosphere without a time of day");
+		}
 		some(scene.name(), "read aloud", scene.readAloud());
 		some(scene.name(), "details", scene.lookCloser());
 		some(scene.name(), "people", scene.people());

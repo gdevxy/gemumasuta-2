@@ -57,7 +57,7 @@ for (const story of STORIES) {
 
       await page.goto(`/sessions/${session}/play`)
       await shot(page, name('0-start'))
-      await page.getByRole('button', { name: 'Start the evening' }).click()
+      await page.getByRole('button', { name: 'Start the session' }).click()
       await expect(page.getByRole('navigation', { name: 'Scenes' })).toBeVisible()
       await shot(page, name('1-opening'))
       await page.getByRole('navigation', { name: 'Scenes' }).getByRole('button', { name: story.first }).click()

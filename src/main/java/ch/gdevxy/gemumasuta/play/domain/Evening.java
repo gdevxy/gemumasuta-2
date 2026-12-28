@@ -139,7 +139,7 @@ public final class Evening {
 	public void note(String text) {
 		var note = Inputs.requiredText("The note", text, 3_000);
 		if (log.size() >= MOST_ENTRIES) {
-			throw new InvalidInputException("The log of this evening is full.");
+			throw new InvalidInputException("The log of this session is full.");
 		}
 		log.add(LogEntry.of(note));
 	}

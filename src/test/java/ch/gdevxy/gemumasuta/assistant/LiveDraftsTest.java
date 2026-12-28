@@ -160,7 +160,7 @@ class LiveDraftsTest {
 		SessionId session = new SessionId(UUID.randomUUID());
 		SessionView script = new SessionView(session, campaign, 1, outline.session().title(), outline.session().recap(), outline.session().opening(),
 				outline.session().timeline(), outline.session().scenes().stream().map(scene -> new SceneView(UUID.randomUUID(), scene.name(), scene.place(),
-						scene.mood(), null, scene.readAloud(), scene.lookCloser(), scene.notes(), scene.people(), scene.secrets(), scene.moments(), scene.fight(), 0)).toList(), 0);
+						scene.mood(), scene.atmosphere(), null, scene.readAloud(), scene.lookCloser(), scene.notes(), scene.people(), scene.secrets(), scene.moments(), scene.fight(), 0)).toList(), 0);
 		SceneView first = script.scenes().getFirst();
 		when(scripts.view(GM, session)).thenReturn(script);
 		when(worlds.view(GM, campaign)).thenReturn(new WorldView(

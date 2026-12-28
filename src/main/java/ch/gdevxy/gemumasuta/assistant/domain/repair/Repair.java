@@ -20,14 +20,18 @@ import ch.gdevxy.gemumasuta.play.EveningView.Find;
 import ch.gdevxy.gemumasuta.ruleset.Battlefield.Scenery;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
+import ch.gdevxy.gemumasuta.script.Atmosphere;
+import ch.gdevxy.gemumasuta.script.DayTime;
 import ch.gdevxy.gemumasuta.script.Detail;
 import ch.gdevxy.gemumasuta.script.Ending;
 import ch.gdevxy.gemumasuta.script.Foe;
 import ch.gdevxy.gemumasuta.script.Hour;
 import ch.gdevxy.gemumasuta.script.Mood;
 import ch.gdevxy.gemumasuta.script.Scripts.NewScene;
+import ch.gdevxy.gemumasuta.script.Season;
 import ch.gdevxy.gemumasuta.script.SessionView.FightView;
 import ch.gdevxy.gemumasuta.script.Spot;
+import ch.gdevxy.gemumasuta.script.Weather;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.world.WorldView;
 import ch.gdevxy.gemumasuta.world.WorldView.Attack;
@@ -119,15 +123,15 @@ public final class Repair {
 	/** What the plan decided stands, because other scenes were written relying on it. */
 	public NewScene scene(Answers.Scene raw, ScenePlan plan) {
 		NewScene scene = scene(raw, plan.people(), plan.secrets(), plan.hasFight());
-		return new NewScene(plan.name(), plan.place(), plan.mood(), scene.readAloud(), scene.lookCloser(), scene.notes(), scene.people(),
-				scene.secrets(), scene.moments(), scene.fight());
+		return new NewScene(plan.name(), plan.place(), plan.mood(), plan.atmosphere(), scene.readAloud(), scene.lookCloser(), scene.notes(),
+				scene.people(), scene.secrets(), scene.moments(), scene.fight());
 	}
 
 	private NewScene scene(Answers.Scene raw, List<UUID> people, List<UUID> secrets, boolean mayFight) {
 		FightView fight = mayFight ? Clean.list(raw.fight(), 1, this::fight).stream().findFirst().orElse(null) : null;
 		Stream<UUID> foes = fight == null ? Stream.empty() : fight.foes().stream().map(Foe::personId);
 		return new NewScene(needed(raw.name(), Clean.NAME), Clean.text(raw.place(), Clean.SHORT), fitting(raw.mood(), scenery),
-				needed(Clean.texts(raw.readAloud(), 10, Clean.LONG)),
+				atmosphere(raw.atmosphere()), needed(Clean.texts(raw.readAloud(), 10, Clean.LONG)),
 				details(raw.lookCloser()), details(raw.notes()),
 				Stream.concat(people.stream(), foes).distinct().toList(), secrets, Clean.texts(raw.moments(), 6, Clean.LONG), fight);
 	}
@@ -181,7 +185,7 @@ public final class Repair {
 						: new Hour(Clean.text(hour.at(), Clean.NAME), Clean.text(hour.what(), Clean.SHORT))),
 				needed(Clean.list(raw.scenes(), MOST_SCENES, scene -> isBlank(scene.name()) ? null
 						: new ScenePlan(Clean.text(scene.name(), Clean.NAME), Clean.text(scene.place(), Clean.SHORT), fitting(scene.mood(), scenery),
-								Clean.text(scene.idea(), Clean.LONG), handles.people(scene.people()), handles.secrets(scene.secrets()),
+								atmosphere(scene.atmosphere()), Clean.text(scene.idea(), Clean.LONG), handles.people(scene.people()), handles.secrets(scene.secrets()),
 								Clean.text(scene.fight(), Clean.SHORT)))));
 	}
 
@@ -226,6 +230,17 @@ public final class Repair {
 
 	private static Mood fitting(Mood mood, Scenery scenery) {
 		return mood != null && scenery.moods().contains(mood.name()) ? mood : Mood.valueOf(scenery.moods().getFirst());
+	}
+
+	private static Atmosphere atmosphere(List<Answers.Atmosphere> raw) {
+		return Clean.list(raw, 1, one -> {
+			var time = named(DayTime.values(), one.time());
+			return time == null ? null : new Atmosphere(time, named(Season.values(), one.season()), named(Weather.values(), one.weather()));
+		}).stream().findFirst().orElse(null);
+	}
+
+	private static <E extends Enum<E>> E named(E[] values, String name) {
+		return Stream.of(values).filter(value -> value.name().equals(name)).findFirst().orElse(null);
 	}
 
 	private static boolean isBlank(String text) {

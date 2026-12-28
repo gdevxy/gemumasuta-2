@@ -18,7 +18,8 @@ final class Style {
 
 	private static final String VALUES = """
 			Some fields hold a value that a program compares, and no text. Whatever the language, copy these exactly as they are listed and never translate them:
-			handles such as p1 and s2, the keys of a sheet and the options a field of it allows, "mood", "ground", and the "kind" and "thing" of a piece on a map.
+			handles such as p1 and s2, the keys of a sheet and the options a field of it allows,
+			"mood", "time", "season", "weather", "ground", and the "kind" and "thing" of a piece on a map.
 			Numbers on a sheet are digits without a unit. Dice, tests and damage keep the game's notation.
 			A field that may be empty stays empty. Never fill it with a word that means "none".
 			Speech inside a longer text stands in "..." or in « ... », never in other quotation marks.""";

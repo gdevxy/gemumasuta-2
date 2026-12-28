@@ -15,7 +15,7 @@ public final class ReplyPrompt {
 	private static final String TASK = """
 			It is the middle of the game. The players just said something to one person, and need that person's answer. Both are in <request>.
 			The material is the game master's view. This person has not read it. First work out, without writing it down:
-			- What do they know? Their role, their own prepared words, what they never admit, and what they saw tonight. Nothing else.
+			- What do they know? Their role, their own prepared words, what they never admit, and what they saw in this session. Nothing else.
 			  A secret that touches none of these is news to them, and they answer from what they wrongly believe.
 			- What do they hide, and what do they want from these people right now?
 			Then answer the way they talk, and like the lines prepared for them, without repeating one.

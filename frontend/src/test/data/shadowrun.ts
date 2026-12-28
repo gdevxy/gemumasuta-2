@@ -480,6 +480,7 @@ export const berthNine: Session = {
       name: 'The Wet Match',
       place: 'A bar on the Tacoma docks',
       mood: 'INTERIOR',
+      atmosphere: { time: 'NIGHT', season: 'SPRING', weather: 'RAIN' },
       pictureId: null,
       readAloud: [
         "It's one in the morning, and the rain has been falling on Tacoma since Tuesday.",
@@ -517,6 +518,7 @@ export const berthNine: Session = {
       name: 'Outside Berth Nine',
       place: 'The container yard',
       mood: 'INDUSTRIAL',
+      atmosphere: { time: 'NIGHT', season: 'SPRING', weather: 'RAIN' },
       pictureId: null,
       readAloud: [
         'The yard is a city of containers, stacked four high, red and grey and red again. The rain runs down their sides and makes them sound hollow.',
@@ -553,6 +555,7 @@ export const berthNine: Session = {
       name: 'The loading floor',
       place: 'Inside Berth Nine',
       mood: 'INDUSTRIAL',
+      atmosphere: { time: 'NIGHT', season: 'SPRING', weather: 'RAIN' },
       pictureId: null,
       readAloud: [
         "Inside, the cold has weight. It sits on your shoulders. Your breath goes up in front of you and doesn't come down.",
@@ -638,6 +641,7 @@ export const berthNine: Session = {
       name: 'Row Fourteen',
       place: 'Behind the scrubbed-out number',
       mood: 'CLINICAL',
+      atmosphere: null,
       pictureId: null,
       readAloud: [
         'The last door opens without a sound. Somebody oils it.',
@@ -675,6 +679,7 @@ export const berthNine: Session = {
       name: 'The coast road',
       place: 'Twenty-five minutes from Berth Nine',
       mood: 'OPEN_ROAD',
+      atmosphere: { time: 'NIGHT', season: 'SPRING', weather: 'RAIN' },
       pictureId: null,
       readAloud: [
         'The coast road is one lane each way, cut into the cliff. Rock on your left. On your right, a guard rail, and then nothing at all until the sea.',
@@ -752,6 +757,7 @@ export const berthNine: Session = {
       name: 'Before the sun is up',
       place: 'Wherever they feel safe',
       mood: 'SKYLINE',
+      atmosphere: { time: 'MORNING', season: 'SPRING', weather: 'CLEAR' },
       pictureId: null,
       readAloud: [
         "It stops raining at ten to six. Nobody notices at first. It's just that you can suddenly hear each other.",
@@ -792,6 +798,7 @@ export const tolliversFlat: SceneDraft = {
   name: "Tolliver's flat",
   place: 'Third floor, above a noodle bar',
   mood: 'STREET',
+  atmosphere: null,
   readAloud: [
     "The stairs smell of ginger and wet coats. On the third floor there's a door with a small brass number, polished every day by somebody who had nothing else to polish.",
     "Inside, it's one room, and very tidy. A bed made like a soldier's. A kettle. And on every windowsill, on the table, on top of the wardrobe, flowerpots. Dozens of them. All of them full of earth, and nothing growing in any of them.",
@@ -856,6 +863,7 @@ export const theNinthFloor: NewSession = {
       name: 'The Thursday group',
       place: '',
       mood: 'STREET',
+      atmosphere: null,
       readAloud: ['A church hall, eleven chairs, bad coffee. Someone in the circle works for Meridian.'],
       notes: [],
       lookCloser: [],
@@ -868,6 +876,7 @@ export const theNinthFloor: NewSession = {
       name: "What's left of Harmon Tower",
       place: '',
       mood: 'STREET',
+      atmosphere: null,
       readAloud: ['A hole with a fence around it, and one lift that still answers when you press the button.'],
       notes: [],
       lookCloser: [],
@@ -880,6 +889,7 @@ export const theNinthFloor: NewSession = {
       name: 'Dr. Venn asks for help',
       place: '',
       mood: 'STREET',
+      atmosphere: null,
       readAloud: ["She's been hiding in the one place nobody looks: another hospital."],
       notes: [],
       lookCloser: [],

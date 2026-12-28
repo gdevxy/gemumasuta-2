@@ -12,7 +12,7 @@ const floorOf = (server: Awaited<ReturnType<typeof useFakeApi>>) => {
 
 async function startFight(page: Page) {
   await page.goto('/sessions/berth-nine/play')
-  await page.getByRole('button', { name: 'Start the evening' }).click()
+  await page.getByRole('button', { name: 'Start the session' }).click()
   await page.getByRole('navigation', { name: 'Scenes' }).getByRole('button', { name: 'The loading floor' }).click()
   await page.getByRole('button', { name: 'Start the fight' }).filter({ visible: true }).click()
   await expect(page.getByRole('region', { name: 'Turns' })).toBeVisible()

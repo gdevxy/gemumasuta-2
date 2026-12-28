@@ -46,7 +46,7 @@ class ReadingTools {
 			A new story is in the usualLanguage from list_stories, unless the game master asks for another. \
 			Where a language is null, write in the one the game master and their story use. \
 			Names of people, places and companies stay as they are. For the terms of the rules, use the words that players of that language use at the table. \
-			Values stay exactly as listed here, never translated: the keys of a sheet and the options of its fields, moods, grounds, kinds, looks and states. \
+			Values stay exactly as listed here, never translated: the keys of a sheet and the options of its fields, moods, times of day, seasons, weather, grounds, kinds, looks and states. \
 			Dice, tests and damage keep the game's notation. \
 			Speech inside a longer text stands in "..." or in « ... », never in other quotation marks.""";
 

@@ -1,5 +1,6 @@
 package ch.gdevxy.gemumasuta.assistant.domain;
 
+import ch.gdevxy.gemumasuta.script.Atmosphere;
 import ch.gdevxy.gemumasuta.script.Hour;
 import ch.gdevxy.gemumasuta.script.Mood;
 import java.util.ArrayList;
@@ -14,15 +15,19 @@ public record SessionPlan(String title, String recap, String opening, List<Hour>
 
 	private static final int ENOUGH_CHANCES = 2;
 
-	/** @param fight what the fight is about, blank when there is none */
-	public record ScenePlan(String name, String place, Mood mood, String idea, List<UUID> people, List<UUID> secrets, String fight) {
+	/**
+	 * @param atmosphere null for the usual one of its place
+	 * @param fight what the fight is about, blank when there is none
+	 */
+	public record ScenePlan(String name, String place, Mood mood, Atmosphere atmosphere, String idea, List<UUID> people, List<UUID> secrets,
+			String fight) {
 
 		public boolean hasFight() {
 			return !fight.isBlank();
 		}
 
 		private ScenePlan revealing(UUID secret) {
-			return new ScenePlan(name, place, mood, idea, people, Stream.concat(secrets.stream(), Stream.of(secret)).toList(), fight);
+			return new ScenePlan(name, place, mood, atmosphere, idea, people, Stream.concat(secrets.stream(), Stream.of(secret)).toList(), fight);
 		}
 	}
 

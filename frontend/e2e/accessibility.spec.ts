@@ -51,7 +51,7 @@ for (const story of STORIES) {
     const base = `/sessions/${story.session}`
     const scenes = page.getByRole('navigation', { name: 'Scenes' })
     await page.goto(`${base}/play`)
-    await page.getByRole('button', { name: 'Start the evening' }).click()
+    await page.getByRole('button', { name: 'Start the session' }).click()
     await expect(scenes).toBeVisible()
     await expectAccessible(page, 'opening')
 
@@ -219,7 +219,7 @@ for (const { game, campaign, session, scene } of STORIES) {
       await expect(page.getByText('From your book')).toBeVisible()
       await expectAccessible(page, 'where they come from')
       await page.goto(`/sessions/${session}/play`)
-      await page.getByRole('button', { name: 'Start the evening' }).click()
+      await page.getByRole('button', { name: 'Start the session' }).click()
       const second = page.getByRole('navigation', { name: 'Scenes' }).getByRole('button').nth(1)
       await second.click()
       await expect(second).toHaveAttribute('aria-current', 'true')

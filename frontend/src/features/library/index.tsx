@@ -45,7 +45,7 @@ function FirstStory() {
       <div>
         <h2 className="font-display text-[clamp(34px,4vw,60px)]">Start with one idea</h2>
         <p className="mt-3 max-w-[620px] text-read text-mute">
-          One sentence is enough. You get five questions, and then a whole evening to read, change and make your own.
+          One sentence is enough. You get five questions, and then a whole session to read, change and make your own.
         </p>
       </div>
       <ButtonLink to="/new" look="go" icon="add" className="min-h-14 justify-self-start px-7 text-lg">
@@ -66,7 +66,7 @@ function Shelf({ campaigns, onRemove }: { campaigns: CampaignCard[]; onRemove: (
             <StoryLanguage language={campaign.language}>
               <PictureCard
                 to={`/campaigns/${campaign.id}`}
-                art={<SceneArt mood={pick(worldOf(campaign.game).covers, campaign.title)} seed={campaign.id} />}
+                art={<SceneArt size="medium" mood={pick(worldOf(campaign.game).covers, campaign.title)} seed={campaign.id} />}
                 title={<StoryText or="Untitled story">{campaign.title}</StoryText>}
                 titleClass="text-[clamp(34px,3.6vw,56px)]"
                 className="min-h-[clamp(380px,56vh,520px)]"
@@ -97,7 +97,7 @@ function Samples() {
   if (!samples.data?.length) return null
   return (
     <section className="mt-14">
-      <h2 className="font-display text-title">Ready to play tonight</h2>
+      <h2 className="font-display text-title">Ready to play</h2>
       <p className="mt-1 mb-5 text-mute">Complete stories. Opening one gives you your own copy to change.</p>
       {copySample.isError && <ErrorNote error={copySample.error} className="mb-4" />}
       <div className="grid gap-2.5 sm:grid-cols-2">
@@ -107,7 +107,7 @@ function Samples() {
             <GameFace key={sample.key} game={sample.game} className="grid">
               <PictureCard
                 onOpen={() => copySample.isPending || open(sample)}
-                art={<SceneArt mood={worldOf(sample.game).work} seed={sample.key} />}
+                art={<SceneArt size="medium" mood={worldOf(sample.game).work} seed={sample.key} />}
                 title={sample.title}
                 className="min-h-[340px]"
               >
@@ -146,7 +146,7 @@ function RemoveStory({ campaign, onClose }: { campaign: CampaignCard | null; onC
         </>
       }
     >
-      <p>Its people, sessions and evenings go with it. This can't be undone.</p>
+      <p>Its people and sessions go with it, with everything that was played. This can't be undone.</p>
       {removeCampaign.isError && <ErrorNote error={removeCampaign.error} className="mt-4 px-0!" />}
     </Dialog>
   )

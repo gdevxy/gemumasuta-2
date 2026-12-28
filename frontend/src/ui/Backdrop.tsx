@@ -1,4 +1,4 @@
-import type { Id, Mood } from '@/api/contract'
+import type { Atmosphere, Id, Mood } from '@/api/contract'
 import { classes } from './classes'
 import { SceneArt, type SceneArtProps } from './SceneArt'
 import { useWorld } from './worlds'
@@ -6,6 +6,7 @@ import { useWorld } from './worlds'
 export interface BackdropProps {
   /** What the game is known by, when nobody says. */
   mood?: Mood
+  atmosphere?: Atmosphere | null
   pictureId?: Id | null
   seed?: string
   /** `scene` shows the picture behind a large title, `quiet` keeps it out of the way of dense pages. */
@@ -18,6 +19,8 @@ const VEIL = {
   quiet: 'bg-[rgb(var(--shade)/.86)]',
 }
 
+const keyOf = ({ mood, atmosphere, seed }: SceneArtProps) => [mood, seed, ...Object.values(atmosphere ?? {})].join()
+
 /** The place the whole page happens in. */
 export function Backdrop({ tone = 'scene', mood, ...rest }: BackdropProps) {
   const world = useWorld()
@@ -25,7 +28,7 @@ export function Backdrop({ tone = 'scene', mood, ...rest }: BackdropProps) {
   if (world.pictures === 'posters') return tone === 'scene' ? <Billboard {...art} /> : <Rings />
   return (
     <div aria-hidden="true" className="fixed inset-0 -z-10 overflow-hidden bg-ground">
-      <SceneArt key={`${art.mood}${art.seed}`} {...art} alive={tone} className="animate-[fade_1.1s]" />
+      <SceneArt key={keyOf(art)} {...art} alive={tone} className="animate-[fade_1.1s]" />
       <div className="grade" />
       <div className={classes('grain absolute inset-0', VEIL[tone])} />
     </div>
@@ -36,7 +39,7 @@ function Billboard(art: SceneArtProps) {
   return (
     <div aria-hidden="true" className="watching absolute inset-0 -z-10 overflow-hidden bg-ground">
       <div className="absolute inset-x-0 top-0 h-(--billboard) overflow-hidden rounded-b-[clamp(22px,4vw,56px)]">
-        <SceneArt key={`${art.mood}${art.seed}`} {...art} className="animate-[fade_.4s]" />
+        <SceneArt key={keyOf(art)} {...art} className="animate-[fade_.4s]" />
       </div>
     </div>
   )

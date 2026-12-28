@@ -36,7 +36,12 @@ public final class Answers {
 	public record Hour(String at, String what) {
 	}
 
-	public record PlannedScene(String name, String place, Mood mood, String idea, List<String> people, List<String> secrets, String fight) {
+	public record PlannedScene(String name, String place, Mood mood, List<Atmosphere> atmosphere, String idea, List<String> people,
+			List<String> secrets, String fight) {
+	}
+
+	/** The names of a {@code DayTime}, a {@code Season} and a {@code Weather}. The last two are empty when nobody knows. */
+	public record Atmosphere(String time, String season, String weather) {
 	}
 
 	public record Person(String name, String role, boolean group, String wants, String fears, String look, String voice, String hello,
@@ -55,8 +60,8 @@ public final class Answers {
 	public record Attack(String name, String effect) {
 	}
 
-	public record Scene(String name, String place, Mood mood, List<String> readAloud, List<Detail> lookCloser, List<Detail> notes, List<String> people,
-			List<String> secrets, List<String> moments, List<Fight> fight) {
+	public record Scene(String name, String place, Mood mood, List<Atmosphere> atmosphere, List<String> readAloud, List<Detail> lookCloser,
+			List<Detail> notes, List<String> people, List<String> secrets, List<String> moments, List<Fight> fight) {
 	}
 
 	public record Detail(String what, String text) {

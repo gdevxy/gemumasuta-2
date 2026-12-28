@@ -23,11 +23,11 @@ const Part = ({ icon, title, children }: { icon: IconName; title: string; childr
 
 /** A whole scene that nobody has kept yet. */
 export function ScenePreview({ scene, onChange, ...known }: Props) {
-  const { name, place, mood, readAloud } = scene
+  const { name, place, mood, atmosphere, readAloud } = scene
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 wrap-anywhere">
       <div className="relative h-48 overflow-hidden rounded-panel">
-        <SceneArt mood={mood} seed={name} />
+        <SceneArt size="medium" mood={mood} atmosphere={atmosphere} seed={name} />
       </div>
       <header>
         <h3 className={onChange ? 'sr-only' : 'font-display text-title'}><StoryText or="Untitled scene">{name}</StoryText></h3>

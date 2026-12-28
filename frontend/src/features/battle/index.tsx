@@ -78,7 +78,7 @@ const RunningFight = ({ battle: known }: { battle: Battle }) => {
 
   return (
     <>
-      <Backdrop tone="quiet" mood={scene?.mood} pictureId={scene?.pictureId} seed={scene?.id} />
+      <Backdrop tone="quiet" mood={scene?.mood} atmosphere={scene?.atmosphere} pictureId={scene?.pictureId} seed={scene?.id} />
       <main className="gutter flex-1 pt-4 pb-24">
         <header className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
           <h1 className="near-title mb-0! text-[clamp(30px,3.4vw,50px)]!">{title}</h1>

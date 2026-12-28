@@ -137,6 +137,7 @@ export const waitingChanges = (): Suggestion => {
       ] },
       { subject: 'SCENE', id: docks.id, name: docks.name, sessionId: berthNine.id, changes: [
         change('mood', { field: 'MOOD', now: [[docks.mood]], after: [['STREET']] }),
+        change('atmosphere', { field: 'ATMOSPHERE', now: [['NIGHT', 'SPRING', 'RAIN']], after: [['NIGHT', 'SPRING', 'FOG']], reason: 'Two foghorns sound in this scene.' }),
       ] },
     ],
   }

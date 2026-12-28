@@ -100,6 +100,7 @@ final class Changed {
 			@ToolParam(required = false) String name,
 			@ToolParam(required = false) String place,
 			@ToolParam(required = false) Mood mood,
+			@ToolParam(required = false, description = Suggested.OUTSIDE + "It replaces the one there is, so repeat the season and the weather if they stay") Suggested.Outside atmosphere,
 			@ToolParam(required = false, description = WHOLE + ". To correct one paragraph, a rewording is shorter") List<String> readAloud,
 			@ToolParam(required = false, description = WHOLE) List<Detail> lookCloser,
 			@ToolParam(required = false, description = WHOLE) List<Detail> notes,
@@ -111,6 +112,7 @@ final class Changed {
 
 		Wish toWish() {
 			var words = new Words().text(Field.SCENE_NAME, name).text(Field.PLACE, place).text(Field.MOOD, mood == null ? null : mood.name())
+					.atmosphere(atmosphere)
 					.list(Field.READ_ALOUD, readAloud, Function.identity()).list(Field.LOOK_CLOSER, lookCloser, Detail::what, Detail::text)
 					.list(Field.NOTES, notes, Detail::what, Detail::text).list(Field.SCENE_PEOPLE, people, Scene::asWritten)
 					.list(Field.SCENE_SECRETS, secrets, Scene::asWritten).list(Field.MOMENTS, moments, Function.identity());
@@ -155,6 +157,13 @@ final class Changed {
 		Words text(Field field, String text) {
 			if (text != null) {
 				given.put(field, Rows.of(text));
+			}
+			return this;
+		}
+
+		Words atmosphere(Suggested.Outside atmosphere) {
+			if (atmosphere != null) {
+				given.put(Field.ATMOSPHERE, Rows.ofAtmosphere(atmosphere.toAtmosphere()));
 			}
 			return this;
 		}

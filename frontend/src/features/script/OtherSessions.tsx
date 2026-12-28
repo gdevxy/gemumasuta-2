@@ -82,7 +82,7 @@ function RemoveSession({
         </>
       }
     >
-      <p>Its scenes and its evening go with it. People and secrets stay. This can't be undone.</p>
+      <p>Its scenes go with it, and what was played. People and secrets stay. This can't be undone.</p>
       {removeSession.isError && <ErrorNote error={removeSession.error} className="mt-4 p-0!" />}
     </Dialog>
   )

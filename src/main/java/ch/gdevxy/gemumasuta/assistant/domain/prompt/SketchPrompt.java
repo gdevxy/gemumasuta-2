@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 public final class SketchPrompt {
 
 	private static final String TASK = """
-			Turn the idea and the answers into one story for one evening. Decide everything here: others will write out each person and each scene from
+			Turn the idea and the answers into one story for one session. Decide everything here: others will write out each person and each scene from
 			your sketch, at the same time, without seeing each other's work. So be concrete. Name the object, the date, the reason.
 			First find what is really going on: something somebody did, for a reason one can understand, that is still hurting someone.
 			Nobody is evil for its own sake. The obvious job hides the true one, and by the end the players have a choice with no clean answer.
@@ -26,12 +26,12 @@ public final class SketchPrompt {
 			  "wants" and "fears" are one short concrete line each. "look" is 1 or 2 sentences to read aloud: what a stranger sees, with one thing that does not fit.
 			  "voice" is a habit of speech the game master can really do. "never" is one thing they will not admit, a clause that starts with "That".
 			  "knows" lists the handles of the secrets they know. Somebody knows each secret, and nobody knows all of them.
-			- session: title, and recap, which is empty because this is the first evening.
+			- session: title, and recap, which is empty because this is the first session.
 			""";
 
 	private static final String RULES = """
 			Every secret belongs to at least two scenes, in different ways: seen in one, told in another. Everyone appears in at least one scene.
-			One scene can end the evening, wherever the players come from.""";
+			One scene can end the session, wherever the players come from.""";
 
 	private SketchPrompt() {
 	}

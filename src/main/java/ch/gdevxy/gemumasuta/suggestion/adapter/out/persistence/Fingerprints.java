@@ -1,5 +1,7 @@
 package ch.gdevxy.gemumasuta.suggestion.adapter.out.persistence;
 
+import ch.gdevxy.gemumasuta.script.Atmosphere;
+import ch.gdevxy.gemumasuta.script.Scripts.NewScene;
 import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.suggestion.domain.Delivery;
 import ch.gdevxy.gemumasuta.suggestion.domain.Meant;
@@ -20,7 +22,8 @@ class Fingerprints {
 	private final JsonMapper json;
 
 	Fingerprints(JsonMapper json) {
-		this.json = json.rebuild().enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS).addMixIn(Meant.class, WithoutMissingLanguage.class).build();
+		this.json = json.rebuild().enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
+				.addMixIn(Meant.class, WithoutMissingLanguage.class).addMixIn(NewScene.class, WithoutMissingAtmosphere.class).build();
 	}
 
 	String of(Meant meant, Delivery delivery) {
@@ -44,6 +47,13 @@ class Fingerprints {
 
 		@JsonInclude(Include.NON_NULL)
 		Language language();
+	}
+
+	/** What arrived before scenes had an atmosphere is still recognised. */
+	private interface WithoutMissingAtmosphere {
+
+		@JsonInclude(Include.NON_NULL)
+		Atmosphere atmosphere();
 	}
 
 	/** What is handed in stays under the name it had when it was always a parcel, so that older ones are recognised. */

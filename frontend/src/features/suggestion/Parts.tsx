@@ -102,7 +102,7 @@ const Passage = ({ title, value, onChange }: { title: string; value: string; onC
 export function SessionWords({ session, titled, onChange }: { session: Session; titled: boolean; onChange: (patch: Partial<Session>) => void }) {
   const { title, recap, opening, timeline } = session
   return (
-    <Section title={titled ? 'The first evening' : 'The evening'}>
+    <Section title={titled ? 'The first session' : 'The session'}>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
         {titled && (
           <div className="rounded-panel bg-panel p-5 sm:p-6">
@@ -110,7 +110,7 @@ export function SessionWords({ session, titled, onChange }: { session: Session; 
           </div>
         )}
         {recap && <Passage title="Last time" value={recap} onChange={(next) => onChange({ recap: next })} />}
-        <Passage title="How the evening opens" value={opening} onChange={(next) => onChange({ opening: next })} />
+        <Passage title="How the session opens" value={opening} onChange={(next) => onChange({ opening: next })} />
         {timeline.length > 0 && (
           <div className="rounded-panel bg-panel p-5 sm:p-6">
             <h3 className="mb-2 font-display text-heading">If they do nothing</h3>

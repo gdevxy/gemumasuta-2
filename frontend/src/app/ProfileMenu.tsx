@@ -84,7 +84,7 @@ const Connected = ({ connections: [latest, ...others] }: { connections: Connecti
 
 const Card = ({ me }: { me: Me }) => (
   <div className="relative isolate grid justify-items-center overflow-hidden rounded-[min(var(--round-panel),14px)] bg-black px-4 pt-6 pb-4 text-center text-white">
-    <VignetteArt of={me} className="-z-2 scale-110 blur-[3px]" />
+    <VignetteArt of={me} small className="-z-2 scale-110 blur-[3px]" />
     <span className="absolute inset-0 -z-1 bg-[linear-gradient(0deg,rgb(0_0_0/.88)_12%,rgb(0_0_0/.5)_60%,rgb(0_0_0/.25))]" />
     <Vignette of={me} className="size-22" />
     <p className="mt-3 max-w-full font-display text-heading text-balance wrap-anywhere">{me.name}</p>

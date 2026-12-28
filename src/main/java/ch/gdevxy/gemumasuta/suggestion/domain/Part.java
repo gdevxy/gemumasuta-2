@@ -100,6 +100,7 @@ public record Part(Target target, Map<Field, Rows> words, FightView fight, long 
 		words.put(Field.SCENE_NAME, Rows.of(scene.name()));
 		words.put(Field.PLACE, Rows.of(scene.place()));
 		words.put(Field.MOOD, Rows.of(scene.mood().name()));
+		words.put(Field.ATMOSPHERE, Rows.ofAtmosphere(scene.atmosphere()));
 		words.put(Field.READ_ALOUD, Rows.ofEach(scene.readAloud()));
 		words.put(Field.SCENE_PEOPLE, rows(scene.people(), id -> List.of(id.toString())));
 		words.put(Field.LOOK_CLOSER, rows(scene.lookCloser(), detail -> List.of(detail.what(), detail.text())));
@@ -146,8 +147,9 @@ public record Part(Target target, Map<Field, Rows> words, FightView fight, long 
 	}
 
 	public NewScene toScene() {
-		return new NewScene(text(Field.SCENE_NAME), text(Field.PLACE), Mood.valueOf(text(Field.MOOD)), words.get(Field.READ_ALOUD).texts(),
-				details(Field.LOOK_CLOSER), details(Field.NOTES), ids(Field.SCENE_PEOPLE), ids(Field.SCENE_SECRETS), words.get(Field.MOMENTS).texts(),
+		return new NewScene(text(Field.SCENE_NAME), text(Field.PLACE), Mood.valueOf(text(Field.MOOD)), words.get(Field.ATMOSPHERE).atmosphere(),
+				words.get(Field.READ_ALOUD).texts(), details(Field.LOOK_CLOSER), details(Field.NOTES), ids(Field.SCENE_PEOPLE),
+				ids(Field.SCENE_SECRETS), words.get(Field.MOMENTS).texts(),
 				fight == null ? null : new FightView(text(Field.FIGHT_NAME), text(Field.FIGHT_BEGIN), text(Field.FIGHT_PLAN), text(Field.FIGHT_TWIST),
 						each(Field.FIGHT_ENDINGS, row -> new Ending(row.getFirst(), row.getLast())), fight.map(), fight.foes(), fight.playerSpots()));
 	}

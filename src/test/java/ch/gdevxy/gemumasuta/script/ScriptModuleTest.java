@@ -214,6 +214,27 @@ class ScriptModuleTest {
 	}
 
 	@Test
+	void a_scene_has_an_atmosphere_until_it_is_taken_away() throws Exception {
+		var session = session("Friday");
+		var scenes = "/api/sessions/%s/scenes".formatted(session.id().value());
+
+		var id = id(send(gm, post(scenes), atmospheric("""
+				{"time": "NIGHT", "season": "WINTER", "weather": "SNOW"}""", 0)).andExpect(jsonPath("$.atmosphere.weather").value("SNOW")));
+		send(gm, get("/api/sessions/{id}", session.id().value()))
+				.andExpect(jsonPath("$.scenes[0].atmosphere.time").value("NIGHT"))
+				.andExpect(jsonPath("$.scenes[0].atmosphere.season").value("WINTER"))
+				.andExpect(jsonPath("$.scenes[0].atmosphere.weather").value("SNOW"));
+		send(gm, put(scenes + "/" + id), atmospheric("""
+				{"time": "DAY", "season": "SUMMER", "weather": "CLEAR"}""", 1)).andExpect(jsonPath("$.atmosphere.season").value("SUMMER"));
+		send(gm, put(scenes + "/" + id), atmospheric("{\"time\": \"DAY\"}", 2)).andExpect(jsonPath("$.atmosphere.time").value("DAY"))
+				.andExpect(jsonPath("$.atmosphere.season").isEmpty()).andExpect(jsonPath("$.atmosphere.weather").isEmpty());
+		send(gm, put(scenes + "/" + id), atmospheric("null", 3)).andExpect(status().isOk()).andExpect(jsonPath("$.atmosphere").isEmpty());
+		send(gm, put(scenes + "/" + id), atmospheric("""
+				{"season": "SUMMER"}""", 4)).andExpect(status().isUnprocessableContent())
+				.andExpect(jsonPath("$.detail").value("The time of day is missing"));
+	}
+
+	@Test
 	void a_broken_rule_is_explained() throws Exception {
 		var session = session("Friday");
 
@@ -425,11 +446,11 @@ class ScriptModuleTest {
 	@Test
 	void the_check_answers_what_would_be_kept() {
 		var fight = new SessionView.FightView(null, null, null, null, null, new BattleMap(10, 8, Ground.TILE, null), null, null);
-		var bare = new Scripts.NewScene(" The dock ", null, Mood.STREET, null, null, null, List.of(ann), null, null, fight);
+		var bare = new Scripts.NewScene(" The dock ", null, Mood.STREET, null, null, null, null, List.of(ann), null, null, fight);
 
 		var tidy = scripts.check(bare);
 
-		assertThat(tidy).hasNoNullFieldsOrProperties();
+		assertThat(tidy).hasNoNullFieldsOrPropertiesExcept("atmosphere");
 		assertThat(tidy.name()).isEqualTo("The dock");
 		assertThat(tidy.people()).containsExactly(ann);
 		assertThat(tidy.fight()).hasNoNullFieldsOrProperties();
@@ -450,7 +471,7 @@ class ScriptModuleTest {
 
 	private Scripts.NewScene draft(String name, BattleMap map) {
 		var fight = new SessionView.FightView("Ambush", "", "", "", List.of(), map, List.of(new Foe(bob, "Bob", 1, 1)), List.of());
-		return new Scripts.NewScene(name, "", Mood.STREET, List.of("Rain."), List.of(), List.of(), List.of(ann, bob), List.of(secret), List.of(), fight);
+		return new Scripts.NewScene(name, "", Mood.STREET, null, List.of("Rain."), List.of(), List.of(), List.of(ann, bob), List.of(secret), List.of(), fight);
 	}
 
 	private String scene(String name) {
@@ -461,6 +482,10 @@ class ScriptModuleTest {
 				 "fight": {"name": "Ambush", "begin": "Now!", "plan": "They flank.", "twist": "Lights out.", "endings": [{"when": "They win", "text": "Silence."}],
 				  "map": {"width": 10, "height": 8, "ground": "TILE", "pieces": [{"kind": "WALL", "x": 0, "y": 0, "w": 3, "h": 1}]},
 				  "foes": [{"personId": "%s", "name": "Bob", "x": 2, "y": 2}], "playerSpots": [{"x": 4, "y": 5}]}}""".formatted(name, ann, secret, bob);
+	}
+
+	private String atmospheric(String atmosphere, int version) {
+		return versioned("{\"atmosphere\": %s, %s".formatted(atmosphere, scene("The yard").strip().substring(1)), version);
 	}
 
 	private static String versioned(String scene, int version) {

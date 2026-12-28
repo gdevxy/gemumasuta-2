@@ -12,11 +12,15 @@ import ch.gdevxy.gemumasuta.play.application.EveningService;
 import ch.gdevxy.gemumasuta.play.domain.Find;
 import ch.gdevxy.gemumasuta.play.domain.Improvisation;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.script.Atmosphere;
+import ch.gdevxy.gemumasuta.script.DayTime;
 import ch.gdevxy.gemumasuta.script.Mood;
 import ch.gdevxy.gemumasuta.script.Scripts;
 import ch.gdevxy.gemumasuta.script.Scripts.NewScene;
 import ch.gdevxy.gemumasuta.script.Scripts.NewSession;
+import ch.gdevxy.gemumasuta.script.Season;
 import ch.gdevxy.gemumasuta.script.SessionId;
+import ch.gdevxy.gemumasuta.script.Weather;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.suggestion.application.Inbox;
@@ -444,10 +448,50 @@ class ToolsTest {
 	}
 
 	@Test
+	void the_atmosphere_of_a_scene_is_suggested_kept_read_and_changed() {
+		var sessionId = session.value().toString();
+		var yard = answer(claude, "suggest_scene", Map.of("sessionId", sessionId, "scene",
+				with(scene("The yard"), "atmosphere", Map.of("time", "NIGHT", "season", "WINTER", "weather", "SNOW"))));
+		var suggested = inbox.read(gm, new SuggestionId(UUID.fromString(read(yard, "$.suggestionId"))));
+		keeping.keep(gm, suggested.id(), suggested.contents(), suggested.version());
+
+		var asRead = answer(claude, "read_session", Map.of("sessionId", sessionId));
+		assertThat(this.<Object>read(asRead, "$.session.scenes[0].atmosphere")).isNull();
+		assertThat(this.<Map<String, Object>>read(asRead, "$.session.scenes[1].atmosphere"))
+				.isEqualTo(Map.of("time", "NIGHT", "season", "WINTER", "weather", "SNOW"));
+
+		var review = answer(claude, "suggest_changes", Map.of("storyId", id(story), "scenes", List.of(Map.of("id", this.<String>read(asRead, "$.session.scenes[1].id"),
+				"readAs", this.<String>read(asRead, "$.session.scenes[1].readAs"), "atmosphere", Map.of("time", "MORNING", "season", "WINTER", "weather", "FOG")))));
+		var changes = new SuggestionId(UUID.fromString(read(review, "$.suggestionId")));
+		var opened = inbox.open(gm, changes).comparison();
+		keeping.keepChanges(gm, changes, opened.standings().stream().map(standing -> standing.change().id()).toList(), opened.seen());
+		assertThat(scripts.view(gm, session).scenes().getLast().atmosphere()).isEqualTo(new Atmosphere(DayTime.MORNING, Season.WINTER, Weather.FOG));
+	}
+
+	@Test
+	void an_atmosphere_needs_only_its_time_of_day() {
+		var timeless = Map.of("season", "WINTER", "weather", "SNOW");
+		var sessionId = session.value().toString();
+
+		assertThat(refusal(claude, "suggest_scene", Map.of("sessionId", sessionId, "scene", with(scene("The yard"), "atmosphere", timeless)))).contains("time");
+		assertThat(refusal(claude, "suggest_changes", Map.of("storyId", id(story), "scenes",
+				List.of(Map.of("id", pier.toString(), "readAs", pierAsRead(), "atmosphere", timeless))))).contains("time");
+		assertThat(inbox.cards(gm)).isEmpty();
+
+		var added = answer(claude, "suggest_scene", Map.of("sessionId", sessionId, "scene", with(scene("The bar"), "atmosphere", Map.of("time", "DAY"))));
+		assertThat(inbox.read(gm, new SuggestionId(UUID.fromString(read(added, "$.suggestionId")))).contents().scenes().getFirst().atmosphere())
+				.isEqualTo(new Atmosphere(DayTime.DAY, null, null));
+		var changed = answer(claude, "suggest_changes", Map.of("storyId", id(story), "scenes",
+				List.of(Map.of("id", pier.toString(), "readAs", pierAsRead(), "atmosphere", Map.of("time", "DAY")))));
+		assertThat(inbox.open(gm, new SuggestionId(UUID.fromString(read(changed, "$.suggestionId")))).comparison().standings())
+				.extracting(standing -> standing.change().after().all()).containsExactly(List.of(List.of("DAY", "", "")));
+	}
+
+	@Test
 	void what_was_read_is_handed_back_so_that_an_edit_in_between_is_noticed() {
 		var read = pierAsRead();
 		var pierNow = scripts.view(gm, session).scenes().getFirst();
-		scripts.rewriteScene(gm, session, pier, new NewScene(pierNow.name(), "Quay 9", pierNow.mood(), pierNow.readAloud(), pierNow.lookCloser(), pierNow.notes(),
+		scripts.rewriteScene(gm, session, pier, new NewScene(pierNow.name(), "Quay 9", pierNow.mood(), pierNow.atmosphere(), pierNow.readAloud(), pierNow.lookCloser(), pierNow.notes(),
 				pierNow.people(), pierNow.secrets(), pierNow.moments(), pierNow.fight()), pierNow.version());
 
 		var answer = answer(claude, "suggest_changes", Map.of("storyId", id(story),
@@ -714,7 +758,7 @@ class ToolsTest {
 	}
 
 	private static NewScene written(String name) {
-		return new NewScene(name, "", Mood.STREET, List.of("Rain."), List.of(), List.of(), List.of(), List.of(), List.of(), null);
+		return new NewScene(name, "", Mood.STREET, null, List.of("Rain."), List.of(), List.of(), List.of(), List.of(), List.of(), null);
 	}
 
 	private static NewPerson person(UUID id, String name) {

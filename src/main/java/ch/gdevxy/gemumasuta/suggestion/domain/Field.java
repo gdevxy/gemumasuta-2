@@ -37,6 +37,7 @@ public enum Field {
 	SCENE_NAME(Subject.SCENE, Shape.TEXT, "name"),
 	PLACE(Subject.SCENE, Shape.TEXT, "place"),
 	MOOD(Subject.SCENE, Shape.CHOICE, "mood"),
+	ATMOSPHERE(Subject.SCENE, Shape.CHOICE, "atmosphere"),
 	READ_ALOUD(Subject.SCENE, Shape.LIST, "readAloud"),
 	SCENE_PEOPLE(Subject.SCENE, Shape.REFERENCES, "people"),
 	LOOK_CLOSER(Subject.SCENE, Shape.LIST, "lookCloser"),

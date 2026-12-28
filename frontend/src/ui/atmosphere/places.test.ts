@@ -1,23 +1,36 @@
 import type { Mood } from '@/api/contract'
+import type { Feeling } from './pictures'
 import { happeningsOf } from './places'
 
 const MOODS: Mood[] = ['STREET', 'INTERIOR', 'INDUSTRIAL', 'CLINICAL', 'OPEN_ROAD', 'SKYLINE', 'TAVERN', 'VILLAGE', 'FOREST', 'MOUNTAINS', 'DUNGEON', 'HALL']
-const ANCHORED = /\b(fire|flame|embers|hum|breathe|beacon|window|rays|smoke|wet|drift|traffic|fireflies)\(/
+const FALLING = /\b(rain|snow|leaves)\(/
+const at = (time: Feeling['time'], season: Feeling['season'] = 'SUMMER', weather: Feeling['weather'] = 'CLEAR'): Feeling => ({ time, season, weather })
 
-it('rains in the city and snows in the mountains', () => {
-  expect(happeningsOf('STREET', 'street')).toContain('rain(')
-  expect(happeningsOf('SKYLINE', 'city')).toContain('rain(')
-  expect(happeningsOf('MOUNTAINS', 'mountains')).toContain('snow(')
-  expect(happeningsOf('TAVERN', 'tavern')).not.toMatch(/\b(rain|snow)\(/)
+it('lets the weather of a scene happen outside', () => {
+  expect(happeningsOf('STREET', at('DAY', 'SPRING', 'RAIN'), [])).toContain('rain(')
+  expect(happeningsOf('VILLAGE', at('NIGHT', 'WINTER', 'SNOW'), [])).toContain('snow(')
+  expect(happeningsOf('FOREST', at('MORNING', 'AUTUMN', 'FOG'), [])).toContain('mist(')
+  expect(happeningsOf('STREET', at('DAY'), [])).not.toMatch(FALLING)
 })
 
-it('lights the fires that are in the picture', () => {
-  expect(happeningsOf('HALL', 'hall').match(/flame\(/g)).toHaveLength(4)
-  expect(happeningsOf('DUNGEON', 'dungeon')).toContain('flame(')
+it('keeps the weather out of rooms', () => {
+  expect(happeningsOf('TAVERN', at('DAY', 'WINTER', 'SNOW'), [])).not.toMatch(FALLING)
 })
 
-it.each(MOODS)('puts no lights or water into a picture of a %s that it does not know', (mood) => {
-  const happenings = happeningsOf(mood, null)
-  expect(happenings).toMatch(/\b(rain|snow|mist|dust)\(/)
-  expect(happenings).not.toMatch(ANCHORED)
+it('gives every season something of its own among trees', () => {
+  expect(happeningsOf('FOREST', at('DAY', 'AUTUMN'), [])).toContain('leaves(')
+  expect(happeningsOf('FOREST', at('DAY', 'SPRING'), [])).toContain('leaves(')
+  expect(happeningsOf('FOREST', at('NIGHT', 'SUMMER'), [])).toContain('fireflies(')
+  expect(happeningsOf('FOREST', at('NIGHT', 'WINTER'), [])).not.toMatch(/fireflies|leaves\(/)
+})
+
+it('moves the fires and lamps that are in the picture', () => {
+  const happenings = happeningsOf('HALL', at('NIGHT'), [['fire', 300, 200, 9], ['neon', 600, 150, 20]])
+  expect(happenings.match(/\bfire\(/g)).toHaveLength(1)
+  expect(happenings.match(/\bhum\(/g)).toHaveLength(1)
+  expect(happenings).toContain('vec2(300.0, 200.0)')
+})
+
+it.each(MOODS)('knows weather for a picture of a %s that somebody brought', (mood) => {
+  expect(happeningsOf(mood, null, [])).toMatch(/\b(rain|snow|mist|dust)\(/)
 })

@@ -2,13 +2,17 @@ package ch.gdevxy.gemumasuta.script.adapter.out.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ch.gdevxy.gemumasuta.script.Atmosphere;
+import ch.gdevxy.gemumasuta.script.DayTime;
 import ch.gdevxy.gemumasuta.script.Detail;
 import ch.gdevxy.gemumasuta.script.Ending;
 import ch.gdevxy.gemumasuta.script.Hour;
 import ch.gdevxy.gemumasuta.script.Mood;
 import ch.gdevxy.gemumasuta.script.Piece;
 import ch.gdevxy.gemumasuta.script.PieceKind;
+import ch.gdevxy.gemumasuta.script.Season;
 import ch.gdevxy.gemumasuta.script.Spot;
+import ch.gdevxy.gemumasuta.script.Weather;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
@@ -39,6 +43,19 @@ class StoredScriptTest {
 		assertThat(scene.fight().map().pieces()).containsExactly(new Piece(PieceKind.WALL, 0, 0, 3, 1));
 		assertThat(scene.fight().foes()).singleElement().matches(foe -> foe.personId().equals(ANN) && foe.spot().equals(new Spot(2, 3)));
 		assertThat(scene.fight().playerSpots()).containsExactly(new Spot(4, 5));
+	}
+
+	@Test
+	void a_scene_from_before_atmospheres_has_none() {
+		var before = json.readValue("{\"name\": \"The booth\", \"mood\": \"STREET\"}", StoredScene.class);
+		var since = json.readValue("""
+				{"name": "The booth", "mood": "STREET", "atmosphere": {"time": "NIGHT", "season": "WINTER", "weather": "SNOW"}}""", StoredScene.class);
+
+		var timed = json.readValue("{\"mood\": \"TAVERN\", \"atmosphere\": {\"time\": \"DAY\"}}", StoredScene.class);
+
+		assertThat(timed.toText().atmosphere()).isEqualTo(new Atmosphere(DayTime.DAY, null, null));
+		assertThat(before.toText().atmosphere()).isNull();
+		assertThat(since.toText().atmosphere()).isEqualTo(new Atmosphere(DayTime.NIGHT, Season.WINTER, Weather.SNOW));
 	}
 
 	@Test

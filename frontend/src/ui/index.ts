@@ -1,4 +1,5 @@
 export { ALONE } from './alone'
+export { atmosphereOf, chosen, variesIn } from './atmosphere/pictures'
 export { Backdrop, type BackdropProps } from './Backdrop'
 export { brandOfAssistant, brandOfHost } from './assistants'
 export { type Brand, BrandMark } from './BrandMark'

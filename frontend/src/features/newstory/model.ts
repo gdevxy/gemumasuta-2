@@ -53,6 +53,7 @@ export const blankScene = (mood: Mood): SceneDraft => ({
   name: '',
   place: '',
   mood,
+  atmosphere: null,
   readAloud: [''],
   lookCloser: [],
   notes: [],

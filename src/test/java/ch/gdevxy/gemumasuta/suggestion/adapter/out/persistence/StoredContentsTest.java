@@ -2,7 +2,9 @@ package ch.gdevxy.gemumasuta.suggestion.adapter.out.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ch.gdevxy.gemumasuta.script.Atmosphere;
 import ch.gdevxy.gemumasuta.script.BattleMap;
+import ch.gdevxy.gemumasuta.script.DayTime;
 import ch.gdevxy.gemumasuta.script.Detail;
 import ch.gdevxy.gemumasuta.script.Ending;
 import ch.gdevxy.gemumasuta.script.Foe;
@@ -14,10 +16,12 @@ import ch.gdevxy.gemumasuta.script.PieceKind;
 import ch.gdevxy.gemumasuta.script.PieceState;
 import ch.gdevxy.gemumasuta.script.Room;
 import ch.gdevxy.gemumasuta.script.Scripts.NewScene;
+import ch.gdevxy.gemumasuta.script.Season;
 import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.script.SessionView.FightView;
 import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.script.Thing;
+import ch.gdevxy.gemumasuta.script.Weather;
 import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.suggestion.domain.Change;
 import ch.gdevxy.gemumasuta.suggestion.domain.Contents;
@@ -86,7 +90,7 @@ class StoredContentsTest {
 					List.of(new Skill("Con", "5")), List.of(new Attack("Knife", "2P")), "Rope")),
 			List.of(new SecretView(DEBT, "Ann owes money.")),
 			new SessionHead("Friday", "Before", "It rains.", List.of(new Hour("22:00", "The ship leaves"))),
-			List.of(new NewScene("The hold", "Docks", Mood.INDUSTRIAL, List.of("Rain."), List.of(new Detail("Rope", "Cut")),
+			List.of(new NewScene("The hold", "Docks", Mood.INDUSTRIAL, null, List.of("Rain."), List.of(new Detail("Rope", "Cut")),
 					List.of(new Detail("Test", "Hard")), List.of(ANN), List.of(DEBT), List.of("A gull."),
 					new FightView("Ambush", "Now!", "They flank.", "Lights out.", List.of(new Ending("They win", "Silence.")),
 							new BattleMap(10, 8, Ground.METAL,
@@ -134,6 +138,16 @@ class StoredContentsTest {
 	}
 
 	@Test
+	void the_atmosphere_of_a_scene_is_kept() {
+		var snowyNight = new Atmosphere(DayTime.NIGHT, Season.WINTER, Weather.SNOW);
+		var yard = new NewScene("The yard", "", Mood.STREET, snowyNight, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), null);
+
+		var written = json.writeValueAsString(StoredContents.of(new Contents(null, null, null, null, List.of(yard)), Map.of(), null));
+
+		assertThat(json.readValue(written, StoredContents.class).toContents().scenes()).containsExactly(yard);
+	}
+
+	@Test
 	void what_is_missing_is_empty() {
 		var stored = json.readValue("""
 				{"people": [{"id": "00000000-0000-0000-0000-000000000001", "ask": [{}], "skills": [{}], "attacks": [{}]}],
@@ -148,7 +162,7 @@ class StoredContentsTest {
 		assertThat(contents.people()).containsExactly(new NewPerson(ANN, "", "", false, "", "", "", "", "", List.of(new Line("", "", "")), List.of(),
 				"", Map.of(), List.of(new Skill("", "")), List.of(new Attack("", "")), ""));
 		assertThat(contents.secrets()).containsExactly(new SecretView(DEBT, ""));
-		assertThat(contents.scenes()).containsExactly(new NewScene("", "", Mood.STREET, List.of(), List.of(new Detail("", "")), List.of(), List.of(),
+		assertThat(contents.scenes()).containsExactly(new NewScene("", "", Mood.STREET, null, List.of(), List.of(new Detail("", "")), List.of(), List.of(),
 				List.of(), List.of(), new FightView("", "", "", "", List.of(new Ending("", "")), new BattleMap(5, 5, Ground.TILE, List.of()),
 						List.of(), List.of())));
 		assertThat(json.readValue("{}", StoredContents.class).toContents()).isEqualTo(new Contents(null, null, null, null, null));

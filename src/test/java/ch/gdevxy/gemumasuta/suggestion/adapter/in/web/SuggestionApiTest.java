@@ -117,7 +117,7 @@ class SuggestionApiTest {
 				.doesNotContainValue(null).containsEntry("id", mira).containsEntry("sheet", Map.of("body", "4"));
 		assertThat(this.<String>read(answer, "$.secrets[0].text")).isEqualTo("The ship is empty.");
 		assertThat(this.<Map<String, Object>>read(answer, "$.scenes[0]"))
-				.containsOnlyKeys("name", "place", "mood", "readAloud", "lookCloser", "notes", "people", "secrets", "moments", "fight")
+				.containsOnlyKeys("name", "place", "mood", "atmosphere", "readAloud", "lookCloser", "notes", "people", "secrets", "moments", "fight")
 				.containsEntry("people", List.of(mira)).containsEntry("fight", null).containsEntry("notes", List.of());
 		assertThat(this.<Map<String, Object>>read(answer, "$.scenes[1].fight"))
 				.containsOnlyKeys("name", "begin", "plan", "twist", "endings", "map", "foes", "playerSpots").doesNotContainValue(null);
@@ -239,7 +239,7 @@ class SuggestionApiTest {
 	}
 
 	private static NewScene reading(List<String> readAloud) {
-		return new NewScene("The pier", "", Mood.STREET, readAloud, List.of(), List.of(), List.of(), List.of(), List.of(), null);
+		return new NewScene("The pier", "", Mood.STREET, null, readAloud, List.of(), List.of(), List.of(), List.of(), List.of(), null);
 	}
 
 	private MvcTestResult keep(Suggestion suggestion) {

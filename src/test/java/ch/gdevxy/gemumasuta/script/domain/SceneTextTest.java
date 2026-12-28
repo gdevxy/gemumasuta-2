@@ -3,8 +3,12 @@ package ch.gdevxy.gemumasuta.script.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
+import ch.gdevxy.gemumasuta.script.Atmosphere;
+import ch.gdevxy.gemumasuta.script.DayTime;
 import ch.gdevxy.gemumasuta.script.Detail;
 import ch.gdevxy.gemumasuta.script.Mood;
+import ch.gdevxy.gemumasuta.script.Season;
+import ch.gdevxy.gemumasuta.script.Weather;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import java.util.Collections;
 import java.util.List;
@@ -18,7 +22,7 @@ class SceneTextTest {
 
 	@Test
 	void parts_left_out_are_empty() {
-		var scene = SceneText.written(" The booth ", null, Mood.INTERIOR, null, null, null, null, null, null, null);
+		var scene = SceneText.written(" The booth ", null, Mood.INTERIOR, null, null, null, null, null, null, null, null);
 
 		assertThat(scene.name()).isEqualTo("The booth");
 		assertThat(scene.place()).isEmpty();
@@ -28,12 +32,22 @@ class SceneTextTest {
 
 	@Test
 	void a_scene_can_wait_for_its_name() {
-		assertThat(SceneText.written(" ", "", Mood.STREET, null, null, null, null, null, null, null).name()).isEmpty();
+		assertThat(SceneText.written(" ", "", Mood.STREET, null, null, null, null, null, null, null, null).name()).isEmpty();
 	}
 
 	@Test
 	void a_scene_needs_a_mood() {
-		refused(() -> SceneText.written("The booth", "", null, null, null, null, null, null, null, null));
+		refused(() -> SceneText.written("The booth", "", null, null, null, null, null, null, null, null, null));
+	}
+
+	@Test
+	void an_atmosphere_is_optional_and_needs_only_its_time_of_day() {
+		var snowyNight = new Atmosphere(DayTime.NIGHT, Season.WINTER, Weather.SNOW);
+
+		assertThat(in(null).atmosphere()).isNull();
+		assertThat(in(snowyNight).atmosphere()).isEqualTo(snowyNight);
+		refused(() -> in(new Atmosphere(null, Season.WINTER, Weather.SNOW)), "The time of day is missing");
+		assertThat(in(new Atmosphere(DayTime.DAY, null, null)).atmosphere()).isEqualTo(new Atmosphere(DayTime.DAY, null, null));
 	}
 
 	@Test
@@ -74,15 +88,23 @@ class SceneTextTest {
 		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(writing::run);
 	}
 
+	private static void refused(Runnable writing, String because) {
+		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(writing::run).withMessage(because);
+	}
+
+	private static SceneText in(Atmosphere atmosphere) {
+		return SceneText.written("The booth", "", Mood.STREET, atmosphere, null, null, null, null, null, null, null);
+	}
+
 	private static SceneText paragraphs(List<String> readAloud) {
-		return SceneText.written("The booth", "", Mood.INTERIOR, readAloud, null, null, null, null, null, null);
+		return SceneText.written("The booth", "", Mood.INTERIOR, null, readAloud, null, null, null, null, null, null);
 	}
 
 	private static SceneText withNotes(List<Detail> notes) {
-		return SceneText.written("The booth", "", Mood.INTERIOR, null, null, notes, null, null, null, null);
+		return SceneText.written("The booth", "", Mood.INTERIOR, null, null, null, notes, null, null, null, null);
 	}
 
 	private static SceneText withPeople(UUID... people) {
-		return SceneText.written("The booth", "", Mood.INTERIOR, null, null, null, List.of(people), null, null, null);
+		return SceneText.written("The booth", "", Mood.INTERIOR, null, null, null, null, List.of(people), null, null, null);
 	}
 }

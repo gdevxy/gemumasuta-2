@@ -21,4 +21,4 @@ Browser tests run on such a computer, so they cover the drawings, and painted ma
 - A new thing needs a name in `Thing`, a build in `stage/things.ts` and a drawing.
 - Changing a map paints it again: a first impression at once, the finished picture a moment later.
 - three.js is loaded only where a map is shown.
-- The backdrops of the fantasy games were painted once from the same shapes, and are stored in `public/scenes`.
+- The backdrops of the pages are not made this way, see [021](021-scenes-have-an-atmosphere.md).

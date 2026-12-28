@@ -24,7 +24,7 @@ const Entry = ({ current, onOpen, art, children }: EntryProps) => {
 
 const SceneEntry = ({ scene, current, visited, onOpen }: { scene: Scene; current: boolean; visited: boolean; onOpen: () => void }) => (
   <Entry current={current} onOpen={onOpen} art={<>
-    <SceneArt mood={scene.mood} pictureId={scene.pictureId} seed={scene.id} />
+    <SceneArt size="small" mood={scene.mood} atmosphere={scene.atmosphere} pictureId={scene.pictureId} seed={scene.id} />
     {visited && !current && <span className="absolute inset-0 grid place-items-center bg-[rgb(var(--shade)/.62)] text-known"><Icon name="check" size={26} /></span>}
     {scene.fight && <span title="Fight ready" className="absolute right-0 bottom-0 grid size-5 place-items-center rounded-tl-[min(var(--round-panel),7px)] bg-foe text-on-foe"><Icon name="swords" size={15} /></span>}
   </>}>

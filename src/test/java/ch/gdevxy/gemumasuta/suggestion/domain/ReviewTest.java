@@ -4,14 +4,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.script.Atmosphere;
 import ch.gdevxy.gemumasuta.script.BattleMap;
+import ch.gdevxy.gemumasuta.script.DayTime;
 import ch.gdevxy.gemumasuta.script.Detail;
 import ch.gdevxy.gemumasuta.script.Ground;
 import ch.gdevxy.gemumasuta.script.Mood;
+import ch.gdevxy.gemumasuta.script.Season;
 import ch.gdevxy.gemumasuta.script.SessionId;
 import ch.gdevxy.gemumasuta.script.SessionView;
 import ch.gdevxy.gemumasuta.script.SessionView.FightView;
 import ch.gdevxy.gemumasuta.script.SessionView.SceneView;
+import ch.gdevxy.gemumasuta.script.Weather;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.suggestion.domain.Standing.Place;
 import ch.gdevxy.gemumasuta.suggestion.domain.Standing.State;
@@ -278,6 +282,30 @@ class ReviewTest {
 	}
 
 	@Test
+	void what_is_unknown_of_an_atmosphere_is_an_empty_text() {
+		var onlyTime = new Atmosphere(DayTime.DAY, null, null);
+
+		assertThat(Rows.ofAtmosphere(onlyTime).all()).containsExactly(List.of("DAY", "", ""));
+		assertThat(Rows.ofAtmosphere(onlyTime).atmosphere()).isEqualTo(onlyTime);
+	}
+
+	@Test
+	void an_atmosphere_changes_as_a_whole() {
+		var snowyNight = List.of("NIGHT", "WINTER", "SNOW");
+		var changes = changes(wish(Subject.SCENE, PIER, Map.of(Field.ATMOSPHERE, new Rows(List.of(snowyNight))), null));
+
+		var comparison = Comparison.of(changes, story(PARAGRAPHS));
+
+		assertThat(changes).singleElement().satisfies(change -> {
+			assertThat(change.before().all()).isEmpty();
+			assertThat(change.after().all()).containsExactly(snowyNight);
+		});
+		assertThat(comparison.standings()).extracting(Standing::state).containsExactly(State.FITS);
+		assertThat(comparison.with(List.of(changes.getFirst().id())).getFirst().toScene().atmosphere())
+				.isEqualTo(new Atmosphere(DayTime.NIGHT, Season.WINTER, Weather.SNOW));
+	}
+
+	@Test
 	void what_was_seen_differs_once_something_it_is_about_does() {
 		var changes = changes(rewording(PIER, "is dark", "burns", null));
 		var seen = Comparison.of(changes, story(PARAGRAPHS)).seen();
@@ -329,9 +357,9 @@ class ReviewTest {
 				List.of(new PersonView(ANN, "Ann", "Smuggler", false, "Money", "", "", "", "", List.of(), List.of(), "", Map.of("body", "4", "agility", "2"),
 						List.of(), List.of(), "", null, null, 2)),
 				List.of(new SecretView(DEBT, "Ann owes money.")), List.of());
-		var pier = new SceneView(PIER, "The pier", "", Mood.STREET, null, readAloud, List.of(), List.of(new Detail("Tide", "It turns at the full moon.")),
+		var pier = new SceneView(PIER, "The pier", "", Mood.STREET, null, null, readAloud, List.of(), List.of(new Detail("Tide", "It turns at the full moon.")),
 				List.of(ANN), List.of(), List.of(), null, 3);
-		var hold = new SceneView(HOLD, "The hold", "", Mood.INDUSTRIAL, null, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
+		var hold = new SceneView(HOLD, "The hold", "", Mood.INDUSTRIAL, null, null, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
 				new FightView("Ambush", "Now!", "They flank.", "", List.of(), new BattleMap(10, 8, Ground.METAL, List.of()), List.of(), List.of()), 1);
 		return Story.of(world, new Known(Set.of(ANN), Set.of(DEBT)),
 				List.of(new SessionView(FRIDAY, STORY, 1, "Friday", "", "It rains.", List.of(), List.of(pier, hold), 1)));

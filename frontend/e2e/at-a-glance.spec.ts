@@ -34,7 +34,7 @@ test('a scene without a name can be written and played', async ({ page }) => {
   await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible()
 
   await page.goto('/sessions/berth-nine/play')
-  await page.getByRole('button', { name: 'Start the evening' }).click()
+  await page.getByRole('button', { name: 'Start the session' }).click()
   await page.getByRole('main').getByRole('listitem').getByRole('button', { name: 'A place without a name' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'A place without a name' })).toBeVisible()
   await expect(page.getByText('Nobody has been here for years.')).toBeVisible()
@@ -55,7 +55,7 @@ test('whatever is added can be written at once', async ({ page }) => {
 test('the reading shows how far it is, and visited scenes stay readable', async ({ page }) => {
   await useFakeApi(page)
   await page.goto('/sessions/berth-nine/play')
-  await page.getByRole('button', { name: 'Start the evening' }).click()
+  await page.getByRole('button', { name: 'Start the session' }).click()
   await scenes(page).getByRole('button', { name: 'The Wet Match' }).click()
   await expect(page.getByText(/^1 of \d$/)).toBeVisible()
   const next = page.getByRole('button', { name: 'Read, next' })
@@ -69,7 +69,7 @@ test('the reading shows how far it is, and visited scenes stay readable', async 
 test('what happened folds away, and can be read again', async ({ page }) => {
   await useFakeApi(page)
   await page.goto('/sessions/berth-nine/play')
-  await page.getByRole('button', { name: 'Start the evening' }).click()
+  await page.getByRole('button', { name: 'Start the session' }).click()
   await scenes(page).getByRole('button', { name: 'The Wet Match' }).click()
   await page.getByRole('button', { name: 'Buy me time' }).click()
   await page.getByRole('button', { name: 'It happened' }).click()
@@ -84,7 +84,7 @@ test('a place without a text says so', async ({ page }) => {
   const [first] = server.sessions.get('berth-nine')?.scenes ?? []
   if (first) first.readAloud = []
   await page.goto('/sessions/berth-nine/play')
-  await page.getByRole('button', { name: 'Start the evening' }).click()
+  await page.getByRole('button', { name: 'Start the session' }).click()
   await scenes(page).getByRole('button', { name: 'The Wet Match' }).click()
   await expect(page.getByText('Nothing to read here yet.')).toBeVisible()
   await page.getByRole('button', { name: 'Write the text' }).click()
@@ -111,7 +111,7 @@ for (const [language, long] of [['German', 'Donaudampfschifffahrtsgesellschaftsk
       await fits()
     }
     await page.goto('/sessions/berth-nine/play')
-    await page.getByRole('button', { name: 'Start the evening' }).click()
+    await page.getByRole('button', { name: 'Start the session' }).click()
     await scenes(page).getByRole('button').nth(1).click()
     await expect(page.getByRole('heading', { level: 1, name: long })).toBeVisible()
     await fits()

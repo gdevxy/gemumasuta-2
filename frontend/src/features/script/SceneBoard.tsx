@@ -12,6 +12,7 @@ import { WriteScene } from './WriteScene'
 const BLANK: Omit<SceneDraft, 'mood'> = {
   name: '',
   place: '',
+  atmosphere: null,
   readAloud: [''],
   lookCloser: [],
   notes: [],
@@ -84,7 +85,7 @@ function SceneCard({ sessionId, scene, people, handle }: { sessionId: Id; scene:
   return (
     <PictureCard
       to={`/sessions/${sessionId}/scenes/${scene.id}`}
-      art={<SceneArt mood={scene.mood} pictureId={scene.pictureId} seed={scene.id} />}
+      art={<SceneArt size="medium" mood={scene.mood} atmosphere={scene.atmosphere} pictureId={scene.pictureId} seed={scene.id} />}
       title={<StoryText or="Untitled scene">{scene.name}</StoryText>}
       className="min-h-(--card-height) pt-14"
       actions={handle}

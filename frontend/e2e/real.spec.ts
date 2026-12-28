@@ -57,7 +57,7 @@ for (const story of STORIES) {
     await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible()
 
     await page.getByRole('link', { name: 'Play', exact: true }).click()
-    await page.getByRole('button', { name: 'Start the evening' }).click()
+    await page.getByRole('button', { name: 'Start the session' }).click()
     const scenes = page.getByRole('navigation', { name: 'Scenes' })
     await scenes.getByRole('button', { name: story.scene }).click()
     const paragraphs = page.getByRole('group', { name: 'Read aloud' }).getByRole('button')
@@ -179,6 +179,23 @@ test('a story keeps the language it is given on the real backend', async ({ page
   await expect(page.getByRole('button', { name: 'Language of the story: Nederlands' })).toBeVisible()
   await page.goto('/')
   await expect(page.locator('article', { has: page.locator(`a[href="/campaigns/${campaignId}"]`) })).toContainText('Nederlands')
+})
+
+test('a scene keeps its own time, season and weather on the real backend', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Go on without an account' }).click()
+  const { campaignId } = await copySample(page, 'Everybody has bread')
+  copied = campaignId
+  await page.getByRole('link', { name: 'The Ladle', exact: true }).first().click()
+  const choose = (group: string, name: string) => page.getByRole('group', { name: group, exact: true }).getByText(name, { exact: true }).click()
+  await choose('What it looks like', 'Forest')
+  await choose('Time of day', 'Morning')
+  const saved = page.waitForResponse((answer) => answer.request().method() === 'PUT' && answer.ok() && /"weather":"SNOW"/.test(answer.request().postData() ?? ''))
+  await choose('Weather', 'Snow')
+  await saved
+  await page.reload()
+  for (const name of ['Forest', 'Morning', 'Winter', 'Snow']) await expect(page.getByRole('radio', { name, exact: true })).toBeChecked()
+  await expect(page.locator('img[src="/scenes/forest/morning-winter-snow.avif"]')).toHaveCount(1)
 })
 
 const localGameMaster = async (page: Page) => {

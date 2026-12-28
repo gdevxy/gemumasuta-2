@@ -51,7 +51,7 @@ export function Questions({
           <h1 className="mb-7 font-display text-question">Your story is being written</h1>
           <Busy
             what="Sketching people, secrets and scenes"
-            hint="It's a whole evening of text, so give it a minute or two."
+            hint="It's a whole session of text, so give it a minute or two."
             startedAt={startedAt}
             onStop={stop}
           />

@@ -512,6 +512,11 @@
     "name": "Take that end",
     "place": "The yard of Highmarrow keep, late afternoon",
     "mood": "HALL",
+    "atmosphere": {
+     "time": "DAY",
+     "season": "WINTER",
+     "weather": "SNOW"
+    },
     "readAloud": [
      "The great hall of Highmarrow has its doors off. They needed them for stretchers.",
      "Eleven hundred people are leaving a town that has stood for six centuries, and they are doing it in one afternoon. They carry beds, geese, grandmothers. A boy walks past with a door handle and nothing else, holding it very carefully.",
@@ -558,6 +563,11 @@
     "name": "Nine feet wide",
     "place": "The Bridge of Nine Saints, between the pass and the town, at sunset",
     "mood": "MOUNTAINS",
+    "atmosphere": {
+     "time": "EVENING",
+     "season": "WINTER",
+     "weather": "SNOW"
+    },
     "readAloud": [
      "The bridge crosses the gorge in one long stride. Nine stone saints used to guard it. By now there are two, and some feet.",
      "On this side the road from the town comes down to the gorge and turns off into the valley. In the bend stands one cart, with a broken wheel, two mules and a bell the size of a bedroom. A long young man is lying underneath it and swearing very politely.",
@@ -1001,6 +1011,11 @@
     "name": "Sixty, not four hundred",
     "place": "Vane's fire, under the pines",
     "mood": "FOREST",
+    "atmosphere": {
+     "time": "NIGHT",
+     "season": "WINTER",
+     "weather": "CLEAR"
+    },
     "readAloud": [
      "It is a poor sort of camp. One fire, no tents. Around it sit the terrible reavers of the Red Pass, and most of them have a child asleep on their boots.",
      "Vane has taken off the wolf skin and put it over three of the smallest. Without it he is an old man with big shoulders. He is counting them. He gets to the end and starts again.",
@@ -1048,6 +1063,7 @@
     "name": "While I call",
     "place": "Below the empty bell tower",
     "mood": "DUNGEON",
+    "atmosphere": null,
     "readAloud": [
      "Below the tower there is a stair that is not on anybody's list. The steps are too high, made for longer legs than yours.",
      "It leads to a round room of the old empire. The walls are covered in one single picture. You have to walk all the way round to see what it is: a man lying on his side, asleep. The town is drawn into the crook of his arm.",
@@ -1093,6 +1109,11 @@
     "name": "The giant at the gate",
     "place": "The square of Highmarrow, night",
     "mood": "VILLAGE",
+    "atmosphere": {
+     "time": "NIGHT",
+     "season": "WINTER",
+     "weather": "CLEAR"
+    },
     "readAloud": [
      "The square is empty, and all the lamps are lit. Nobody had the heart to put them out.",
      "Between the two pillars of the old gatehouse stands the cart. Above it a beam, above the beam the stars. A few of the stars go out. Then a few more, and then you understand that something is standing in front of them.",

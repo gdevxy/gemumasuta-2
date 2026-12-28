@@ -10,7 +10,7 @@ import java.util.List;
 public final class NextSessionPrompt {
 
 	private static final String TASK = """
-			Plan the next evening. It grows out of what happened in <tonight> and out of what the world has done since, in <moves>. All of that is true.
+			Plan the next session. It grows out of what happened in <played> and out of what the world has done since, in <moves>. All of that is true.
 			Others will write out each scene from your plan, at the same time, without seeing each other's work. So be concrete.
 			The players' choices last time must show: somebody is better or worse off because of them, and says so.
 			Use only people who exist, by their handles, and only those who are alive and could be there. Bring up what was left open. Do not replay a scene.
@@ -20,7 +20,7 @@ public final class NextSessionPrompt {
 			""";
 
 	private static final String RULES = """
-			The opening happens some time after the last evening, and one of the moves arrives at the players' door in person.
+			The opening happens some time after the last session, and one of the moves arrives at the players' door in person.
 			A secret the players do not know yet belongs to at least two scenes if it comes up at all. One they know is not listed again.""";
 
 	private NextSessionPrompt() {

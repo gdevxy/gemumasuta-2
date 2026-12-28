@@ -1,0 +1,84 @@
+import { useRef } from 'react'
+import { flushSync } from 'react-dom'
+import type { Atmosphere, Mood } from '@/api/contract'
+import { useStory } from '@/app/story'
+import { atmosphereOf, Button, chosen as chosenIn, classes, SceneArt, SectionTitle, useWorld, variesIn } from '@/ui'
+import { DAY_TIMES, MOODS, SEASONS, WEATHERS } from '@/writing/words'
+import { withCurrent } from './map'
+
+const PARTS = {
+  time: { title: 'Time of day', words: DAY_TIMES },
+  season: { title: 'Season', words: SEASONS },
+  weather: { title: 'Weather', words: WEATHERS },
+}
+
+interface Look<Value extends string> { value: Value; name: string; mood: Mood; atmosphere: Atmosphere | null }
+
+interface Props {
+  mood: Mood
+  atmosphere: Atmosphere | null
+  /** What the scene brought along instead of one of our pictures. */
+  hasOwnPicture: boolean
+  seed: string
+  onMood: (mood: Mood) => void
+  onAtmosphere: (atmosphere: Atmosphere | null) => void
+}
+
+/** The place of a scene, and how it feels there. */
+export function Looks({ mood, atmosphere, hasOwnPicture, seed, onMood, onAtmosphere }: Props) {
+  const { moods } = useStory().game.battlefield.scenery
+  const { pictures } = useWorld()
+  const section = useRef<HTMLElement>(null)
+  const now = atmosphereOf(mood, atmosphere, seed)
+  const parts = pictures === 'photos' && !hasOwnPicture ? variesIn(mood) : []
+  const goBack = () => {
+    flushSync(() => onAtmosphere(null))
+    section.current?.querySelector<HTMLInputElement>('input[name=time]:checked')?.focus()
+  }
+  return (
+    <section ref={section} className="grid gap-5">
+      <Pictures
+        group="mood" legend={<SectionTitle icon="picture">What it looks like</SectionTitle>} className="grid-cols-3" tile="h-24 text-[14px]" seed={seed}
+        looks={withCurrent(moods, mood).map((value) => ({ value, name: MOODS[value], mood: value, atmosphere }))} chosen={mood} onChoose={onMood}
+      />
+      {parts.map((part) => {
+        const { title, words } = PARTS[part]
+        return (
+          <Pictures
+            key={part} group={part} legend={<span className="font-semibold">{title}</span>} className="grid-cols-4" tile="h-18 text-[13px]" seed={seed}
+            looks={Object.entries(words).map(([value, name]) => ({ value, name, mood, atmosphere: chosenIn(mood, atmosphere, { [part]: value }, seed) }))}
+            chosen={now[part]} onChoose={(value) => onAtmosphere(chosenIn(mood, atmosphere, { [part]: value }, seed))}
+          />
+        )
+      })}
+      {atmosphere && parts.length > 0 && <Button look="quiet" icon="undo" className="justify-self-start" onClick={goBack}>Back to the usual look</Button>}
+    </section>
+  )
+}
+
+function Pictures<Value extends string>({ group, legend, looks, chosen, seed, onChoose, className, tile }: {
+  group: string; legend: React.ReactNode; looks: Look<Value>[]; chosen: Value; seed: string; onChoose: (value: Value) => void; className: string; tile: string
+}) {
+  return (
+    <fieldset className="min-w-0">
+      <legend className="mb-2.5">{legend}</legend>
+      <div className={classes('grid gap-1.5', className)}>
+        {looks.map(({ value, name, mood, atmosphere }) => (
+          <label
+            key={value}
+            className={classes(
+              'relative flex cursor-pointer flex-col overflow-hidden rounded-[min(var(--round-panel),12px)] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--focus)',
+              value === chosen && 'shadow-[0_0_0_3px_var(--accent)]', tile,
+            )}
+          >
+            <input type="radio" name={group} className="sr-only" checked={value === chosen} onChange={() => onChoose(value)} />
+            <span className="relative w-full flex-1">
+              <SceneArt size="small" mood={mood} atmosphere={atmosphere} seed={seed} />
+            </span>
+            <span className="w-full truncate bg-panel px-2 py-0.5 font-semibold">{name}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}

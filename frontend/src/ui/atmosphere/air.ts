@@ -45,17 +45,7 @@ void hum(vec2 from, float reach, float by, float seed) {
   float tired = smoothstep(.8, .9, noise(vec2(time * .5, seed + 40.))) * noise(vec2(time * 4., seed));
   light(1. + by * (slow - .45 * tired) * fall(from, reach) * smoothstep(.12, .4, bright(around)));
 }
-void breathe(vec2 from, float reach, float by, float seconds, float seed) { light(1. + by * sin(time * 6.2832 / seconds + seed) * fall(from, reach)); }
 
-void flame(vec2 foot, vec2 size, float wild, float seed) {
-  vec2 d = (at - foot) / size;
-  if (abs(d.x) > 1.4 || d.y > .15 || d.y < -1.7) return;
-  float high = clamp(-d.y, 0., 1.5);
-  vec2 lick = vec2(noise(vec2(d.x * 1.3 + seed, d.y * 1.7 + time * 2.1)) - .5, noise(vec2(d.x * 2.1 - seed, d.y * 1.2 + time * 2.7)) - .5);
-  float where = smoothstep(1.4, .9, abs(d.x)) * smoothstep(.15, -.1, d.y) * smoothstep(-1.7, -1.2, d.y);
-  vec3 moved = seen(at + lick * size * vec2(1.1, .85) * high * wild);
-  cloak(moved, where * smoothstep(.35, .6, max(bright(moved), bright(here))));
-}
 void embers(vec2 from, vec2 room, float size, float seed) {
   if (abs(at.x - from.x) > room.x * 1.6 || at.y > from.y || at.y < from.y - room.y * 1.05) return;
   for (float i = 0.; i < 10.; i++) {
@@ -68,53 +58,11 @@ void embers(vec2 from, vec2 room, float size, float seed) {
     shine(vec3(1., .5, .14) * exp(-dot(d, d)) * smoothstep(0., .08, life) * pow(1. - life, 1.5) * (.6 + .4 * noise(vec2(time * 6., own))));
   }
 }
-void smoke(vec2 from, float height, float width, float a, vec3 tint) {
-  float up = (from.y - at.y) / height;
-  if (up < 0. || up > 1.) return;
-  float middle = from.x + (cloud(vec2(up * 2.2 - time * .11, from.x)) - .5) * width * 3.2 * up + up * up * width * 2.4;
-  float wide = width * (.16 + .84 * up);
-  float body = exp(-pow((at.x - middle) / wide, 2.));
-  float curl = cloud(vec2((at.x - middle) / width * 1.7, up * 5. - time * .42) + from.x);
-  cloak(tint, a * body * smoothstep(.15, .7, curl) * smoothstep(0., .1, up) * pow(1. - up, 1.3));
-}
 void mist(float where, float a, float scale, vec2 wind) {
   if (where <= 0.) return;
   vec2 p = at * vec2(1., 2.1) / scale;
   float body = cloud(p + wind * time + (noise(p * 1.1 - wind * time * .6) - .5) * 1.1);
   cloak(around * 1.12 + .025, a * where * smoothstep(.3, .78, body));
-}
-void rays(vec2 from, float way, float open, float reach, float by, vec3 tint) {
-  vec2 d = at - from;
-  float turned = atan(d.y, d.x) - way;
-  float far = length(d) / reach;
-  float slits = noise(vec2(turned * 17. + time * .05, time * .07)) * .6 + noise(vec2(turned * 41. - time * .04, 4.)) * .4;
-  shine(tint * by * smoothstep(.36, .8, slits) * smoothstep(open, open * .3, abs(turned)) * smoothstep(.08, .45, far) * exp(-far * far * 2.));
-}
-void wet(float where, float horizon, float by) {
-  if (where <= 0.) return;
-  float near = max(at.y - horizon, 1.);
-  vec2 p = vec2((at.x - 500.) * 14. / (near + 40.), log(near + 14.) * 11.);
-  float wave = noise(p + vec2(time * .25, -time * .8)) + noise(p * 1.9 + vec2(-time * .35, -time * 1.3)) - 1.;
-  float glint = noise(p * vec2(1.6, 2.2) + vec2(-time * .3, time * .7)) - .5;
-  cloak(seen(at + vec2(wave * by * (near + 60.) / 140., wave * by * .35)) * (1. + glint * .12 * smoothstep(.02, .3, bright(around))), where);
-}
-void drift(float sky, vec2 wind, float seconds) {
-  if (sky <= 0.) return;
-  float a = fract(time / seconds), b = fract(time / seconds + .5);
-  vec3 one = seen(at - wind * (a - .5)), two = seen(at - wind * (b - .5));
-  cloak(mix(one, two, abs(a - .5) * 2.), sky);
-}
-void window(vec4 pane, float seed) {
-  vec2 d = abs(at - pane.xy) - pane.zw * .5 - .8;
-  if (max(d.x, d.y) > 0.) return;
-  float t = time / mix(9., 26., hash(seed)) + hash(seed + 3.);
-  float was = step(.42, hash(floor(t) - 1. + seed * 17.)), is = step(.42, hash(floor(t) + seed * 17.));
-  float on = mix(was, is, smoothstep(0., .03, fract(t)));
-  light(mix(1., .3, (1. - on) * smoothstep(.22, .5, bright(here))));
-}
-void beacon(vec2 spot, float size, float seconds, float seed) {
-  float pulse = pow(.5 + .5 * sin(time * 6.2832 / seconds + seed), 6.);
-  shine(vec3(1., .2, .13) * pulse * (fall(spot, size) + .28 * fall(spot, size * 5.)));
 }
 
 void rain(float a) {
@@ -148,6 +96,23 @@ void snow(float a, vec3 tint) {
     cloak(tint, a * step(.45, own) * smoothstep(size, size * mix(.2, -.3, near), length(d)) * mix(.55, .42, near) * mix(.5, 1., own));
   }
 }
+void leaves(float a, vec3 one, vec3 other, float large) {
+  for (float i = 0.; i < 4.; i++) {
+    float near = i / 3.;
+    float cell = mix(110., 420., near);
+    vec2 p = px + vec2(i * 83., scrolled * near * .15) - time * vec2(mix(16., 58., near), mix(20., 74., near));
+    vec2 room = floor(p / cell);
+    float own = hash(room + i * 29.);
+    vec2 sway = vec2(sin(time * mix(.9, 1.7, own) + own * 40.), cos(time * 1.3 + own * 70.)) * .12;
+    vec2 d = (fract(p / cell) - .5 - sway - (vec2(hash(room + 4.), hash(room + 9.)) - .5) * .4) * cell;
+    float turn = time * mix(-1.6, 1.6, hash(room + 6.)) + own * 6.;
+    d = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * d;
+    float size = mix(3., 11., near * near) * large;
+    d /= size * vec2(1., .16 + .5 * abs(sin(time * mix(1.1, 2.3, own) + own * 20.)));
+    float body = smoothstep(1., mix(.6, .1, near), length(d) + .35 * d.x * d.x);
+    cloak(mix(one, other, hash(room + 2.)) * (.25 + 1.1 * bright(around)), a * step(.62, own) * body * mix(.95, .7, near));
+  }
+}
 void dust(float a, vec3 tint) {
   float lit = smoothstep(.05, .62, bright(around));
   for (float i = 0.; i < 4.; i++) {
@@ -174,29 +139,6 @@ void fireflies(vec4 room, float a, float size) {
     cloak(vec3(1., .93, .52), a * blink * exp(-far));
     shine(vec3(.8, .62, .12) * a * blink * .4 * exp(-far * .07));
   }
-}
-void discs(float a) {
-  for (float i = 0.; i < 7.; i++) {
-    float r = mix(16., 58., hash(i + 5.));
-    vec2 spot = vec2(mod(hash(i) * 1200. + time * mix(-5., 5., hash(i + 9.)), 1200.) - 100., tall * (.5 + .55 * sin(time * mix(.02, .045, hash(i + 2.)) + i * 2.4)));
-    float d = length(at - spot);
-    float body = smoothstep(r, r - 3., d) * (.6 + .4 * smoothstep(r * .7, r, d));
-    vec3 tint = i < 3. ? vec3(1., .5, .36) : i < 5. ? vec3(.96, .86, .62) : vec3(.45, .9, .82);
-    shine(tint * body * a * (.55 + .45 * sin(time * mix(.2, .5, hash(i + 7.)) + i)));
-  }
-}
-void traffic(float x, float from, float to, float narrow, float broad) {
-  float s = (at.y - from) / (to - from);
-  if (s < 0. || s > 1.1) return;
-  float lane = mix(narrow, broad, s), side = (at.x - x) / lane;
-  if (abs(side) > 1.) return;
-  float depth = 3.2 / (s + .1), way = sign(side);
-  float line = depth + way * time * .9;
-  float own = hash(vec2(floor(line), way + 5.));
-  float along = (fract(line) - .5) * (s + .1) * (s + .1) / 3.2 * (to - from);
-  float across = (abs(side) - .3 - own * .35) * lane;
-  float size = mix(.7, 3.2, s);
-  shine((way < 0. ? vec3(1., .9, .72) : vec3(1., .22, .14)) * step(.35, own) * exp(-(along * along + across * across) / (size * size)) * smoothstep(0., .1, s));
 }
 `
 

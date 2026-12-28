@@ -524,11 +524,11 @@ class SuggestionModuleTest {
 	}
 
 	private static NewScene written(String name) {
-		return new NewScene(name, "", Mood.STREET, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), null);
+		return new NewScene(name, "", Mood.STREET, null, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), null);
 	}
 
 	private static NewScene renamed(NewScene scene, String name) {
-		return new NewScene(name, scene.place(), scene.mood(), scene.readAloud(), scene.lookCloser(), scene.notes(), scene.people(),
+		return new NewScene(name, scene.place(), scene.mood(), scene.atmosphere(), scene.readAloud(), scene.lookCloser(), scene.notes(), scene.people(),
 				scene.secrets(), scene.moments(), scene.fight());
 	}
 

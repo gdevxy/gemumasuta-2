@@ -146,9 +146,15 @@ export interface Session {
 }
 export type Mood = 'STREET' | 'INTERIOR' | 'INDUSTRIAL' | 'CLINICAL' | 'OPEN_ROAD' | 'SKYLINE'
   | 'TAVERN' | 'VILLAGE' | 'FOREST' | 'MOUNTAINS' | 'DUNGEON' | 'HALL'
+export type DayTime = 'MORNING' | 'DAY' | 'EVENING' | 'NIGHT'
+export type Season = 'SPRING' | 'SUMMER' | 'AUTUMN' | 'WINTER'
+export type Weather = 'CLEAR' | 'RAIN' | 'SNOW' | 'FOG'
+/** Season and weather are null when nobody said, for example in a room. */
+export interface Atmosphere { time: DayTime; season: Season | null; weather: Weather | null }
 export interface Detail { what: string; text: string }
 export interface SceneDraft {
   name: string; place: string; mood: Mood
+  atmosphere: Atmosphere | null /* null for the usual one of its place */
   readAloud: string[]; lookCloser: Detail[]; notes: Detail[] /* for the GM alone */
   people: Id[]; secrets: Id[]; moments: string[]; fight: Fight | null
 }
@@ -335,6 +341,7 @@ export type ChangeSubject = 'STORY' | 'PERSON' | 'SECRET' | 'SESSION' | 'SCENE'
 /**
  * Words are rows of cells, whatever they are: a text is one row with one cell, and a list has a row for each entry.
  * A value of a sheet is a row of its key and the value, or no row, and people and secrets of a scene are ids.
+ * An atmosphere is a row of its time, season and weather, with an empty text for what is unknown, or no row.
  */
 export interface Change {
   id: Id; field: ChangeField
@@ -344,7 +351,7 @@ export interface Change {
 export type ChangeField = 'STORY_TITLE' | 'PREMISE' | 'TONE'
   | 'NAME' | 'ROLE' | 'GROUP' | 'HELLO' | 'LOOK' | 'VOICE' | 'WANTS' | 'FEARS' | 'NEVER' | 'ASK' | 'PUSH' | 'SHEET' | 'SKILLS' | 'ATTACKS' | 'GEAR'
   | 'SECRET' | 'SESSION_TITLE' | 'RECAP' | 'OPENING' | 'TIMELINE'
-  | 'SCENE_NAME' | 'PLACE' | 'MOOD' | 'READ_ALOUD' | 'SCENE_PEOPLE' | 'LOOK_CLOSER' | 'NOTES' | 'MOMENTS' | 'SCENE_SECRETS'
+  | 'SCENE_NAME' | 'PLACE' | 'MOOD' | 'ATMOSPHERE' | 'READ_ALOUD' | 'SCENE_PEOPLE' | 'LOOK_CLOSER' | 'NOTES' | 'MOMENTS' | 'SCENE_SECRETS'
   | 'FIGHT_NAME' | 'FIGHT_BEGIN' | 'FIGHT_PLAN' | 'FIGHT_TWIST' | 'FIGHT_ENDINGS'
 /** CHANGED_SINCE: the GM wrote something else there after the assistant read it, also while it was still thinking. ALREADY_SO and GONE cannot be kept. */
 export type ChangeState = 'FITS' | 'CHANGED_SINCE' | 'ALREADY_SO' | 'GONE'

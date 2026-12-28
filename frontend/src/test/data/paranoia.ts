@@ -204,6 +204,7 @@ export const perfectDay: Session = {
       name: 'Briefing room 12',
       place: 'A small room with a very large screen',
       mood: 'INTERIOR',
+      atmosphere: null,
       pictureId: null,
       readAloud: [
         'The door closes behind you with a cheerful chime. It then locks, with a slightly less cheerful one.',
@@ -230,6 +231,7 @@ export const perfectDay: Session = {
       name: 'The Plaza of Spontaneous Joy',
       place: 'Sector QLT, open from 08:00 to 08:20',
       mood: 'STREET',
+      atmosphere: null,
       pictureId: null,
       readAloud: [
         'Two hundred citizens stand on two hundred painted circles. They are all smiling. They are all smiling exactly the same amount.',
@@ -252,6 +254,7 @@ export const perfectDay: Session = {
       name: 'Mood Pumping Station 3',
       place: 'Below the plaza, past the lemon smell',
       mood: 'INDUSTRIAL',
+      atmosphere: null,
       pictureId: null,
       readAloud: [
         'The stairs go down for a long time. The smell of lemon comes up to meet you, like a relative.',
@@ -322,6 +325,7 @@ export const perfectDay: Session = {
       name: 'The Department of Corrected Faces',
       place: 'Level 4, please take a number',
       mood: 'CLINICAL',
+      atmosphere: null,
       pictureId: null,
       readAloud: [
         'Everything here is white, and everything white is slightly sticky.',
@@ -341,6 +345,7 @@ export const perfectDay: Session = {
       name: 'The top of the dome',
       place: 'Where the painted sky needs touching up',
       mood: 'SKYLINE',
+      atmosphere: null,
       pictureId: null,
       readAloud: [
         'You come out just below the sky. It is painted, and it is peeling. Up close, the sun is a lamp, and there is a ladder next to it.',
@@ -363,6 +368,7 @@ export const lostProperty: SceneDraft = {
   name: 'Lost Property',
   place: 'Level 2, behind a counter with a bell',
   mood: 'INTERIOR',
+  atmosphere: null,
   readAloud: [
     'The counter is very long, and there is a bell on it. A sign says: DO NOT RING THE BELL. A second sign says: RING FOR SERVICE.',
     'Behind it, shelves run up into the dark. Umbrellas. Left boots. Forty identical balloons, each with a serial number.',
@@ -404,6 +410,7 @@ export const theFrownInquiry: NewSession = {
       name: 'The bridge',
       place: 'Not on any map you are allowed to see',
       mood: 'OPEN_ROAD',
+      atmosphere: null,
       readAloud: ['It is real. It is exactly like the photograph, except that the photograph does not show what is on the other side.'],
       notes: [],
       lookCloser: [],

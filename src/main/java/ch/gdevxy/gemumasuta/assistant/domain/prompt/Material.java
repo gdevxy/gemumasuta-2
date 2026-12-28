@@ -9,6 +9,7 @@ import ch.gdevxy.gemumasuta.assistant.domain.Story;
 import ch.gdevxy.gemumasuta.assistant.domain.prompt.Dossier.Weight;
 import ch.gdevxy.gemumasuta.play.EveningView;
 import ch.gdevxy.gemumasuta.play.EveningView.Cue;
+import ch.gdevxy.gemumasuta.script.Atmosphere;
 import ch.gdevxy.gemumasuta.script.Hour;
 import ch.gdevxy.gemumasuta.script.SessionView;
 import ch.gdevxy.gemumasuta.script.SessionView.FightView;
@@ -17,9 +18,11 @@ import ch.gdevxy.gemumasuta.world.WorldView.Line;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /** The whole story as text, with short handles in place of ids. */
 final class Material {
@@ -64,7 +67,7 @@ final class Material {
 		story.world().facts().forEach(fact -> dossier.add(Weight.PAST, "- " + safe(fact.text()) + "\n"));
 		story.session().ifPresent(session -> add(dossier, session));
 		dossier.add("</story>\n");
-		story.evening().ifPresent(evening -> addTonight(dossier, evening));
+		story.evening().ifPresent(evening -> addPlayed(dossier, evening));
 		return dossier.render(room);
 	}
 
@@ -100,7 +103,7 @@ final class Material {
 	private void add(Dossier dossier, SceneView scene) {
 		boolean near = scene.id().equals(here);
 		dossier.add("\nScene: " + safe(scene.name()) + ", " + safe(scene.place()) + (near ? " (THEY ARE HERE NOW)" : story.visited(scene.id()) ? " (visited)" : "")
-				+ "\n" + told("People", handles(scene.people())) + told("Can come out here", handles(scene.secrets())));
+				+ "\n" + outside(scene.atmosphere()) + told("People", handles(scene.people())) + told("Can come out here", handles(scene.secrets())));
 		dossier.add(near ? Weight.ESSENTIAL : Weight.TEXT_ELSEWHERE, readAloud(scene)
 				+ scene.lookCloser().stream().map(detail -> "If they look at " + safe(detail.what()) + ": " + safe(detail.text()) + "\n")
 						.collect(Collectors.joining())
@@ -124,11 +127,11 @@ final class Material {
 				+ fight.endings().stream().map(ending -> told("Ends when " + safe(ending.when()), ending.text())).collect(Collectors.joining());
 	}
 
-	private void addTonight(Dossier dossier, EveningView evening) {
-		dossier.add("<tonight>\n" + story.session().map(session -> clock(session.timeline(), evening.hour())).orElse("") + "What happened, in order:\n");
+	private void addPlayed(Dossier dossier, EveningView evening) {
+		dossier.add("<played>\n" + story.session().map(session -> clock(session.timeline(), evening.hour())).orElse("") + "What happened, in order:\n");
 		evening.log().forEach(entry -> dossier.add(Weight.PAST, "- " + safe(entry) + "\n"));
 		evening.cues().stream().filter(Cue::kept).forEach(cue -> dossier.add(Weight.PAST, happened(cue)));
-		dossier.add("</tonight>\n");
+		dossier.add("</played>\n");
 	}
 
 	private static String clock(List<Hour> timeline, int hour) {
@@ -153,10 +156,15 @@ final class Material {
 	}
 
 	private static String planned(int number, ScenePlan scene, Handles handles) {
-		return "Scene " + number + ": " + safe(scene.name()) + ", " + safe(scene.place()) + "\n" + told("Idea", scene.idea())
+		return "Scene " + number + ": " + safe(scene.name()) + ", " + safe(scene.place()) + "\n" + outside(scene.atmosphere()) + told("Idea", scene.idea())
 				+ told("People", scene.people().stream().map(handles::of).collect(Collectors.joining(", ")))
 				+ told("Must be able to come out here", scene.secrets().stream().map(handles::of).collect(Collectors.joining(", ")))
 				+ told("Fight", scene.fight());
+	}
+
+	private static String outside(Atmosphere atmosphere) {
+		return atmosphere == null ? "" : told("Outside", Stream.of(atmosphere.time(), atmosphere.season(), atmosphere.weather())
+				.filter(Objects::nonNull).map(Enum::name).collect(Collectors.joining(", ")));
 	}
 
 	private static String timeline(List<Hour> timeline) {

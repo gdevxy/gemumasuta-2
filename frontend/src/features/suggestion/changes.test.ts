@@ -48,15 +48,19 @@ test('secrets are one group and everything else stays apart', () => {
 test('a change says where it is in the words of the story pages', () => {
   const places = changesOf(waitingChanges().changed).map((one) => placeOf(one, shadowrun))
   expect(places).toEqual(['How the story should feel', 'Wants', 'Charisma', 'Secret', 'If they do nothing, event 4', 'Read aloud, paragraph 1', 'Read aloud, paragraph 3',
-    "Who's here", 'If they look closer', 'What it looks like'])
+    "Who's here", 'If they look closer', 'What it looks like', 'Season, time of day and weather'])
   expect(placeOf(change({ field: 'READ_ALOUD', row: { at: 0, of: 1 } }), shadowrun)).toBe('Read aloud')
 })
 
-test('ids, moods and groups are shown in words', () => {
+test('ids, moods, atmospheres and groups are shown in words', () => {
   expect(entriesOf(change({ field: 'SCENE_PEOPLE', now: [['ines'], ['switchback']], after: [['ines'], ['tolliver'], ['nobody']] }), harmonFiles)).toEqual([
     { kind: 'same', row: ['Ines Marrow'] }, { kind: 'gone', row: ['Switchback'] }, { kind: 'new', row: [expect.stringContaining('Tolliver')] }, { kind: 'new', row: ['Removed since'] },
   ])
   expect(entriesOf(change({ field: 'MOOD', now: [['INTERIOR']], after: [['OPEN_ROAD']] }), harmonFiles)).toEqual([{ kind: 'changed', now: ['Indoors'], after: ['Open road'] }])
+  expect(entriesOf(change({ field: 'ATMOSPHERE', now: [['NIGHT', 'WINTER', 'CLEAR']], after: [['NIGHT', 'WINTER', 'SNOW']] }), harmonFiles))
+    .toEqual([{ kind: 'changed', now: ['Winter, night, clear'], after: ['Winter, night, snow'] }])
+  expect(entriesOf(change({ field: 'ATMOSPHERE', now: [], after: [['DAY', 'SUMMER', 'RAIN']] }), harmonFiles)).toEqual([{ kind: 'new', row: ['Summer, day, rain'] }])
+  expect(entriesOf(change({ field: 'ATMOSPHERE', now: [['NIGHT', '', '']], after: [['DAY', '', 'RAIN']] }), harmonFiles)).toEqual([{ kind: 'changed', now: ['Night'], after: ['Day, rain'] }])
   expect(entriesOf(change({ field: 'GROUP', now: [['false']], after: [['true']] }), harmonFiles)).toEqual([{ kind: 'changed', now: ['One person'], after: ['A group'] }])
   expect(entriesOf(change({ field: 'SHEET', now: [], after: [['body', '5']] }), harmonFiles)).toEqual([{ kind: 'changed', now: [''], after: ['5'] }])
 })

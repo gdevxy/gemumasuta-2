@@ -71,7 +71,7 @@ test('a failure half way keeps everything, survives a reload and never stores th
 
   server.fail('POST', /\/sessions$/, 500)
   await page.getByRole('button', { name: 'Keep this story' }).click()
-  await expect(page.getByText('the first evening is not yet')).toBeVisible()
+  await expect(page.getByText('the first session is not yet')).toBeVisible()
 
   await page.reload()
   await expect(page.getByLabel('Name of the scene')).toHaveValue('The lobby')

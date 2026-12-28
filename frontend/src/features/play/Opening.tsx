@@ -26,7 +26,7 @@ export const Opening = ({ session, started, onScene, onStartAgain }: Props) => {
           <li key={scene.id}>
             <button type="button" onClick={() => onScene(scene.id)}
               className="group relative flex min-h-36 w-full items-end overflow-hidden rounded-panel text-left">
-              <SceneArt mood={scene.mood} pictureId={scene.pictureId} seed={scene.id} />
+              <SceneArt size="medium" mood={scene.mood} atmosphere={scene.atmosphere} pictureId={scene.pictureId} seed={scene.id} />
               <span className="relative m-2.5 rounded-[min(var(--round-panel),14px)] bg-panel px-3.5 py-2 group-hover:bg-sheet">
                 <b className="block font-display text-heading"><StoryText or="A place without a name">{scene.name}</StoryText></b><StoryText>{scene.place}</StoryText>
               </span>
@@ -38,9 +38,9 @@ export const Opening = ({ session, started, onScene, onStartAgain }: Props) => {
       <Dialog open={asking} onClose={() => setAsking(false)} title="Play again from the top?"
         actions={<>
           <Button look="go" onClick={() => { setAsking(false); onStartAgain() }}>Start again</Button>
-          <Button onClick={() => setAsking(false)}>Keep this evening</Button>
+          <Button onClick={() => setAsking(false)}>Keep playing</Button>
         </>}>
-        Everything that happened this evening is forgotten, and a running fight ends. The script and what you kept as true stay.
+        Everything that happened in this session is forgotten, and a running fight ends. The script and what you kept as true stay.
       </Dialog>
     </section>
   )

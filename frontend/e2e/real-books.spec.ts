@@ -137,7 +137,7 @@ test('a book is sent, read, looked things up in, kept at hand, corrected and rem
     await expect(pins.getByText(title)).toBeVisible()
     await reader(page).getByRole('button', { name: 'Close the book' }).click()
     await page.goto(`/sessions/${sessionId}/play`)
-    await page.getByRole('button', { name: 'Start the evening' }).click()
+    await page.getByRole('button', { name: 'Start the session' }).click()
     await page.getByRole('navigation', { name: 'Scenes' }).getByRole('button', { name: 'The Wet Match' }).click()
     await pins.getByRole('button', { name: new RegExp(title) }).first().click()
     await expect(sheet(page, 'Page 1').locator('canvas')).toBeVisible()

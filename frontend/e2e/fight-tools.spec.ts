@@ -4,7 +4,7 @@ import { expectComfortableTargets, expectNoSidewaysScroll, picture, SIZES } from
 
 const startFight = async (page: Page, session: string, scene: string) => {
   await page.goto(`/sessions/${session}/play`)
-  await page.getByRole('button', { name: 'Start the evening' }).click()
+  await page.getByRole('button', { name: 'Start the session' }).click()
   await page.getByRole('navigation', { name: 'Scenes' }).getByRole('button', { name: scene }).click()
   await page.getByRole('button', { name: 'Start the fight' }).filter({ visible: true }).click()
   await expect(page.getByRole('heading', { name: 'Round 1' })).toBeVisible()

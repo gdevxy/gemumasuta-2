@@ -8,8 +8,11 @@ import java.util.UUID;
 public record SessionView(SessionId id, CampaignId campaignId, int number, String title, String recap, String opening,
 		List<Hour> timeline, List<SceneView> scenes, long version) {
 
-	/** @param mood one of the {@link Mood} values, which picks a backdrop until a picture is painted */
-	public record SceneView(UUID id, String name, String place, Mood mood, UUID pictureId, List<String> readAloud,
+	/**
+	 * @param mood one of the {@link Mood} values, which picks a backdrop until a picture is painted
+	 * @param atmosphere null for the usual one of its place
+	 */
+	public record SceneView(UUID id, String name, String place, Mood mood, Atmosphere atmosphere, UUID pictureId, List<String> readAloud,
 			List<Detail> lookCloser, List<Detail> notes, List<UUID> people, List<UUID> secrets, List<String> moments, FightView fight,
 			long version) {
 	}

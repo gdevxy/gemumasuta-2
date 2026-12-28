@@ -16,11 +16,15 @@ import ch.gdevxy.gemumasuta.assistant.domain.SessionPlan.ScenePlan;
 import ch.gdevxy.gemumasuta.assistant.domain.WriterUnavailableException;
 import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers;
 import ch.gdevxy.gemumasuta.play.EveningView.Find;
+import ch.gdevxy.gemumasuta.script.Atmosphere;
+import ch.gdevxy.gemumasuta.script.DayTime;
 import ch.gdevxy.gemumasuta.script.Detail;
 import ch.gdevxy.gemumasuta.script.Mood;
 import ch.gdevxy.gemumasuta.script.Scripts.NewScene;
+import ch.gdevxy.gemumasuta.script.Season;
 import ch.gdevxy.gemumasuta.script.SessionView.FightView;
 import ch.gdevxy.gemumasuta.script.Spot;
+import ch.gdevxy.gemumasuta.script.Weather;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.world.WorldView.Line;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
@@ -31,6 +35,8 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class RepairTest {
+
+	private static final Atmosphere SNOWY_NIGHT = new Atmosphere(DayTime.NIGHT, Season.WINTER, Weather.SNOW);
 
 	private final Repair repair = new Repair(new Games(), Games.SHADOWRUN, BerthNine.WORLD);
 
@@ -137,7 +143,7 @@ class RepairTest {
 
 	@Test
 	void a_scene_without_words_is_rejected() {
-		Answers.Scene silent = new Answers.Scene("Office", "", Mood.INTERIOR, List.of(" "), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+		Answers.Scene silent = new Answers.Scene("Office", "", Mood.INTERIOR, List.of(), List.of(" "), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
 
 		assertThatThrownBy(() -> repair.scene(silent)).isInstanceOf(WriterUnavailableException.class);
 	}
@@ -159,12 +165,22 @@ class RepairTest {
 	}
 
 	@Test
+	void an_unknown_word_leaves_the_rest_of_an_atmosphere_and_an_unknown_time_leaves_none() {
+		assertThat(repair.scene(Written.sceneIn(new Answers.Atmosphere("NIGHT", "WINTER", "SNOW"))).atmosphere()).isEqualTo(SNOWY_NIGHT);
+		assertThat(repair.scene(Written.sceneIn()).atmosphere()).isNull();
+		assertThat(repair.scene(Written.sceneIn(new Answers.Atmosphere("NIGHT", "", "SNOW"))).atmosphere()).isEqualTo(new Atmosphere(DayTime.NIGHT, null, Weather.SNOW));
+		assertThat(repair.scene(Written.sceneIn(new Answers.Atmosphere("NIGHT", "WINTER", "HAIL"))).atmosphere()).isEqualTo(new Atmosphere(DayTime.NIGHT, Season.WINTER, null));
+		assertThat(repair.scene(Written.sceneIn(new Answers.Atmosphere("NOON", "WINTER", "SNOW"))).atmosphere()).isNull();
+	}
+
+	@Test
 	void what_was_planned_for_a_scene_stands() {
-		ScenePlan plan = new ScenePlan("Docks", "Outside", Mood.INDUSTRIAL, "", List.of(BerthNine.VENN), List.of(BerthNine.SOLD), "");
+		ScenePlan plan = new ScenePlan("Docks", "Outside", Mood.INDUSTRIAL, SNOWY_NIGHT, "", List.of(BerthNine.VENN), List.of(BerthNine.SOLD), "");
 
 		NewScene scene = repair.scene(Written.scene("Other", List.of("p1"), List.of("s1"), List.of(Written.fight("p4"))), plan);
 
 		assertThat(scene.name()).isEqualTo("Docks");
+		assertThat(scene.atmosphere()).isEqualTo(SNOWY_NIGHT);
 		assertThat(scene.people()).containsExactly(BerthNine.VENN);
 		assertThat(scene.secrets()).containsExactly(BerthNine.SOLD);
 		assertThat(scene.fight()).isNull();

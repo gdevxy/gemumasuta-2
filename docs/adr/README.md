@@ -22,3 +22,4 @@ One decision per file. A changed decision gets a new record that replaces the ol
 - [018 - Assistants suggest changes](018-assistants-suggest-changes.md)
 - [019 - Places have air](019-places-have-air.md)
 - [020 - Books are read once and never loaded](020-books-are-read-and-never-loaded.md)
+- [021 - Scenes have an atmosphere, and their places are modelled](021-scenes-have-an-atmosphere.md)

@@ -9,10 +9,10 @@ import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers.Aftermath;
 public final class AftermathPrompt {
 
 	private static final String TASK = """
-			The evening is over. <tonight> and what the game master adds in <request> say what happened. Where they differ, the game master is right.
+			The session is over. <played> and what the game master adds in <request> say what happened. Where they differ, the game master is right.
 			Say what the world does next, before the players meet again.
 			- moves: 4 to 6. "person" is the handle of whoever acts, or empty when it is a company, a crowd or the city.
-			  "text" is 1 or 2 short sentences in the present tense: something they do, that others can see or feel, and that follows from tonight.
+			  "text" is 1 or 2 short sentences in the present tense: something they do, that others can see or feel, and that follows from what happened.
 			- Each follows from what they want and fear, and from what they now know. Someone dead, gone or won over behaves like it.
 			- At least one makes the players' life harder, one is a kindness with a price, and one is small and human.
 			- Only what others do. Never what the players do, and never an ending: each leaves a question open.""";

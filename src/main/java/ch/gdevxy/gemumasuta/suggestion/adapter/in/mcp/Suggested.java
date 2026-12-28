@@ -1,6 +1,8 @@
 package ch.gdevxy.gemumasuta.suggestion.adapter.in.mcp;
 
+import ch.gdevxy.gemumasuta.script.Atmosphere;
 import ch.gdevxy.gemumasuta.script.BattleMap;
+import ch.gdevxy.gemumasuta.script.DayTime;
 import ch.gdevxy.gemumasuta.script.Detail;
 import ch.gdevxy.gemumasuta.script.Ending;
 import ch.gdevxy.gemumasuta.script.Foe;
@@ -12,9 +14,11 @@ import ch.gdevxy.gemumasuta.script.PieceKind;
 import ch.gdevxy.gemumasuta.script.PieceState;
 import ch.gdevxy.gemumasuta.script.Room;
 import ch.gdevxy.gemumasuta.script.Scripts.NewScene;
+import ch.gdevxy.gemumasuta.script.Season;
 import ch.gdevxy.gemumasuta.script.SessionView.FightView;
 import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.script.Thing;
+import ch.gdevxy.gemumasuta.script.Weather;
 import ch.gdevxy.gemumasuta.shared.Inputs;
 import ch.gdevxy.gemumasuta.suggestion.domain.Contents.SessionHead;
 import ch.gdevxy.gemumasuta.suggestion.domain.Named;
@@ -32,6 +36,8 @@ import org.springframework.ai.tool.annotation.ToolParam;
 final class Suggested {
 
 	static final String LANGUAGES = "en, fr, de, it, es, pt or nl";
+
+	static final String OUTSIDE = "What it is like outside at that moment. ";
 
 	private static final String REFERENCES = "Each is the id of an existing one from read_story, or the name of one that this suggestion brings";
 
@@ -74,7 +80,7 @@ final class Suggested {
 
 	record Session(String title,
 			@ToolParam(description = "What happened before, read aloud. Empty for the first session") String recap,
-			@ToolParam(description = "The first words of the evening, read aloud") String opening,
+			@ToolParam(description = "The first words of the session, read aloud") String opening,
 			@ToolParam(description = "What happens at which time if the players do nothing") List<Hour> timeline) {
 
 		SessionHead toHead() {
@@ -83,6 +89,7 @@ final class Suggested {
 	}
 
 	record Scene(String name, String place, Mood mood,
+			@ToolParam(required = false, description = OUTSIDE + "Leave it out when the story does not say what time of day it is") Outside atmosphere,
 			@ToolParam(description = "Paragraphs, read aloud one by one") List<String> readAloud,
 			@ToolParam(description = "What players notice when they look closer") List<Detail> lookCloser,
 			@ToolParam(required = false, description = "For the game master alone, such as tests and tactics") List<Detail> notes,
@@ -92,8 +99,17 @@ final class Suggested {
 			@ToolParam(required = false, description = "Leave it out when nobody fights here") Fight fight) {
 
 		SceneParcel toParcel() {
-			return new SceneParcel(new NewScene(name, place, mood, readAloud, lookCloser, notes, null, null, moments, fight == null ? null : fight.toView()),
+			return new SceneParcel(new NewScene(name, place, mood, atmosphere == null ? null : atmosphere.toAtmosphere(), readAloud, lookCloser, notes, null, null, moments, fight == null ? null : fight.toView()),
 					people, secrets, fight == null ? null : each("Opponents", fight.opponents(), Opponent::who));
+		}
+	}
+
+	record Outside(DayTime time,
+			@ToolParam(required = false, description = "Leave it out when the story does not say") Season season,
+			@ToolParam(required = false, description = "Leave it out when the story does not say") Weather weather) {
+
+		Atmosphere toAtmosphere() {
+			return new Atmosphere(time, season, weather);
 		}
 	}
 

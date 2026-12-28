@@ -2,12 +2,15 @@ import type { Mood } from '@/api/contract'
 import { AIR, PAINT } from './air'
 import { ACROSS, coverOf } from './cover'
 import { isCovered, patience, pixelsFor } from './pace'
-import { happeningsOf, type Photo } from './places'
+import { lightsIn } from './lights'
+import { type Feeling, pictureOf } from './pictures'
+import { happeningsOf } from './places'
 
 export interface Weather {
   picture: HTMLImageElement
   mood: Mood
-  photo: Photo | null
+  /** Null for a picture that somebody brought. */
+  atmosphere: Feeling | null
   framesPerSecond: number
   /** How many pixels are enough. Haze and rain look the same with fewer than the screen has. */
   pixels: number
@@ -45,7 +48,7 @@ function hang(gl: WebGL2RenderingContext, bitmap: ImageBitmap) {
 }
 
 /** Lets the weather happen on top of a picture, until the returned function is called. */
-export function letItHappen(host: HTMLElement, { picture, mood, photo, framesPerSecond, pixels, still }: Weather) {
+export function letItHappen(host: HTMLElement, { picture, mood, atmosphere, framesPerSecond, pixels, still }: Weather) {
   const canvas = document.createElement('canvas')
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' })
   if (!gl) return () => undefined
@@ -92,7 +95,7 @@ export function letItHappen(host: HTMLElement, { picture, mood, photo, framesPer
   const prepare = () => {
     if (!bitmap) return
     parallel = gl.getExtension('KHR_parallel_shader_compile')
-    program = build(gl, happeningsOf(mood, photo))
+    program = build(gl, happeningsOf(mood, atmosphere, atmosphere ? lightsIn(pictureOf(mood, atmosphere)) : []))
     hang(gl, bitmap)
     ready = false
   }

@@ -1,15 +1,17 @@
 package ch.gdevxy.gemumasuta.script.domain;
 
+import ch.gdevxy.gemumasuta.script.Atmosphere;
 import ch.gdevxy.gemumasuta.script.Detail;
 import ch.gdevxy.gemumasuta.script.Mood;
 import java.util.List;
 import java.util.UUID;
 
 /**
+ * @param atmosphere null for the usual one of its place
  * @param notes for the game master alone, such as tests and tactics
  * @param fight null when nobody fights here
  */
-public record SceneText(String name, String place, Mood mood, List<String> readAloud, List<Detail> lookCloser, List<Detail> notes,
+public record SceneText(String name, String place, Mood mood, Atmosphere atmosphere, List<String> readAloud, List<Detail> lookCloser, List<Detail> notes,
 		List<UUID> people, List<UUID> secrets, List<String> moments, Fight fight) {
 
 	private static final int MOST_PARAGRAPHS = 100;
@@ -19,10 +21,11 @@ public record SceneText(String name, String place, Mood mood, List<String> readA
 	private static final int MOST_MOMENTS = 60;
 
 	/** Checks what the game master wrote. What was stored before is not checked again. */
-	public static SceneText written(String name, String place, Mood mood, List<String> readAloud, List<Detail> lookCloser, List<Detail> notes,
+	public static SceneText written(String name, String place, Mood mood, Atmosphere atmosphere, List<String> readAloud, List<Detail> lookCloser, List<Detail> notes,
 			List<UUID> people, List<UUID> secrets, List<String> moments, Fight fight) {
 		return new SceneText(Written.line("The name of the scene", name), Written.line("The place", place),
 				Written.chosen("The mood of the scene", mood),
+				timed(atmosphere),
 				Written.list("Paragraphs to read aloud", readAloud, MOST_PARAGRAPHS).stream()
 						.map(paragraph -> Written.text("A paragraph to read aloud", paragraph))
 						.toList(),
@@ -38,5 +41,12 @@ public record SceneText(String name, String place, Mood mood, List<String> readA
 						.map(moment -> Written.text("A moment", moment))
 						.toList(),
 				fight);
+	}
+
+	private static Atmosphere timed(Atmosphere atmosphere) {
+		if (atmosphere != null) {
+			Written.chosen("The time of day", atmosphere.time());
+		}
+		return atmosphere;
 	}
 }

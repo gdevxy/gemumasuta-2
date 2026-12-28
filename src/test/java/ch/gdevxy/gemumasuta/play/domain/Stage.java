@@ -98,7 +98,7 @@ public final class Stage {
 	}
 
 	static SceneView scene(UUID id, String name, FightView fight) {
-		return new SceneView(id, name, "", Mood.INDUSTRIAL, null, List.of("One.", "Two.", "Three."), List.of(), List.of(), List.of(), List.of(), List.of(), fight, 1);
+		return new SceneView(id, name, "", Mood.INDUSTRIAL, null, null, List.of("One.", "Two.", "Three."), List.of(), List.of(), List.of(), List.of(), List.of(), fight, 1);
 	}
 
 	private static PersonView person(UUID id, String name) {

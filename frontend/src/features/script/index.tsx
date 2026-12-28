@@ -82,9 +82,9 @@ function StartTheEvening({ sessionId, ready }: { sessionId: Id; ready: boolean }
   return (
     <div className="mt-6 grid justify-items-start gap-4">
       <Button look={ready ? 'go' : 'plain'} icon="play" className="min-h-14 px-7 text-lg" onClick={() => void open()} disabled={start.isPending}>
-        {evening ? 'Go on with the evening' : 'Start the evening'}
+        {evening ? 'Go on with the session' : 'Start the session'}
       </Button>
-      {start.isError && <ErrorNote error={start.error} title="The evening didn't start" />}
+      {start.isError && <ErrorNote error={start.error} title="The session didn't start" />}
     </div>
   )
 }
@@ -107,10 +107,10 @@ function Opening({ head, first, onChange }: { head: SessionHead; first: boolean;
         </div>
       )}
       <div>
-        <SectionTitle icon="voice" className="mb-2.5 font-display text-title">How the evening opens</SectionTitle>
+        <SectionTitle icon="voice" className="mb-2.5 font-display text-title">How the session opens</SectionTitle>
         <div className="rounded-panel bg-panel p-5 sm:p-6">
           <EditableText
-            label="How the evening opens"
+            label="How the session opens"
             placeholder="The first words you read when everyone is sitting down"
             value={head.opening}
             onChange={(opening) => onChange({ opening })}

@@ -33,7 +33,7 @@ test('leaving one change out compares none of the others again', async () => {
 
   await userEvent.click(screen.getByRole('button', { name: /^Leave out ?: Wants/ }))
 
-  expect(screen.getByRole('button', { name: 'Keep 9 of 10 changes' })).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Keep 10 of 11 changes' })).toBeVisible()
   expect(vi.mocked(compareWords)).not.toHaveBeenCalled()
 })
 

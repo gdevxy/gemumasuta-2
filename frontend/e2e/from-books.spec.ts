@@ -19,7 +19,7 @@ async function type(page: Page, words: string, path = SCENE) {
 
 async function enterScene(page: Page, name = 'The Wet Match') {
   await page.goto(PLAY)
-  await page.getByRole('button', { name: 'Start the evening' }).click()
+  await page.getByRole('button', { name: 'Start the session' }).click()
   await page.getByRole('navigation', { name: 'Scenes' }).getByRole('button', { name }).click()
   await expect(page.getByRole('region', { name, exact: true })).toBeVisible()
 }
@@ -377,7 +377,7 @@ for (const { game, session, scene } of STORIES) {
       await expect(page.getByRole('button', { name: 'Add one' })).toBeVisible()
       await fits()
       await page.goto(`/sessions/${session}/play`)
-      await page.getByRole('button', { name: 'Start the evening' }).click()
+      await page.getByRole('button', { name: 'Start the session' }).click()
       const second = page.getByRole('navigation', { name: 'Scenes' }).getByRole('button').nth(1)
       await second.click()
       await expect(second).toHaveAttribute('aria-current', 'true')

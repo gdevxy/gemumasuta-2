@@ -70,6 +70,6 @@ public final class Samples {
 	}
 
 	private static NewScene text(String name, FightView fight) {
-		return new NewScene(name, "Docks", Mood.INDUSTRIAL, List.of("Rain."), null, null, null, null, null, fight);
+		return new NewScene(name, "Docks", Mood.INDUSTRIAL, null, List.of("Rain."), null, null, null, null, null, fight);
 	}
 }

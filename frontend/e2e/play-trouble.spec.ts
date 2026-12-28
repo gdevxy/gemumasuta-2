@@ -6,7 +6,7 @@ const paragraphs = (page: Page) => page.getByRole('group', { name: 'Read aloud' 
 
 const enterFirstScene = async (page: Page) => {
   await page.goto(`${SESSION}/play`)
-  await page.getByRole('button', { name: 'Start the evening' }).click()
+  await page.getByRole('button', { name: 'Start the session' }).click()
   await page.getByRole('navigation', { name: 'Scenes' }).getByRole('button', { name: 'The Wet Match' }).click()
   await expect(paragraphs(page).first()).toBeVisible()
 }
@@ -186,7 +186,7 @@ test('the table survives a new version being installed, and still knows when the
 test('once everybody has acted, whoever went last can open the next round', async ({ page }) => {
   const server = await useFakeApi(page)
   await page.goto('/sessions/perfect-day/play')
-  await page.getByRole('button', { name: 'Start the evening' }).click()
+  await page.getByRole('button', { name: 'Start the session' }).click()
   await page.getByRole('navigation', { name: 'Scenes' }).getByRole('button', { name: 'Mood Pumping Station 3' }).click()
   await page.getByRole('button', { name: 'Start the fight' }).filter({ visible: true }).click()
   const turns = page.getByRole('region', { name: 'Turns' })

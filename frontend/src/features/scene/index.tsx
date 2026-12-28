@@ -1,17 +1,16 @@
 import type { ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import type { Id, Mood, Scene } from '@/api/contract'
+import type { Id, Scene } from '@/api/contract'
 import { useRemoveScene } from '@/api/script'
 import { useCurrentSession, useStory } from '@/app/story'
 import { useMapAhead } from '@/battleground'
 import { Pins } from '@/features/books/Pins'
 import { useRemoval, useSceneEditor } from '@/editing'
 import { passagesOf, voicesOf } from '@/speech'
-import { Backdrop, Button, ButtonLink, classes, EditableText, EmptyState, EntryList, SceneArt, SectionTitle } from '@/ui'
-import { MOODS } from '@/writing/words'
+import { Backdrop, Button, ButtonLink, classes, EditableText, EmptyState, EntryList, SectionTitle } from '@/ui'
 import { Contents } from './Contents'
 import { FightEditor } from './FightEditor'
-import { withCurrent } from './map'
+import { Looks } from './Looks'
 import { People } from './People'
 import { ReadAloud } from './ReadAloud'
 import { Secrets } from './Secrets'
@@ -59,7 +58,7 @@ function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene:
 
   return (
     <main className="gutter flex-1 pb-20 wrap-anywhere">
-      <Backdrop mood={scene.mood} pictureId={scene.pictureId} seed={scene.id} />
+      <Backdrop mood={scene.mood} atmosphere={scene.atmosphere} pictureId={scene.pictureId} seed={scene.id} />
       <header className="hero">
         <h1 className="sr-only">{scene.name || 'Untitled scene'}</h1>
         <EditableText
@@ -127,7 +126,10 @@ function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene:
           <Part id="people"><People chosen={scene.people} voices={voices} onChange={(people) => change({ people })} /></Part>
           <Part id="secrets"><Secrets sceneId={scene.id} chosen={scene.secrets} onChange={(secrets) => change({ secrets })} /></Part>
           <Pins campaignId={world.campaign.id} />
-          <MoodChoice mood={scene.mood} seed={scene.id} onChange={(mood) => change({ mood })} />
+          <Looks
+            mood={scene.mood} atmosphere={scene.atmosphere} hasOwnPicture={scene.pictureId !== null} seed={scene.id}
+            onMood={(mood) => change({ mood })} onAtmosphere={(atmosphere) => change({ atmosphere })}
+          />
         </aside>
       </div>
 
@@ -152,27 +154,3 @@ function SceneEditor({ sessionId, scene: stored, next }: { sessionId: Id; scene:
 const Part = ({ id, className, children }: { id: string; className?: string; children: ReactNode }) => (
   <section id={id} tabIndex={-1} className={classes('min-w-0 scroll-mt-18 outline-none sm:scroll-mt-24', className)}>{children}</section>
 )
-
-function MoodChoice({ mood, seed, onChange }: { mood: Mood; seed: string; onChange: (mood: Mood) => void }) {
-  const { moods } = useStory().game.battlefield.scenery
-  return (
-    <fieldset>
-      <legend className="mb-3"><SectionTitle icon="picture">What it looks like</SectionTitle></legend>
-      <div className="grid grid-cols-3 gap-1.5">
-        {withCurrent(moods, mood).map((option) => (
-          <label
-            key={option}
-            className={classes(
-              'relative flex h-20 cursor-pointer items-end overflow-hidden rounded-[min(var(--round-panel),12px)] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--focus)',
-              option === mood && 'shadow-[0_0_0_3px_var(--accent)]',
-            )}
-          >
-            <input type="radio" name="mood" className="sr-only" checked={option === mood} onChange={() => onChange(option)} />
-            <SceneArt mood={option} seed={seed} />
-            <span className="relative w-full bg-panel px-2 py-0.5 text-[14px] font-semibold">{MOODS[option]}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  )
-}

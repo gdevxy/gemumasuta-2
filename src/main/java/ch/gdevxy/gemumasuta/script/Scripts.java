@@ -52,12 +52,13 @@ public interface Scripts {
 			List<NewScene> scenes) {
 	}
 
-	record NewScene(String name, String place, Mood mood, List<String> readAloud,
+	/** @param atmosphere null for the usual one of its place */
+	record NewScene(String name, String place, Mood mood, Atmosphere atmosphere, List<String> readAloud,
 			List<Detail> lookCloser, List<Detail> notes, List<UUID> people, List<UUID> secrets, List<String> moments,
 			SessionView.FightView fight) {
 
 		public static NewScene of(SceneView scene) {
-			return new NewScene(scene.name(), scene.place(), scene.mood(), scene.readAloud(), scene.lookCloser(), scene.notes(), scene.people(),
+			return new NewScene(scene.name(), scene.place(), scene.mood(), scene.atmosphere(), scene.readAloud(), scene.lookCloser(), scene.notes(), scene.people(),
 					scene.secrets(), scene.moments(), scene.fight());
 		}
 	}

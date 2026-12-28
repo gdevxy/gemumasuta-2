@@ -170,11 +170,11 @@ function FirstSession({ outline, onChange }: PartProps) {
   }
   return (
     <section className="mt-12">
-      <SectionTitle icon="calendar">The first evening</SectionTitle>
+      <SectionTitle icon="calendar">The first session</SectionTitle>
       <div className="mt-3 max-w-[1000px] rounded-panel bg-panel p-5 sm:p-6">
         <EditableText singleLine label="Title of the session" value={session.title} onChange={(title) => edit({ title })} className="font-display text-[clamp(26px,2.6vw,38px)]" />
         <EditableText
-          label="How the evening opens"
+          label="How the session opens"
           placeholder="The first words you read when everyone is sitting down"
           value={session.opening}
           onChange={(opening) => edit({ opening })}
@@ -187,7 +187,7 @@ function FirstSession({ outline, onChange }: PartProps) {
           return (
             <li key={index} data-entry className="relative overflow-hidden rounded-panel bg-panel">
               <div className="relative h-36 overflow-hidden">
-                <SceneArt mood={scene.mood} seed={scene.name} />
+                <SceneArt size="medium" mood={scene.mood} atmosphere={scene.atmosphere} seed={scene.name} />
                 {scene.fight && <FightReady className="absolute top-2.5 left-2.5" />}
                 <IconButton icon="remove" label={`Remove ${scene.name || 'this scene'}`} className="absolute top-2 right-2 bg-sheet! text-ink!" onClick={() => removeScene(index)} />
               </div>
@@ -246,7 +246,7 @@ function Keep({ plan, language, outline, onChange, onDone }: Omit<Parameters<typ
       {error && !keeping && (
         <ErrorNote
           error={error}
-          title={campaignId ? 'People and secrets are kept, the first evening is not yet' : 'Your story is not kept yet'}
+          title={campaignId ? 'People and secrets are kept, the first session is not yet' : 'Your story is not kept yet'}
           className="p-0!"
         />
       )}

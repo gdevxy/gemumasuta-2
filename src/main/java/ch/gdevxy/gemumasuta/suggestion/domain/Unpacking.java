@@ -61,7 +61,7 @@ final class Unpacking {
 
 	private NewScene resolved(SceneParcel parcel, NewScene scene) {
 		var name = Inputs.requiredText("The name of the scene", scene.name(), LONGEST_SCENE_NAME);
-		return new NewScene(name, scene.place(), scene.mood(), scene.readAloud(), scene.lookCloser(), scene.notes(),
+		return new NewScene(name, scene.place(), scene.mood(), scene.atmosphere(), scene.readAloud(), scene.lookCloser(), scene.notes(),
 				Inputs.list("People in the scene", parcel.people(), Contents.MOST).stream().map(this::person).toList(),
 				Inputs.list("Secrets of the scene", parcel.secrets(), Contents.MOST).stream().map(this::secret).toList(),
 				scene.moments(), resolved(scene.fight(), Inputs.list("Opponents", parcel.foes(), Contents.MOST)));

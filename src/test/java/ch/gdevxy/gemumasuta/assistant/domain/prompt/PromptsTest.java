@@ -13,11 +13,17 @@ import ch.gdevxy.gemumasuta.assistant.domain.Effort;
 import ch.gdevxy.gemumasuta.assistant.domain.Excerpts;
 import ch.gdevxy.gemumasuta.assistant.domain.SecretChances;
 import ch.gdevxy.gemumasuta.assistant.domain.SessionPlan;
+import ch.gdevxy.gemumasuta.assistant.domain.SessionPlan.ScenePlan;
 import ch.gdevxy.gemumasuta.assistant.domain.Story;
 import ch.gdevxy.gemumasuta.assistant.domain.repair.Blueprint;
 import ch.gdevxy.gemumasuta.bookshelf.BookKind;
 import ch.gdevxy.gemumasuta.bookshelf.Bookshelf.BookCard;
+import ch.gdevxy.gemumasuta.script.Atmosphere;
+import ch.gdevxy.gemumasuta.script.DayTime;
+import ch.gdevxy.gemumasuta.script.Mood;
+import ch.gdevxy.gemumasuta.script.Season;
 import ch.gdevxy.gemumasuta.script.SessionView.SceneView;
+import ch.gdevxy.gemumasuta.script.Weather;
 import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.world.WorldView;
 import ch.gdevxy.gemumasuta.world.WorldView.FactView;
@@ -67,7 +73,16 @@ class PromptsTest {
 	@Test
 	void what_the_program_compares_is_never_translated() {
 		assertThat(everyTask(Language.FRENCH)).hasSize(11).allSatisfy(assignment -> assertThat(assignment.instructions())
-				.contains("never translate them", "handles such as p1 and s2", "keys of a sheet", "\"mood\", \"ground\"", "\"kind\" and \"thing\"", "stays empty"));
+				.contains("never translate them", "handles such as p1 and s2", "keys of a sheet", "\"mood\", \"time\", \"season\", \"weather\", \"ground\"", "\"kind\" and \"thing\"", "stays empty"));
+	}
+
+	@Test
+	void what_is_played_at_the_table_is_called_a_session() {
+		assertThat(everyTask(Language.FRENCH)).allSatisfy(assignment -> assertThat(assignment.instructions()).doesNotContainIgnoringCase("tonight").doesNotContain("evening"));
+	}
+
+	private static ScenePlan planned(String name, Atmosphere atmosphere) {
+		return new ScenePlan(name, "Docks", Mood.STREET, atmosphere, "", List.of(), List.of(), "");
 	}
 
 	private static List<Assignment<?>> everyTask(Language language) {
@@ -86,6 +101,17 @@ class PromptsTest {
 		assertThat(CuePrompt.of(STORY, STORY.scene(BerthNine.BAR), "x", Excerpts.NONE).effort()).isEqualTo(Effort.QUICK);
 		assertThat(ReplyPrompt.of(STORY, STORY.scene(BerthNine.BAR), STORY.person(BerthNine.INES), "x").effort()).isEqualTo(Effort.QUICK);
 		assertThat(SketchPrompt.of(Games.SHADOWRUN, null, "x", List.of()).effort()).isEqualTo(Effort.DEEP);
+	}
+
+	@Test
+	void whoever_writes_a_scene_knows_what_it_is_like_outside() {
+		var plan = new SessionPlan("Friday", "", "It snows.", List.of(), List.of(
+				planned("The yard", new Atmosphere(DayTime.NIGHT, Season.WINTER, Weather.SNOW)), planned("The bar", new Atmosphere(DayTime.DAY, null, null))));
+
+		var assignment = ScenePrompt.planned(STORY, plan, plan.scenes().getFirst());
+
+		assertThat(assignment.material()).contains("Outside: NIGHT, WINTER, SNOW\n", "Outside: DAY\n");
+		assertThat(assignment.instructions()).contains("MORNING, DAY, EVENING, NIGHT", "SPRING, SUMMER, AUTUMN, WINTER", "CLEAR, RAIN, SNOW, FOG");
 	}
 
 	@Test

@@ -1,5 +1,5 @@
-import type { Change, ChangedThing, ChangeField, Game, Id, World } from '@/api/contract'
-import { MOODS } from '@/writing/words'
+import type { Atmosphere, Change, ChangedThing, ChangeField, Game, Id, Mood, World } from '@/api/contract'
+import { atmosphereInWords, MOODS } from '@/writing/words'
 import { compareEntries, type Entry } from './compare'
 
 /** What the GM decided about single changes. All others are kept when they still fit. */
@@ -61,11 +61,12 @@ const PLACES: Record<Exclude<ChangeField, 'SHEET'>, Named> = {
   SECRET: { one: 'Secret' },
   SESSION_TITLE: { one: 'Title of the session' },
   RECAP: { one: 'Last time' },
-  OPENING: { one: 'How the evening opens' },
+  OPENING: { one: 'How the session opens' },
   TIMELINE: { one: 'If they do nothing', entry: 'event' },
   SCENE_NAME: { one: 'Name of the scene' },
   PLACE: { one: 'Where it is' },
   MOOD: { one: 'What it looks like' },
+  ATMOSPHERE: { one: 'Season, time of day and weather' },
   READ_ALOUD: { one: 'Read aloud', entry: 'paragraph' },
   SCENE_PEOPLE: { one: "Who's here" },
   LOOK_CLOSER: { one: 'If they look closer', entry: 'detail' },
@@ -89,9 +90,10 @@ export function placeOf({ field, row, now, after }: Change, { sheet }: Game) {
   return row && entry && row.of > 1 ? `${one}, ${entry} ${row.at + 1}` : one
 }
 
-const IN_WORDS: Partial<Record<ChangeField, (text: string) => string>> = {
-  MOOD: (mood) => MOODS[mood as keyof typeof MOODS],
-  GROUP: (group) => (group === 'true' ? 'A group' : 'One person'),
+const IN_WORDS: Partial<Record<ChangeField, (row: string[]) => string>> = {
+  MOOD: ([mood]) => MOODS[mood as Mood],
+  ATMOSPHERE: ([time, season, weather]) => atmosphereInWords({ time, season: season || null, weather: weather || null } as Atmosphere),
+  GROUP: ([group]) => (group === 'true' ? 'A group' : 'One person'),
 }
 
 /** What goes, what comes and what stays, with names in place of ids. */
@@ -108,6 +110,6 @@ export function entriesOf({ field, now, after }: Change, { people, secrets }: Wo
   }
   if (field === 'SHEET') return compareEntries([[now[0]?.[1] ?? '']], [[after[0]?.[1] ?? '']])
   const inWords = IN_WORDS[field]
-  const said = (rows: string[][]) => (inWords ? rows.map((row) => row.map(inWords)) : rows)
+  const said = (rows: string[][]) => (inWords ? rows.map((row) => [inWords(row)]) : rows)
   return compareEntries(said(now), said(after))
 }

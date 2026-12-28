@@ -24,12 +24,12 @@ final class ScriptViews {
 
 	static SceneView of(Scene scene, Cast cast) {
 		var text = cast.onlyKnown(scene.text());
-		return new SceneView(scene.id(), text.name(), text.place(), text.mood(), null, text.readAloud(), text.lookCloser(), text.notes(),
+		return new SceneView(scene.id(), text.name(), text.place(), text.mood(), text.atmosphere(), null, text.readAloud(), text.lookCloser(), text.notes(),
 				text.people(), text.secrets(), text.moments(), of(text.fight()), scene.version());
 	}
 
 	static NewScene draftOf(SceneText text) {
-		return new NewScene(text.name(), text.place(), text.mood(), text.readAloud(), text.lookCloser(), text.notes(),
+		return new NewScene(text.name(), text.place(), text.mood(), text.atmosphere(), text.readAloud(), text.lookCloser(), text.notes(),
 				text.people(), text.secrets(), text.moments(), of(text.fight()));
 	}
 

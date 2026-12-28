@@ -91,7 +91,7 @@ class ChangesModuleTest {
 				List.of(new NewPerson(ann, "Ann", "Smuggler", false, "Money", "", "", "", "", List.of(), List.of(), "", Map.of("body", "4"), List.of(), List.of(), "")),
 				List.of(new SecretView(debt, "Ann owes money."))));
 		var fight = new FightView("Ambush", "Now!", "They flank.", "", List.of(), new BattleMap(10, 8, Ground.METAL, List.of()), List.of(new Foe(ann, "Ann", 1, 1)), List.of());
-		var written = scripts.create(gm, new NewSession(story, "Friday", "", "It rains.", List.of(), List.of(new NewScene("The pier", "Docks", Mood.STREET,
+		var written = scripts.create(gm, new NewSession(story, "Friday", "", "It rains.", List.of(), List.of(new NewScene("The pier", "Docks", Mood.STREET, null,
 				List.of("It rains on the pier.", "The ship is dark."), List.of(), List.of(), List.of(ann), List.of(debt), List.of(), fight))));
 		session = written.id();
 		pier = written.scenes().getFirst().id();
@@ -378,7 +378,7 @@ class ChangesModuleTest {
 
 	private void rewriteScene(String place, List<String> readAloud) {
 		var now = scene();
-		sessions.rewriteScene(gm, session, pier, new NewScene(now.name(), place, now.mood(), readAloud, now.lookCloser(), now.notes(), now.people(), now.secrets(),
+		sessions.rewriteScene(gm, session, pier, new NewScene(now.name(), place, now.mood(), now.atmosphere(), readAloud, now.lookCloser(), now.notes(), now.people(), now.secrets(),
 				now.moments(), now.fight()), now.version());
 	}
 

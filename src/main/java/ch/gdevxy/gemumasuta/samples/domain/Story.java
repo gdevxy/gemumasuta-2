@@ -1,6 +1,7 @@
 package ch.gdevxy.gemumasuta.samples.domain;
 
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.script.Atmosphere;
 import ch.gdevxy.gemumasuta.script.BattleMap;
 import ch.gdevxy.gemumasuta.script.Detail;
 import ch.gdevxy.gemumasuta.script.Ending;
@@ -39,7 +40,7 @@ public record Story(String key, GameKey game, String line, Campaign campaign, Se
 	public record Session(String title, String recap, String opening, List<Hour> timeline, List<Scene> scenes) {
 	}
 
-	public record Scene(String name, String place, Mood mood, List<String> readAloud, List<Detail> lookCloser, List<Detail> notes,
+	public record Scene(String name, String place, Mood mood, Atmosphere atmosphere, List<String> readAloud, List<Detail> lookCloser, List<Detail> notes,
 			List<String> people, List<String> secrets, List<String> moments, Fight fight) {
 	}
 

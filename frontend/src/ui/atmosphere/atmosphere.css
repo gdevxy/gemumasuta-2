@@ -10,7 +10,7 @@
   opacity: 1;
 }
 
-/* One light for pictures from different hands, with the edges a little darker than the middle. */
+/* The light of a game over all its pictures, with the edges a little darker than the middle. */
 .grade {
   position: absolute;
   inset: 0;

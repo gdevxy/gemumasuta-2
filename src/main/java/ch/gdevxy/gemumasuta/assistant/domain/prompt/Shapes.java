@@ -3,9 +3,13 @@ package ch.gdevxy.gemumasuta.assistant.domain.prompt;
 import ch.gdevxy.gemumasuta.ruleset.Battlefield.Scenery;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.SheetField;
+import ch.gdevxy.gemumasuta.script.DayTime;
+import ch.gdevxy.gemumasuta.script.Season;
 import ch.gdevxy.gemumasuta.script.Thing;
+import ch.gdevxy.gemumasuta.script.Weather;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** What a finished person, scene and session consist of, said once for every task that writes them. */
 final class Shapes {
@@ -61,20 +65,31 @@ final class Shapes {
 			  "people" and "secrets" are handles. "fight" says who fights over what and why there, and is empty when there is none. One or two scenes have a fight.
 			""";
 
+	private static final String ATMOSPHERE = """
+			- atmosphere: a list with one entry when the story says or suggests what time of day it is, and otherwise an empty list.
+			  "time" is one of %s, "season" one of %s, "weather" one of %s.
+			  Season and weather are empty when nothing says or suggests them. Do not make them up.
+			  It agrees with the text of the scene, the timeline, and the season and weather of the other scenes.
+			""".formatted(names(DayTime.values()), names(Season.values()), names(Weather.values()));
+
 	private Shapes() {
 	}
 
 	static String scene(GameSystem game) {
-		return SCENE + moods(game) + FIGHT.formatted(game.battlefield().measure().inWords(), things(game.battlefield().scenery()),
+		return SCENE + moods(game) + ATMOSPHERE + FIGHT.formatted(game.battlefield().measure().inWords(), things(game.battlefield().scenery()),
 				String.join(", ", game.battlefield().scenery().grounds()));
 	}
 
 	static String plan(GameSystem game) {
-		return PLAN + moods(game);
+		return PLAN + moods(game) + ATMOSPHERE;
 	}
 
 	private static String moods(GameSystem game) {
 		return "- mood: the kind of place, one of " + String.join(", ", game.battlefield().scenery().moods()) + ".\n";
+	}
+
+	private static String names(Enum<?>[] values) {
+		return Stream.of(values).map(Enum::name).collect(Collectors.joining(", "));
 	}
 
 	private static String things(Scenery scenery) {

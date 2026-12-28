@@ -547,6 +547,11 @@
     "name": "The Ladle",
     "place": "The tavern of Harrow Ford, an hour after dark",
     "mood": "TAVERN",
+    "atmosphere": {
+     "time": "NIGHT",
+     "season": "WINTER",
+     "weather": "RAIN"
+    },
     "readAloud": [
      "Rain, and a road that has been mostly puddle since noon. Then a window with a light in it, and the smell of new bread.",
      "The Ladle is full. In a winter like this one a tavern should be quiet and thin, but here they are, thirty people with round cheeks, singing something with too many verses. Somebody takes your coats. Somebody else puts a loaf on the table, still hot, and will not hear of money.",
@@ -597,6 +602,11 @@
     "name": "Nine stones",
     "place": "The churchyard on the hill, close to midnight",
     "mood": "VILLAGE",
+    "atmosphere": {
+     "time": "NIGHT",
+     "season": "WINTER",
+     "weather": "CLEAR"
+    },
     "readAloud": [
      "The path climbs between two walls and ends at a gate that somebody has tied shut with a ribbon.",
      "Behind it is a churchyard with its teeth pulled. Row after row of neat, square holes, where stones used to stand. Nine are left. In the chapel a few candles are burning, and the light falls out of the door and lies on the grass like a cloth.",
@@ -1074,6 +1084,11 @@
     "name": "Mind the step",
     "place": "The mill, in the grey before morning",
     "mood": "HALL",
+    "atmosphere": {
+     "time": "MORNING",
+     "season": "WINTER",
+     "weather": null
+    },
     "readAloud": [
      "The mill stands with its feet in the river. The wheel is still now, and dripping. Up close the whole building smells of a kitchen on a feast day.",
      "Inside, everything is white. White floor, white beams, white cat. A woman with rolled sleeves is setting loaves in a row, and each is turned so that its best side faces the door.",
@@ -1124,6 +1139,7 @@
     "name": "Under the wheel",
     "place": "A cave below the mill, where the river goes in",
     "mood": "DUNGEON",
+    "atmosphere": null,
     "readAloud": [
      "The rope ends a little above the ground. It is warm down here, and it should not be.",
      "The river comes in through a crack in the rock and crosses the cave in one long, black muscle. On this side there are gravestones, stacked like plates after a wedding. On the far side a fire is burning, and somebody has put a kettle on.",
@@ -1575,6 +1591,11 @@
     "name": "The reading",
     "place": "The churchyard, the next morning",
     "mood": "VILLAGE",
+    "atmosphere": {
+     "time": "MORNING",
+     "season": "WINTER",
+     "weather": "SNOW"
+    },
     "readAloud": [
      "It has snowed after all. Not much. Just enough to make everything look as if it had been put away for the winter.",
      "They have come up the hill, all of Harrow Ford, in their good coats and with swollen eyes. The stones are back in their rows, some of them crooked. Marrin the smith is holding his own hand, the one with the ring on it.",

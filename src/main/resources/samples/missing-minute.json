@@ -617,6 +617,7 @@
         "name": "Briefing Room Six",
         "place": "Up one flight of stairs",
         "mood": "INTERIOR",
+        "atmosphere": null,
         "people": [
           "bud",
           "computer",
@@ -672,6 +673,7 @@
         "name": "Canteen Forty",
         "place": "The biggest canteen in the sector",
         "mood": "INTERIOR",
+        "atmosphere": null,
         "people": [
           "jo",
           "computer"
@@ -719,6 +721,7 @@
         "name": "Timekeeping",
         "place": "Two floors down, follow the ticking",
         "mood": "INDUSTRIAL",
+        "atmosphere": null,
         "people": [
           "dia",
           "unit",
@@ -999,6 +1002,7 @@
         "name": "Returns, Window One",
         "place": "At the front of a very long queue",
         "mood": "CLINICAL",
+        "atmosphere": null,
         "people": [
           "tom",
           "computer"
@@ -1045,6 +1049,7 @@
         "name": "Evidence Room Zero",
         "place": "Behind a door that isn't on any map",
         "mood": "INTERIOR",
+        "atmosphere": null,
         "people": [
           "captain",
           "trooper",
@@ -1093,6 +1098,7 @@
         "name": "The Broadcast Hall",
         "place": "The top floor, just before 14:32",
         "mood": "SKYLINE",
+        "atmosphere": null,
         "people": [
           "computer",
           "captain",

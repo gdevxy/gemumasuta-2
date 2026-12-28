@@ -177,7 +177,7 @@ for (const { name: size, ...viewport } of SIZES) {
     test('the evening after without a key leads to the keys too', async ({ page }) => {
       await useFakeApi(page, { keys: {} })
       await page.goto('/sessions/berth-nine/play')
-      await page.getByRole('button', { name: 'Start the evening' }).click()
+      await page.getByRole('button', { name: 'Start the session' }).click()
       await expect(page.getByRole('navigation', { name: 'Scenes' })).toBeVisible()
       await page.goto('/sessions/berth-nine/afterwards')
       await expect(page.getByRole('main').getByRole('link', { name: 'Add an AI key' })).toHaveAttribute('href', '/ai#keys')

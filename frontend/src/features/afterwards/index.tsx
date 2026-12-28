@@ -130,7 +130,7 @@ const PlayedEvening = ({ evening: known }: { evening: Evening }) => {
   }
   return (
     <>
-      <header className="play-title mb-7"><h1 className="font-display text-hero">What changed tonight?</h1></header>
+      <header className="play-title mb-7"><h1 className="font-display text-hero">What changed?</h1></header>
       <div className="grid items-start gap-x-[4vw] gap-y-8 md:grid-cols-2">
         <WhatHappened log={evening.log} />
         <section>
@@ -170,7 +170,7 @@ const PlayedEvening = ({ evening: known }: { evening: Evening }) => {
         <section className="mt-7 grid justify-items-start gap-3">
           <Button look="go" icon="calendar" disabled={accepted.length === 0 || nextSession.startedAt !== null} onClick={() => void prepare()}>Prepare session {nextNumber}</Button>
           {accepted.length === 0 && <p className="rounded-panel bg-panel px-4.5 py-2 text-mute">Make at least one move true first, so that the next session follows from it.</p>}
-          {nextSession.startedAt !== null && <div className="w-full"><Busy what={`Writing session ${nextNumber}`} hint="A whole evening takes a minute or two." startedAt={nextSession.startedAt} onStop={nextSession.stop} /></div>}
+          {nextSession.startedAt !== null && <div className="w-full"><Busy what={`Writing session ${nextNumber}`} hint="A whole session takes a minute or two." startedAt={nextSession.startedAt} onStop={nextSession.stop} /></div>}
           {nextSession.startedAt === null && nextSession.error !== null && <ErrorNote className="w-full" error={nextSession.error} title="The next session was not written" onRetry={() => void prepare()} />}
         </section>
       )}
@@ -189,7 +189,7 @@ export const AfterwardsPage = () => {
       <main className="gutter mx-auto w-full max-w-[1180px] flex-1 pt-9 pb-24">
         {evening.data
           ? <PlayedEvening key={evening.data.id} evening={evening.data} />
-          : <EmptyState as="h1" title="This evening is still ahead" action={<ButtonLink look="go" to={`/sessions/${session.id}/play`}>To the table</ButtonLink>}>
+          : <EmptyState as="h1" title="This session is still ahead" action={<ButtonLink look="go" to={`/sessions/${session.id}/play`}>To the table</ButtonLink>}>
             Scenes, fights and surprises collect here by themselves while you play.
           </EmptyState>}
       </main>

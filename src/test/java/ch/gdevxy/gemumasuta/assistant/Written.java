@@ -28,9 +28,13 @@ public final class Written {
 	}
 
 	public static Answers.Scene scene(String name, List<String> people, List<String> secrets, List<Answers.Fight> fight) {
-		return new Answers.Scene(name, "Third floor", Mood.INTERIOR, List.of("A desk.", " "), List.of(new Answers.Detail("The desk", "Clean.")),
+		return new Answers.Scene(name, "Third floor", Mood.INTERIOR, List.of(), List.of("A desk.", " "), List.of(new Answers.Detail("The desk", "Clean.")),
 				List.of(new Answers.Detail("Who cleaned it", "Joss, an hour ago."), new Answers.Detail("Nothing", " ")), people,
 				secrets, List.of("The phone rings."), fight);
+	}
+
+	public static Answers.Scene sceneIn(Answers.Atmosphere... atmosphere) {
+		return new Answers.Scene("The yard", "", Mood.STREET, List.of(atmosphere), List.of("Gravel."), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
 	}
 
 	public static Answers.Fight fight(String... foes) {
@@ -44,6 +48,6 @@ public final class Written {
 	}
 
 	private static Answers.PlannedScene planned(String name, List<String> people, List<String> secrets, String fight) {
-		return new Answers.PlannedScene(name, "Somewhere", Mood.STREET, "An idea", people, secrets, fight);
+		return new Answers.PlannedScene(name, "Somewhere", Mood.STREET, List.of(), "An idea", people, secrets, fight);
 	}
 }

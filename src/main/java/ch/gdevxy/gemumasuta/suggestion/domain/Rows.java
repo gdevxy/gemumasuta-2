@@ -1,5 +1,9 @@
 package ch.gdevxy.gemumasuta.suggestion.domain;
 
+import ch.gdevxy.gemumasuta.script.Atmosphere;
+import ch.gdevxy.gemumasuta.script.DayTime;
+import ch.gdevxy.gemumasuta.script.Season;
+import ch.gdevxy.gemumasuta.script.Weather;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -20,6 +24,12 @@ public record Rows(List<List<String>> all) {
 		return new Rows(List.of(List.of(text)));
 	}
 
+	/** One row with an empty cell for what is unknown, or no row for the usual one of its place. */
+	public static Rows ofAtmosphere(Atmosphere atmosphere) {
+		return atmosphere == null ? NONE : new Rows(List.of(Stream.of(atmosphere.time(), atmosphere.season(), atmosphere.weather())
+				.map(part -> part == null ? "" : part.name()).toList()));
+	}
+
 	public static Rows ofEach(Collection<String> texts) {
 		return new Rows(texts.stream().map(List::of).toList());
 	}
@@ -27,6 +37,15 @@ public record Rows(List<List<String>> all) {
 	/** Of a field that is a single text. */
 	String text() {
 		return all.getFirst().getFirst();
+	}
+
+	Atmosphere atmosphere() {
+		if (all.isEmpty()) {
+			return null;
+		}
+		var row = all.getFirst();
+		return new Atmosphere(DayTime.valueOf(row.get(0)), row.get(1).isEmpty() ? null : Season.valueOf(row.get(1)),
+				row.get(2).isEmpty() ? null : Weather.valueOf(row.get(2)));
 	}
 
 	/** Of a list whose entries are single texts. */

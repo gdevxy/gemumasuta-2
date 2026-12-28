@@ -127,12 +127,12 @@ class SuggestingTools {
 			@ToolParam(description = "How it should feel") String tone,
 			@ToolParam(required = false) List<Suggested.Person> people,
 			@ToolParam(required = false) List<Suggested.Secret> secrets,
-			@ToolParam(description = "The first evening, without its scenes") Suggested.Session session) {
+			@ToolParam(description = "The first session, without its scenes") Suggested.Session session) {
 	}
 
 	record SessionInput(@ToolParam(description = "The id of the story, from list_stories") String storyId, String title,
 			@ToolParam(description = "What happened before, read aloud") String recap,
-			@ToolParam(description = "The first words of the evening, read aloud") String opening,
+			@ToolParam(description = "The first words of the session, read aloud") String opening,
 			@ToolParam(description = "What happens at which time if the players do nothing") List<Hour> timeline,
 			@ToolParam(required = false, description = "Only new people") List<Suggested.Person> people,
 			@ToolParam(required = false, description = "Only new secrets") List<Suggested.Secret> secrets) {

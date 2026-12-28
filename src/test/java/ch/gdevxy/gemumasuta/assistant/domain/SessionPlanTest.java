@@ -45,6 +45,6 @@ class SessionPlanTest {
 
 	private static SessionPlan plan(List<List<UUID>> secrets) {
 		return new SessionPlan("", "", "", List.of(), secrets.stream()
-				.map(known -> new ScenePlan("Scene " + known, "", Mood.STREET, "", List.of(), known, "")).toList());
+				.map(known -> new ScenePlan("Scene " + known, "", Mood.STREET, null, "", List.of(), known, "")).toList());
 	}
 }

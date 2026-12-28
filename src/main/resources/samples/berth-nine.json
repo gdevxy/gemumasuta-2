@@ -595,6 +595,11 @@
         "name": "The Wet Match",
         "place": "A bar on the Tacoma docks",
         "mood": "INTERIOR",
+        "atmosphere": {
+          "time": "NIGHT",
+          "season": "SPRING",
+          "weather": "RAIN"
+        },
         "readAloud": [
           "It's one in the morning, and the rain has been falling on Tacoma since Tuesday.",
           "The Wet Match is the kind of bar that never quite closes. Steam on the windows. An urban brawl match on the wall with the sound turned off. Somebody has bet on the losing side, and is pretending that he hasn't.",
@@ -648,6 +653,11 @@
         "name": "Outside Berth Nine",
         "place": "The container yard",
         "mood": "STREET",
+        "atmosphere": {
+          "time": "NIGHT",
+          "season": "SPRING",
+          "weather": "RAIN"
+        },
         "readAloud": [
           "The yard is a city of containers, stacked four high, red and grey and red again. The rain runs down their sides and makes them sound hollow.",
           "Berth Nine is at the far end. It's a long, low building with no windows and four steel doors, and a light above the second one that buzzes like something trapped.",
@@ -690,6 +700,11 @@
         "name": "The loading floor",
         "place": "Inside Berth Nine",
         "mood": "INDUSTRIAL",
+        "atmosphere": {
+          "time": "NIGHT",
+          "season": "SPRING",
+          "weather": "RAIN"
+        },
         "readAloud": [
           "Inside, the cold has weight. It sits on your shoulders. Your breath goes up in front of you and doesn't come down.",
           "Long rows of crates run back into the dark, each with a number painted on the floor in front of it. One. Two. Three. It smells of salt and diesel, and under that, very faintly, of hospital.",
@@ -1045,6 +1060,7 @@
         "name": "Row Fourteen",
         "place": "Behind the scrubbed-out number",
         "mood": "CLINICAL",
+        "atmosphere": null,
         "readAloud": [
           "The last door opens without a sound. Somebody oils it.",
           "Row Fourteen isn't a row. It's a corridor of machines, walls white with frost, and hundreds of small green lights all blinking slightly out of time. Cables as thick as a wrist hang from the ceiling, and they all go to the same place.",
@@ -1095,6 +1111,11 @@
         "name": "The coast road",
         "place": "Twenty-five minutes from Berth Nine",
         "mood": "OPEN_ROAD",
+        "atmosphere": {
+          "time": "NIGHT",
+          "season": "SPRING",
+          "weather": "RAIN"
+        },
         "readAloud": [
           "The coast road is one lane each way, cut into the cliff. Rock on your left. On your right, a guard rail, and then nothing at all until the sea.",
           "You come around the second bend, and there are two cars parked across the road, nose to nose. No lights. Rain bouncing off their roofs.",
@@ -1333,6 +1354,11 @@
         "name": "Before the sun is up",
         "place": "Wherever they feel safe",
         "mood": "SKYLINE",
+        "atmosphere": {
+          "time": "MORNING",
+          "season": "SPRING",
+          "weather": "CLEAR"
+        },
         "readAloud": [
           "It stops raining at ten to six. Nobody notices at first. It's just that you can suddenly hear each other.",
           "The city comes up out of the dark one window at a time. Somewhere across the water the first shift is starting, and a great many people are putting on uniforms and thinking about breakfast.",

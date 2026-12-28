@@ -1,8 +1,8 @@
 import { type RefObject, useEffect, useRef } from 'react'
 import type { Mood } from '@/api/contract'
 import { canPaint } from '@/battleground/painting'
-import type { Photo } from './places'
 import './atmosphere.css'
+import type { Feeling } from './pictures'
 
 export type Presence = 'scene' | 'quiet'
 
@@ -14,13 +14,13 @@ const PRESENCE = {
 export interface AtmosphereProps {
   picture: RefObject<HTMLImageElement | null>
   mood: Mood
-  /** One of our own photos, whose lights and water are known. */
-  photo: Photo | null
+  /** Null for a picture that somebody brought. */
+  atmosphere: Feeling | null
   presence: Presence
 }
 
 /** Brings the place in a picture to life. Without a graphics chip the picture stays as it is. */
-export function Atmosphere({ picture, mood, photo, presence }: AtmosphereProps) {
+export function Atmosphere({ picture, mood, atmosphere, presence }: AtmosphereProps) {
   const host = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -33,7 +33,7 @@ export function Atmosphere({ picture, mood, photo, presence }: AtmosphereProps) 
       const [{ letItHappen }] = await Promise.all([import('./weather'), below.decode()])
       if (over) return
       stop()
-      stop = letItHappen(above, { picture: below, mood, photo, still: lessMotion.matches, ...PRESENCE[presence] })
+      stop = letItHappen(above, { picture: below, mood, atmosphere, still: lessMotion.matches, ...PRESENCE[presence] })
     }
     const begin = () => void start().catch(() => undefined)
     begin()
@@ -43,7 +43,7 @@ export function Atmosphere({ picture, mood, photo, presence }: AtmosphereProps) 
       lessMotion.removeEventListener('change', begin)
       stop()
     }
-  }, [picture, mood, photo, presence])
+  }, [picture, mood, atmosphere, presence])
 
   return <div ref={host} className="absolute inset-0" />
 }

@@ -9,11 +9,14 @@ import static ch.gdevxy.gemumasuta.samples.domain.SmallStory.with;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ch.gdevxy.gemumasuta.samples.domain.Story.Foe;
+import ch.gdevxy.gemumasuta.script.Atmosphere;
 import ch.gdevxy.gemumasuta.script.BattleMap;
+import ch.gdevxy.gemumasuta.script.DayTime;
 import ch.gdevxy.gemumasuta.script.Ground;
 import ch.gdevxy.gemumasuta.script.Piece;
 import ch.gdevxy.gemumasuta.script.PieceKind;
 import ch.gdevxy.gemumasuta.script.Spot;
+import ch.gdevxy.gemumasuta.script.Weather;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -46,6 +49,16 @@ class StoryCheckTest {
 	void a_scene_only_mentions_secrets_that_exist() {
 		assertThat(StoryCheck.flawsOf(with(peaceful(), peaceful(), scene(READ, GUARDED, List.of("rumour"), null))))
 				.containsExactly("The door mentions unknown secret rumour");
+	}
+
+	@Test
+	void an_atmosphere_has_a_time_of_day_or_is_left_out() {
+		var timeless = new Atmosphere(null, null, Weather.RAIN);
+		var timed = new Atmosphere(DayTime.NIGHT, null, null);
+
+		assertThat(StoryCheck.flawsOf(with(peaceful(), scene(null, READ, GUARDED, KEY, null), scene(timed, READ, GUARDED, KEY, null)))).isEmpty();
+		assertThat(StoryCheck.flawsOf(with(peaceful(), scene(timeless, READ, GUARDED, KEY, null))))
+				.containsExactly("The door has an atmosphere without a time of day");
 	}
 
 	@Test

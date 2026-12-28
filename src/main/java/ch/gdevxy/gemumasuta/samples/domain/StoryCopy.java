@@ -55,7 +55,7 @@ public final class StoryCopy {
 	}
 
 	private NewScene copy(Scene scene) {
-		return new NewScene(scene.name(), scene.place(), scene.mood(), scene.readAloud(), scene.lookCloser(), scene.notes(),
+		return new NewScene(scene.name(), scene.place(), scene.mood(), scene.atmosphere(), scene.readAloud(), scene.lookCloser(), scene.notes(),
 				scene.people().stream().map(people::get).toList(), scene.secrets().stream().map(secrets::get).toList(),
 				scene.moments(), scene.fight() == null ? null : copy(scene.fight()));
 	}

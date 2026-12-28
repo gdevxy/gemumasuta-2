@@ -8,7 +8,9 @@ import ch.gdevxy.gemumasuta.samples.domain.Story.Person;
 import ch.gdevxy.gemumasuta.samples.domain.Story.Scene;
 import ch.gdevxy.gemumasuta.samples.domain.Story.Secret;
 import ch.gdevxy.gemumasuta.samples.domain.Story.Session;
+import ch.gdevxy.gemumasuta.script.Atmosphere;
 import ch.gdevxy.gemumasuta.script.BattleMap;
+import ch.gdevxy.gemumasuta.script.DayTime;
 import ch.gdevxy.gemumasuta.script.Detail;
 import ch.gdevxy.gemumasuta.script.Ending;
 import ch.gdevxy.gemumasuta.script.Ground;
@@ -16,7 +18,9 @@ import ch.gdevxy.gemumasuta.script.Hour;
 import ch.gdevxy.gemumasuta.script.Mood;
 import ch.gdevxy.gemumasuta.script.Piece;
 import ch.gdevxy.gemumasuta.script.PieceKind;
+import ch.gdevxy.gemumasuta.script.Season;
 import ch.gdevxy.gemumasuta.script.Spot;
+import ch.gdevxy.gemumasuta.script.Weather;
 import ch.gdevxy.gemumasuta.world.WorldView.Line;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +29,7 @@ import java.util.Map;
 final class SmallStory {
 
 	static final Foe GUARD = new Foe("guard", "Guard", 0, 0);
+	static final Atmosphere AT_NIGHT = new Atmosphere(DayTime.NIGHT, Season.AUTUMN, Weather.RAIN);
 	static final Spot PLAYER = new Spot(4, 0);
 
 	private SmallStory() {
@@ -58,7 +63,11 @@ final class SmallStory {
 	}
 
 	static Scene scene(List<String> readAloud, List<String> people, List<String> secrets, Fight fight) {
-		return new Scene("The door", "Outside", Mood.STREET, readAloud, List.of(new Detail("The mat", "It's crooked.")), List.of(),
+		return scene(AT_NIGHT, readAloud, people, secrets, fight);
+	}
+
+	static Scene scene(Atmosphere atmosphere, List<String> readAloud, List<String> people, List<String> secrets, Fight fight) {
+		return new Scene("The door", "Outside", Mood.STREET, atmosphere, readAloud, List.of(new Detail("The mat", "It's crooked.")), List.of(),
 				people, secrets, List.of("It creaks."), fight);
 	}
 }
