@@ -1,6 +1,8 @@
 package ch.gdevxy.gemumasuta.play.domain;
 
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.world.CampaignId;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -10,6 +12,9 @@ public interface BattleRepository {
 
 	/** Nobody else can change the battle until the transaction ends. */
 	Optional<Battle> lock(GmId owner, UUID id);
+
+	/** Nobody else can change them until the transaction ends. */
+	List<Battle> lockRunning(CampaignId campaign);
 
 	Optional<Battle> findRunning(String tableCode);
 

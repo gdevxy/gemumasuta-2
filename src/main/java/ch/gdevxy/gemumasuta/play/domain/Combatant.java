@@ -6,6 +6,7 @@ import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.shared.Inputs;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.world.WorldView.Attack;
+import ch.gdevxy.gemumasuta.world.WorldView.PlayerView;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +19,7 @@ import lombok.Builder;
  * Someone on the battleground.
  *
  * @param personId null for a player, whose sheet stays with the player
+ * @param playerId who of the campaign it is, or null for everybody else and in fights stored before players had an id
  * @param initiative null when unknown, or when the game has none
  * @param profile null for a player
  * @param marks conditions, in the order they came
@@ -25,7 +27,7 @@ import lombok.Builder;
  * @param outByHand what the game master decided against the damage, or null when the damage decides
  */
 @Builder(toBuilder = true, access = AccessLevel.PACKAGE)
-public record Combatant(UUID id, String name, UUID personId, UUID portraitId, int x, int y, boolean hidden, Integer initiative,
+public record Combatant(UUID id, String name, UUID personId, UUID playerId, UUID portraitId, int x, int y, boolean hidden, Integer initiative,
 		CombatProfile profile, List<Attack> attacks, Map<String, Integer> damage, Boolean outByHand, List<String> marks, Side side) {
 
 	private static final int LOWEST_SCORE = -99;
@@ -33,8 +35,8 @@ public record Combatant(UUID id, String name, UUID personId, UUID portraitId, in
 	private static final int MOST_MARKS = 12;
 	private static final int LONGEST_MARK = 40;
 
-	static Combatant player(String name, Spot spot) {
-		return new Combatant(UUID.randomUUID(), name, null, null, spot.x(), spot.y(), false, null, null, List.of(), Map.of(), null, List.of(), Side.PLAYERS);
+	static Combatant player(PlayerView player, String name, Spot spot) {
+		return new Combatant(UUID.randomUUID(), name, null, player.id(), player.portraitId(), spot.x(), spot.y(), false, null, null, List.of(), Map.of(), null, List.of(), Side.PLAYERS);
 	}
 
 	public boolean player() {
@@ -62,6 +64,10 @@ public record Combatant(UUID id, String name, UUID personId, UUID portraitId, in
 
 	Combatant at(Spot spot) {
 		return toBuilder().x(spot.x()).y(spot.y()).build();
+	}
+
+	Combatant withPortrait(UUID picture) {
+		return toBuilder().portraitId(picture).build();
 	}
 
 	Combatant withHidden(boolean nowHidden) {

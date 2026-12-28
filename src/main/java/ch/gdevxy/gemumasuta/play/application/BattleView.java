@@ -21,14 +21,16 @@ public record BattleView(UUID id, UUID eveningId, UUID sceneId, String tableCode
 		List<CombatantView> combatants, Side nextSide, int pool,
 		List<Area> areas, String undo) {
 
+	/** @param portraitId of a player. Everybody else has theirs in the story */
 	public record CombatantView(UUID id, String name, UUID personId, Side side, int x, int y, boolean hidden, Integer initiative,
 			CombatProfile profile, List<Attack> attacks, Map<String, Integer> damage, boolean out, Condition condition, int space,
-			List<String> marks, boolean hadTheirTurn) {
+			List<String> marks, boolean hadTheirTurn, UUID portraitId) {
 
 		private static CombatantView of(Combatant combatant, boolean hadTheirTurn) {
 			return new CombatantView(combatant.id(), combatant.name(), combatant.personId(), combatant.side(), combatant.x(), combatant.y(),
 					combatant.hidden(), combatant.initiative(), combatant.profile(), combatant.attacks(), combatant.damage(),
-					combatant.out(), combatant.condition(), combatant.space(), combatant.marks(), hadTheirTurn);
+					combatant.out(), combatant.condition(), combatant.space(), combatant.marks(), hadTheirTurn,
+					combatant.player() ? combatant.portraitId() : null);
 		}
 	}
 

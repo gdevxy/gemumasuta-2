@@ -4,8 +4,10 @@ import ch.gdevxy.gemumasuta.play.domain.Battle;
 import ch.gdevxy.gemumasuta.play.domain.BattleRepository;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.persistence.JsonColumns;
+import ch.gdevxy.gemumasuta.world.CampaignId;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +31,14 @@ class JdbcBattles implements BattleRepository {
 	@Override
 	public Optional<Battle> lock(GmId owner, UUID id) {
 		return jdbc.sql(BY_ID + " FOR UPDATE").param("id", id).param("owner", owner.value()).query(this::read).optional();
+	}
+
+	@Override
+	public List<Battle> lockRunning(CampaignId campaign) {
+		return jdbc.sql("""
+				SELECT battle.* FROM play.battle JOIN play.evening ON evening.id = battle.evening_id
+				WHERE evening.campaign_id = :campaign AND NOT battle.ended ORDER BY battle.id FOR UPDATE OF battle""")
+				.param("campaign", campaign.value()).query(this::read).list();
 	}
 
 	@Override

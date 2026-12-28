@@ -5,6 +5,7 @@ import static ch.gdevxy.gemumasuta.play.domain.Stage.GUARD;
 import static ch.gdevxy.gemumasuta.play.domain.Stage.MAP;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.tuple;
 
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Initiative;
@@ -18,6 +19,7 @@ import ch.gdevxy.gemumasuta.script.SessionView.FightView;
 import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
+import ch.gdevxy.gemumasuta.world.WorldView.PlayerView;
 import java.util.ArrayDeque;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +41,18 @@ class MusterTest {
 		assertThat(battle.combatants().getLast().damage()).isEqualTo(Map.of("physical", 0, "stun", 0));
 		assertThat(battle.round()).isEqualTo(1);
 		assertThat(battle.turnOf()).isNull();
+	}
+
+	@Test
+	void players_bring_their_portrait_and_whoever_is_nobody_yet_stays_away() {
+		var ana = new PlayerView(UUID.randomUUID(), "Ana", UUID.randomUUID());
+		var nameless = new PlayerView(UUID.randomUUID(), "", UUID.randomUUID());
+		var story = Stage.story(List.of(new PlayerView(UUID.randomUUID(), "", null), ana, nameless));
+
+		var battle = new Muster(Stage.game(TurnOrder.CALLED), _ -> Stage.PROFILE, _ -> 1).begin(evening(story), story.scene(DOCK), story);
+
+		assertThat(battle.combatants()).filteredOn(Combatant::player).extracting(Combatant::name, Combatant::playerId, Combatant::portraitId)
+				.containsExactly(tuple("Ana", ana.id(), ana.portraitId()), tuple("Player 2", nameless.id(), nameless.portraitId()));
 	}
 
 	@Test

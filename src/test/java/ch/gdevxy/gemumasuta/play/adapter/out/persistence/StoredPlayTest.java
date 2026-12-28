@@ -104,6 +104,7 @@ class StoredPlayTest {
 		assertThat(guard.outByHand()).isFalse();
 		assertThat(guard.hidden()).isTrue();
 		assertThat(guard.side()).isEqualTo(Side.FOES);
+		assertThat(guard.playerId()).isNull();
 		assertThat(battle.areas()).isEmpty();
 	}
 }

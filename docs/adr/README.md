@@ -25,3 +25,4 @@ One decision per file. A changed decision gets a new record that replaces the ol
 - [021 - Scenes have an atmosphere, and their places are modelled](021-scenes-have-an-atmosphere.md)
 - [022 - Anyone may come in](022-anyone-may-come-in.md)
 - [023 - Music is linked and never hosted](023-music-is-linked-and-never-hosted.md)
+- [024 - Players have a face, and keep it](024-players-have-a-face.md)

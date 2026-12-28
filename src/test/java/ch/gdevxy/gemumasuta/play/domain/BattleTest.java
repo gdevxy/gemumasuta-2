@@ -485,7 +485,7 @@ class BattleTest {
 		battle.leave(id(battle, "Mage"));
 		var profile = new CombatProfile(List.of(DamageTrack.pool("stamina", "Stamina", 4, 4)), null, List.of(), 1, true);
 		var kind = UUID.randomUUID();
-		IntStream.rangeClosed(1, size).forEach(number -> battle.join(new Combatant(UUID.randomUUID(), "Reaver " + number, kind, null, 2 + number, 5,
+		IntStream.rangeClosed(1, size).forEach(number -> battle.join(new Combatant(UUID.randomUUID(), "Reaver " + number, kind, null, null, 2 + number, 5,
 				false, null, profile, List.of(), Map.of(), null, List.of(), Side.FOES)));
 		return battle;
 	}

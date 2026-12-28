@@ -18,6 +18,8 @@ import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import ch.gdevxy.gemumasuta.shared.StaleVersionException;
+import ch.gdevxy.gemumasuta.world.CampaignId;
+import ch.gdevxy.gemumasuta.world.Worlds;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
@@ -30,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class BattleService {
 
+	private final Worlds worlds;
 	private final Stories stories;
 	private final Rulesets rulesets;
 	private final Dice dice;
@@ -215,9 +218,21 @@ public class BattleService {
 		if (!step.what().equals(expected)) {
 			throw new StaleVersionException("Fight");
 		}
-		battle.returnTo(step.before());
+		battle.takeBack(step.before());
 		history.remove(id, step);
 		return store(battle);
+	}
+
+	/**
+	 * Shows the players in running fights as they look now. It is no step of the fight, so there is nothing to take back.
+	 * The campaign is read once the fights are held, so whoever comes last brings the newest portraits.
+	 */
+	public void portray(CampaignId campaign) {
+		battles.lockRunning(campaign).forEach(battle -> {
+			battle.portray(worlds.view(battle.owner(), campaign).campaign().party());
+			battles.update(battle);
+			tables.changed(battle);
+		});
 	}
 
 	/** The evening is locked before the battle, in the same order as everywhere else. */

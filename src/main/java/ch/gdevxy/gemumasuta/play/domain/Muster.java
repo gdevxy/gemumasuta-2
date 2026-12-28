@@ -11,6 +11,7 @@ import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.shared.Inputs;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
+import ch.gdevxy.gemumasuta.world.WorldView.PlayerView;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -34,7 +35,7 @@ public record Muster(GameSystem game, Function<PersonView, CombatProfile> rules,
 		}
 		var floor = new Floor(fight.map());
 		var foes = foes(fight, story, floor);
-		var players = players(fight, story.world().campaign().players(), floor);
+		var players = players(fight, story.world().campaign().party(), floor);
 		return Battle.begin(evening, scene.id(), game, fight.map(), Stream.concat(players.stream(), foes.stream()).toList());
 	}
 
@@ -76,7 +77,7 @@ public record Muster(GameSystem game, Function<PersonView, CombatProfile> rules,
 	}
 
 	private static Combatant combatant(PersonView person, String name, Spot spot, CombatProfile profile, Integer score) {
-		return new Combatant(UUID.randomUUID(), name == null || name.isBlank() ? person.name() : name, person.id(), person.portraitId(),
+		return new Combatant(UUID.randomUUID(), name == null || name.isBlank() ? person.name() : name, person.id(), null, person.portraitId(),
 				spot.x(), spot.y(), false, score, profile, person.attacks(), unhurt(profile), null, List.of(), Side.FOES);
 	}
 
@@ -100,10 +101,12 @@ public record Muster(GameSystem game, Function<PersonView, CombatProfile> rules,
 		return rolled.base() + IntStream.range(0, rolled.dice()).map(_ -> dice.roll(rolled.sides())).sum();
 	}
 
-	private static List<Combatant> players(FightView fight, List<String> names, Floor floor) {
+	/** Whoever has a face but no name yet is called by their place. */
+	private static List<Combatant> players(FightView fight, List<PlayerView> party, Floor floor) {
+		var here = party.stream().filter(player -> !player.blank()).toList();
 		var spots = fight.playerSpots().isEmpty() ? List.of(new Spot(0, 0)) : fight.playerSpots();
-		return IntStream.range(0, names.size())
-				.mapToObj(i -> Combatant.player(names.get(i), floor.take(spots.get(i % spots.size()), 1)))
+		return IntStream.range(0, here.size())
+				.mapToObj(i -> Combatant.player(here.get(i), here.get(i).name().isEmpty() ? "Player " + (i + 1) : here.get(i).name(), floor.take(spots.get(i % spots.size()), 1)))
 				.toList();
 	}
 }

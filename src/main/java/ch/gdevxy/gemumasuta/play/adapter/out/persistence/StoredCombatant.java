@@ -9,19 +9,22 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
-/** @param side null in fights stored before anybody could fight alongside the players */
+/**
+ * @param side null in fights stored before anybody could fight alongside the players
+ * @param playerId null for everybody of the story, and for players in fights stored before they had an id
+ */
 record StoredCombatant(UUID id, String name, UUID personId, UUID portraitId, int x, int y, boolean hidden, Integer initiative,
-		Profile profile, List<Attack> attacks, Map<String, Integer> damage, Boolean outByHand, List<String> marks, Side side) {
+		Profile profile, List<Attack> attacks, Map<String, Integer> damage, Boolean outByHand, List<String> marks, Side side, UUID playerId) {
 
 	static StoredCombatant of(Combatant combatant) {
 		return new StoredCombatant(combatant.id(), combatant.name(), combatant.personId(), combatant.portraitId(), combatant.x(),
 				combatant.y(), combatant.hidden(), combatant.initiative(), combatant.profile() == null ? null : Profile.of(combatant.profile()),
 				combatant.attacks().stream().map(attack -> new Attack(attack.name(), attack.effect())).toList(),
-				combatant.damage(), combatant.outByHand(), combatant.marks(), combatant.side());
+				combatant.damage(), combatant.outByHand(), combatant.marks(), combatant.side(), combatant.playerId());
 	}
 
 	Combatant toCombatant() {
-		return new Combatant(id, name, personId, portraitId, x, y, hidden, initiative, profile == null ? null : profile.toProfile(),
+		return new Combatant(id, name, personId, playerId, portraitId, x, y, hidden, initiative, profile == null ? null : profile.toProfile(),
 				Missing.toList(attacks, attack -> new WorldView.Attack(attack.name, attack.effect)), Missing.toMap(damage), outByHand, Missing.toList(marks),
 				side == null ? usualSide() : side);
 	}

@@ -9,9 +9,11 @@ import ch.gdevxy.gemumasuta.script.Spot;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
+import ch.gdevxy.gemumasuta.world.WorldView.PlayerView;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -84,6 +86,21 @@ public final class Battle {
 		firstSide = state.firstSide();
 		pool = state.pool();
 		replace(areas, state.areas());
+	}
+
+	/** Undoes what happened in the fight. A portrait that somebody got meanwhile is no part of it. */
+	public void takeBack(State before) {
+		var portraits = new HashMap<UUID, UUID>();
+		combatants.stream().filter(Combatant::player).forEach(player -> portraits.put(player.id(), player.portraitId()));
+		returnTo(before);
+		combatants.replaceAll(one -> portraits.containsKey(one.id()) ? one.withPortrait(portraits.get(one.id())) : one);
+	}
+
+	/** Players look as they do in the campaign now. Whoever left it has no portrait any more. */
+	public void portray(List<PlayerView> party) {
+		var portraits = new HashMap<UUID, UUID>();
+		party.forEach(player -> portraits.put(player.id(), player.portraitId()));
+		combatants.replaceAll(one -> one.playerId() == null ? one : one.withPortrait(portraits.get(one.playerId())));
 	}
 
 	private static <T> void replace(Collection<T> items, Collection<T> others) {
