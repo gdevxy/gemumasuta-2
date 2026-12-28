@@ -49,11 +49,14 @@ test.describe('sourcebooks', () => {
     await expect(dialog.getByRole('listitem').filter({ hasText: 'lawyers' }).getByLabel('What it is')).toHaveValue('CREATURES')
     await hats.getByLabel('Title').fill('Hats and Duties')
 
-    await dialog.getByRole('button', { name: 'Put them on the shelf' }).click()
-    await expect(dialog.getByRole('alert')).toHaveText('Say first that you own what you add.')
-    expect(server.library.uploads.size).toBe(0)
+    const add = dialog.getByRole('button', { name: 'Put them on the shelf' })
+    await expect(add).toBeDisabled()
     await dialog.getByRole('checkbox').check({ force: true })
-    await dialog.getByRole('button', { name: 'Put them on the shelf' }).click()
+    await expect(add).toBeEnabled()
+    await dialog.getByRole('checkbox').uncheck({ force: true })
+    await expect(add).toBeDisabled()
+    await dialog.getByRole('checkbox').check({ force: true })
+    await add.click()
 
     const shelf = page.getByRole('region', { name: 'Paranoia, Perfect Edition' })
     await expect(shelf.getByRole('link', { name: 'Hats and Duties' })).toBeVisible()

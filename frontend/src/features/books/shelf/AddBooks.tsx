@@ -42,13 +42,13 @@ export function AddBooks({ candidates, games, books, room, onChange, onLeaveOut,
   const tooMany = good.length - room
   const add = () => {
     setTried(true)
-    if (mine && tooMany <= 0 && good.every(({ words }) => words.title.trim())) onAdd(good)
+    if (good.every(({ words }) => words.title.trim())) onAdd(good)
   }
   return (
     <Dialog wide open onClose={onClose} title={good.length > 1 ? `Add ${good.length} books` : 'Add a book'}
       actions={
         <>
-          <Button look="go" onClick={add} disabled={good.length === 0 || tooMany > 0}>{good.length > 1 ? 'Put them on the shelf' : 'Put it on the shelf'}</Button>
+          <Button look="go" onClick={add} disabled={good.length === 0 || tooMany > 0 || !mine}>{good.length > 1 ? 'Put them on the shelf' : 'Put it on the shelf'}</Button>
           <Button onClick={onClose}>Not now</Button>
           <ChooseFiles onFiles={onFiles} className="sm:ml-auto">Another file</ChooseFiles>
         </>
@@ -60,8 +60,7 @@ export function AddBooks({ candidates, games, books, room, onChange, onLeaveOut,
       {tooMany > 0 && <p role="alert" className="mt-4 font-semibold text-warn">{room === 0 ? 'Your shelf is full. Remove a book to make room.' : `There is room for ${room} more on your shelf, so leave out ${tooMany}.`}</p>}
       {good.length > 0 && (
         <div className="mt-4">
-          <CheckRow checked={mine} onChange={setMine}><b>{good.length > 1 ? 'These are my own copies.' : 'This is my own copy.'}</b> <span className="text-mute">Only you can see what is on your shelf.</span></CheckRow>
-          <p role="alert" className="px-1.5 font-semibold text-warn empty:hidden">{tried && !mine && 'Say first that you own what you add.'}</p>
+          <CheckRow checked={mine} onChange={setMine}><b>{good.length > 1 ? 'These are my own copies.' : 'This is my own copy.'}</b></CheckRow>
         </div>
       )}
     </Dialog>

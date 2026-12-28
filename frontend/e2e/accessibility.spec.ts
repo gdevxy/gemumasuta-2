@@ -139,7 +139,7 @@ test('the shelf', async ({ page }) => {
   await page.locator('input[type=file]').setInputFiles([
     { name: 'Tides.pdf', mimeType: 'application/pdf', buffer: Buffer.from(additionOf('Tides').bytes) }, { name: 'holiday.pdf', mimeType: 'application/pdf', buffer: Buffer.from('a picture') },
   ])
-  await page.getByRole('button', { name: 'Put it on the shelf' }).click()
+  await expect(page.getByRole('button', { name: 'Put it on the shelf' })).toBeDisabled()
   await expectAccessible(page, 'adding a book')
   await page.getByRole('checkbox').check({ force: true })
   await page.getByRole('button', { name: 'Put it on the shelf' }).click()
