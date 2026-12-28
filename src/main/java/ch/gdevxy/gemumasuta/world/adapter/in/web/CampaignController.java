@@ -74,14 +74,7 @@ class CampaignController {
 			List<Track> music, long version) {
 
 		CampaignDetails details(Party before) {
-			return CampaignDetails.written(title, premise, tone, after(before), language).withMusic(music);
-		}
-
-		private Party after(Party before) {
-			if (party != null) {
-				return before.revised(party);
-			}
-			return players == null ? before : before.renamed(players);
+			return CampaignDetails.written(title, premise, tone, before.written(party, players), language).withMusic(music);
 		}
 	}
 }

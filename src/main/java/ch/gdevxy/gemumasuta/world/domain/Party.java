@@ -30,6 +30,22 @@ public record Party(List<Player> players) {
 		return NOBODY.renamed(names);
 	}
 
+	/**
+	 * The entries decide, and names alone are for whoever knows no entries.
+	 * An open page from before players had an id sends back the entries it was given, untouched, beside the names it changed.
+	 */
+	public Party written(List<Entry> entries, List<String> names) {
+		if (entries == null) {
+			return names == null ? this : renamed(names);
+		}
+		var revised = revised(entries);
+		return names != null && revised.equals(this) && !named(names).equals(names()) ? renamed(names) : revised;
+	}
+
+	private static List<String> named(List<String> names) {
+		return Inputs.list("Players", names, MOST_PLAYERS).stream().map(Party::tidy).filter(name -> !name.isEmpty()).toList();
+	}
+
 	/** Everybody who is listed plays, also without a name, because it may just be written. Known ids keep their portrait. */
 	public Party revised(List<Entry> entries) {
 		var listed = Inputs.list("Players", entries, MOST_PLAYERS).stream().map(this::player).toList();

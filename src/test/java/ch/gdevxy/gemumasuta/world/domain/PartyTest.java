@@ -112,6 +112,34 @@ class PartyTest {
 		assertThat(party.renamed(List.of("Ana", "Bo", "Cy", "")).players()).containsExactly(ana, bo, cy);
 	}
 
+	@Test
+	void names_changed_beside_untouched_entries_are_heard() {
+		var untouched = entriesOf(party);
+
+		assertThat(party.written(untouched, List.of("Ana", "Bob", "Cy", "Di")).names()).containsExactly("Ana", "Bob", "Cy", "Di");
+		assertThat(party.written(untouched, List.of("Ana", "Cy")).players()).containsExactly(ana, cy);
+		assertThat(party.written(untouched, List.of("Ana", " Bo ", "Cy", "")).players()).containsExactly(ana, bo, cy);
+	}
+
+	@Test
+	void changed_entries_decide_whatever_the_names_say() {
+		var entries = List.of(new Party.Entry(bo.id(), "Bob"));
+
+		assertThat(party.written(entries, List.of("Ana", "Bo", "Cy")).names()).containsExactly("Bob");
+		assertThat(party.written(entries, null).names()).containsExactly("Bob");
+	}
+
+	@Test
+	void saying_nothing_changes_nobody() {
+		assertThat(party.written(null, null)).isEqualTo(party);
+		assertThat(party.written(null, List.of("Bo")).players()).containsExactly(bo);
+		assertThat(party.written(entriesOf(party), null)).isEqualTo(party);
+	}
+
+	private static List<Party.Entry> entriesOf(Party party) {
+		return party.players().stream().map(player -> new Party.Entry(player.id(), player.name())).toList();
+	}
+
 	private static Player player(String name) {
 		return new Player(UUID.randomUUID(), name, UUID.randomUUID());
 	}

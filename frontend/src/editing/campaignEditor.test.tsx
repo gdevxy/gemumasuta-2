@@ -48,6 +48,7 @@ it('keeps a portrait that arrived while the name was being saved', async () => {
   })
 
   expect(sent[0]?.party).toEqual([{ id: 'ana', name: 'Anna' }])
+  expect(sent[0]?.players).toEqual(['Anna'])
   expect(known()).toMatchObject({ version: 2, party: [{ id: 'ana', name: 'Anna', portraitId: 'new-face' }] })
 })
 

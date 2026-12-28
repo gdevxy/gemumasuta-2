@@ -7,8 +7,9 @@ export const readWorld = (campaignId: Id, options?: RequestOptions) => api.get<W
 /** A story as the GM writes it. The portraits of the players come and go on their own. */
 export type WrittenCampaign = Omit<Campaign, 'party'> & { party?: Omit<Player, 'portraitId'>[] }
 
-export const writeCampaign = (campaign: WrittenCampaign, options?: RequestOptions) =>
-  api.put<Campaign>(`/campaigns/${campaign.id}`, campaign, options)
+/** The names go along with the party, because a server from before players had an id reads nothing else. */
+export const writeCampaign = ({ party, players, ...campaign }: WrittenCampaign, options?: RequestOptions) =>
+  api.put<Campaign>(`/campaigns/${campaign.id}`, { ...campaign, party, players: party ? party.map(({ name }) => name).filter(Boolean) : players }, options)
 export const writePerson = (campaignId: Id, person: Person, options?: RequestOptions) =>
   api.put<Person>(`/campaigns/${campaignId}/people/${person.id}`, person, options)
 export const writeSecret = (campaignId: Id, secret: Secret, options?: RequestOptions) =>
