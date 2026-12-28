@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import type { Plugin } from 'vite'
-import { landingPage, landingWatch } from './src/app/landing/page.ts'
+import { type Plugin, runnerImport } from 'vite'
 
-const styles = fileURLToPath(new URL('./src/app/landing/landing.css', import.meta.url))
+const page = fileURLToPath(new URL('./src/app/landing/page.tsx', import.meta.url))
+const styles = ['./src/ui/mark.css', './src/app/landing/landing.css'].map((sheet) => fileURLToPath(new URL(sheet, import.meta.url)))
 const STYLESHEET = /\s*<link rel="stylesheet"[^>]*>/g
 const APPLICATION = '<!-- application -->'
 
@@ -13,13 +13,16 @@ export const landing = (): Plugin[] => [
     name: 'landing',
     transformIndexHtml: {
       order: 'pre',
-      handler: (html) => ({
-        html: html.replace('<!-- landing -->', () => `${landingPage}\n${APPLICATION}`),
-        tags: [
-          { tag: 'script', children: landingWatch, injectTo: 'head' },
-          { tag: 'style', children: readFileSync(styles, 'utf8'), injectTo: 'head' },
-        ],
-      }),
+      handler: async (html) => {
+        const { landingPage, landingWatch } = (await runnerImport<typeof import('./src/app/landing/page.tsx')>(page, { configFile: false, logLevel: 'error' })).module
+        return {
+          html: html.replace('<!-- landing -->', () => `${landingPage}\n${APPLICATION}`),
+          tags: [
+            { tag: 'script', children: landingWatch, injectTo: 'head' },
+            { tag: 'style', children: styles.map((sheet) => readFileSync(sheet, 'utf8')).join(''), injectTo: 'head' },
+          ],
+        }
+      },
     },
   },
   {

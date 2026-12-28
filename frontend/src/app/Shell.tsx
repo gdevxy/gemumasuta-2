@@ -58,10 +58,11 @@ function StoryBar() {
   const session = useMaybeSession()
   const sessionId = session?.id ?? sessions.at(-1)?.id
   const people = `/campaigns/${world.campaign.id}/people`
+  const atTheTable = /\/(play|fight\/[^/]+)$/.test(useLocation().pathname)
 
   return (
     <header className="story-bar gutter sticky z-20 flex flex-wrap items-center gap-x-3.5 max-sm:-top-13 sm:gap-x-5 sm:top-0">
-      <ToStories className="min-h-13 sm:min-h-[66px]" wordClass="max-sm:sr-only" />
+      <ToStories calm={atTheTable} className="min-h-13 sm:min-h-[66px]" wordClass="max-sm:sr-only" />
       <Link
         to={sessionId ? `/sessions/${sessionId}` : people}
         className="flex min-h-13 min-w-0 flex-1 items-center font-display text-[25px] sm:min-h-[66px]"

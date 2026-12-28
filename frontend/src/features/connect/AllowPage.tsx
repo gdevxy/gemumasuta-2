@@ -93,7 +93,7 @@ function Meeting({ host }: { host: string }) {
     <div aria-hidden="true" className="flex items-center gap-3">
       <span className={tile}>{brand ? <BrandMark of={brand} className="size-8" /> : <Icon name="plug" size={32} />}</span>
       <span className="flex gap-1.5 text-mute">{[0, 1, 2].map((dot) => <span key={dot} className="size-1.5 rounded-full bg-current" />)}</span>
-      <span className={tile}><Mark className="size-11" /></span>
+      <span data-wakes-mark className={tile}><Mark className="size-11" /></span>
     </div>
   )
 }

@@ -24,7 +24,7 @@ export function SignInPage() {
     <main className="relative isolate flex min-h-dvh flex-col overflow-hidden">
       <Worlds />
       <div className="gutter mt-auto w-full pt-7 pb-[max(6vh,28px)] lg:pt-40">
-        <div className="flex items-center gap-3 roomy:block">
+        <div data-wakes-mark className="flex w-fit items-center gap-3 roomy:block">
           <Mark place className="size-17 roomy:hidden" />
           <div className="relative mb-5 -ml-1 hidden w-fit roomy:block">
             <span aria-hidden="true" className="absolute -inset-[45%] -z-1 bg-[radial-gradient(closest-side,rgb(6_15_14/.94)_35%,transparent)]" />

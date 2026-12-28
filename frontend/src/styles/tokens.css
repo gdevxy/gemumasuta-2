@@ -111,6 +111,21 @@
   --round-panel: 22px;
   --round-token: 999px;
 
+  --flash: #fffefa;
+  --flash-warm: #ff9a3d;
+  --fire-1: #ff6a3d;
+  --fire-2: #ee3340;
+  --fire-3: #d81f34;
+  --fire-4: #a5102a;
+  --coal: rgb(216 31 52 / 0.5);
+  --coal-edge: rgb(216 31 52 / 0.12);
+  --circuit: #1b1240;
+  --trace: #4a35a8;
+  --light: #b79dff;
+  --node: #8c6cf0;
+  --ember: #d81f34;
+  --ember-glow: rgb(255 106 61 / 0.55);
+
   --map-edge: #1b1240;
   --map-grid: rgb(27 18 64 / 0.12);
   --map-concrete: #ece9f2;
@@ -175,6 +190,21 @@
   --size-quote: clamp(27px, 2.8vw, 34px);
   --round-control: 6px;
   --round-panel: 6px;
+
+  --flash: #fffaf0;
+  --flash-warm: #e39a3c;
+  --fire-1: #d9782e;
+  --fire-2: #bf4a22;
+  --fire-3: #9b2c1f;
+  --fire-4: #6f1a12;
+  --coal: rgb(191 74 34 / 0.5);
+  --coal-edge: rgb(155 44 31 / 0.1);
+  --circuit: #2a1c14;
+  --trace: #7a5a3a;
+  --light: #f2b25a;
+  --node: #d9782e;
+  --ember: #bf4a22;
+  --ember-glow: rgb(217 120 46 / 0.5);
 }
 
 [data-game='draw-steel'] {
@@ -218,4 +248,19 @@
   --size-quote: clamp(29px, 3vw, 37px);
   --round-control: 2px;
   --round-panel: 2px;
+
+  --flash: #fffbe8;
+  --flash-warm: #ffe9b0;
+  --fire-1: #fbe3a2;
+  --fire-2: #f0bd5c;
+  --fire-3: #e0a63a;
+  --fire-4: #b26a1c;
+  --coal: rgb(240 160 64 / 0.6);
+  --coal-edge: rgb(110 52 16 / 0.2);
+  --circuit: #f6efe4;
+  --trace: #d8b8c8;
+  --light: #ffffff;
+  --node: #f0bd5c;
+  --ember: #ffe0a0;
+  --ember-glow: rgb(224 140 40 / 0.9);
 }
