@@ -1,3 +1,5 @@
+import { forgetAllFiles } from './kept'
+
 const KEY = 'books-on-their-way'
 
 const listeners = new Set<() => void>()
@@ -32,6 +34,5 @@ export const watchOnTheirWay = (listener: () => void) => {
 /** Nobody who uses this browser next should find somebody else's books in it. */
 export async function forgetWhatWasOnItsWay() {
   setOnTheirWay(false)
-  const { stopSending } = await import('./index')
-  await stopSending()
+  await forgetAllFiles()
 }

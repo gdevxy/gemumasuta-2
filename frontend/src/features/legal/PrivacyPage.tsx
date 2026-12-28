@@ -73,9 +73,11 @@ export function PrivacyPage() {
           <li>The last things you looked up in your books, and how you like to read them.</li>
           <li>Books that are still on their way to your shelf.</li>
           <li>In an open tab, what you have not decided about yet, such as a draft for the next session, and the page you wanted to open before signing in.</li>
-          <li>Pictures you have seen, for up to a year, so that they need not be loaded again.</li>
+          <li>The number of your account, to notice when somebody else signs in.</li>
+          <li>Pictures you have seen, for up to a year, and parts of books you have opened, so that they need not be loaded again.</li>
         </Points>
-        <p>Signing out removes what you looked up and the books on their way. The rest stays, so clear the data of this site if you share the computer.</p>
+        <p>Signing out removes all of it, in every open tab. Only the pictures and the parts of books remain, in the cache of the browser. Clear that cache too if you share the computer.</p>
+        <p>If you leave without signing out, it stays until you come back, or until somebody else signs in here. Then it is removed in the same way.</p>
       </Passage>
       <Passage title="How long it stays">
         <p>What you write and bring stays until you remove it or delete your account. Some things go by themselves:</p>
@@ -94,7 +96,7 @@ export function PrivacyPage() {
           <li>The file and the text of a book that somebody else has too.</li>
           <li>What already went to Google, OpenAI or Anthropic.</li>
           <li>The logs at Railway and Cloudflare.</li>
-          <li>Pictures that a browser has kept, and what is left in other browsers you used.</li>
+          <li>Pictures and parts of books that a browser has kept, and what is left in other browsers you used.</li>
         </Points>
       </Passage>
       <Passage title="When this changes">

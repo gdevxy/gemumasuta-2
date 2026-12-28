@@ -1,8 +1,8 @@
 import type { GameKey } from '@/api/contract'
-import { LOOKED_UP, recall, remember } from '../remembered'
+import { recall, remember } from '../remembered'
 
 const MOST = 6
-const keyOf = (game: GameKey) => `${LOOKED_UP}${game}`
+const keyOf = (game: GameKey) => `looked-up-${game}`
 
 export const recentIn = (game: GameKey) => recall<string[]>(keyOf(game), [])
 

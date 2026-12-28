@@ -53,7 +53,7 @@ for (const { name: size, ...viewport } of SIZES) {
         await expect(page).toHaveURL(/\/sessions\/session-new/)
         await expect(page.getByRole('link', { name: 'My own title' })).toBeVisible()
         expect([...server.worlds.values()].map(({ campaign }) => campaign.title)).toEqual(['My own title'])
-        expect(await page.evaluate(() => localStorage.length)).toBe(0)
+        expect(await page.evaluate(() => localStorage.getItem('gemumasuta-new-story'))).toBeNull()
       })
     }
   })

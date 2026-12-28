@@ -5,7 +5,7 @@ import { useMe } from '@/api/identity'
 import { keys } from '@/api/keys'
 import { dropUpload, finishUpload, listUploads, openUpload, sendPiece } from '@/api/uploads'
 import { fingerprintOf } from './fingerprint'
-import { browserStore, forgetAllFiles, keepsNothing } from './kept'
+import { browserStore, keepsNothing } from './kept'
 import { setOnTheirWay } from './onTheirWay'
 import { type Claim, Sending } from './Sending'
 
@@ -66,11 +66,6 @@ function sendingOf(client: QueryClient, account: string | null): Sending {
   }
   current = { account, sending, stop }
   return sending
-}
-
-export async function stopSending() {
-  stopCurrent()
-  await forgetAllFiles()
 }
 
 /** The books that are on their way to the shelf. There is one of it, whatever page is open. */

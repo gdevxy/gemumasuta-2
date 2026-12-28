@@ -15,14 +15,3 @@ export function remember(key: string, value: unknown) {
     return
   }
 }
-
-export const LOOKED_UP = 'looked-up-'
-
-/** What somebody looked for is nobody else's business, on a computer that is shared. */
-export function forgetWhatWasLookedUp() {
-  try {
-    Object.keys(localStorage).filter((key) => key.startsWith(LOOKED_UP)).forEach((key) => localStorage.removeItem(key))
-  } catch {
-    return
-  }
-}

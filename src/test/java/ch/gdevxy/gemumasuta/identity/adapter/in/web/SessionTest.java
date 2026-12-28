@@ -146,6 +146,14 @@ class SessionTest {
 	}
 
 	@Test
+	void an_account_is_told_apart_by_the_same_id_every_time() throws Exception {
+		var id = jdbc.sql("SELECT id FROM identity.account").query(UUID.class);
+
+		http.perform(get("/api/me").cookie(signInLocally())).andExpect(jsonPath("$.id").value(id.single().toString()));
+		http.perform(get("/api/me").cookie(signInLocally())).andExpect(jsonPath("$.id").value(id.single().toString()));
+	}
+
+	@Test
 	void a_look_that_is_not_possible_is_refused() throws Exception {
 		var session = signInLocally();
 

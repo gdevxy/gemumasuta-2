@@ -1,10 +1,10 @@
 import { act, renderHook } from '@testing-library/react'
-import { QueryClientProvider } from '@tanstack/react-query'
+import { type QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import type { Me } from '@/api/contract'
 import { keys } from '@/api/keys'
 import { createQueryClient } from '@/api/queryClient'
-import { stopSending, useSending } from './index'
+import { useSending } from './index'
 import { browserStore, forgetAllFiles } from './kept'
 import { forgetWhatWasOnItsWay, setOnTheirWay } from './onTheirWay'
 
@@ -18,7 +18,10 @@ vi.mock('./kept', async (original) => {
 const account = (email: string | null): Me => ({ name: 'Robin', email, vignette: null, language: null })
 const book = () => ({ file: new File(['words'], 'Tides.pdf'), words: { title: 'Tides', game: 'shadowrun-6e', kind: 'RULES', language: 'en' } } as const)
 
+const clients: QueryClient[] = []
+
 function signedInAs(me: Me, client = createQueryClient()) {
+  clients.push(client)
   client.setQueryData(keys.me, me)
   const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>
   const { result, unmount } = renderHook(() => useSending(), { wrapper })
@@ -26,7 +29,10 @@ function signedInAs(me: Me, client = createQueryClient()) {
 }
 
 beforeEach(() => { vi.clearAllMocks() })
-afterEach(() => stopSending())
+afterEach(() => act(async () => {
+  clients.splice(0).forEach((client) => client.setQueryData(keys.me, null))
+  await Promise.resolve()
+}))
 
 test('only the account that is signed in waits for the connection', () => {
   const listening = new Set<unknown>()

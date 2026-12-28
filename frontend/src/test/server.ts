@@ -214,7 +214,7 @@ export function createFakeServer({
   answers = true,
   pieceSize,
 }: FakeServerOptions = {}) {
-  let me: Me | null = signedIn ? { name: 'Robin', email: 'robin@example.org', vignette: null, language: null } : null
+  let me: Me | null = signedIn ? { id: 'gm-robin', name: 'Robin', email: 'robin@example.org', vignette: null, language: null } : null
   let ways = signIns === 'unknown' ? [] : copy(signIns)
   let nextId = 1
   let leftToday = 40
@@ -557,7 +557,7 @@ export function createFakeServer({
     ['GET', '/sign-in-options', () => signInOptions],
     ['POST', '/sign-in/local', () => {
       ways = []
-      return (me = { name: 'Local GM', email: null, vignette: null, language: null })
+      return (me = { id: 'gm-local', name: 'Local GM', email: null, vignette: null, language: null })
     }],
     ['POST', '/sign-out', () => { me = null }],
     ...(signIns === 'unknown' ? [] : [

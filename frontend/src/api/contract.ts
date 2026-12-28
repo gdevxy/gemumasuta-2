@@ -30,8 +30,9 @@ export type Id = string
  */
 /** The languages a story can be written in. Any other is refused with 422. */
 export type Language = 'en' | 'fr' | 'de' | 'it' | 'es' | 'pt' | 'nl'
-/** `vignette` is the painted place behind their initials, `language` the one their new stories start in. Both are null until they choose. */
-export interface Me { name: string; email: string | null; vignette: Mood | null; language: Language | null }
+/** `vignette` is the painted place behind their initials, `language` the one their new stories start in. Both are null until they choose.
+ * `id` tells the browser whether what it keeps belongs to whoever is here. */
+export interface Me { id?: Id /* missing from an older backend */; name: string; email: string | null; vignette: Mood | null; language: Language | null }
 export type SignInProvider = 'google' | 'github' | 'discord'
 export interface SignInOptions { providers: SignInProvider[]; local: boolean }
 export interface ConnectedSignIn { provider: SignInProvider; name: string | null; email: string | null; since: string }

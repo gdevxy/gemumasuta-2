@@ -114,7 +114,7 @@ test('a name that is not saved says so, even when something else is chosen right
 
 test('signing out and in again starts in the menu, with the keyboard alone', async ({ page }) => {
   await useFakeApi(page)
-  await page.goto('/credits')
+  await page.goto('/privacy')
   await page.getByRole('button', { name: /^Your menu/ }).focus()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('menuitem', { name: /^Profile/ })).toBeFocused()

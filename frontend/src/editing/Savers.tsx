@@ -31,6 +31,13 @@ export class SaverRegistry {
     await Promise.all([...this.savers.values()].map((saver) => saver.flush()))
   }
 
+  /** Whatever could still not be saved is given up. */
+  readonly forget = () => {
+    this.savers.forEach((saver) => saver.discard())
+    this.savers.clear()
+    this.announce()
+  }
+
   readonly subscribe = (listener: () => void) => {
     this.listeners.add(listener)
     return () => {

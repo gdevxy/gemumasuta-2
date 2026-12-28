@@ -1,7 +1,8 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { LibraryPage } from '@/features/library'
 import { SignInPage } from '@/features/signin'
-import { OpenStory, SignedIn, StoryShell } from './Shell'
+import { EveryPage, NEEDS_ACCOUNT } from './goodbye'
+import { OpenStory, OpenToAll, SignedIn, StoryShell } from './Shell'
 import { BrokenPage, Loading } from './states'
 
 const script = () => import('@/features/script')
@@ -29,18 +30,25 @@ export const routes: RouteObject[] = [
   {
     ErrorBoundary: BrokenPage,
     HydrateFallback: Loading,
+    Component: EveryPage,
     children: [
       { path: '/sign-in', Component: SignInPage },
-      { path: '/credits', lazy: async () => ({ Component: (await import('@/features/credits')).CreditsPage }) },
-      { path: '/privacy', lazy: async () => ({ Component: (await import('@/features/legal/PrivacyPage')).PrivacyPage }) },
-      { path: '/terms', lazy: async () => ({ Component: (await import('@/features/legal/TermsPage')).TermsPage }) },
+      {
+        Component: OpenToAll,
+        children: [
+          { path: '/privacy', lazy: async () => ({ Component: (await import('@/features/legal/PrivacyPage')).PrivacyPage }) },
+          { path: '/terms', lazy: async () => ({ Component: (await import('@/features/legal/TermsPage')).TermsPage }) },
+        ],
+      },
       { path: '/table/:code', lazy: async () => ({ Component: (await import('@/features/table')).TablePage }) },
       {
+        id: NEEDS_ACCOUNT,
         Component: SignedIn,
         children: [
           { path: '/', Component: LibraryPage },
           { path: '/ai', lazy: async () => ({ Component: (await import('@/features/ai')).MyAiPage }) },
           { path: '/connect', lazy: async () => ({ Component: (await import('@/features/connect')).Connect }) },
+          { path: '/credits', lazy: async () => ({ Component: (await import('@/features/credits')).CreditsPage }) },
           { path: '/profile', lazy: async () => ({ Component: (await import('@/features/profile')).ProfilePage }) },
           { path: '/books', lazy: async () => ({ Component: (await import('@/features/books/shelf')).MyBooksPage }) },
           { path: '/books/:bookId', lazy: async () => ({ Component: (await import('@/features/books/reader/BookPage')).BookPage }) },

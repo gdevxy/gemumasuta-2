@@ -62,11 +62,20 @@ export function useRemoveSignIn() {
   })
 }
 
+/** Nobody is signed in any more, and nothing of what was loaded is left. */
+export const forgetWhoWasHere = (client: QueryClient) => {
+  client.setQueryData(keys.me, null)
+  client.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== keys.me[0] })
+}
+
 export function useLocalSignIn() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: () => api.post<Me>('/sign-in/local'),
-    onSuccess: (me) => client.setQueryData(keys.me, me),
+    onSuccess: (me) => {
+      forgetWhoWasHere(client)
+      client.setQueryData(keys.me, me)
+    },
   })
 }
 
@@ -97,14 +106,9 @@ export function useChangeMe() {
       client.setQueryData<Me>(keys.me, changed(before, change))
       return pickFrom(before, change)
     },
-    onSuccess: (me) => client.setQueryData<Me>(keys.me, chosenSince(client).reduce(changed, me)),
+    onSuccess: (me) => client.setQueryData<Me | null>(keys.me, (now) => now && chosenSince(client).reduce(changed, me)),
     onError: (_, __, before) => client.setQueryData<Me | null>(keys.me, (me) => me && chosenSince(client).reduce(changed, { ...me, ...before })),
   })
-}
-
-const forgetEverything = (client: QueryClient) => {
-  client.setQueryData(keys.me, null)
-  client.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== keys.me[0] })
 }
 
 /** Answers whether it was deleted just now. Whoever is signed out already cannot tell whether it is still there. */
@@ -116,14 +120,15 @@ export function useDeleteAccount() {
         if (hasStatus(error, 401)) return false
         throw error
       }),
-    onSuccess: () => forgetEverything(client),
+    onSuccess: () => forgetWhoWasHere(client),
   })
 }
 
-export function useSignOut() {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: () => api.post<undefined>('/sign-out', undefined, { keepalive: true }),
-    onSuccess: () => forgetEverything(client),
+/** Whoever is signed out already gets what they asked for. */
+export const useSignOut = () =>
+  useMutation({
+    mutationFn: () =>
+      api.post<undefined>('/sign-out', undefined, { keepalive: true }).catch((error: unknown) => {
+        if (!hasStatus(error, 401)) throw error
+      }),
   })
-}

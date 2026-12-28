@@ -1,4 +1,4 @@
-import type { Page, Request } from '@playwright/test'
+import type { BrowserContext, Page, Request } from '@playwright/test'
 import { createFakeServer, type FakeServer, type FakeServerOptions } from '../src/test/server'
 
 const sent = (request: Request): unknown => {
@@ -7,8 +7,8 @@ const sent = (request: Request): unknown => {
   return type.startsWith('image/') || type === 'application/octet-stream' ? (request.postDataBuffer() ?? undefined) : undefined
 }
 
-/** Answers every API request of the page from memory. */
-export async function useFakeApi(page: Page, options?: FakeServerOptions): Promise<FakeServer> {
+/** Answers every API request from memory, of one page or of all the pages in a browser. */
+export async function useFakeApi(page: Page | BrowserContext, options?: FakeServerOptions): Promise<FakeServer> {
   const server = createFakeServer(options)
   await page.route('**/api/**', async (route) => {
     const request = route.request()

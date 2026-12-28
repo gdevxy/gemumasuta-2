@@ -1,8 +1,7 @@
 import { type SubmitEvent, useId, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
 import { useDeleteAccount } from '@/api/identity'
+import { useGoodbye, useLeavePage } from '@/app/goodbye'
 import { Section } from '@/app/Section'
-import { forgetWhatWasOnItsWay } from '@/features/books/sending/onTheirWay'
 import { Button, Dialog, ErrorNote, TextField, useToast } from '@/ui'
 
 const WORD = 'delete'
@@ -17,24 +16,13 @@ export function DeleteAccount() {
   )
 }
 
-/** Nobody who uses this browser next should find what somebody else was working on. */
-async function forgetInThisBrowser() {
-  const books = forgetWhatWasOnItsWay()
-  try {
-    localStorage.clear()
-    sessionStorage.clear()
-  } catch {
-    /* Where the browser keeps nothing, there is nothing to forget. */
-  }
-  await books
-}
-
 function Farewell({ onClose }: { onClose: () => void }) {
   const form = useId()
   const sent = useRef(false)
   const [typed, setTyped] = useState('')
   const deletion = useDeleteAccount()
-  const navigate = useNavigate()
+  const leavePage = useLeavePage()
+  const sayGoodbye = useGoodbye()
   const toast = useToast()
   const { isPending } = deletion
   const sure = typed.trim().toLowerCase() === WORD
@@ -46,12 +34,9 @@ function Farewell({ onClose }: { onClose: () => void }) {
     const deletedNow = await deletion.mutateAsync().catch(() => null)
     sent.current = false
     if (deletedNow === null) return
-    /* At once, before the page notices that nobody is signed in and remembers the profile as the way back. */
-    void navigate('/sign-in', { replace: true, flushSync: true, state: { signedOutBeforeDeleting: !deletedNow } })
-    window.scrollTo(0, 0)
-    if (!deletedNow) return
+    if (!deletedNow) return void await leavePage({ signedOutBeforeDeleting: true })
+    await sayGoodbye()
     toast('Your account is deleted, with everything in it')
-    await forgetInThisBrowser()
   }
   return (
     <Dialog

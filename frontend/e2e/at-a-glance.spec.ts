@@ -1,7 +1,7 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { useFakeApi } from './fake'
 
-const scenes = (page: Parameters<typeof useFakeApi>[0]) => page.getByRole('navigation', { name: 'Scenes' })
+const scenes = (page: Page) => page.getByRole('navigation', { name: 'Scenes' })
 
 test('the script tells which scenes have a fight, secrets and nothing to read yet', async ({ page }) => {
   const server = await useFakeApi(page)

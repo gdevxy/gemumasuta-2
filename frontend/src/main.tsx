@@ -6,12 +6,14 @@ import { Providers } from '@/app/Providers'
 import { Landing } from '@/app/landing/leaving'
 import { reloadForNewVersions } from '@/app/newVersion'
 import { createAppRouter } from '@/app/router'
+import { catchUp } from '@/app/thisBrowser'
 import { goBackAfterSignIn } from '@/app/wayBack'
 import './styles/index.css'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('No root element')
 reloadForNewVersions()
+catchUp()
 goBackAfterSignIn()
 createRoot(root).render(
   <StrictMode>

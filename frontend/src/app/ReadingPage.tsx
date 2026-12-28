@@ -1,5 +1,5 @@
 import { type ReactNode, useId } from 'react'
-import { Link, ScrollRestoration } from 'react-router'
+import { Link } from 'react-router'
 import { Backdrop, classes } from '@/ui'
 import { PageBar } from './PageBar'
 
@@ -21,7 +21,7 @@ export function Passage({ title, children }: { title: string; children: ReactNod
 
 export const Points = ({ children }: { children: ReactNode }) => <ul className="grid list-disc gap-2 pl-6 marker:text-mute">{children}</ul>
 
-/** For what belongs to no story and can be read signed in or not. */
+/** For what belongs to no story and is only read. */
 export const ReadingPage = ({ title, line, children }: { title: string; line?: string; children: ReactNode }) => (
   <div className="relative isolate min-h-dvh">
     <Backdrop mood="SKYLINE" tone="quiet" />
@@ -33,6 +33,5 @@ export const ReadingPage = ({ title, line, children }: { title: string; line?: s
         {children}
       </div>
     </main>
-    <ScrollRestoration />
   </div>
 )

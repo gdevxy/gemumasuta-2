@@ -51,6 +51,12 @@ A picture and the note that its file has to go change places in one short transa
 The note stays until the file is gone and nobody can still be writing it, so whatever fails is repeated every hour.
 Books have such notes too.
 
+**Signing out leaves nothing in the browser.**
+Everything the site keeps there goes, and every other open tab notices it and follows.
+The browser also notes whose things it keeps, by the id of the account.
+So a tab that was closed or asleep catches up, and whoever signs in after somebody who never signed out finds nothing of theirs.
+Only the cache of the browser is out of reach, and the page about privacy says so.
+
 Steam, Facebook, Apple and passwords were left out.
 
 ## Consequences
@@ -58,6 +64,7 @@ Steam, Facebook, Apple and passwords were left out.
 - Whoever loses access to all their ways to sign in loses the account, because there is no other proof of who they are.
 - A context that stores something new for a game master has to remove it on `AccountRemoved`.
   A test looks for a deleted account in every table and fails when something is left.
+- Whatever is new in the storage of the browser goes with the rest, because all of it is cleared and not a list of names.
 - Contexts clean up after the transaction and not in it, so the last of it goes a moment later, also after a restart.
 - `script` and `play` remove by owner as well as by story, so announcing it once more reaches what the removal of the stories missed.
 - What a request that was running at that moment still stores goes when `identity` announces the removal once more, an hour later or at the next start after that.

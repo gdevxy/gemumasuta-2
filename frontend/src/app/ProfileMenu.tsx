@@ -6,12 +6,11 @@ import { useConnections } from '@/api/connection'
 import type { AiProvider, AiSources, Connection, Me } from '@/api/contract'
 import { useMe, useSignOut } from '@/api/identity'
 import { useShelf } from '@/api/books'
-import { useSavers } from '@/editing'
-import { forgetWhatWasLookedUp } from '@/features/books/remembered'
-import { forgetWhatWasOnItsWay } from '@/features/books/sending/onTheirWay'
+import { useRemoval, useSavers } from '@/editing'
 import { Flag, nameOf, useUsualLanguage } from '@/language'
 import { type Brand, brandOfAssistant, BrandMark, ButtonLink, classes, Icon, type IconName, useToast, Vignette, VignetteArt } from '@/ui'
 import { MENU, MENU_ITEM } from '@/ui/menu'
+import { useGoodbye } from './goodbye'
 import { whoIsConnected, whoWorks } from './whoWorks'
 
 const Entry = ({ to, icon, label, end, children }: { to: string; icon: IconName; label?: string; end?: ReactNode; children: ReactNode }) => (
@@ -96,6 +95,8 @@ const Card = ({ me }: { me: Me }) => (
 export const ProfileMenu = ({ className }: { className?: string }) => {
   const { data: me } = useMe()
   const savers = useSavers()
+  const { finish } = useRemoval()
+  const sayGoodbye = useGoodbye()
   const signOut = useSignOut()
   const language = useUsualLanguage()
   const toast = useToast()
@@ -103,10 +104,15 @@ export const ProfileMenu = ({ className }: { className?: string }) => {
   if (me === null) return <ButtonLink to="/sign-in" icon="person" className={className}>Sign in</ButtonLink>
 
   const leave = async () => {
-    await savers.flush()
-    signOut.mutate(undefined, { onError: () => toast("Signing out didn't work. Try again.") })
-    forgetWhatWasLookedUp()
-    await forgetWhatWasOnItsWay()
+    await Promise.all([savers.flush(), finish()])
+    if (savers.hasUnsafeWork()) return toast('Not everything is saved yet, so you are still signed in.')
+    try {
+      await signOut.mutateAsync()
+    } catch {
+      return toast("Signing out didn't work. Try again.")
+    }
+    await sayGoodbye()
+    toast('You are signed out')
   }
   return (
     <Menu.Root modal={false}>

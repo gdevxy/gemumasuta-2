@@ -1,5 +1,6 @@
-import { Suspense } from 'react'
+import { Suspense, useLayoutEffect, useSyncExternalStore } from 'react'
 import { Link, Navigate, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
+import type { Id } from '@/api/contract'
 import { useMe } from '@/api/identity'
 import { SavingNote, SavingTrouble } from '@/editing'
 import { BooksBeside } from '@/features/books/BooksBeside'
@@ -12,14 +13,34 @@ import { ToStories } from './PageBar'
 import { Loading, Trouble } from './states'
 import { SessionMenu } from './SessionMenu'
 import { StoryProvider, useStory } from './story'
+import { makeRoomFor, watchRoom, whoHasRoom } from './thisBrowser'
+
+/** Around pages that anybody may read, signed in or not. */
+export const OpenToAll = () => (
+  <>
+    <Outlet />
+    <ScrollRestoration />
+  </>
+)
+
+/** False until nothing of somebody else is left in this browser. */
+function useOwnRoom(id: Id | undefined) {
+  const guest = useSyncExternalStore(watchRoom, whoHasRoom)
+  useLayoutEffect(() => {
+    if (id !== undefined) makeRoomFor(id)
+  }, [id])
+  return guest === id
+}
 
 /** Sends signed-out visitors to the sign-in screen and back again afterwards. */
 export function SignedIn() {
   const me = useMe()
   const { pathname, search, hash } = useLocation()
+  const hasRoom = useOwnRoom(me.data ? me.data.id ?? '' : undefined)
   if (me.isError) return <Trouble error={me.error} onRetry={() => void me.refetch()} />
   if (me.isPending) return <Loading />
   if (!me.data) return <Navigate to="/sign-in" replace state={{ from: pathname + search + hash }} />
+  if (!hasRoom) return <Loading />
   return (
     <>
       <Outlet />

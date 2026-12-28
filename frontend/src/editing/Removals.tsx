@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useCallback, useContext, useMemo, useState } from 'react'
+import { createContext, type ReactNode, useCallback, useContext, useMemo, useRef, useState } from 'react'
 import { explain } from '@/api/client'
 import type { Id } from '@/api/contract'
 import { useToast } from '@/ui'
@@ -14,6 +14,8 @@ interface Removal {
 interface Removals {
   remove: (removal: Removal) => void
   isRemoved: (id: Id) => boolean
+  /** Removes at once whatever could still be taken back. */
+  finish: () => Promise<void>
 }
 
 const RemovalContext = createContext<Removals | null>(null)
@@ -28,21 +30,31 @@ export function useRemoval(): Removals {
 export function RemovalProvider({ children }: { children: ReactNode }) {
   const toast = useToast()
   const [hidden, setHidden] = useState<ReadonlySet<Id>>(new Set())
+  const pending = useRef(new Map<Id, () => Promise<void>>())
 
   const remove = useCallback(
     ({ id, message, commit }: Removal) => {
-      const restore = () => setHidden((ids) => new Set([...ids].filter((other) => other !== id)))
-      const settled = () =>
-        commit().catch((error: unknown) => {
+      const restore = () => {
+        pending.current.delete(id)
+        setHidden((ids) => new Set([...ids].filter((other) => other !== id)))
+      }
+      const settle = async () => {
+        if (!pending.current.delete(id)) return
+        await commit().catch((error: unknown) => {
           restore()
           toast(explain(error))
         })
+      }
+      pending.current.set(id, settle)
       setHidden((ids) => new Set([...ids, id]))
-      toast(message, { undo: restore, settled: () => void settled() })
+      toast(message, { undo: restore, settled: () => void settle() })
     },
     [toast],
   )
+  const finish = useCallback(async () => {
+    await Promise.all([...pending.current.values()].map((settle) => settle()))
+  }, [])
 
-  const removals = useMemo(() => ({ remove, isRemoved: (id: Id) => hidden.has(id) }), [remove, hidden])
+  const removals = useMemo(() => ({ remove, finish, isRemoved: (id: Id) => hidden.has(id) }), [remove, finish, hidden])
   return <RemovalContext value={removals}>{children}</RemovalContext>
 }
