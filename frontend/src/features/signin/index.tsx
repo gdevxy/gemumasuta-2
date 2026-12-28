@@ -9,6 +9,9 @@ import { BrandMark, Button, classes, ErrorNote, FullMark, GameFace, Mark, SceneA
 const askedFor = (state: unknown) =>
   typeof state === 'object' && state !== null && 'from' in state && typeof state.from === 'string' ? state.from : undefined
 
+const wasSignedOutBeforeDeleting = (state: unknown) =>
+  typeof state === 'object' && state !== null && 'signedOutBeforeDeleting' in state && state.signedOutBeforeDeleting === true
+
 export function SignInPage() {
   const me = useMe()
   const { state, search } = useLocation()
@@ -68,6 +71,7 @@ function SignInChoices() {
   return (
     <div className="mt-8 grid max-w-[560px] gap-3">
       {search === '?failed' && <p role="alert" className="bg-panel p-4.5">Signing in didn't work. Please try again.</p>}
+      {wasSignedOutBeforeDeleting(state) && <p role="alert" className="bg-panel p-4.5">You were signed out. Sign in again to see whether your account is still there.</p>}
       <div className="flex flex-wrap gap-2.5">
         {providers.map((provider, index) => (
           <a

@@ -47,8 +47,10 @@ function Farewell({ onClose }: { onClose: () => void }) {
     sent.current = false
     if (deletedNow === null) return
     /* At once, before the page notices that nobody is signed in and remembers the profile as the way back. */
-    void navigate('/sign-in', { replace: true, flushSync: true })
-    if (deletedNow) toast('Your account is deleted, with everything in it')
+    void navigate('/sign-in', { replace: true, flushSync: true, state: { signedOutBeforeDeleting: !deletedNow } })
+    window.scrollTo(0, 0)
+    if (!deletedNow) return
+    toast('Your account is deleted, with everything in it')
     await forgetInThisBrowser()
   }
   return (

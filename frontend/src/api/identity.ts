@@ -107,7 +107,7 @@ const forgetEverything = (client: QueryClient) => {
   client.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== keys.me[0] })
 }
 
-/** Answers whether it was deleted just now. Whoever is signed out already has nothing left to delete here. */
+/** Answers whether it was deleted just now. Whoever is signed out already cannot tell whether it is still there. */
 export function useDeleteAccount() {
   const client = useQueryClient()
   return useMutation({

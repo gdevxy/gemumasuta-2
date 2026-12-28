@@ -9,6 +9,7 @@ const GITHUB: ConnectedSignIn = { provider: 'github', name: 'robin-of-the-hood',
 
 const TAKEN = 'This Discord account already has stories of its own here. Sign in with it and delete that account first, if you want to connect it to this one.'
 const EXPIRED = 'That took too long, so nothing was connected. Please try again.'
+const SIGNED_OUT = 'You were signed out. Sign in again to see whether your account is still there.'
 const FAILED = "Connecting didn't work, so nothing has changed. Please try again."
 
 const ways = (page: Page) => page.getByRole('region', { name: 'Ways to sign in' })
@@ -58,6 +59,29 @@ for (const { name: size, ...viewport } of SIZES) {
       await expect(page.getByRole('alert')).toHaveText(TAKEN)
       await expectWellMade(page)
       await picture(page, `ways-taken-${size}`, false)
+    })
+
+    test('whoever was signed out meanwhile learns that nothing is certain, and keeps their drafts', async ({ page }) => {
+      const server = await useFakeApi(page)
+      await page.goto('/profile')
+      await page.evaluate(() => localStorage.setItem('gemumasuta-new-story', '{"idea":"A secret idea"}'))
+      const dialog = await askToDelete(page)
+      await server.handle('POST', '/sign-out')
+      await dialog.getByRole('textbox').fill('delete')
+      await dialog.getByRole('button', { name: 'Delete everything' }).click()
+
+      await expect(page).toHaveURL('/sign-in')
+      await expect(page.getByRole('alert')).toHaveText(SIGNED_OUT)
+      await expect(page.getByText('Your account is deleted')).toHaveCount(0)
+      expect(await page.evaluate(() => localStorage.getItem('gemumasuta-new-story'))).toBe('{"idea":"A secret idea"}')
+      await expect(page.getByRole('alert')).toBeInViewport({ ratio: 1 })
+      expect(await page.evaluate(() => window.scrollY)).toBe(0)
+      await expectWellMade(page)
+      await picture(page, `signed-out-before-deleting-${size}`, false)
+
+      await page.getByRole('button', { name: 'Go on without an account' }).click()
+      await expect(page).toHaveURL('/')
+      await expect(page.getByRole('link', { name: 'The Harmon Files' })).toBeVisible()
     })
   })
 }
@@ -253,7 +277,7 @@ test('an impatient double press deletes once', async ({ page }) => {
   expect(server.requests.filter(({ method }) => method === 'DELETE')).toHaveLength(1)
 })
 
-test('an account whose deletion was never answered ends on the sign-in page at the second try', async ({ page }) => {
+test('after a deletion that was never answered, the second try leads to where it shows whether the account is gone', async ({ page }) => {
   const server = await useFakeApi(page)
   await page.goto('/profile')
   const dialog = await askToDelete(page)
@@ -267,5 +291,9 @@ test('an account whose deletion was never answered ends on the sign-in page at t
   await dialog.getByRole('button', { name: 'Delete everything' }).click()
   await expect(page).toHaveURL('/sign-in')
   await expect(page.getByRole('link', { name: 'Sign in with Google' })).toBeVisible()
-  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(page.getByRole('alert')).toHaveText(SIGNED_OUT)
+
+  await page.getByRole('button', { name: 'Go on without an account' }).click()
+  await expect(page).toHaveURL('/')
+  await expect(page.getByRole('link', { name: 'The Harmon Files' })).toHaveCount(0)
 })
