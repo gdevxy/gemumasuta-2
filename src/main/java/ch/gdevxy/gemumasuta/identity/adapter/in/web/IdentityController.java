@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.session.web.http.CookieSerializer;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,9 +36,22 @@ class IdentityController {
 
 	@GetMapping("/me")
 	MeResponse me(GmId gm, HttpServletRequest request, HttpServletResponse response) {
-		var account = signIn.account(gm);
+		var account = signIn.find(gm).orElseThrow(() -> signedOut(request));
 		WebSessions.renewCookie(cookies, request, response);
 		return MeResponse.of(account);
+	}
+
+	/** Somebody was signing in while their account was deleted. */
+	private static AuthenticationException signedOut(HttpServletRequest request) {
+		endSession(request);
+		return new AuthenticationCredentialsNotFoundException("There is no such account any more");
+	}
+
+	private static void endSession(HttpServletRequest request) {
+		var session = request.getSession(false);
+		if (session != null) {
+			session.invalidate();
+		}
 	}
 
 	@PutMapping("/me")
@@ -48,10 +63,7 @@ class IdentityController {
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	void leave(GmId gm, HttpServletRequest request) {
 		farewell.close(gm);
-		var session = request.getSession(false);
-		if (session != null) {
-			session.invalidate();
-		}
+		endSession(request);
 	}
 
 	@GetMapping("/sign-in-options")

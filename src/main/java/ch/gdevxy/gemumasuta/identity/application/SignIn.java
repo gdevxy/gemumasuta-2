@@ -8,6 +8,7 @@ import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -19,17 +20,22 @@ public class SignIn {
 
 	private final Accounts accounts;
 
-	/** Opens an account the first time, and afterwards keeps its profile in step with the provider. */
+	/** Opens an account the first time, and afterwards keeps what is shown for it in step with the provider. */
 	@Transactional
 	public Account with(ExternalIdentity identity, Account.Profile profile) {
 		return accounts.findAndLock(identity)
-				.map(known -> refresh(known, profile))
+				.map(known -> refresh(known, identity, profile))
 				.orElseGet(() -> open(identity, profile));
 	}
 
 	@Transactional(readOnly = true)
+	public Optional<Account> find(GmId gm) {
+		return accounts.find(gm);
+	}
+
+	@Transactional(readOnly = true)
 	public Account account(GmId gm) {
-		return accounts.find(gm).orElseThrow(() -> new NotFoundException("Account"));
+		return find(gm).orElseThrow(() -> new NotFoundException("Account"));
 	}
 
 	/** @param language null keeps the one there is */
@@ -49,13 +55,14 @@ public class SignIn {
 		return accounts.all();
 	}
 
-	private Account refresh(Account known, Account.Profile profile) {
-		if (known.profile().equals(profile)) {
+	private Account refresh(Account known, ExternalIdentity identity, Account.Profile profile) {
+		accounts.update(identity, profile);
+		var isOldest = accounts.waysToSignIn(known.id()).stream().findFirst().filter(way -> way.identity().equals(identity)).isPresent();
+		if (!isOldest || known.profile().equals(profile)) {
 			return known;
 		}
-		var refreshed = new Account(known.id(), profile, known.look(), known.language());
-		accounts.update(refreshed);
-		return refreshed;
+		accounts.update(known.id(), profile);
+		return new Account(known.id(), profile, known.look(), known.language());
 	}
 
 	private Account open(ExternalIdentity identity, Account.Profile profile) {

@@ -10,13 +10,13 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.config.ObjectPostProcessor;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.config.annotation.web.configurers.RequestCacheConfigurer;
 import org.springframework.security.config.annotation.web.configurers.oauth2.client.OAuth2LoginConfigurer;
-import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.oauth2.client.web.HttpSessionOAuth2AuthorizedClientRepository;
-import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestRedirectFilter;
+import org.springframework.security.oauth2.client.web.OAuth2LoginAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
@@ -31,7 +31,7 @@ class SecurityConfiguration {
 	};
 
 	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http, SignInProviders providers, ProviderSignIn providerSignIn,
+	SecurityFilterChain securityFilterChain(HttpSecurity http, SignInProviders providers, ProviderSignIn providerSignIn, ConnectRequests leaving,
 			Optional<LocalSignInController> localSignIn, SecurityProblems problems,
 			@Value("${server.servlet.session.cookie.secure}") boolean secureCookies) {
 		http
@@ -52,7 +52,7 @@ class SecurityConfiguration {
 						.logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
 				.headers(SecurityConfiguration::protect);
 		if (!providers.names().isEmpty()) {
-			http.oauth2Login(login -> signInWithProviders(login, providers, providerSignIn));
+			http.oauth2Login(login -> signInWithProviders(login, providers, providerSignIn, leaving));
 		}
 		return http.build();
 	}
@@ -69,23 +69,34 @@ class SecurityConfiguration {
 		return cookie;
 	}
 
-	private static void signInWithProviders(OAuth2LoginConfigurer<HttpSecurity> login, SignInProviders providers, ProviderSignIn providerSignIn) {
+	private static void signInWithProviders(OAuth2LoginConfigurer<HttpSecurity> login, SignInProviders providers, ProviderSignIn providerSignIn,
+			ConnectRequests leaving) {
+		var failure = new SignInFailure();
 		login.clientRegistrationRepository(providers)
-				.authorizedClientRepository(new HttpSessionOAuth2AuthorizedClientRepository())
+				.authorizedClientRepository(new NoAuthorizedClients())
+				.authorizationEndpoint(endpoint -> endpoint.authorizationRequestResolver(leaving))
 				.redirectionEndpoint(callback -> callback.baseUri(SignInProviders.CALLBACK_PATH + "*"))
-				.userInfoEndpoint(users -> users
-						.userService(providerSignIn::loadOAuth2User)
-						.oidcUserService(providerSignIn::loadOidcUser))
 				.successHandler((request, response, _) -> goOn(request, response))
-				.failureHandler((_, response, failure) -> response.sendRedirect(isUninvited(failure) ? "/sign-in?not-invited" : "/sign-in?failed"));
+				.failureHandler(failure)
+				.withObjectPostProcessor(new ObjectPostProcessor<OAuth2AuthorizationRequestRedirectFilter>() {
+					@Override
+					public <O extends OAuth2AuthorizationRequestRedirectFilter> O postProcess(O filter) {
+						filter.setAuthenticationFailureHandler(failure);
+						return filter;
+					}
+				})
+				.withObjectPostProcessor(new ObjectPostProcessor<OAuth2LoginAuthenticationFilter>() {
+					@Override
+					public <O extends OAuth2LoginAuthenticationFilter> O postProcess(O filter) {
+						filter.setAuthenticationResultConverter(providerSignIn::signIn);
+						return filter;
+					}
+				});
 	}
 
 	static void goOn(HttpServletRequest request, HttpServletResponse response) throws IOException {
 		WebSessions.keepSignedIn(request);
+		ConnectRequests.forget(request);
 		response.sendRedirect(ReturnToQuestion.next(request));
-	}
-
-	private static boolean isUninvited(AuthenticationException failure) {
-		return failure instanceof OAuth2AuthenticationException refusal && GuestList.NOT_INVITED.equals(refusal.getError().getErrorCode());
 	}
 }

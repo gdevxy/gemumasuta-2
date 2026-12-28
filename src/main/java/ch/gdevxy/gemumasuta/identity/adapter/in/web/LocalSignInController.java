@@ -23,7 +23,9 @@ class LocalSignInController {
 
 	static final String PATH = "/api/sign-in/local";
 
-	private static final ExternalIdentity LOCAL_GM = new ExternalIdentity("local", "local");
+	static final String LOCAL = "local";
+
+	private static final ExternalIdentity LOCAL_GM = new ExternalIdentity(LOCAL, "local");
 
 	private final SignIn signIn;
 	private final HttpSessionSecurityContextRepository sessions = new HttpSessionSecurityContextRepository();

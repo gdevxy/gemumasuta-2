@@ -1,23 +1,21 @@
 package ch.gdevxy.gemumasuta.identity.adapter.in.web;
 
 import ch.gdevxy.gemumasuta.identity.application.SignIn;
+import ch.gdevxy.gemumasuta.identity.application.WaysToSignIn;
 import ch.gdevxy.gemumasuta.identity.domain.Account;
 import ch.gdevxy.gemumasuta.identity.domain.ExternalIdentity;
+import ch.gdevxy.gemumasuta.shared.GmId;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
-import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;
-import org.springframework.security.oauth2.client.registration.ClientRegistration;
-import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
-import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
-import org.springframework.security.oauth2.core.oidc.OidcUserInfo;
-import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
-import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.client.authentication.OAuth2LoginAuthenticationToken;
 import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Component;
 
-/** Turns whoever the provider vouches for into a principal named after their account. */
+/** Turns whoever the provider vouches for into a principal named after their account, or connects them to the account that asked for it. */
 @Component
 @RequiredArgsConstructor
 class ProviderSignIn {
@@ -26,24 +24,39 @@ class ProviderSignIn {
 
 	private final SignIn signIn;
 	private final GuestList guests;
-	private final DefaultOAuth2UserService oauth2Users = new DefaultOAuth2UserService();
-	private final OidcUserService oidcUsers = new OidcUserService();
+	private final WaysToSignIn ways;
+	private final ConnectRequests requests;
 
-	OAuth2User loadOAuth2User(OAuth2UserRequest request) {
-		var user = oauth2Users.loadUser(request);
-		return new DefaultOAuth2User(user.getAuthorities(), accountOf(user, request.getClientRegistration()), ACCOUNT);
-	}
-
-	OidcUser loadOidcUser(OidcUserRequest request) {
-		var user = oidcUsers.loadUser(request);
-		var account = new OidcUserInfo(accountOf(user, request.getClientRegistration()));
-		return new DefaultOidcUser(user.getAuthorities(), user.getIdToken(), account, ACCOUNT);
-	}
-
-	private Map<String, Object> accountOf(OAuth2User user, ClientRegistration provider) {
+	/** The session keeps the result, so nothing else of what the provider said goes into it. */
+	OAuth2AuthenticationToken signIn(OAuth2LoginAuthenticationToken answer) {
+		var user = answer.getPrincipal();
 		guests.check(user);
-		var identity = new ExternalIdentity(provider.getRegistrationId(), user.getName());
-		return Map.of(ACCOUNT, signIn.with(identity, profileOf(user)).id().value().toString());
+		var identity = new ExternalIdentity(answer.getClientRegistration().getRegistrationId(), user.getName());
+		var attempt = ConnectRequests.attemptIn(answer.getAuthorizationExchange().getAuthorizationRequest());
+		if (attempt != null) {
+			throw connect(attempt, identity, profileOf(user));
+		}
+		var account = signIn.with(identity, profileOf(user)).id().value().toString();
+		return new OAuth2AuthenticationToken(new DefaultOAuth2User(List.of(), Map.of(ACCOUNT, account), ACCOUNT), List.of(), identity.provider());
+	}
+
+	private ConnectEnded connect(ConnectAttempt attempt, ExternalIdentity identity, Account.Profile profile) {
+		var gm = ConnectRequests.signedIn();
+		if (gm.isEmpty()) {
+			return ConnectEnded.signedOut();
+		}
+		if (!gm.get().equals(attempt.gm())) {
+			return ConnectEnded.failed();
+		}
+		if (requests.isOver(attempt)) {
+			return ConnectEnded.expired();
+		}
+		return switch (ways.connect(new GmId(UUID.fromString(attempt.gm())), identity, profile)) {
+			case CONNECTED -> ConnectEnded.connected(identity.provider());
+			case SOMEBODY_ELSES -> ConnectEnded.taken(identity.provider());
+			case ANOTHER_OF_THIS_KIND -> ConnectEnded.failed();
+			case NO_ACCOUNT -> ConnectEnded.signedOut();
+		};
 	}
 
 	private static Account.Profile profileOf(OAuth2User user) {

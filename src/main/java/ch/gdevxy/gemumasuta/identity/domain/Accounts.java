@@ -12,13 +12,25 @@ public interface Accounts {
 
 	List<Account> all();
 
-	/** Lets simultaneous sign-ins of the same identity wait for each other until the transaction ends. */
+	/** Lets everybody else who asks for this identity, or changes its account, wait until the transaction ends. */
 	Optional<Account> findAndLock(ExternalIdentity identity);
+
+	/** Lets whoever else changes the account wait until the transaction ends. @return false when it is gone */
+	boolean lock(GmId id);
 
 	void add(Account account, ExternalIdentity identity);
 
 	/** Stores what the provider says. What somebody chose here stays as it is. */
-	void update(Account account);
+	void update(GmId id, Account.Profile profile);
+
+	/** Oldest first. */
+	List<WayToSignIn> waysToSignIn(GmId id);
+
+	void connect(GmId id, ExternalIdentity identity, Account.Profile profile);
+
+	void update(ExternalIdentity identity, Account.Profile profile);
+
+	void disconnect(GmId id, String provider);
 
 	void changeLook(GmId id, Account.Look look);
 

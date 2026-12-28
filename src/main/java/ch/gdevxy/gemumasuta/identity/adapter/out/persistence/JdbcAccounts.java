@@ -4,11 +4,13 @@ import ch.gdevxy.gemumasuta.identity.domain.Account;
 import ch.gdevxy.gemumasuta.identity.domain.Accounts;
 import ch.gdevxy.gemumasuta.identity.domain.ExternalIdentity;
 import ch.gdevxy.gemumasuta.identity.domain.Vignette;
+import ch.gdevxy.gemumasuta.identity.domain.WayToSignIn;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.Language;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
@@ -47,11 +49,17 @@ class JdbcAccounts implements Accounts {
 				SELECT a.id, a.name, a.email, a.chosen_name, a.vignette, a.language
 				FROM identity.account a JOIN identity.external_identity e ON e.account_id = a.id
 				WHERE e.provider = :provider AND e.subject = :subject
+				FOR UPDATE OF a
 				""")
 				.param("provider", identity.provider())
 				.param("subject", identity.subject())
 				.query(JdbcAccounts::account)
 				.optional();
+	}
+
+	@Override
+	public boolean lock(GmId id) {
+		return jdbc.sql("SELECT id FROM identity.account WHERE id = :id FOR UPDATE").param("id", id.value()).query(UUID.class).optional().isPresent();
 	}
 
 	@Override
@@ -61,19 +69,57 @@ class JdbcAccounts implements Accounts {
 				.param("name", account.profile().name())
 				.param("email", account.profile().email())
 				.update();
-		jdbc.sql("INSERT INTO identity.external_identity (provider, subject, account_id) VALUES (:provider, :subject, :account)")
-				.param("provider", identity.provider())
-				.param("subject", identity.subject())
-				.param("account", account.id().value())
+		connect(account.id(), identity, account.profile());
+	}
+
+	@Override
+	public void update(GmId id, Account.Profile profile) {
+		jdbc.sql("UPDATE identity.account SET name = :name, email = :email WHERE id = :id")
+				.param("id", id.value())
+				.param("name", profile.name())
+				.param("email", profile.email())
 				.update();
 	}
 
 	@Override
-	public void update(Account account) {
-		jdbc.sql("UPDATE identity.account SET name = :name, email = :email WHERE id = :id")
-				.param("id", account.id().value())
-				.param("name", account.profile().name())
-				.param("email", account.profile().email())
+	public List<WayToSignIn> waysToSignIn(GmId id) {
+		return jdbc.sql("""
+				SELECT e.provider, e.subject, e.connected_at,
+					COALESCE(e.name, a.name) AS name, CASE WHEN e.name IS NULL THEN a.email ELSE e.email END AS email
+				FROM identity.external_identity e JOIN identity.account a ON a.id = e.account_id
+				WHERE a.id = :id ORDER BY e.connected_at, e.provider
+				""")
+				.param("id", id.value())
+				.query(JdbcAccounts::way)
+				.list();
+	}
+
+	@Override
+	public void connect(GmId id, ExternalIdentity identity, Account.Profile profile) {
+		jdbc.sql("INSERT INTO identity.external_identity (provider, subject, account_id, name, email) VALUES (:provider, :subject, :account, :name, :email)")
+				.param("provider", identity.provider())
+				.param("subject", identity.subject())
+				.param("account", id.value())
+				.param("name", profile.name())
+				.param("email", profile.email())
+				.update();
+	}
+
+	@Override
+	public void update(ExternalIdentity identity, Account.Profile profile) {
+		jdbc.sql("UPDATE identity.external_identity SET name = :name, email = :email WHERE provider = :provider AND subject = :subject")
+				.param("provider", identity.provider())
+				.param("subject", identity.subject())
+				.param("name", profile.name())
+				.param("email", profile.email())
+				.update();
+	}
+
+	@Override
+	public void disconnect(GmId id, String provider) {
+		jdbc.sql("DELETE FROM identity.external_identity WHERE account_id = :id AND provider = :provider")
+				.param("id", id.value())
+				.param("provider", provider)
 				.update();
 	}
 
@@ -125,6 +171,11 @@ class JdbcAccounts implements Accounts {
 		var profile = new Account.Profile(row.getString("name"), row.getString("email"));
 		var language = row.getString("language");
 		return new Account(new GmId(row.getObject("id", UUID.class)), profile, look(row), language == null ? null : Language.of(language));
+	}
+
+	private static WayToSignIn way(ResultSet row, int index) throws SQLException {
+		return new WayToSignIn(new ExternalIdentity(row.getString("provider"), row.getString("subject")),
+				new Account.Profile(row.getString("name"), row.getString("email")), row.getObject("connected_at", OffsetDateTime.class).toInstant());
 	}
 
 	private static Account.Look look(ResultSet row) throws SQLException {

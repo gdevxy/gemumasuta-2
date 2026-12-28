@@ -24,6 +24,12 @@ class TimeForLimits {
 		return new RequestLimit(time);
 	}
 
+	@Bean
+	@Primary
+	ConnectRequests requestsWithTime(SignInProviders providers, PassingTime time) {
+		return new ConnectRequests(providers, time);
+	}
+
 	static class PassingTime extends Clock {
 
 		private Instant now = Instant.parse("2027-01-01T00:00:00Z");

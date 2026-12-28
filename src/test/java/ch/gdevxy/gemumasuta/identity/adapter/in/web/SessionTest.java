@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.startsWith;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -196,8 +195,16 @@ class SessionTest {
 	}
 
 	@Test
-	void an_unknown_account_is_not_found() throws Exception {
-		http.perform(get("/api/me").with(user(UUID.randomUUID().toString()))).andExpect(status().isNotFound());
+	void a_session_without_an_account_is_signed_out() throws Exception {
+		var session = signInLocally();
+		jdbc.sql("DELETE FROM identity.account WHERE id = :id").param("id", UUID.fromString(nameOfPrincipal(session))).update();
+
+		http.perform(get("/api/me").cookie(session))
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.detail").value("Please sign in."))
+				.andExpect(cookie().maxAge(SESSION, 0));
+
+		assertThat(sessions.findById(idOf(session))).isNull();
 	}
 
 	@Test
