@@ -24,5 +24,8 @@ public interface Campaigns {
 	/** Stores a campaign that stayed the same version. */
 	void updateQuietly(Campaign campaign);
 
+	/** Is no change to the campaign itself, so whoever is editing it is not disturbed. Answers whether there is such a campaign. */
+	boolean pin(GmId gm, CampaignId id, boolean pinned);
+
 	void remove(Campaign campaign);
 }

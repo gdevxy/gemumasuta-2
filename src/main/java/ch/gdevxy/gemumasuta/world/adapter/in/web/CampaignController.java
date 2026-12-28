@@ -55,10 +55,19 @@ class CampaignController {
 		return campaigns.revise(gm, new CampaignId(id), request.game(), request::details, request.version());
 	}
 
+	@PutMapping("/{id}/pin")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void pin(GmId gm, @PathVariable UUID id, @RequestBody Pin pin) {
+		campaigns.pin(gm, new CampaignId(id), pin.pinned());
+	}
+
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	void remove(GmId gm, @PathVariable UUID id) {
 		campaigns.remove(gm, new CampaignId(id));
+	}
+
+	record Pin(boolean pinned) {
 	}
 
 	record CampaignRequest(GameKey game, Language language, String title, String premise, String tone, List<String> players, List<Party.Entry> party,

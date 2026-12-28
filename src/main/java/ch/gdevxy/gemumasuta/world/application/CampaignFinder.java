@@ -22,7 +22,7 @@ class CampaignFinder {
 		return campaigns.findToChange(gm, id).orElseThrow(CampaignFinder::notFound);
 	}
 
-	private static NotFoundException notFound() {
+	static NotFoundException notFound() {
 		return new NotFoundException("Campaign");
 	}
 }

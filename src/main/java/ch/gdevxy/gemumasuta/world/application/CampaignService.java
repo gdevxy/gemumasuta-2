@@ -54,6 +54,12 @@ public class CampaignService {
 		return Optional.ofNullable(found.portrait());
 	}
 
+	public void pin(GmId gm, CampaignId id, boolean pinned) {
+		if (!campaigns.pin(gm, id, pinned)) {
+			throw CampaignFinder.notFound();
+		}
+	}
+
 	public void remove(GmId gm, CampaignId id) {
 		remove(finder.toChange(gm, id));
 	}

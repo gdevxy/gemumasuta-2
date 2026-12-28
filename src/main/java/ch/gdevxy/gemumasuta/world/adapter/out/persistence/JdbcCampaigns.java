@@ -88,6 +88,12 @@ class JdbcCampaigns implements Campaigns {
 	}
 
 	@Override
+	public boolean pin(GmId gm, CampaignId id, boolean pinned) {
+		return jdbc.sql("UPDATE world.campaign SET pinned = :pinned WHERE id = :id AND gm_id = :gm")
+				.param("pinned", pinned).param("id", id.value()).param("gm", gm.value()).update() > 0;
+	}
+
+	@Override
 	public void remove(Campaign campaign) {
 		jdbc.sql("DELETE FROM world.campaign WHERE id = :id AND gm_id = :gm")
 				.param("id", campaign.id().value()).param("gm", campaign.gm().value()).update();
@@ -105,7 +111,8 @@ class JdbcCampaigns implements Campaigns {
 
 	private CampaignCard card(ResultSet row) throws SQLException {
 		var content = content(row);
-		return new CampaignCard(id(row), game(row), content.language(), content.title(), content.premise(), row.getInt("people"));
+		return new CampaignCard(id(row), game(row), content.language(), content.title(), content.premise(), row.getInt("people"),
+				row.getBoolean("pinned"));
 	}
 
 	private StoredCampaign content(ResultSet row) throws SQLException {

@@ -153,6 +153,37 @@ class WorldApiTest {
 	}
 
 	@Test
+	void a_story_is_pinned_and_let_go_again() {
+		assertThat(this.<List<Boolean>>read(get(gm, "/api/campaigns"), "$[*].pinned")).containsExactly(false);
+
+		assertThat(pin(gm, true)).hasStatus(HttpStatus.NO_CONTENT);
+		assertThat(pin(gm, true)).hasStatus(HttpStatus.NO_CONTENT);
+		assertThat(this.<List<Boolean>>read(get(gm, "/api/campaigns"), "$[*].pinned")).containsExactly(true);
+
+		assertThat(pin(gm, false)).hasStatus(HttpStatus.NO_CONTENT);
+		assertThat(this.<List<Boolean>>read(get(gm, "/api/campaigns"), "$[*].pinned")).containsExactly(false);
+	}
+
+	@Test
+	void pinning_a_story_does_not_disturb_whoever_is_editing_it() {
+		pin(gm, true);
+
+		assertThat(send(gm, HttpMethod.PUT, campaign, CAMPAIGN.formatted("Better soap", 0))).hasStatusOk();
+		assertThat(this.<List<Boolean>>read(get(gm, "/api/campaigns"), "$[*].pinned")).containsExactly(true);
+	}
+
+	@Test
+	void nobody_pins_the_story_of_another_gm() {
+		assertThat(pin(stranger, true)).hasStatus(HttpStatus.NOT_FOUND);
+
+		assertThat(this.<List<Boolean>>read(get(gm, "/api/campaigns"), "$[*].pinned")).containsExactly(false);
+	}
+
+	private MvcTestResult pin(String who, boolean pinned) {
+		return send(who, HttpMethod.PUT, campaign + "/pin", "{\"pinned\": %s}".formatted(pinned));
+	}
+
+	@Test
 	void people_can_be_met_changed_and_forgotten() {
 		var met = send(gm, HttpMethod.POST, campaign + "/people", person("Ann-O-SKY-1", "Orange", ""));
 		assertThat(met).hasStatusOk();
