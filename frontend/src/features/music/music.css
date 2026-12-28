@@ -35,7 +35,9 @@
 }
 .dock[data-by='Spotify'] iframe {
   min-width: 280px;
+  border-radius: 12px;
   background: transparent;
+  color-scheme: light;
 }
 
 .dock[data-place='corner'] {
@@ -52,7 +54,7 @@
 .dock[data-place='corner'][data-roomy] {
   width: 350px;
 }
-.dock[data-place='corner'] iframe {
+.dock[data-place='corner'][data-by='YouTube'] iframe {
   border-radius: min(var(--round-panel), 12px);
 }
 .dock[data-place='corner'][data-by='Spotify'] iframe {

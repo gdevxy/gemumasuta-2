@@ -41,33 +41,36 @@ export function Dock({ track, others, onChange, onStop }: Props) {
 
   return (
     <section ref={dock} aria-label="Music that plays" className="dock" data-place={place} data-by={by} data-roomy={isRoomy || undefined}>
-      <div className="dock-words flex min-w-0 items-center gap-3">
-        <Sleeve track={track} turning className="size-12 max-[400px]:size-10" />
-        <div className="min-w-0 flex-1 leading-tight">
-          <p className="dock-title line-clamp-2 font-bold [overflow-wrap:anywhere]">{track.title}</p>
-          {track.by && <p className="mt-0.5 truncate text-[15px] text-mute">{track.by}</p>}
-        </div>
-        <div className="dock-buttons flex shrink-0">
-          {next && next.id !== track.id && <IconButton icon="next" label={`Next: ${next.title}`} onClick={() => onChange(next)} />}
-          <Menu.Root modal={false}>
-            <Menu.Trigger asChild><IconButton icon="list" label="Other music" /></Menu.Trigger>
-            <Menu.Portal>
-              <Menu.Content side="top" align="end" sideOffset={8} collisionPadding={12} className={`${MENU} w-[min(340px,calc(100vw-24px))]`}>
-                {rest.map((other) => (
-                  <Menu.Item key={other.id} className={`${MENU_ITEM} py-1.5`} onSelect={() => onChange(other)}>
-                    <Sleeve track={other} className="size-10" />
-                    <span className="min-w-0 flex-1 leading-tight"><span className="block truncate">{other.title}</span>{other.by && <span className="block truncate text-[15px] font-medium text-mute">{other.by}</span>}</span>
-                    {other.during === 'FIGHT' && <span className="text-mute"><Icon name="swords" size={18} /><span className="sr-only">for a fight</span></span>}
+      <div className="grid min-w-0 gap-1.5">
+        <div className="dock-words flex min-w-0 items-center gap-3">
+          <Sleeve track={track} turning className="size-12 max-[400px]:size-10" />
+          <div className="min-w-0 flex-1 leading-tight">
+            <p className="dock-title line-clamp-2 font-bold [overflow-wrap:anywhere]">{track.title}</p>
+            {track.by && <p className="mt-0.5 truncate text-[15px] text-mute">{track.by}</p>}
+          </div>
+          <div className="dock-buttons flex shrink-0">
+            {next && next.id !== track.id && <IconButton icon="next" label={`Next: ${next.title}`} onClick={() => onChange(next)} />}
+            <Menu.Root modal={false}>
+              <Menu.Trigger asChild><IconButton icon="list" label="Other music" /></Menu.Trigger>
+              <Menu.Portal>
+                <Menu.Content side="top" align="end" sideOffset={8} collisionPadding={12} className={`${MENU} w-[min(340px,calc(100vw-24px))]`}>
+                  {rest.map((other) => (
+                    <Menu.Item key={other.id} className={`${MENU_ITEM} py-1.5`} onSelect={() => onChange(other)}>
+                      <Sleeve track={other} className="size-10" />
+                      <span className="min-w-0 flex-1 leading-tight"><span className="block truncate">{other.title}</span>{other.by && <span className="block truncate text-[15px] font-medium text-mute">{other.by}</span>}</span>
+                      {other.during === 'FIGHT' && <span className="text-mute"><Icon name="swords" size={18} /><span className="sr-only">for a fight</span></span>}
+                    </Menu.Item>
+                  ))}
+                  <Menu.Item asChild>
+                    <a href={link.address} target="_blank" rel="noreferrer" className={MENU_ITEM}><span className="grid w-10 place-items-center"><ProviderMark of={by} /></span>Open on {by}</a>
                   </Menu.Item>
-                ))}
-                <Menu.Item asChild>
-                  <a href={link.address} target="_blank" rel="noreferrer" className={MENU_ITEM}><span className="grid w-10 place-items-center"><ProviderMark of={by} /></span>Open on {by}</a>
-                </Menu.Item>
-              </Menu.Content>
-            </Menu.Portal>
-          </Menu.Root>
-          <IconButton icon="stop" label="Stop the music" onClick={onStop} />
+                </Menu.Content>
+              </Menu.Portal>
+            </Menu.Root>
+            <IconButton icon="stop" label="Stop the music" onClick={onStop} />
+          </div>
         </div>
+        {by === 'Spotify' && <p className="text-[15px] leading-snug text-mute">Spotify begins with its own play button.</p>}
       </div>
       <Player track={track} player={link.player} />
     </section>

@@ -152,6 +152,7 @@
     --music-bar: 0px;
     --music-corner: 0px;
     --music-aside: 0px;
+    scroll-padding-bottom: var(--music-bar);
     background: var(--ground);
   }
   body,
