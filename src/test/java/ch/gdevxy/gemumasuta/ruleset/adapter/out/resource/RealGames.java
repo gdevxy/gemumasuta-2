@@ -27,6 +27,11 @@ public final class RealGames {
 		return read("test-games");
 	}
 
+	/** A made-up game with two kinds of damage. Skin decides who is out, and nerve does not. */
+	public static Game withTwoKindsOfDamage() {
+		return read("graded-games").getFirst();
+	}
+
 	private static List<Game> read(String folder) {
 		try {
 			return new YamlGames(new PathMatchingResourcePatternResolver(), folder).all();

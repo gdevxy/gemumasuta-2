@@ -4,12 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.DamageTrack;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Derived;
+import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Grades;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Initiative;
 import ch.gdevxy.gemumasuta.ruleset.domain.Amount.Part;
 import ch.gdevxy.gemumasuta.ruleset.domain.Boxes.Share;
 import ch.gdevxy.gemumasuta.ruleset.domain.ShownNumber.Counted;
 import ch.gdevxy.gemumasuta.ruleset.domain.ShownNumber.Unit;
 import ch.gdevxy.gemumasuta.ruleset.domain.ShownNumber.Written;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -53,6 +55,26 @@ class BlocksTest {
 
 		assertThat(track.badlyHurtAt()).isEqualTo(badlyHurtAt);
 		assertThat(track.levels()).hasSize(Math.max(1, Integer.parseInt(tea))).hasSize(track.outAt()).containsOnly("");
+	}
+
+	@ParameterizedTest
+	@CsvSource({"3, 3", "0, 1", "-4, 1"})
+	void graded_boxes_leave_somebody_badly_hurt_only_when_all_are_marked(String tea, int boxes) {
+		var grades = new Grades("Dents", "Holes", true);
+
+		assertThat(new GradedBoxes("cracks", "Cracks", TEA, grades, false).of(sheet("tea", tea)))
+				.isEqualTo(new DamageTrack("cracks", "Cracks", Collections.nCopies(boxes, ""), boxes, boxes, grades, false));
+	}
+
+	@Test
+	void every_other_track_has_one_kind_of_damage_and_decides() {
+		var boxes = new Boxes("cracks", "Cracks", TEA, new Share(3, 5)).of(sheet());
+		var steps = new NamedSteps("cracks", "Cracks", List.of("Chipped", "Broken"), "Chipped").of(sheet());
+
+		assertThat(List.of(boxes, steps, DamageTrack.pool("cracks", "Cracks", 4, 2))).allSatisfy(track -> {
+			assertThat(track.grades()).isNull();
+			assertThat(track.decides()).isTrue();
+		});
 	}
 
 	@Test

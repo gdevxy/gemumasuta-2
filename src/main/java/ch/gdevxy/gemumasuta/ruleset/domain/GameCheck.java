@@ -105,6 +105,9 @@ public final class GameCheck {
 		some("damage tracks", fight.tracks());
 		different("damage tracks", fight.tracks().stream().map(Track::key).toList());
 		fight.tracks().forEach(this::track);
+		if (fight.tracks().stream().allMatch(track -> track instanceof GradedBoxes boxes && !boxes.decides())) {
+			flaw("damage tracks: nothing decides who is out");
+		}
 		fight.numbers().forEach(this::number);
 		var initiative = fight.initiative();
 		if ((order == TurnOrder.INITIATIVE) != (initiative != null)) {
@@ -126,6 +129,10 @@ public final class GameCheck {
 				if (share.parts() < 1 || share.of() < share.parts()) {
 					flaw("%s: nobody is badly hurt from %d of %d", boxes.label(), share.parts(), share.of());
 				}
+			}
+			case GradedBoxes boxes -> {
+				amount(boxes.label(), boxes.count());
+				different("names of the two kinds in " + boxes.label(), List.of(boxes.grades().lighter(), boxes.grades().graver()));
 			}
 			case NamedSteps steps -> {
 				different(steps.label(), steps.steps());

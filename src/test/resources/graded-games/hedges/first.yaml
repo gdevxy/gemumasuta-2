@@ -1,0 +1,53 @@
+key: hedges
+name: Hedge Duels
+setting: Gardeners who settle everything with shears
+availability: HIDDEN
+position: 1
+checkedAgainstRulebook: false
+
+words: {player: gardener, players: gardeners, gameMaster: host, mission: call, badlyHurt: wilting}
+
+sheet:
+  - label: Who they are
+    fields:
+      - {key: bark, label: Bark, kind: NUMBER, least: 0, most: 9}
+      - {key: calm, label: Calm, kind: NUMBER, least: 0, most: 9}
+      - {key: wit, label: Wit, kind: NUMBER, least: 0, most: 9}
+      - {key: skin, label: Skin, kind: NUMBER, least: 1, most: 20}
+      - {key: tune, label: Tune, kind: TEXT}
+
+fight:
+  turnOrder: CALLED
+  measure: {unit: m, perSquare: 1, straightDiagonals: false}
+  conditions: [Tangled, Muddy]
+  areas:
+    - {name: Spray, shape: CONE, size: 3}
+  blocks:
+    damage:
+      - gradedBoxes:
+          key: skin
+          label: Skin
+          count: {fixed: 3, plus: [{field: bark, whenEmpty: 2}], overruledBy: skin}
+          grades: {lighter: Bruises, graver: Wounds, lighterHalved: true}
+      - gradedBoxes:
+          key: nerve
+          label: Nerve
+          count: {plus: [{field: calm, whenEmpty: 1}, {field: wit, whenEmpty: 2}]}
+          grades: {lighter: Bruises, graver: Wounds, lighterHalved: true}
+          decides: false
+    numbers:
+      - {label: Tune, text: tune}
+
+scenery:
+  moods: [INTERIOR]
+  grounds: [TILE]
+  things: [TABLE]
+
+creatures:
+  enough: 1
+  signs: ['Thorns \d+']
+
+guidance:
+  writing: Write about hedges.
+  people: Paint gloves.
+  places: Paint gardens.

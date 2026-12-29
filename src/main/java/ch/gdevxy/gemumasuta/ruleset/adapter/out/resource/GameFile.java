@@ -6,6 +6,7 @@ import ch.gdevxy.gemumasuta.ruleset.Battlefield.AreaShape;
 import ch.gdevxy.gemumasuta.ruleset.Battlefield.Measure;
 import ch.gdevxy.gemumasuta.ruleset.Battlefield.Pool;
 import ch.gdevxy.gemumasuta.ruleset.Battlefield.Scenery;
+import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Grades;
 import ch.gdevxy.gemumasuta.ruleset.CreatureSigns;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
@@ -20,6 +21,7 @@ import ch.gdevxy.gemumasuta.ruleset.domain.FightBlocks;
 import ch.gdevxy.gemumasuta.ruleset.domain.FightRules;
 import ch.gdevxy.gemumasuta.ruleset.domain.Game;
 import ch.gdevxy.gemumasuta.ruleset.domain.Game.Availability;
+import ch.gdevxy.gemumasuta.ruleset.domain.GradedBoxes;
 import ch.gdevxy.gemumasuta.ruleset.domain.InitiativeRoll;
 import ch.gdevxy.gemumasuta.ruleset.domain.NamedSteps;
 import ch.gdevxy.gemumasuta.ruleset.domain.OwnRules;
@@ -29,6 +31,8 @@ import ch.gdevxy.gemumasuta.ruleset.domain.ShownNumber.Unit;
 import ch.gdevxy.gemumasuta.ruleset.domain.ShownNumber.Written;
 import ch.gdevxy.gemumasuta.ruleset.domain.Track;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /** A game as its file says it. Only what is nullable may be left out. */
@@ -87,13 +91,16 @@ record GameFile(GameKey key, String name, String setting, Availability availabil
 		}
 	}
 
-	record Damage(@Nullable BoxCount boxes, @Nullable NamedSteps steps) {
+	record Damage(@Nullable BoxCount boxes, @Nullable GradedBoxCount gradedBoxes, @Nullable NamedSteps steps) {
 
 		Track toTrack() {
-			if ((boxes == null) == (steps == null)) {
-				throw new IllegalArgumentException("damage is counted either in boxes or in steps");
+			if (Stream.of(boxes, gradedBoxes, steps).filter(Objects::nonNull).count() != 1) {
+				throw new IllegalArgumentException("damage is counted either in boxes, graded boxes or steps");
 			}
-			return boxes != null ? boxes.toBoxes() : steps;
+			if (boxes != null) {
+				return boxes.toBoxes();
+			}
+			return gradedBoxes != null ? gradedBoxes.toBoxes() : steps;
 		}
 	}
 
@@ -101,6 +108,14 @@ record GameFile(GameKey key, String name, String setting, Availability availabil
 
 		Boxes toBoxes() {
 			return new Boxes(key, label, count.toAmount(), badlyHurtFrom);
+		}
+	}
+
+	/** @param decides true when it is left out */
+	record GradedBoxCount(String key, String label, Sum count, Grades grades, @Nullable Boolean decides) {
+
+		GradedBoxes toBoxes() {
+			return new GradedBoxes(key, label, count.toAmount(), grades, !Boolean.FALSE.equals(decides));
 		}
 	}
 

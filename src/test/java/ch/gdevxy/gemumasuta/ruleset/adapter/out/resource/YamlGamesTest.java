@@ -5,13 +5,18 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 import ch.gdevxy.gemumasuta.ruleset.Battlefield.AreaKind;
 import ch.gdevxy.gemumasuta.ruleset.Battlefield.AreaShape;
+import ch.gdevxy.gemumasuta.ruleset.CombatProfile.DamageTrack;
+import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Grades;
 import ch.gdevxy.gemumasuta.ruleset.domain.Game.Availability;
+import ch.gdevxy.gemumasuta.ruleset.domain.Sheet;
 import java.io.IOException;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
@@ -25,6 +30,7 @@ import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 class YamlGamesTest {
 
 	private static final Path KETTLES = Path.of("src/test/resources/test-games/kettles/second-boil.yaml");
+	private static final Path HEDGES = Path.of("src/test/resources/graded-games/hedges/first.yaml");
 
 	@Test
 	void every_family_has_a_folder_and_every_edition_a_file() {
@@ -70,7 +76,34 @@ class YamlGamesTest {
 			'  blocks:'                      | '  ownRules: kettles\\n  blocks:'  | either blocks or ownRules
 			""")
 	void a_broken_file_is_refused_with_its_name_and_the_problem(String right, String wrong, String problem) throws IOException {
-		var valid = Files.readString(KETTLES);
+		refused(KETTLES, right, wrong, problem);
+	}
+
+	@Test
+	void a_game_can_have_two_kinds_of_damage() {
+		var tracks = RealGames.withTwoKindsOfDamage().fight().combatProfile(new Sheet(Map.of("bark", "1"))).tracks();
+		var grades = new Grades("Bruises", "Wounds", true);
+
+		assertThat(tracks).containsExactly(new DamageTrack("skin", "Skin", Collections.nCopies(4, ""), 4, 4, grades, true),
+				new DamageTrack("nerve", "Nerve", Collections.nCopies(3, ""), 3, 3, grades, false));
+	}
+
+	@ParameterizedTest
+	@CsvSource(delimiter = '|', textBlock = """
+			graver: Wounds                   | graver: Bruises                   | names of the two kinds in Skin
+			graver: Wounds                   | graver: ' '                       | names of the two kinds in Skin
+			graver: Wounds,                  |                                   | graver
+			lighterHalved: true              | halved: true                      | lighterHalved
+			field: bark                      | field: moss                       | Skin: the sheet has no "moss"
+			'overruledBy: skin}'             | '}\n          decides: false'     | nothing decides who is out
+			'- gradedBoxes:'                 | '- steps: {key: a, label: A, steps: [B], badlyHurtFrom: B}\n        gradedBoxes:' | boxes, graded boxes or steps
+			""")
+	void a_broken_file_with_two_kinds_of_damage_is_refused_as_well(String right, String wrong, String problem) throws IOException {
+		refused(HEDGES, right, wrong, problem);
+	}
+
+	private static void refused(Path file, String right, String wrong, String problem) throws IOException {
+		var valid = Files.readString(file);
 		assertThat(valid).contains(right);
 		var broken = valid.replaceFirst(Pattern.quote(right), Matcher.quoteReplacement(wrong == null ? "" : wrong.replace("\\n", "\n")));
 
