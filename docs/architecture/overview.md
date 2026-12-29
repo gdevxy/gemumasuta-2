@@ -46,6 +46,7 @@ Everything outside the root package is invisible to other contexts, and package-
 - A file somebody uploaded is opened only in a process of its own, with limits of time and memory.
 - The table view is built on the server from what players may see.
 - A game is a file of blocks in `src/main/resources/games`, with a class for its fights only where blocks are not enough, see [025](../adr/025-a-game-is-a-file-of-blocks.md). No other context branches on the game.
+- What a game looks like lives in its folder in `frontend/src/faces`, and nowhere else, see [026](../adr/026-every-game-has-a-face-of-its-own.md).
 - A story owns its language. Whatever is written for it follows that language, and values that the program compares are never translated.
 - The HTTP contract is `frontend/src/api/contract.ts`.
 
