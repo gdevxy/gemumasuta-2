@@ -15,7 +15,7 @@ for (const { name: size, ...viewport } of SIZES) {
     await expect(skin).toContainText('8 of 8 empty')
     await expectNoSidewaysScroll(page)
     await expectComfortableTargets(page)
-    await moss.evaluate((element) => { element.scrollIntoView({ block: 'start' }) })
+    await skin.evaluate((element) => { element.scrollIntoView({ block: 'center' }) })
     await picture(page, `two-kinds-before-${size}`, false)
     await skin.getByRole('textbox', { name: 'How much' }).fill('5')
     await picture(page, `two-kinds-about-to-${size}`, false)
