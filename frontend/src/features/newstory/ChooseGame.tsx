@@ -8,7 +8,7 @@ export function ChooseGame({ games, onChoose }: { games: Game[]; onChoose: (game
       <h1 className="font-display text-hero">What are you playing?</h1>
       <div className="mt-7 grid flex-1 gap-2.5 md:grid-cols-2">
         {games.map((game) => (
-          <GameFace key={game.key} game={game.key} className="grid">
+          <GameFace key={game.key} game={game.key} className="grid md:last:odd:col-span-2">
             <PictureCard
               onOpen={() => onChoose(game.key)}
               art={<SceneArt size="medium" mood={faceOf(game.key).front} />}

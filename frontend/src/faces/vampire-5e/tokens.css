@@ -1,0 +1,250 @@
+/* Black, bone and one red, which is only ever blood or danger. What glows is a candle. */
+[data-game='vampire-5e'] {
+  color-scheme: dark;
+  --ink: #efe4cd;
+  --mute: #b9a98d;
+  --ground: #0a0806;
+  --panel: rgb(14 11 9 / 0.86);
+  --sheet: #110e0b;
+  --line: rgb(226 205 166 / 0.24);
+  --soft: rgb(226 205 166 / 0.1);
+  --soft-strong: rgb(226 205 166 / 0.2);
+  --field: rgb(4 3 2 / 0.66);
+  --accent: #e2d1a9;
+  --accent-strong: #f6ead0;
+  --on-accent: #1a1109;
+  --known: #e5b45f;
+  --voice-1: #a9c4da;
+  --voice-2: #e0b887;
+  --voice-3: #a3cdb8;
+  --voice-4: #d3cc8f;
+  --voice-5: #cfd0d4;
+  --voice-6: #e9c9b2;
+  --warn: #f0a860;
+  --player: #eadbb8;
+  --on-player: #1a1109;
+  --foe: #a8191c;
+  --on-foe: #fdf1dd;
+  --focus: #f4c06a;
+  --veil: rgb(4 3 2 / 0.84);
+  --shade: 8 6 5;
+  --font-display: 'Ibarra Real Nova', 'Hoefler Text', Garamond, serif;
+  --font-text: 'Castoro', 'Iowan Old Style', Georgia, serif;
+  --display-weight: 500;
+  --display-leading: 1;
+  --size-hero: clamp(44px, 6.4vw, 104px);
+  --size-title: clamp(27px, 2.3vw, 34px);
+  --size-heading: 26px;
+  --size-name: 24px;
+  --size-read: clamp(22px, 1.8vw, 27px);
+  --size-quote: clamp(28px, 2.9vw, 36px);
+  --round-control: 0px;
+  --round-panel: 0px;
+  --round-token: 999px;
+
+  --flash: #fff6e0;
+  --flash-warm: #ffe2a6;
+  --fire-1: #ffe0a0;
+  --fire-2: #f4b95e;
+  --fire-3: #d98a34;
+  --fire-4: #9c551b;
+  --coal: rgb(244 172 84 / 0.6);
+  --coal-edge: rgb(120 62 18 / 0.2);
+  --circuit: #efe4cd;
+  --trace: #b9a98d;
+  --light: #fffaf0;
+  --node: #f4c06a;
+  --ember: #ffd894;
+  --ember-glow: rgb(240 160 66 / 0.85);
+
+  --map-edge: #0d0a08;
+  --map-grid: rgb(236 216 178 / 0.08);
+  --map-concrete: #35302a;
+  --map-asphalt: #27241f;
+  --map-tile: #4a4338;
+  --map-wood: #46301e;
+  --map-grass: #2b3222;
+  --map-metal: #3a3832;
+  --map-flagstone: #443d33;
+  --map-dirt: #3b2c1e;
+  --map-cave: #322c26;
+  --map-sand: #6e5b3d;
+  --map-snow: #8c867a;
+  --map-wall: #3f3428;
+  --map-wall-edge: #17110b;
+  --map-cover: #6d5a40;
+  --map-cover-edge: #ecdcb6;
+  --map-vehicle: #4d4238;
+  --map-door: #d8b878;
+  --map-water: #16262a;
+  --map-light: #ffb765;
+}
+
+@layer base {
+  [data-game='vampire-5e'],
+  [data-game='vampire-5e'] body {
+    font-weight: 400;
+    font-variant-numeric: lining-nums;
+  }
+}
+
+[data-game='vampire-5e'] .grade {
+  --grade-high: rgb(120 66 24 / 0.14);
+  --grade-low: rgb(150 80 24 / 0.08);
+}
+
+@layer components {
+  /* An engraved line around whatever lies on the table. */
+  [data-game='vampire-5e'] .bg-panel:not(:focus-visible) {
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+  }
+  [data-game='vampire-5e'] .story-bar {
+    background: var(--ground);
+    box-shadow: 0 1px 0 var(--line), 0 4px 0 var(--ground), 0 5px 0 var(--line);
+  }
+  [data-game='vampire-5e'] .story-tab.active::after {
+    inset: auto 12px 14px;
+    height: 4px;
+    border-block: 1px solid var(--ink);
+    background: none;
+  }
+}
+
+/* Pictures are seen by candlelight, which ends before their edges. */
+[data-game='vampire-5e'] .card-art {
+  inset: 0 0 20%;
+  mask: radial-gradient(66% 66% at 48% 48%, #000 40%, rgb(0 0 0 / 0.55) 72%, transparent);
+}
+[data-game='vampire-5e'] .card-art:has(.plate) {
+  inset: 0;
+  mask: linear-gradient(#000 52%, transparent 82%);
+}
+[data-game='vampire-5e'] .caption {
+  padding: 56px 30px 28px;
+  background: linear-gradient(0deg, rgb(var(--shade) / 0.96) 22%, rgb(var(--shade) / 0.74) 68%, transparent);
+}
+[data-game='vampire-5e'] .caption::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgb(226 205 166 / 0.5);
+  outline: 1px solid rgb(226 205 166 / 0.2);
+  outline-offset: 3px;
+  pointer-events: none;
+}
+
+/* What is read out is a letter, and the only bright thing in the room. */
+[data-game='vampire-5e'] .read-out {
+  --ink: #1b1109;
+  --mute: #3a2a18;
+  --known: #573305;
+  --line: rgb(50 28 8 / 0.34);
+  --soft: rgb(70 40 10 / 0.1);
+  --soft-strong: rgb(70 40 10 / 0.2);
+  --field: rgb(255 246 220 / 0.5);
+  --accent: #2b1b0d;
+  --accent-strong: #120a04;
+  --on-accent: #f6ead0;
+  --warn: #6b3500;
+  --focus: #2b1b0d;
+  --voice-1: #12304f;
+  --voice-2: #5a2f06;
+  --voice-3: #0d3f30;
+  --voice-4: #3f3a05;
+  --voice-5: #2f3238;
+  --voice-6: #57270f;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  background:
+    repeating-linear-gradient(0deg, rgb(70 40 12 / 0.06) 0 1px, transparent 1px 4px),
+    #b2a081;
+  box-shadow: inset 0 0 34px rgb(48 26 8 / 0.5);
+}
+[data-game='vampire-5e'] p.read-out {
+  padding: 0.8em 1em;
+}
+/* The candle stands beside the words that come next, and is moved when they have been read. */
+[data-game='vampire-5e'] .read-out:not(:has([aria-current='step']))::before,
+[data-game='vampire-5e'] .read-out:has([aria-current='step'])::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 14px;
+  border-radius: 30% / 50%;
+  background: radial-gradient(closest-side, #fff3d5, #eedfbb 70%, #e6d4ab);
+  box-shadow: 0 0 60px 14px rgb(255 226 164 / 0.6), 0 0 170px 90px rgb(255 214 140 / 0.3);
+  filter: blur(16px);
+}
+@supports (top: anchor(top)) {
+  [data-game='vampire-5e'] .read-out [aria-current='step'] {
+    anchor-name: --vampire-candle;
+  }
+  [data-game='vampire-5e'] .read-out:has([aria-current='step'])::before {
+    inset: calc(anchor(--vampire-candle top) - 8px) -10px calc(anchor(--vampire-candle bottom) - 8px);
+    transition: inset 0.9s cubic-bezier(0.35, 0.05, 0.25, 1);
+  }
+  [data-game='vampire-5e'] .read-out [aria-current='step'] {
+    border-color: transparent;
+    background: none;
+  }
+}
+
+/* Only the letter and the next thing to do are bright. Where somebody is shows in a line around it. */
+[data-game='vampire-5e'] nav [aria-current='true'],
+[data-game='vampire-5e'] [aria-current='time'] {
+  background: rgb(226 205 166 / 0.14);
+  box-shadow: inset 0 0 0 1px var(--accent), inset 0 0 0 3px var(--ground), inset 0 0 0 4px var(--line);
+  color: var(--ink);
+}
+
+/* A visiting card with its corner turned down, because its owner came in person. */
+.ribbon[data-game='vampire-5e'] .ribbon-band {
+  padding-right: 24px;
+  background:
+    linear-gradient(225deg, transparent 8.5px, #8f7a55 8.5px 9.5px, #c9b68c 9.5px 12px, transparent 17px) right top / 26px 26px no-repeat,
+    linear-gradient(180deg, #efe3c6, #d9c79f);
+  clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 13px, 100% 100%, 0 100%);
+}
+.ribbon[data-game='vampire-5e'] .ribbon-name {
+  color: #1b1109;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+[data-game='vampire-5e'] .map-frame {
+  --map-tint-dark: rgb(8 4 0 / 0.3);
+  --map-tint-light: rgb(255 226 170 / 0.05);
+  --map-joint: rgb(8 5 2 / 0.6);
+  --map-joint-light: rgb(255 226 170 / 0.06);
+  --map-kerb: #a8997e;
+  --map-lane: #b99a5a;
+  --map-tuft: rgb(160 164 110 / 0.26);
+  --map-wall-lit: #7a6447;
+  --map-headlight: #ffe0a8;
+  --map-taillight: #a8191c;
+  --map-threshold: #3b3024;
+  --map-jamb: #8f7a58;
+  --map-night: 0.56;
+  --map-label: #f6ead0;
+  --map-label-halo: #0d0a08;
+  --map-label-weight: 700;
+  --map-label-font: var(--font-text);
+  --map-foe-body: #5a0c0e;
+  --map-foe-ink: #fdeedd;
+  --m-wood-0: #5e4028; --m-wood-1: #513620; --m-wood-2: #6c4b30;
+  --m-painted-0: #4a3a2c; --m-painted-1: #3a4244; --m-painted-2: #47482f; --m-painted-3: #75592c;
+  --m-car-0: #2b2724; --m-car-1: #353b3e; --m-car-2: #a39a88; --m-car-3: #1c1a18; --m-car-4: #5b4a30;
+  --m-steel: #8b8272; --m-steel-1: #736a5b; --m-dark: #1c1713; --m-tyre: #0c0a08; --m-paper: #ddcfae; --m-linen: #e9dcc0;
+  --m-cloth: #5c4a3c; --m-cloth-dark: #44362b; --m-leaf-dark: #232c1c; --m-leaf: #3b4629; --m-leaf-light: #5a6338;
+  --m-stone: #756b5b; --m-stone-light: #978b76; --m-glass: #9fa8a0; --m-glass-dark: #14110e; --m-trailer: #9c917c;
+  --m-hull: #575044; --m-hull-light: #6e6656;
+  --map-fire: #ffab4f; --map-dark: #050302; --map-dark-edge: rgb(226 205 166 / 0.2);
+  --map-veil: rgb(6 4 2 / 0.46); --map-veil-line: rgb(226 205 166 / 0.26); --map-sill: #6a5a44; --map-pane: #a8b4b4;
+  --map-area: #ffd487;
+  --map-area-edge: rgb(30 14 0 / 0.8);
+}

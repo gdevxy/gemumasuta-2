@@ -29,6 +29,26 @@ test.each([
   expect(guessFrom(name, usual)).toMatchObject({ game, kind })
 })
 
+test.each([
+  ['Vampire The Masquerade 5th Edition.pdf', 'vampire-5e'],
+  ['vampire_the_masquerade_5e_core_rulebook.pdf', 'vampire-5e'],
+  ['Vampire - The Masquerade (Fifth Edition).pdf', 'vampire-5e'],
+  ['VampireTheMasquerade.pdf', 'vampire-5e'],
+  ['Vampire la Mascarade 5e.pdf', 'vampire-5e'],
+  ['Vampire V5 Corebook.pdf', 'vampire-5e'],
+  ['VtM5e.pdf', 'vampire-5e'],
+  ['V5 Players Guide.pdf', 'vampire-5e'],
+  ['The Vampire of Lantern Hill 5e.pdf', 'fifth-edition'],
+  ['Lantern Rulebook 5th Edition v5.pdf', 'fifth-edition'],
+])('%s belongs to %s, whatever edition it is', (name, game) => {
+  expect(guessFrom(name, usual).game).toBe(game)
+})
+
+test('a book never belongs to a game that is not offered', () => {
+  const offered = GAMES.filter((game) => game !== 'vampire-5e')
+  expect(guessFrom('Vampire The Masquerade.pdf', { ...usual, games: offered }).game).toBe('shadowrun-6e')
+})
+
 test('a book is never taken for one of a game that has no new stories', () => {
   const games = GAMES.filter((game) => game !== 'paranoia-perfect')
   expect(guessFrom('Paranoia Missions.pdf', { ...usual, games }).game).toBe('shadowrun-6e')

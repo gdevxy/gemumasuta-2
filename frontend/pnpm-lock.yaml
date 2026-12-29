@@ -17,7 +17,13 @@ importers:
       '@fontsource/alegreya-sans':
         specifier: ^6.0.0
         version: 6.0.0
+      '@fontsource/castoro':
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource/grenze':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource/ibarra-real-nova':
         specifier: ^6.0.0
         version: 6.0.0
       '@fontsource/m-plus-rounded-1c':
@@ -271,8 +277,14 @@ packages:
   '@fontsource/alegreya@6.0.0':
     resolution: {integrity: sha512-3S0yKCeJ2TL7MR7yF3m0ChsmLbf11yNUfyMagty5gSmGYbCZFVyLv9NGBhOpw84DQy2PoGfWmKOWT+E8bXKxig==}
 
+  '@fontsource/castoro@6.0.1':
+    resolution: {integrity: sha512-mnmrNBvq0hBY9fLnQdwrsivDIZmdIGrlqocQ4F426TaTf1QgNo9DYlniAZ2fNjWhjoHWcsc9mI/3WJR+2dVMrg==}
+
   '@fontsource/grenze@6.0.0':
     resolution: {integrity: sha512-Vha6yC6O1oyPaKrojxsxIchl8C5MYOJ0P5pfKtXp+gv9/OeHOTv3jZ0nyJmiVgKKbBTGki9o7pP9cPTQO/xmPw==}
+
+  '@fontsource/ibarra-real-nova@6.0.0':
+    resolution: {integrity: sha512-RpxIITgRtlqccnKubx4UGjlM6rdjD451Ypsxty9jFBU1iNj0Vcn9sN/snCogDNUnsSiP2X7u71FvWQqh07GKjA==}
 
   '@fontsource/m-plus-rounded-1c@5.3.1':
     resolution: {integrity: sha512-G6Ta2plpcS/OD2h2djA3kpxeuyhd36b8WEdNpb1poyhKF7PMTFC2jTuWGb250Ds6QeIZm7hB0ztlVITgZ5E/Pw==}
@@ -2275,7 +2287,11 @@ snapshots:
 
   '@fontsource/alegreya@6.0.0': {}
 
+  '@fontsource/castoro@6.0.1': {}
+
   '@fontsource/grenze@6.0.0': {}
+
+  '@fontsource/ibarra-real-nova@6.0.0': {}
 
   '@fontsource/m-plus-rounded-1c@5.3.1': {}
 
