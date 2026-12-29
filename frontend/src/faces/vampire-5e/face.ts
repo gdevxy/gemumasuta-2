@@ -8,6 +8,12 @@ import type { Face } from '../face'
 import { Emblem } from './Emblem'
 import { Sleeve } from './Sleeve'
 
+const OTHER_GAMES = /\b(d ?(&|n|and) ?d|dungeons?|srd|phb|dmg|monsters?|bestiary|race|subclass|masquerade (ball|of))\b/
+const NAMES = /\b(masquerade|mascarade|maskerade|mascarada|camarilla|vt ?m)\b|\bvt ?m ?v? ?5/
+const EDITION = /(?<!\b(the|an?|of|to) )\bvampir[eio] (- )?((v ?5|5(e|th)?|fifth|core\w*|players?|storytellers?|companion|quickstart|anarchs?)\b|.* by night\b)/
+const SHORT = /(?<![a-z] )\bv ?5[ -]+(core\w*|players?|storytellers?|companion|quickstart|anarchs?)\b/
+const BOOKS = new RegExp(`^(?!.*${OTHER_GAMES.source}).*(${[NAMES, EDITION, SHORT].map((sign) => sign.source).join('|')})`)
+
 export const face: Face = {
   name: 'Vampire',
   order: 5,
@@ -21,7 +27,7 @@ export const face: Face = {
     story: ['dark chamber music', 'slow cello ambient'],
     fight: ['tense string quartet', 'dark orchestral chase music'],
   },
-  book: { signs: /\b(masquerade|mascarade|maskerade|mascarada|vt ?m ?(v ?)?(5e?)?|vampires? (core|corebook|players?|storytellers?|v ?5|5e|5th)|v ?5 (core|corebook|players?|storytellers?))\b/ },
+  book: { signs: BOOKS },
   Emblem,
   sleeve: {
     Art: Sleeve,

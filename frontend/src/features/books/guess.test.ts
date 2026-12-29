@@ -40,8 +40,33 @@ test.each([
   ['V5 Players Guide.pdf', 'vampire-5e'],
   ['The Vampire of Lantern Hill 5e.pdf', 'fifth-edition'],
   ['Lantern Rulebook 5th Edition v5.pdf', 'fifth-edition'],
+  ['Vampire Fifth Edition Core.pdf', 'vampire-5e'],
+  ['Vampire - 5e Core.pdf', 'vampire-5e'],
+  ['Vampire Chicago by Night 5th Edition.pdf', 'vampire-5e'],
+  ['Camarilla 5th Edition.pdf', 'vampire-5e'],
+  ['Vampiro 5e Libro Basico.pdf', 'vampire-5e'],
+  ['V5 Camarilla.pdf', 'vampire-5e'],
+  ['V5-Core.pdf', 'vampire-5e'],
+  ['V5 Quickstart.pdf', 'vampire-5e'],
+  ['Vampire Companion.pdf', 'vampire-5e'],
+  ['Vampire 5 Edition.pdf', 'vampire-5e'],
+  ['Vampiro V5.pdf', 'vampire-5e'],
+  ['VtMV5Core.pdf', 'vampire-5e'],
+  ['VtM Sabbat.pdf', 'vampire-5e'],
+  ['20240112 - V5 Core.pdf', 'vampire-5e'],
+  ['SRD v5 Core.pdf', 'fifth-edition'],
+  ['D&D V5 Core Rules.pdf', 'fifth-edition'],
+  ['Dungeon Masters Guide v5 Core.pdf', 'fifth-edition'],
+  ['DnD Vampire Player Race.pdf', 'fifth-edition'],
+  ['Vampire 5e Monster Supplement.pdf', 'fifth-edition'],
+  ['Curse of the Vampire 5e.pdf', 'fifth-edition'],
+  ['The Masquerade of Lantern Hill 5e.pdf', 'fifth-edition'],
 ])('%s belongs to %s, whatever edition it is', (name, game) => {
   expect(guessFrom(name, usual).game).toBe(game)
+})
+
+test.each(['Homebrew v5 Players.pdf', 'Vampires 5e.pdf'])('%s could be several games, so it belongs to the usual one', (name) => {
+  expect(GAMES.map((game) => guessFrom(name, { ...usual, game }).game)).toEqual(GAMES)
 })
 
 test('a book never belongs to a game that is not offered', () => {
