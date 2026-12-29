@@ -3,7 +3,7 @@
   position: relative;
   display: block;
   background:
-    repeating-linear-gradient(0deg, rgb(70 40 12 / 0.1) 0 0.6px, transparent 0.6px 3px),
+    repeating-linear-gradient(0deg, rgb(70 40 12 / 0.05) 0, transparent 2px, rgb(70 40 12 / 0.05) 4px),
     radial-gradient(130% 130% at 40% 25%, #e8d8b2 30%, #b89f74);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.7);
 }
@@ -23,7 +23,7 @@
   opacity: 1;
 }
 [data-game='vampire-5e'] .blood-cut { fill: #6d0c0e; }
-[data-game='vampire-5e'] .blood-lip { fill: #fff8e4; transform: translate(0.9px, 1.1px); }
+[data-game='vampire-5e'] .blood-lip { fill: #fff8e4; transform: translate(0.6px, 0.8px); }
 [data-game='vampire-5e'] .blood-graze { fill: none; stroke: #8d2a20; stroke-width: 0.6; }
 [data-game='vampire-5e'] .blood-seeping {
   fill: none;
@@ -37,9 +37,9 @@
   stroke-width: 74px;
   transition: stroke-width 0.85s cubic-bezier(0.15, 0.6, 0.35, 1);
 }
-[data-game='vampire-5e'] .blood-wet { fill: #8e2418; opacity: 0.42; }
+[data-game='vampire-5e'] .blood-wet { fill: #8e2418; opacity: 0.45; filter: blur(0.5px); }
 [data-game='vampire-5e'] .blood-body { fill: #740d10; stroke: #430507; stroke-width: 0.9; }
-[data-game='vampire-5e'] .blood-pool { fill: #57080b; opacity: 0.75; }
+[data-game='vampire-5e'] .blood-pool { fill: #4a0609; opacity: 0.8; filter: blur(2.5px); }
 
 [data-game='vampire-5e'] .blood-step {
   min-height: 44px;
@@ -102,6 +102,10 @@
   }
 }
 
+[data-game='vampire-5e'] .out-of-the-dark,
+[data-game='vampire-5e'] .out-of-the-dark + p {
+  text-shadow: 0 0 0.6em rgb(var(--shade) / 0.8);
+}
 [data-game='vampire-5e'] .out-of-the-dark {
   animation: vampire-candle-passes 1.5s cubic-bezier(0.3, 0.1, 0.3, 1);
 }
@@ -114,29 +118,33 @@
   }
 }
 
+/* It is laid over a picture like coloured glass. A grey shade would turn every flame in it blue. */
 [data-game='vampire-5e'] .candlelight {
   position: absolute;
   inset: 0;
+  background-blend-mode: multiply;
+  mix-blend-mode: multiply;
   background:
-    linear-gradient(90deg, rgb(var(--shade) / 0.5), transparent 46%),
-    radial-gradient(66vw 74vh at 58% 34%, transparent 24%, rgb(var(--shade) / 0.5) 58%, rgb(var(--shade) / 0.97));
+    linear-gradient(90deg, #847664, #fff 46%),
+    radial-gradient(66vw 74vh at 58% 34%, #ffe5c4 24%, #847664 58%, #0f0d0b);
 }
 [data-game='vampire-5e'] .candlelight[data-brought='true'] {
   background:
-    linear-gradient(90deg, rgb(var(--shade) / 0.86), transparent 70%),
-    radial-gradient(58vw 56vh at 68% 32%, rgb(var(--shade) / 0.3), rgb(var(--shade) / 0.5) 34%, rgb(var(--shade) / 0.86) 72%, rgb(var(--shade) / 0.98));
+    linear-gradient(90deg, #2a1c11, #fff 70%),
+    radial-gradient(58vw 56vh at 68% 32%, #b5a28b, #847664 34%, #2a1c11 72%, #0d0a09);
 }
 [data-game='vampire-5e'] .candlelight[data-tone='quiet'] {
-  background: radial-gradient(60vw 66vh at 68% 48%, rgb(var(--shade) / 0.48), rgb(var(--shade) / 0.86) 62%, rgb(var(--shade) / 0.96));
+  background:
+    radial-gradient(60vw 66vh at 68% 48%, #946b43, #2a1c11 62%, #120f0d);
 }
 [data-game='vampire-5e'] .candlelight[data-tone='quiet'][data-brought='true'] {
-  background: radial-gradient(60vw 66vh at 68% 48%, rgb(var(--shade) / 0.78), rgb(var(--shade) / 0.92) 62%, rgb(var(--shade) / 0.97));
+  background: radial-gradient(60vw 66vh at 68% 48%, #3e372f, #1c1814 62%, #0f0d0b);
 }
 @media (width < 768px) {
   [data-game='vampire-5e'] .candlelight[data-tone='scene'] {
-    background: radial-gradient(110vw 42vh at 50% 42%, rgb(var(--shade) / 0.12), rgb(var(--shade) / 0.66) 62%, rgb(var(--shade) / 0.96));
+    background: radial-gradient(110vw 40vh at 50% 37%, #dcbd95, #4c3521 52%, #120f0d);
   }
   [data-game='vampire-5e'] .candlelight[data-tone='scene'][data-brought='true'] {
-    background: radial-gradient(110vw 42vh at 50% 34%, rgb(var(--shade) / 0.6), rgb(var(--shade) / 0.86) 50%, rgb(var(--shade) / 0.97));
+    background: radial-gradient(110vw 42vh at 50% 34%, #6b5f51, #2a1c11 50%, #0f0d0b);
   }
 }

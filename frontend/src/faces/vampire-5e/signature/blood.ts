@@ -42,27 +42,28 @@ const stainOf = (chance: Chance) => {
   const waves = wavesOf(chance, [2, 3, 5, 9])
   const fibres = wavesOf(chance, [17, 23, 31])
   const runs = runsOf(chance)
+  const [aside, further] = [between(chance, 3, 6) * (chance() < 0.5 ? -1 : 1), between(chance, 1.5, 4) * (chance() < 0.5 ? -1 : 1)]
   const outline = (size: number, runsBy: number, rough: number) => softly(Array.from({ length: CORNERS }, (_, index): Spot => {
     const angle = (index / CORNERS) * ROUND
     const [across, down] = [Math.cos(angle), Math.sin(angle)]
-    const nearlySquare = (Math.abs(across) ** 3.4 + Math.abs(down) ** 3.4) ** (-1 / 3.4)
-    const reach = nearlySquare * size * (1 + 0.1 * waves(angle) + rough * fibres(angle) + runsBy * runs(angle))
-    return [MIDDLE.x + across * reach * MIDDLE.x, MIDDLE.y + down * reach * MIDDLE.y]
+    const nearlySquare = (Math.abs(across) ** 2.5 + Math.abs(down) ** 2.5) ** (-1 / 2.5)
+    const reach = nearlySquare * size * (1 + 0.16 * waves(angle) + rough * fibres(angle) + runsBy * runs(angle))
+    return [MIDDLE.x + aside + across * reach * MIDDLE.x, MIDDLE.y + further + down * reach * MIDDLE.y]
   }))
-  return { wet: outline(1.03, 1.1, 0.05), body: outline(0.93, 0.75, 0.035), pool: outline(0.72, 0.2, 0.05) }
+  return { wet: outline(0.9, 1.3, 0.05), body: outline(0.79, 1, 0.035), pool: outline(0.58, 0.2, 0.05) }
 }
 
 /** Drawn as a thin leaf, because a scratch begins and ends in nothing. */
 const scratchOf = (chance: Chance) => {
-  const from: Spot = [between(chance, 5, 9), between(chance, 26, 31)]
-  const to: Spot = [between(chance, 35, 39), between(chance, 5, 10)]
+  const from: Spot = [between(chance, 3, 7), between(chance, 28, 33)]
+  const to: Spot = [between(chance, 37, 41), between(chance, 3, 8)]
   const STEPS = 7
   const spots = Array.from({ length: STEPS + 1 }, (_, index): Spot => {
     const share = index / STEPS
     const loose = index === 0 || index === STEPS ? 0 : between(chance, -1, 1)
     return [from[0] + (to[0] - from[0]) * share + loose * 0.7, from[1] + (to[1] - from[1]) * share + loose]
   })
-  const wide = (index: number) => 1.75 * Math.sin((index / STEPS) * Math.PI) ** 0.6
+  const wide = (index: number) => 1.35 * Math.sin((index / STEPS) * Math.PI) ** 0.6
   const sideOf = (side: 1 | -1) => spots.map(([x, y], index): Spot => [x + side * wide(index) * 0.62, y + side * wide(index) * 0.78])
   return {
     line: `M${spots.map(at).join('L')}`,

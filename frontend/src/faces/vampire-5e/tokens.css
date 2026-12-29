@@ -88,9 +88,10 @@
   }
 }
 
+/* White flames turn blue behind a grey shade, so they are coloured before it falls on them. */
 [data-game='vampire-5e'] .grade {
-  --grade-high: rgb(120 66 24 / 0.14);
-  --grade-low: rgb(150 80 24 / 0.08);
+  background: radial-gradient(120% 100% at 50% 40%, #ffe5c0 45%, #a88d6e);
+  mix-blend-mode: multiply;
 }
 
 @layer components {
