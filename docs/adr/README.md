@@ -4,7 +4,7 @@ One decision per file. A changed decision gets a new record that replaces the ol
 
 - [001 - Start again as a modular monolith](001-modular-monolith.md)
 - [002 - Clean architecture inside each context](002-clean-architecture-per-context.md)
-- [003 - A game is data plus one rules class](003-games-are-data-plus-rules.md)
+- [003 - A game is data plus one rules class](003-games-are-data-plus-rules.md), replaced by 025
 - [004 - Aggregates are JSON documents in PostgreSQL](004-aggregates-as-json-documents.md)
 - [005 - The AI drafts and the GM decides](005-ai-drafts-gm-decides.md)
 - [006 - The table view is a separate projection](006-table-view-is-a-projection.md)
@@ -26,3 +26,4 @@ One decision per file. A changed decision gets a new record that replaces the ol
 - [022 - Anyone may come in](022-anyone-may-come-in.md)
 - [023 - Music is linked and never hosted](023-music-is-linked-and-never-hosted.md)
 - [024 - Players have a face, and keep it](024-players-have-a-face.md)
+- [025 - A game is a file of blocks](025-a-game-is-a-file-of-blocks.md)

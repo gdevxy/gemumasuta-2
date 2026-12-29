@@ -1,6 +1,6 @@
 # 013 - What a fight looks like is data of the game
 
-**Status**: Accepted, 2026-12-26. Extends [003](003-games-are-data-plus-rules.md).
+**Status**: Accepted, 2026-12-26. Extends [003](003-games-are-data-plus-rules.md), now [025](025-a-game-is-a-file-of-blocks.md).
 
 ## Context
 Fifth Edition and Draw Steel count damage down from one number, let sides alternate, measure in feet or squares, and take place in taverns and caves.

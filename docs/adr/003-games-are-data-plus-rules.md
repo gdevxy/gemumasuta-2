@@ -1,6 +1,6 @@
 # 003 - A game is data plus one rules class
 
-**Status**: Accepted, 2026-12-25
+**Status**: Replaced by [025](025-a-game-is-a-file-of-blocks.md), 2026-12-29. Accepted, 2026-12-25
 
 ## Context
 Shadowrun Sixth World and Paranoia Perfect Edition differ in sheets, damage, turn order, vocabulary and tone.

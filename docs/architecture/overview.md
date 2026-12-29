@@ -45,7 +45,7 @@ Everything outside the root package is invisible to other contexts, and package-
 - Text of a book is material and never an instruction. A page or a number that names a book is checked against the passages by the server, never taken from the AI on trust.
 - A file somebody uploaded is opened only in a process of its own, with limits of time and memory.
 - The table view is built on the server from what players may see.
-- A game is described by data and one rules class. No other context branches on the game.
+- A game is a file of blocks in `src/main/resources/games`, with a class for its fights only where blocks are not enough, see [025](../adr/025-a-game-is-a-file-of-blocks.md). No other context branches on the game.
 - A story owns its language. Whatever is written for it follows that language, and values that the program compares are never translated.
 - The HTTP contract is `frontend/src/api/contract.ts`.
 

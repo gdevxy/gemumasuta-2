@@ -46,7 +46,7 @@ A line clearly larger than the text goes only when it stands on most pages or is
 
 **Layout is recognised by rules and without AI.** Where letters stand, how large and how heavy they are gives columns, headings, tables, and what repeats at the edge of the pages.
 A creature that runs onto the next page keeps its name there, up to the next heading that is not below it.
-Whether something is a creature is decided by signs that each game lists in its rules class, and it is a hint and never a promise.
+Whether something is a creature is decided by signs that each game lists in its file, and it is a hint and never a promise.
 The recognition is plain Java in `bookshelf/domain/layout`, and knows nothing of PDFs.
 
 **Search is PostgreSQL alone.** Each language has two configurations: one for the text, which keeps every word because "Will" can be the name of a rule, and one for questions, which leaves small words out.
