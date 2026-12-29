@@ -1,6 +1,5 @@
-/* Colours shared with other drawings of a map come from tokens.css. Here is what only the full drawing needs. */
-.map-frame,
-[data-game='shadowrun-6e'] .map-frame {
+/* Colours shared with other drawings of a map come from the face of the game. Here is what only the full drawing needs, and a face may change any of it. */
+.map-frame {
   --map-tint-dark: rgb(0 8 8 / 0.24);
   --map-tint-light: rgb(214 240 230 / 0.055);
   --map-joint: rgb(4 12 12 / 0.55);

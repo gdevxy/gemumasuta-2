@@ -35,21 +35,6 @@
   }
 }
 
-/* A sign that somebody left switched on. */
-.ribbon[data-game='shadowrun-6e'] .ribbon-band {
-  border: 2px solid #ff6a52;
-  border-left: 0;
-  border-radius: 0 5px 5px 0;
-  background: #0a1218;
-  box-shadow: 0 0 12px rgb(255 74 60 / 0.55), inset 0 0 9px rgb(255 74 60 / 0.4);
-}
-.ribbon[data-game='shadowrun-6e'] .ribbon-name {
-  color: #c9fff1;
-  font-size: 21px;
-  letter-spacing: 0.045em;
-  text-shadow: 0 0 9px rgb(79 245 208 / 0.85);
-}
-
 /* To be worn visibly at all times. */
 .ribbon[data-game='paranoia-perfect'] .ribbon-band {
   height: 32px;

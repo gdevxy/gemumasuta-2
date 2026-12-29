@@ -1,0 +1,90 @@
+/* Pages without a game wear this face, and other faces take from it what they leave out. `:where` lets every other face win over it, whichever comes last. */
+:where(:root),
+[data-game='shadowrun-6e'] {
+  color-scheme: dark;
+  --ink: #f1f4ee;
+  --mute: #b3c3bc;
+  --ground: #081312;
+  --panel: rgb(16 32 30 / 0.86);
+  --sheet: #0b1716;
+  --line: rgb(200 228 216 / 0.18);
+  --soft: rgb(200 228 216 / 0.13);
+  --soft-strong: rgb(200 228 216 / 0.24);
+  --field: rgb(3 10 9 / 0.66);
+  --accent: #ff5a3c;
+  --accent-strong: #ff7960;
+  --on-accent: #1c0602;
+  --known: #94efd0;
+  --voice-1: #a6ceff;
+  --voice-2: #f7d780;
+  --voice-3: #d3bcff;
+  --voice-4: #c9e88f;
+  --voice-5: #ffb8dc;
+  --voice-6: #86e2f2;
+  --warn: #ff9b86;
+  --player: #94efd0;
+  --on-player: #06231b;
+  --foe: #ff5a3c;
+  --on-foe: #1c0602;
+  --focus: #94efd0;
+  --veil: rgb(3 9 8 / 0.82);
+  --shade: 6 15 14;
+  --font-display: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+  --font-text: 'Sofia Sans Variable', system-ui, sans-serif;
+  --display-weight: 800;
+  --display-leading: 0.98;
+  --size-hero: clamp(50px, 6.6vw, 104px);
+  --size-title: clamp(32px, 3vw, 44px);
+  --size-heading: 28px;
+  --size-name: 25px;
+  --size-read: clamp(21px, 1.85vw, 27px);
+  --size-quote: clamp(28px, 3vw, 36px);
+  --billboard: min(40vh, 356px);
+  --card-height: 272px;
+  --round-control: 0px;
+  --round-panel: 0px;
+  --round-token: 999px;
+
+  --map-edge: #0a1213;
+  --map-grid: rgb(216 235 226 / 0.09);
+  --map-concrete: #2b3736;
+  --map-asphalt: #262f2f;
+  --map-tile: #3a4c4b;
+  --map-wood: #46372b;
+  --map-grass: #263d2c;
+  --map-metal: #35414a;
+  --map-flagstone: #4a4a48;
+  --map-dirt: #43382b;
+  --map-cave: #35343a;
+  --map-sand: #7a6a4c;
+  --map-snow: #8b98a4;
+  --map-wall: #34433f;
+  --map-wall-edge: #1a2422;
+  --map-cover: #61756f;
+  --map-cover-edge: #dfeee6;
+  --map-vehicle: #a34b38;
+  --map-door: #e8c46a;
+  --map-water: #12414a;
+  --map-light: #ffb36b;
+}
+
+@layer base {
+  [data-game='shadowrun-6e'] {
+    font-weight: 400;
+  }
+}
+
+/* A sign that somebody left switched on. */
+.ribbon[data-game='shadowrun-6e'] .ribbon-band {
+  border: 2px solid #ff6a52;
+  border-left: 0;
+  border-radius: 0 5px 5px 0;
+  background: #0a1218;
+  box-shadow: 0 0 12px rgb(255 74 60 / 0.55), inset 0 0 9px rgb(255 74 60 / 0.4);
+}
+.ribbon[data-game='shadowrun-6e'] .ribbon-name {
+  color: #c9fff1;
+  font-size: 21px;
+  letter-spacing: 0.045em;
+  text-shadow: 0 0 9px rgb(79 245 208 / 0.85);
+}

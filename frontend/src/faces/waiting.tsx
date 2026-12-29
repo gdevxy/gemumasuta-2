@@ -1,51 +1,5 @@
 import type { Face, SleeveColours } from './face'
 
-const HOOD = 'M24 6.5C16 8.5 13 15 13 22c0 3-1 5-3.4 7.4C7.5 31.6 6.6 35 6.5 41h35c-.1-6-1-9.4-3.1-11.6C36 27 35 25 35 22c0-7-3-13.5-11-15.5Z'
-const FACE = 'M24 13.6c-4.4 1.7-6.4 5.4-6.4 9.8 0 4.2 2.3 7.4 6.4 9.4 4.1-2 6.4-5.2 6.4-9.4 0-4.4-2-8.1-6.4-9.8Z'
-const VISOR = 'M17.4 22l6.6 2.4 6.6-2.4'
-
-/** Somebody under a hood, bent from two tubes of neon. */
-const Runner = () => (
-  <>
-    <rect x="1.5" y="1.5" width="45" height="45" rx="5" fill="#0a1218" stroke="#2c3c42" strokeWidth="1.5" />
-    <g fill="none" strokeLinejoin="round" strokeLinecap="round">
-      <path d={`${HOOD}${FACE}`} stroke="#ff4a3c" strokeWidth="6.5" opacity=".26" />
-      <path d={`${HOOD}${FACE}`} stroke="#ff6a52" strokeWidth="2.7" />
-      <path d={HOOD} stroke="#ffd9cc" strokeWidth=".8" />
-      <path d={VISOR} stroke="#4ff5d0" strokeWidth="8" opacity=".3" />
-      <path d={VISOR} stroke="#b4ffec" strokeWidth="3.2" />
-    </g>
-  </>
-)
-
-const TEETH = [0, 60, 120, 180, 240, 300]
-
-const Reel = ({ x, y, colour }: { x: number; y: number; colour: string }) => (
-  <g className="turns" style={{ transformOrigin: `${x}px ${y}px` }}>
-    <circle cx={x} cy={y} r="6.4" fill="#e9efe9" />
-    <circle cx={x} cy={y} r="3.4" fill="#0a1110" />
-    {TEETH.map((angle) => <rect key={angle} x={x - 0.8} y={y - 5.6} width="1.6" height="2.8" fill={colour} transform={`rotate(${angle} ${x} ${y})`} />)}
-  </g>
-)
-
-/** A tape somebody copied for somebody. */
-const RunnerSleeve = ({ colours: [label, stripe, night] }: { colours: SleeveColours }) => (
-  <>
-    <rect width="64" height="64" fill={night} />
-    <path d="M0 64L64 0v64z" fill="#fff" opacity=".05" />
-    <path d="M5 12h54l2 3v34l-2 3H5l-2-3V15z" fill="#18211f" stroke="#4d5f59" strokeWidth="1.2" />
-    <path d="M8 16h48v25H8z" fill={label} />
-    <path d="M8 16h48v3.4H8zM8 36h48v2H8z" fill={stripe} />
-    <path d="M13 22.4h27" stroke="#0a1110" strokeWidth="1.3" opacity=".6" />
-    <rect x="13" y="25" width="38" height="13.6" rx="6.8" fill="#0a1110" />
-    <Reel x={20.5} y={31.8} colour={stripe} />
-    <Reel x={43.5} y={31.8} colour={stripe} />
-    <path d="M28.5 28.6h7v6.4h-7z" fill="#33413d" />
-    <path d="M16 52l3-8h26l3 8z" fill="#0f1716" stroke="#4d5f59" strokeWidth="1" />
-    <path d="M23 48.4h.01M32 48.4h.01M41 48.4h.01" stroke="#8fa49c" strokeWidth="2.2" strokeLinecap="round" />
-  </>
-)
-
 /** The friendly computer, on duty. */
 const Screen = () => (
   <>
@@ -147,27 +101,6 @@ const BladeSleeve = ({ colours: [skin, metal, dark] }: { colours: SleeveColours 
 
 /** Those that still have to move into a folder of their own. */
 export const WAITING: Record<string, Face> = {
-  'shadowrun-6e': {
-    name: 'Shadowrun',
-    order: 1,
-    pictures: 'photos', maps: 'modern', portraits: 'neon',
-    front: 'STREET', work: 'INDUSTRIAL', covers: ['SKYLINE', 'STREET', 'INTERIOR', 'INDUSTRIAL', 'OPEN_ROAD'],
-    badlyHurt: 'badly hurt',
-    examples: ['A truck of tuna leaves the docks at four, and there is no tuna', 'A wedding both families want stopped', 'Somebody is stealing one minute from every clock in Tacoma'],
-    vignettes: ['SKYLINE', 'STREET', 'INTERIOR', 'INDUSTRIAL', 'OPEN_ROAD', 'CLINICAL'],
-    music: {
-      style: 'cyberpunk',
-      story: ['cyberpunk ambient mix', 'dark synthwave instrumental'],
-      fight: ['cyberpunk combat music', 'aggressive industrial instrumental'],
-    },
-    book: { signs: /\b(shadowrun|sr ?[1-6]e?|cat ?28\d{3}\w?|sixth world)\b/ },
-    Emblem: Runner,
-    sleeve: {
-      Art: RunnerSleeve,
-      calm: [['#94efd0', '#0f6d5a', '#0c2a28'], ['#f7d780', '#a4530f', '#2a200c'], ['#a6ceff', '#2b4fa8', '#101d38'], ['#d3bcff', '#6a35b0', '#1f1236']],
-      fight: ['#ff7960', '#7d1608', '#330d07'],
-    },
-  },
   'paranoia-perfect': {
     name: 'Paranoia',
     order: 2,

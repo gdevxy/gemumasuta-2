@@ -1,0 +1,19 @@
+/* The loading screen burns in these colours too, and has them before any other style. */
+:where(:root),
+[data-game='shadowrun-6e'],
+#landing {
+  --flash: #fff6dc;
+  --flash-warm: #ffe6ae;
+  --fire-1: #ffd58a;
+  --fire-2: #ff8a4c;
+  --fire-3: #ff5a3c;
+  --fire-4: #e23a1e;
+  --coal: rgb(255 122 69 / 0.75);
+  --coal-edge: rgb(143 29 12 / 0.2);
+  --circuit: #c9f7e6;
+  --trace: #94efd0;
+  --light: #f4fffb;
+  --node: #94efd0;
+  --ember: #ffd58a;
+  --ember-glow: rgb(255 106 60 / 0.9);
+}
