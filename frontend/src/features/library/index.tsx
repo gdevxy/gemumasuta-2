@@ -4,6 +4,7 @@ import { useLandingHold } from '@/app/landing/leaving'
 import { PageBar } from '@/app/PageBar'
 import { WaitingForYou } from '@/features/suggestion/WaitingForYou'
 import { Backdrop, ButtonLink, ErrorNote } from '@/ui'
+import { Coffee } from './Coffee'
 import { FirstStory } from './FirstStory'
 import { Samples } from './Samples'
 import { Stories } from './Stories'
@@ -43,6 +44,7 @@ export function LibraryPage() {
           <Stories stories={stories} evenings={evenings.data ?? []} inTime={patience === 'rewarded'} compact={crowded} searching={searching} />
         )}
         <Samples game={searching.search.game} compact={crowded} />
+        {stories && stories.length > 0 && <Coffee />}
       </main>
     </div>
   )

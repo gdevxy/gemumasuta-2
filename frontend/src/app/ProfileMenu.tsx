@@ -10,12 +10,13 @@ import { useRemoval, useSavers } from '@/editing'
 import { Flag, nameOf, useUsualLanguage } from '@/language'
 import { type Brand, brandOfAssistant, BrandMark, ButtonLink, classes, Icon, type IconName, useToast, Vignette, VignetteArt } from '@/ui'
 import { MENU, MENU_ITEM } from '@/ui/menu'
+import { COFFEE } from './coffee'
 import { useGoodbye } from './goodbye'
 import { whoIsConnected, whoWorks } from './whoWorks'
 
-const Entry = ({ to, icon, label, end, children }: { to: string; icon: IconName; label?: string; end?: ReactNode; children: ReactNode }) => (
+const Entry = ({ to, icon, label, end, outside = false, children }: { to: string; icon: IconName; label?: string; end?: ReactNode; outside?: boolean; children: ReactNode }) => (
   <Menu.Item asChild>
-    <Link to={to} aria-label={label} className={MENU_ITEM}>
+    <Link to={to} aria-label={label} className={MENU_ITEM} {...(outside && { target: '_blank', rel: 'noreferrer' })}>
       <span className="grid w-6 place-items-center text-mute"><Icon name={icon} /></span>
       <span className="flex-1">{children}</span>
       {end}
@@ -129,6 +130,7 @@ export const ProfileMenu = ({ className }: { className?: string }) => {
           </Menu.Group>
           <Menu.Separator className="mx-1.5 my-1.5 h-px bg-line" />
           <Entry to="/credits" icon="scroll">Credits</Entry>
+          <Entry to={COFFEE} icon="cup" outside end={<span className="text-mute"><Icon name="outside" size={16} /></span>}>Buy me a coffee</Entry>
           <Menu.Item className={classes(MENU_ITEM, 'text-warn')} disabled={signOut.isPending} onSelect={() => void leave()}>
             <span className="grid w-6 place-items-center"><Icon name="leave" /></span>Sign out
           </Menu.Item>
