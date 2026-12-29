@@ -120,7 +120,7 @@ All new fields in the contract are optional, because frontend and backend are de
 | | |
 |---|---|
 | What they are | Kind (Mortal, Ghoul, Thin-blood, Vampire), clan or group as text, blood potency 0 to 10 |
-| Attributes | Strength, Dexterity, Stamina, Charisma, Manipulation, Composure, Intelligence, Wits, Resolve, 0 to 5 |
+| Attributes | Strength, Dexterity, Stamina, Charisma, Manipulation, Composure, Intelligence, Wits, Resolve, 0 to 10. People stop at 5, and the very old and the monstrous do not |
 | In short | Usual dice for physical, social and mental things as numbers, what they are unusually good at as text, and a difficulty for those who need nothing else |
 | In a fight | Health, Willpower, armor, Disciplines as text |
 | Health | What the sheet says, or Stamina + 3 |
@@ -165,6 +165,7 @@ frontend/src/faces/
 - The same goes for the letters in `Vignette.tsx` and the Paranoia variants in `ProfileMenu.tsx` and `MusicNow.tsx`.
 - Pages without a game use one named default face, which is today's Shadowrun, instead of naming it in four places.
 - The tools for assistants stop listing the games in their descriptions, and point to the tool that names them.
+- They also offer only the moods that a listed game uses, so a hidden game is not given away by its places.
 - Rules for a game in shared style sheets move into its folder. Outside `faces/` no file names a game, except tests, the texts of the credits, and the pictures on the sign-in page. A lint rule or test keeps it so.
 - `GameKey` in the contract becomes text. A test reads the rules files and checks that every game has exactly one face, and every face a game.
 - The four games move first, one commit each, and pictures of the main screens before and after have to be the same.
@@ -217,7 +218,8 @@ A face may name the hours it prefers when a scene names none. Vampire prefers ni
 The new moods are plain places, so other games may use them later.
 Maps are painted as modern ones, darker, with warm light.
 
-Fonts are free ones under the SIL Open Font License.
+Fonts are free ones under the SIL Open Font License: Castoro by The Castoro Project Authors for text, and Ibarra Real Nova by The Ibarra Real Nova Project Authors for titles.
+The credits name them.
 Nothing is taken from the publisher: no logo except the one its terms ask for, no clan signs, no art, no letters that imitate its own.
 
 **A ready-made story** comes with it, in our own words and with our own people, as every game has one.
