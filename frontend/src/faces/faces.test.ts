@@ -1,6 +1,7 @@
 import { globSync, readdirSync, readFileSync } from 'node:fs'
 import { games } from '../test/data/games'
-import { faceOf, FACES, GAMES, hasFace } from '.'
+import { strayRules } from '../test/strayRules'
+import { faceOf, FACES, frontOf, GAMES, hasFace } from '.'
 import { DEFAULT_GAME } from './default'
 
 const FOLDER = 'src/faces'
@@ -13,6 +14,9 @@ const read = (path: string) => readFileSync(path, 'utf8')
 const stylesOf = (game: string) => globSync(`${FOLDER}/${game}/**/*.css`).map(read).join('\n')
 const tokensOf = (styles: string) => new Set(Array.from(styles.matchAll(/^ {2}(--[\w-]+):/gm), ([, name = '']) => name))
 const twice = <T,>(all: readonly T[]) => all.filter((one, index) => all.indexOf(one) !== index)
+
+/** Reading every source file takes a while on a busy machine. */
+const LONG = 60_000
 
 describe('a face', () => {
   it('is found in every folder, and nowhere else', () => {
@@ -32,7 +36,14 @@ describe('a face', () => {
   it.each(GAMES)('changes nothing but %s', (game) => {
     const named = Array.from(stylesOf(game).matchAll(/data-game[~|^$*]?=['"]?([\w-]+)/g), ([, name]) => name)
     expect(new Set(named)).toEqual(new Set([game]))
-    expect(stylesOf(game).includes(':root')).toBe(game === DEFAULT_GAME)
+    expect(strayRules(stylesOf(game), game, game === DEFAULT_GAME ? [':where(:root)', '#landing'] : [])).toEqual([])
+  })
+
+  it('names its movements like nobody else', () => {
+    const movements = globSync('src/**/*.css').flatMap((path) =>
+      Array.from(read(path).matchAll(/@keyframes\s+([\w-]+)/g), ([, name = '']) => ({ name, ofFace: path.startsWith(FOLDER) })))
+    const taken = twice(movements.map(({ name }) => name))
+    expect(movements.filter(({ name, ofFace }) => ofFace && taken.includes(name))).toEqual([])
   })
 
   it('has a place among the others, and letters of its own', () => {
@@ -52,6 +63,12 @@ describe('a face', () => {
     expect(faceOf('a-game-from-tomorrow').key).toBe(DEFAULT_GAME)
     expect(faceOf().key).toBe(DEFAULT_GAME)
   })
+
+  it('starts where it is known, unless its game has no such place', () => {
+    const { front } = faceOf(DEFAULT_GAME)
+    expect(frontOf(DEFAULT_GAME, ['TAVERN', front])).toBe(front)
+    expect(frontOf('a-game-from-tomorrow', ['TAVERN', 'FOREST'])).toBe('TAVERN')
+  })
 })
 
 it('names no game outside its folder', () => {
@@ -66,11 +83,11 @@ it('names no game outside its folder', () => {
   const files = [...globSync('src/**/*.{ts,tsx,css,json}'), ...globSync('*.{ts,js,html}')]
   expect(files.length).toBeGreaterThan(300)
   expect(files.filter((path) => !isAllowed(path) && names.test(read(path)))).toEqual([])
-})
+}, LONG)
 
-it('gives every game of the backend exactly one face, and every face a game', ({ skip }) => {
+it('gives every game of the backend exactly one face, and every face a game', () => {
   const files = globSync(`${RULES}/**/*.yaml`)
-  if (files.length === 0) skip(`There are no rules files in ${RULES} yet, so nobody knows which games there are.`)
+  expect(files.length, `There are no rules files in ${RULES}`).toBeGreaterThan(0)
   const keys = files.map((path) => /^key:\s*['"]?([\w-]+)/m.exec(read(path))?.[1] ?? `${path} has no key`)
   expect(keys.toSorted()).toEqual(GAMES.toSorted())
 })

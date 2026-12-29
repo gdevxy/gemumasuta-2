@@ -6,6 +6,8 @@ on:
     paths:
       - 'frontend/**'
       - 'edge/**'
+      # Every game needs a face.
+      - 'src/main/resources/games/**'
       - '.github/workflows/frontend-ci.yml'
   # Workflow changes are checked on the pull request only: on main they would redeploy unchanged code.
   pull_request:
@@ -13,6 +15,7 @@ on:
     paths:
       - 'frontend/**'
       - 'edge/**'
+      - 'src/main/resources/games/**'
       - '.github/workflows/**'
   workflow_dispatch:
 
