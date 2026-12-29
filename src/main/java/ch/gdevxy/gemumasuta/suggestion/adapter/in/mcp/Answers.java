@@ -1,5 +1,6 @@
 package ch.gdevxy.gemumasuta.suggestion.adapter.in.mcp;
 
+import ch.gdevxy.gemumasuta.script.Mood;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import io.modelcontextprotocol.common.McpTransportContext;
@@ -11,14 +12,18 @@ import io.modelcontextprotocol.spec.McpSchema.Tool;
 import io.modelcontextprotocol.spec.McpSchema.ToolAnnotations;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.util.json.schema.JsonSchemaGenerator;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
 
 /** Turns what a tool does into an answer: what went wrong in words that help, and nothing about our inside. */
 @Slf4j
@@ -26,7 +31,10 @@ import tools.jackson.databind.json.JsonMapper;
 @RequiredArgsConstructor
 class Answers {
 
+	private static final Set<String> MOODS = Stream.of(Mood.values()).map(Mood::name).collect(Collectors.toUnmodifiableSet());
+
 	private final JsonMapper json;
+	private final Games games;
 
 	/** @param input a record, from which the description of the input is made */
 	<I> SyncToolSpecification reading(String name, String title, String description, Class<I> input, BiFunction<Caller, I, Object> use) {
@@ -40,13 +48,25 @@ class Answers {
 
 	private <I> SyncToolSpecification tool(String name, String title, String description, boolean onlyReads, Class<I> input,
 			BiFunction<Caller, I, Object> use) {
-		var tool = Tool.builder(name, McpJsonDefaults.getMapper(), JsonSchemaGenerator.generateForType(input))
+		var tool = Tool.builder(name, McpJsonDefaults.getMapper(), shapeOf(input))
 				.title(title).description(description)
 				.annotations(ToolAnnotations.builder().title(title).readOnlyHint(onlyReads).destructiveHint(false).openWorldHint(false).build())
 				.build();
 		return SyncToolSpecification.builder().tool(tool)
 				.callHandler((context, request) -> answer(name, context, request, input, use))
 				.build();
+	}
+
+	private String shapeOf(Class<?> input) {
+		var shape = json.readTree(JsonSchemaGenerator.generateForType(input));
+		var known = games.moods();
+		shape.findValues("enum").stream().map(ArrayNode.class::cast).filter(Answers::listsMoods)
+				.forEach(moods -> moods.removeIf(mood -> !known.contains(mood.asString())));
+		return json.writeValueAsString(shape);
+	}
+
+	private static boolean listsMoods(ArrayNode options) {
+		return options.valueStream().map(JsonNode::asString).collect(Collectors.toSet()).equals(MOODS);
 	}
 
 	private <I> CallToolResult answer(String tool, McpTransportContext context, CallToolRequest request, Class<I> input,
