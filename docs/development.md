@@ -8,6 +8,7 @@ The code is under the [GNU Affero General Public License, version 3](../LICENSE)
 - [Vision](product/vision.md), before changing the experience
 - [Architecture](architecture/overview.md), before changing code
 - [Decisions](adr/README.md), for the reasons
+- [Adding a game](adding-a-game.md), for new games
 - [Operations](operations.md), for production
 
 ## Run it
@@ -34,7 +35,7 @@ Everything else works without one.
 | `frontend/` | `pnpm e2e` | Browser tests against a backend that is played from memory |
 | `edge/` | `pnpm verify` | Checks the Cloudflare Worker that stands in front of production |
 
-The browser tests run on port 3100, or on the one in `E2E_PORT`.
+The browser tests run on port 3100, or on the one in `E2E_PORT`, and those of the faces on the port after it.
 They need a browser once: `pnpm exec playwright install chromium`.
 
 Some browser tests need the real backend and are skipped without it.

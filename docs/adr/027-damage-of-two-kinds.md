@@ -21,6 +21,7 @@ Some also have a track that is worn down without anybody falling over.
 
 ## Consequences
 - A stored fight from before has neither `grades` nor `grave`, and goes on as it was.
+- The app repeats the rule to say what a blow will do before it is sent, and to show it at once. The answer of the server replaces that.
 - All new fields of the contract are optional, because the two sides are deployed separately.
 - Taking back a step needs no code of its own, and its description names the kind.
 - A game with three kinds, or with another order of marking, needs a new decision.

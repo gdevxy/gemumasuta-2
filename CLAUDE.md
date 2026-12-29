@@ -19,6 +19,7 @@ Read `docs/architecture/overview.md` before changing code, and `docs/product/vis
 - Applied migrations are never edited or deleted. One file per change: `V<number>__<context>_<what>.sql`.
 - The screen speaks the GM's language, never internal words such as "cue", "draft" or "prompt".
 - `frontend/src/api/contract.ts` is the HTTP contract. Change it together with both sides.
+- A new game is added as `docs/adding-a-game.md` describes, and nothing outside its own files names it.
 - A decision that shapes the code gets a record in `docs/adr/`.
 - Dependencies come from Maven Central only. `.mvn/settings.xml` enforces it whatever your own Maven settings say.
 - Never commit rulebooks, text from them, or keys.
