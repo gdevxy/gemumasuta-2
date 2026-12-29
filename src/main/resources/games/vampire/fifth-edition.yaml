@@ -1,0 +1,158 @@
+key: vampire-5e
+name: 'Vampire: The Masquerade, 5th Edition'
+setting: 'Old debts, good manners and a private hunger, in a modern city that must never find out'
+availability: HIDDEN
+position: 5
+checkedAgainstRulebook: true
+
+words: {player: vampire, players: vampires, gameMaster: Storyteller, mission: story, badlyHurt: impaired}
+
+sheet:
+  - label: What they are
+    fields:
+      - {key: kind, label: Kind, kind: CHOICE, options: [Mortal, Ghoul, Thin-blood, Vampire]}
+      - {key: clan, label: Clan or group, kind: TEXT}
+      - {key: bloodPotency, label: Blood potency, kind: NUMBER, least: 0, most: 10}
+  - label: In short
+    fields:
+      - {key: physicalDice, label: Usual physical dice, kind: NUMBER, least: 0, most: 20}
+      - {key: socialDice, label: Usual social dice, kind: NUMBER, least: 0, most: 20}
+      - {key: mentalDice, label: Usual mental dice, kind: NUMBER, least: 0, most: 20}
+      - {key: unusualDice, label: Unusually good at, kind: TEXT}
+      - {key: difficulty, label: Difficulty, kind: NUMBER, least: 1, most: 10}
+  - label: Physical
+    fields:
+      - {key: strength, label: Strength, kind: NUMBER, least: 0, most: 5}
+      - {key: dexterity, label: Dexterity, kind: NUMBER, least: 0, most: 5}
+      - {key: stamina, label: Stamina, kind: NUMBER, least: 0, most: 5}
+  - label: Social
+    fields:
+      - {key: charisma, label: Charisma, kind: NUMBER, least: 0, most: 5}
+      - {key: manipulation, label: Manipulation, kind: NUMBER, least: 0, most: 5}
+      - {key: composure, label: Composure, kind: NUMBER, least: 0, most: 5}
+  - label: Mental
+    fields:
+      - {key: intelligence, label: Intelligence, kind: NUMBER, least: 0, most: 5}
+      - {key: wits, label: Wits, kind: NUMBER, least: 0, most: 5}
+      - {key: resolve, label: Resolve, kind: NUMBER, least: 0, most: 5}
+  - label: In a fight
+    fields:
+      - {key: health, label: Health, kind: NUMBER, least: 1, most: 20}
+      - {key: willpower, label: Willpower, kind: NUMBER, least: 1, most: 20}
+      - {key: armor, label: Armor, kind: NUMBER, least: 0, most: 10}
+      - {key: disciplines, label: Disciplines, kind: TEXT}
+
+fight:
+  turnOrder: CALLED
+  measure: {unit: m, perSquare: 1, straightDiagonals: false}
+  conditions: [Blinded, Burning, Frenzied, Grappled, Hidden, Prone, Staked, Stunned]
+  areas:
+    - {name: Blast, shape: CIRCLE, size: 4}
+    - {name: Spray, shape: CONE, size: 5}
+    - {name: Line, shape: LINE, size: 10}
+  blocks:
+    damage:
+      - gradedBoxes:
+          key: health
+          label: Health
+          count: {fixed: 3, plus: [{field: stamina, whenEmpty: 2}], overruledBy: health}
+          grades: {lighter: Superficial, graver: Aggravated, lighterHalved: true}
+      - gradedBoxes:
+          key: willpower
+          label: Willpower
+          count: {plus: [{field: composure, whenEmpty: 2}, {field: resolve, whenEmpty: 2}], overruledBy: willpower}
+          grades: {lighter: Superficial, graver: Aggravated, lighterHalved: true}
+          decides: false
+    # The same blow is lighter for a vampire than for a mortal, so the kind comes first.
+    numbers:
+      - {label: Kind, text: kind, whenEmpty: Mortal}
+      - {label: Difficulty, text: difficulty}
+      - {label: Physical dice, text: physicalDice}
+      - {label: Social dice, text: socialDice}
+      - {label: Mental dice, text: mentalDice}
+      - {label: Unusually good at, text: unusualDice}
+      - {label: Armor, text: armor}
+      - {label: Blood potency, text: bloodPotency}
+      - {label: Disciplines, text: disciplines}
+
+scenery:
+  moods: [INTERIOR, STREET, SALON, CRYPT, CLUB, CEMETERY, INDUSTRIAL, CLINICAL, OPEN_ROAD, SKYLINE]
+  grounds: [WOOD, FLAGSTONE, CONCRETE, ASPHALT, TILE, GRASS, DIRT, METAL]
+  things: [
+    WINDOW, FENCE, GATE, CRATE, CONTAINER, BARREL, BARRIER, RUBBLE, DESK, TABLE, COUNTER, SHELF, SOFA, BED, SERVER, MACHINE, TANK, TREE,
+    BUSH, PILLAR, BOOKCASE, STATUE, ALTAR, COFFIN, THRONE, CAR, VAN, TRUCK, AIRCRAFT, NEON, FIRE, CANDLES
+  ]
+
+# Labels of the English book. Nobody has seen one in another language yet.
+creatures:
+  enough: 3
+  signs:
+    - '(?i)\bstandard\s+dice\s+pools\b'
+    - '(?i)\bsecondary\s+attributes\b'
+    - '(?i)\bexceptional\s+dice\s+pools\b'
+    - '(?i)\bhealth\s*:?\s*\d'
+    - '(?i)\bwillpower\s*:?\s*\d'
+
+# One empty line would only break the line. Two begin a new paragraph.
+guidance:
+  writing: >-
+    A modern city at night, and in it a small society that has been polite for a very long time.
+    There are phones, night buses and cameras on one side of the curtain, and visiting cards on the other.
+    Nothing is free.
+    A chair, a warning and a lent umbrella all have to be returned one day, and everybody remembers the exact amount.
+
+
+    Hunger is a private shame, and people hide it as they would hide a debt or a cough.
+    It shows in manners: a glance at a wrist, a sentence that stops, somebody who asks to stand by the window.
+    Blood is rare in the words, and small when it comes: a drop on a cuff, a glass that has been rinsed twice.
+
+
+    Write for the ear.
+    Short sentences, one clear picture each, with a longer one now and then to let the voice breathe.
+    Start with a lamp that is still on, a sound from another floor or somebody who has been waiting, never with history.
+    Pick the odd concrete detail: a dead man who still winds his watch, a hostess who cannot stand her own paintings.
+    The old are funny because they are exact, and frightening because they are considerate.
+    Whoever is kind has a reason, and the reason is human.
+    The living are never furniture: they have colds, daughters and early shifts, and they notice more than one would like.
+
+
+    Use the setting's words lightly: a favour, the old ones, the peace of the house, Elysium.
+    One in a sentence is plenty, and the sentence must make sense to somebody who does not know it.
+    Invent your own cities, houses and families, and never use a published world's people, places or groups.
+
+
+    Avoid Latin, velvet, speeches about eternity, seduction, and cruelty that only shows how bad somebody is.
+    Nobody young is ever in danger.
+    Violence is short and seen from the side, and afterwards somebody has to explain the carpet.
+    Never say what the vampires do, think or feel.
+
+  people: >-
+    A portrait like an old photograph that lay in a drawer for a lifetime, head and shoulders, seen at eye level across a small table.
+    One candle, low and to one side, and black wherever it does not reach.
+    Black, bone and the brown of old paper, with a single red that appears once, in a ribbon, a lining or the stone of a ring.
+    Fine grain, soft edges, a scratch or a thumbprint in the plate, and sharp focus only in the eyes.
+
+
+    A real, particular face: uneven features, tired lids, a crooked parting, any age and any build.
+    The person holds still, as one did when a picture took half a minute, and is thinking of something else.
+    Great age shows only in that stillness, never in the skin.
+    One thing they wear is from another decade and has been worn every day since: a collar, a brooch, a mended glove, next to an ordinary coat of today.
+    The living are a little warmer, with color in the cheeks and a hand that moved during the picture.
+
+
+    Avoid fangs, blood, glowing eyes, bats, capes, marble skin, pin-up poses, weapons, symmetrical studio light, lettering, logos, frames and any resemblance to existing characters or actors.
+
+  places: >-
+    A place in a modern city, long after everybody should have gone home, like an old photograph taken by candlelight.
+    One warm flame or lamp, and around it a dark that is deep, soft and full of half-seen things.
+    Black, bone and the brown of old varnish, with a single red somewhere small: a curtain cord, a chair, the tail light of a car.
+    Fine grain, edges that fall away into shadow, and careful detail only where the light rests.
+
+
+    Beautiful things that have been used for too long: a carpet with a path worn into it, a mirror under a cloth, wax over older wax.
+    Tall windows with heavy curtains, and behind them the cold, tiny lights of a city that knows nothing.
+    One thing belongs to the present, such as a phone on a silver tray, a fire exit or a passing train.
+    Somebody has just left, or is about to come in.
+
+
+    Avoid blood, skulls, bats, full moons, cobwebs, castles, ruins without a reason, neon colors and glossy surfaces.

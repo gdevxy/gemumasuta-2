@@ -19,6 +19,7 @@ import ch.gdevxy.gemumasuta.assistant.domain.repair.Blueprint;
 import ch.gdevxy.gemumasuta.bookshelf.BookKind;
 import ch.gdevxy.gemumasuta.bookshelf.Bookshelf.BookCard;
 import ch.gdevxy.gemumasuta.play.EveningView;
+import ch.gdevxy.gemumasuta.ruleset.adapter.out.resource.RealGames;
 import ch.gdevxy.gemumasuta.script.Atmosphere;
 import ch.gdevxy.gemumasuta.script.DayTime;
 import ch.gdevxy.gemumasuta.script.Mood;
@@ -83,6 +84,14 @@ class PromptsTest {
 	@Test
 	void what_is_played_at_the_table_is_called_a_session() {
 		assertThat(everyTask(Language.FRENCH)).allSatisfy(assignment -> assertThat(assignment.instructions()).doesNotContainIgnoringCase("tonight").doesNotContain("evening"));
+	}
+
+	@Test
+	void places_are_named_and_explained_only_where_the_name_could_mislead() {
+		var vampire = RealGames.called("vampire-5e").system();
+
+		assertThat(SketchPrompt.of(Games.SHADOWRUN, null, "idea", List.of()).instructions()).contains("one of INTERIOR, STREET, INDUSTRIAL, CLINICAL, OPEN_ROAD, SKYLINE.\n");
+		assertThat(SketchPrompt.of(vampire, null, "idea", List.of()).instructions()).contains("SALON (a gallery after closing", "CRYPT (a cellar", "CLUB (a night club", "CEMETERY (graves");
 	}
 
 	private static ScenePlan planned(String name, Atmosphere atmosphere) {
