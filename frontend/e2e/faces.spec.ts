@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { choose, openScene, startFight, startHedgeFight, useHedgeStory } from './hedges'
 import { expectComfortableTargets, expectNoSidewaysScroll, picture, SIZES } from './helpers'
+import { differenceInShape, outlinesOf } from './shapes'
 
 /**
  * What every face has to keep, whichever parts it draws itself. A new face needs no line here: its folder is found, and it wears a story that is made up.
@@ -13,6 +14,9 @@ const EVERY_FACE = [...foldersIn('src/faces'), ...foldersIn('e2e/faces')]
 const OWN_PARTS = /\/assets\/signature[^/]*\.js$/
 const SCENE = 'The middle of the maze'
 const FIRST_WORDS = 'The hedge is taller than yesterday.'
+
+/** Pixels of lines that only one of two marks has, in three boxes. */
+const CLEARLY = 100
 
 const title = (page: Page) => page.getByRole('heading', { level: 1, name: SCENE, exact: true })
 const veilOf = (page: Page) => page.locator('.grade + *')
@@ -76,6 +80,24 @@ async function contrastBehind(page: Page, text: Locator) {
     const letters = light(brush.getImageData(0, image.height, 1, 1).data, 0)
     return (Math.max(middle, letters) + 0.05) / (Math.min(middle, letters) + 0.05)
   }, [shot, colour] as const)
+}
+
+/** How much the three marks differ in shape, on a track of three boxes that are all empty, all of the lighter kind and all of the graver one. */
+async function shapesOfMarks(page: Page) {
+  const nerve = group(await choose(page, 'Ivy Thorne'), 'Nerve')
+  const track = nerve.locator('[aria-live]')
+  const amount = nerve.getByRole('textbox', { name: 'How much' })
+  await page.waitForLoadState('networkidle')
+  const empty = await outlinesOf(track)
+  await amount.fill('6')
+  await nerve.getByRole('button', { name: /^Bruises/ }).click()
+  await expect(track).toContainText(/0 Wounds\s*3 Bruises/)
+  const lighter = await outlinesOf(track)
+  await amount.fill('3')
+  await nerve.getByRole('button', { name: /^Wounds/ }).click()
+  await expect(track).toContainText(/3 Wounds\s*0 Bruises/)
+  const graver = await outlinesOf(track)
+  return { emptyOrLighter: differenceInShape(empty, lighter), emptyOrGraver: differenceInShape(empty, graver), lighterOrGraver: differenceInShape(lighter, graver) }
 }
 
 /** The brightest picture somebody could bring. */
@@ -184,6 +206,12 @@ for (const { face, own } of EVERY_FACE) {
       expect(Math.abs((await boxOf(amount)).y - (await boxOf(skin)).y - before)).toBeLessThan(1)
     })
 
+    test('empty boxes and the two kinds of damage differ in shape, also without colours', async ({ page }) => {
+      await useHedgeStory(page, face)
+      await startHedgeFight(page)
+      for (const difference of Object.values(await shapesOfMarks(page))) expect(difference).toBeGreaterThan(CLEARLY)
+    })
+
     test('whoever stands on a box stays there when own parts arrive', async ({ page }) => {
       test.skip(!own, 'It has none')
       await useHedgeStory(page, face)
@@ -245,6 +273,19 @@ for (const { face, own } of EVERY_FACE) {
         }
       })
     }
+  })
+}
+
+for (const { name, style, wrong } of [
+  { name: 'the same shape in two colours', style: '.hedge-leaf path { d: path("M4 4L20 20"); stroke: #ff4030 } .hedge-leaf[data-mark="LIGHTER"] path { stroke: #ffe14d } .hedge-leaf[data-mark="EMPTY"] path { d: none }', wrong: ['lighterOrGraver'] },
+  { name: 'boxes that always look empty', style: '.hedge-row .hedge-leaf path { d: none }', wrong: ['emptyOrLighter', 'emptyOrGraver', 'lighterOrGraver'] },
+] as const) {
+  test(`${name} would be noticed`, async ({ page }) => {
+    await useHedgeStory(page)
+    await startHedgeFight(page)
+    await page.addStyleTag({ content: style })
+    const shapes = await shapesOfMarks(page)
+    for (const pair of wrong) expect(shapes[pair]).toBeLessThan(CLEARLY)
   })
 }
 

@@ -44,7 +44,7 @@ These find the new game by themselves:
 | `EveryGameTest` | Known places and things, guidance, labels, and that an empty sheet can fight |
 | `RecordedGamesTest` | That nothing about the game changes by accident |
 | `faces.test.ts` | That the face is complete, touches no other game, and belongs to a rules file |
-| `e2e/faces.spec.ts` | Names, keyboard, contrast, less motion and the size of targets, in a made-up story that wears each face |
+| `e2e/faces.spec.ts` | Names, keyboard, contrast, less motion, the size of targets and the shape of the marks, in a made-up story that wears each face |
 
 `RecordedGamesTest` needs to know the game first.
 Record it, and read the new file in `src/test/resources/recorded-games` before you commit it:
