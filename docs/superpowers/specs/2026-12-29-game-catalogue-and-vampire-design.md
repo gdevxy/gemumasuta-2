@@ -1,6 +1,7 @@
 # A catalogue of games, proved with Vampire
 
-**Status**: Approved by the game master on 2026-12-29.
+**Status**: Approved by the game master on 2026-12-29, and built.
+Vampire is complete in a pull request, and is published by merging it once Paradox agrees.
 
 ## Why
 
@@ -89,7 +90,7 @@ A file says which of three states its game is in.
 | Offered | Yes | Yes |
 | Retired | No | Go on working |
 
-Hidden games exist only where `gemumasuta.games.show-hidden` is set, which the local profile and tests do.
+Hidden games exist only where `gemumasuta.games.show-hidden` is set, which the local profile and a few tests do.
 Every place that offers a game, including samples and the guess for a new book, uses only offered ones.
 Retired is there because permission for a game can end, and nobody may lose a story they wrote.
 A game that has to give up its name is retired under a neutral name and with the default face, by changing its file.
@@ -212,6 +213,7 @@ It takes less than a second, never delays a press, and with less motion the end 
 | `CRYPT` | A cellar somebody has made a home of | 1 |
 | `CLUB` | A night club under a railway arch | 1 |
 | `CEMETERY` | Graves above the lights of a city | 52 |
+| `FLAT` | A small old flat above a shop, with two beds | 4 |
 
 Streets, docks, roads and the skyline are shared with Shadowrun, with Vampire's own grading.
 A face may name the hours it prefers when a scene names none. Vampire prefers night, then evening.
@@ -249,8 +251,9 @@ A push to `main` deploys, so Vampire waits in a pull request.
 It is merged once Paradox agrees, and merging is what publishes it.
 The catalogue, the faces and the four moved games name nothing new and go to `main` as usual.
 
-With a yes, the credits get the notice and the logo, and Vampire is offered.
-With a no, the catalogue, the graded damage and the parts of a face remain, and another game takes Vampire's place as proof.
+The pull request already offers Vampire, with the notice and the logo in the credits and in the README, so nothing is left to do after a yes but to merge it.
+With a no, it is closed.
+The catalogue, the graded damage and the parts of a face remain, and another game takes Vampire's place as proof.
 
 ## Order
 
@@ -259,7 +262,8 @@ With a no, the catalogue, the graded damage and the parts of a face remain, and 
 3. Damage of two kinds, and the parts a face may replace.
 4. Vampire's rules, and the first version of its face. The game master looks at it.
 5. Its places, its story and the finished face.
-6. Once Paradox agrees: credits, Vampire is offered, and a new picture of the games for the README.
+6. Credits, Vampire is offered, and a new picture of the games for the README, all in the pull request.
+7. Once Paradox agrees: the merge.
 
 The question to Paradox goes out at the start, because the answer may take longest.
 
@@ -270,7 +274,7 @@ The question to Paradox goes out at the start, because the answer may take longe
 - Graded damage gets unit tests for halving, spending, a full track, turning, healing and blows that are too large, and a stored fight from before is read back.
 - A file named "Vampire The Masquerade 5th Edition.pdf" is recognised as Vampire. Today "5th edition" would make it Fifth Edition.
 - Browser tests prepare and play an evening of Vampire, with a fight in which somebody becomes impaired and then goes out.
-- A server without `show-hidden` never mentions Vampire, in any answer.
+- A server without `show-hidden` never mentions a hidden game, in any answer. A made-up one proves it.
 - A story, a fight and a book of a retired game can still be opened and played, and no new story can be started.
 
 ## Records
