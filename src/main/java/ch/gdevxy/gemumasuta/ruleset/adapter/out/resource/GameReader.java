@@ -37,9 +37,7 @@ final class GameReader {
 				throw broken(name, String.join("; ", flaws), null);
 			}
 			return game;
-		} catch (JacksonException e) {
-			throw broken(name, e.getMessage(), e);
-		} catch (IllegalArgumentException e) {
+		} catch (JacksonException | IllegalArgumentException e) {
 			throw broken(name, e.getMessage(), e);
 		} catch (IOException e) {
 			throw new IllegalStateException("Cannot read " + name, e);
