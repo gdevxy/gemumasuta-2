@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Battle, Blow } from '@/api/contract'
 import { Button, type ButtonLook, classes } from '@/ui'
-import { changesNothing, effectOf, type GradedTrack, type Harm, inWords } from './graded'
+import { effectOf, type GradedTrack, type Harm, inWords, isPointless } from './graded'
 
 interface Props {
   track: GradedTrack
@@ -18,8 +18,8 @@ interface Props {
 
 /** Says what it will do to the boxes before it is pressed. It stays reachable when that is nothing, so that the keyboard does not lose its place. */
 export const BlowButton = ({ track, battle, blows, harm, look = 'plain', usual = false, className, onStrike, children }: Props) => {
-  const effect = effectOf(track, blows, harm, battle)
-  const idle = changesNothing(effect)
+  const effect = effectOf(track.key, blows, harm, battle)
+  const idle = isPointless(effect)
   const strike = () => {
     if (!idle) onStrike(blows, harm)
   }

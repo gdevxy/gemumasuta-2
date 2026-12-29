@@ -93,6 +93,23 @@ test('others are hit as well, and what will happen is added up', async ({ page }
   await expect(track(moss, 'Skin').getByRole('listitem')).toHaveText(['3 Wounds', '0 Bruises'])
 })
 
+test('people with more boxes than the others are counted by their own', async ({ page }) => {
+  await useHedgeStory(page)
+  await startHedgeFight(page)
+  await page.getByRole('button', { name: 'Spray', exact: true }).click()
+  const area = page.getByRole('region', { name: 'The area' })
+  await area.getByRole('textbox', { name: 'How much for everybody inside' }).fill('8')
+  await expect(strike(area, /^Wounds/)).toHaveAccessibleName('Wounds marks 13 boxes, on 2 people')
+  await area.getByRole('button', { name: 'Put the area away' }).click()
+
+  const skin = track(await choose(page, 'Ivy Thorne'), 'Skin')
+  await skin.getByRole('textbox', { name: 'How much' }).fill('8')
+  await skin.getByText('Others as well').click()
+  await skin.getByRole('group', { name: 'Old Moss' }).getByRole('button', { name: 'All' }).click()
+  await strike(skin, /^Wounds marks 13 boxes, on 2 people$/).click()
+  await expect(track(await choose(page, 'Old Moss'), 'Skin').getByRole('listitem')).toHaveText(['8 Wounds', '0 Bruises'])
+})
+
 for (const { name: size, ...viewport } of SIZES) {
   test(`an area does either kind of damage on a ${size}`, async ({ page }) => {
     await page.setViewportSize(viewport)

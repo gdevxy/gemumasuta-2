@@ -42,15 +42,17 @@ export const hurtingGraded = (key: string, blows: Blow[], harm: Harm) => (battle
   }, one)),
 })
 
-export interface Effect { heals: boolean; marks: number; turns: number; empties: number; people: number; out: boolean; nobody: boolean }
+export interface Effect { heals: boolean; marks: number; turns: number; empties: number; people: number; out: boolean; nobody: boolean; squad: boolean }
 
-export const effectOf = (track: DamageTrack, blows: Blow[], harm: Harm, { combatants }: Battle): Effect => {
+/** Everybody is counted by their own track, because one has more boxes than another. */
+export const effectOf = (key: string, blows: Blow[], harm: Harm, { combatants }: Battle): Effect => {
   const felt = blows.filter(({ amount }) => amount !== 0)
   const changes = felt.flatMap(({ combatantId, amount }) => {
     const one = combatants.find(({ id }) => id === combatantId)
-    if (!one) return []
+    const track = one && trackOf(one, key)
+    if (!track) return []
     const before = marksOn(track, one)
-    return [{ one, before, after: afterBlow(track, before, amount, harm) }]
+    return [{ one, track, before, after: afterBlow(track, before, amount, harm) }]
   })
   const sum = (count: (change: (typeof changes)[number]) => number) => changes.reduce((total, change) => total + Math.max(0, count(change)), 0)
   const marks = sum(({ before, after }) => after.marked - before.marked)
@@ -61,19 +63,23 @@ export const effectOf = (track: DamageTrack, blows: Blow[], harm: Harm, { combat
     turns: sum(({ before, after }) => after.grave - before.grave - (harm === 'GRAVER' ? Math.max(0, after.marked - before.marked) : 0)),
     empties: sum(({ before, after }) => before.marked - after.marked),
     people: changes.length,
-    out: changes.length === 1 && track.decides !== false && only !== undefined && !only.one.out && only.after.grave >= track.outAt,
+    out: changes.length === 1 && only !== undefined && only.track.decides !== false && !only.one.out && only.after.grave >= only.track.outAt,
     nobody: felt.length === 0,
+    squad: changes.some(({ one }) => one.profile?.squad),
   }
 }
 
-export const changesNothing = ({ marks, turns, empties }: Effect) => marks + turns + empties === 0
+const changesNothing = ({ marks, turns, empties }: Effect) => marks + turns + empties === 0
+
+/** Only the server knows who in a squad takes what is left of a blow, so a full member can still be hit. */
+export const isPointless = (effect: Effect) => effect.nobody || (changesNothing(effect) && !effect.squad)
 
 const boxes = (count: number) => `${count} ${count === 1 ? 'box' : 'boxes'}`
 
 export const inWords = (effect: Effect) => {
-  const { heals, marks, turns, empties, people, out, nobody } = effect
+  const { heals, marks, turns, empties, people, out, nobody, squad } = effect
   if (nobody) return ''
-  if (changesNothing(effect)) return heals ? 'nothing to heal' : 'nothing left to mark'
+  if (changesNothing(effect)) return heals ? 'nothing to heal' : squad ? 'their own boxes are full' : 'nothing left to mark'
   const deed = empties > 0 ? `empties ${boxes(empties)}`
     : marks > 0 && turns > 0 ? `marks ${boxes(marks)} and turns ${turns}`
       : marks > 0 ? `marks ${boxes(marks)}` : `turns ${boxes(turns)}`
