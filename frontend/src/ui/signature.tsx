@@ -46,17 +46,42 @@ export function WithSignature({ children }: { children: ReactNode }) {
 
 /** A part of the screen as the game draws it, or as usual while that is not there or is broken. */
 export function Part<Name extends keyof Parts>({ name, usual: Usual, with: props }: { name: Name; usual: ComponentType<Parts[Name]>; with: Parts[Name] }) {
-  const { signature: by } = useFace()
+  const { key: face, signature: by } = useFace()
   const loaded = useContext(SignatureContext)
   const Own: ComponentType<Parts[Name]> | undefined = loaded?.by === by ? loaded?.signature[name] : undefined
-  const usual = <Usual {...props} />
-  return Own ? <Unbroken instead={usual}><Own {...props} /></Unbroken> : usual
+  return <Unbroken key={face} own={Own && <Own {...props} />} usual={<Usual {...props} />} />
 }
 
-class Unbroken extends Component<{ instead: ReactNode; children: ReactNode }, { broken: boolean }> {
+interface Choice { own: ReactNode; usual: ReactNode }
+interface Place { around: Element; at: number }
+
+const buttonsIn = (around: Element) => [...around.querySelectorAll('button')]
+
+class Unbroken extends Component<Choice, { broken: boolean }, Place[] | null> {
   override state = { broken: false }
   static getDerivedStateFromError = () => ({ broken: true })
+
+  /** Nobody knows yet how much around the button is replaced with it, so its place is noted in everything around it. */
+  override getSnapshotBeforeUpdate(before: Choice, { broken }: { broken: boolean }) {
+    const button = document.activeElement
+    if (this.showsOwn() === this.showsOwn(before, broken) || !(button instanceof HTMLButtonElement)) return null
+    const places: Place[] = []
+    for (let around = button.parentElement; around; around = around.parentElement) places.push({ around, at: buttonsIn(around).indexOf(button) })
+    return places
+  }
+
+  /** Whoever stands on a button that is replaced stands on the same one afterwards. */
+  override componentDidUpdate(_: Choice, __: { broken: boolean }, places: Place[] | null) {
+    if (!places || document.activeElement !== document.body) return
+    const stayed = places.find(({ around }) => around.isConnected)
+    if (stayed) buttonsIn(stayed.around)[stayed.at]?.focus({ preventScroll: true })
+  }
+
+  private showsOwn({ own }: Choice = this.props, broken = this.state.broken) {
+    return Boolean(own) && !broken
+  }
+
   override render() {
-    return this.state.broken ? this.props.instead : this.props.children
+    return this.showsOwn() ? this.props.own : this.props.usual
   }
 }
