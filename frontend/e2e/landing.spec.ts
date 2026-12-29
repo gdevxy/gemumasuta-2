@@ -152,3 +152,14 @@ test('a flight that fails does not leave the page covered', async ({ page }) => 
   await expect(landing(page)).toHaveCount(0)
   await expect(page.locator('header [data-landing-place]')).toBeVisible()
 })
+
+test('letters are fetched when they are needed, and never come with the stylesheet', async ({ page }) => {
+  await useFakeApi(page)
+  const sheets: Promise<string>[] = []
+  page.on('response', (response) => { if (response.url().endsWith('.css')) sheets.push(response.text()) })
+  await page.goto('/')
+  await page.waitForLoadState('networkidle')
+  const written = (await Promise.all(sheets)).join('')
+  expect(written).toContain('.woff2')
+  expect(written).not.toContain('data:font/woff2')
+})
