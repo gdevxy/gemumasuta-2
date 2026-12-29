@@ -675,28 +675,40 @@ test('pages are kept at hand in the evening, the fight and the scene', async ({ 
 })
 
 for (const { name, ...size } of [...SIZES, { name: 'small phone', width: 340, height: 660 }]) {
-  test(`every screen about books fits a ${name}`, async ({ page }) => {
-    await page.setViewportSize(size)
-    const server = await useFakeApi(page)
-    server.library.readUpTo('fifth-edition', 4)
-    const fits = async () => { await expectNoSidewaysScroll(page); await expectComfortableTargets(page) }
-    await page.goto('/books')
-    await expect(page.getByRole('heading', { level: 1, name: 'Sourcebooks' })).toBeVisible()
-    await fits()
-    await page.locator('input[type=file]').first().setInputFiles([pdf('Tides and Everything That Comes With Them Every Evening'), pdf('Ropes')])
-    const dialog = page.getByRole('dialog')
-    await expect(dialog).toBeVisible()
-    expect(await dialog.evaluate((one) => one.scrollWidth - one.clientWidth)).toBeLessThanOrEqual(0)
-    await fits()
-    await page.goto('/books/book-the-lantern-road?page=6&q=grappling')
-    await drawn(page, 'Page 4')
-    await fits()
+  test.describe(name, () => {
+    test.use({ viewport: size })
+
+    const fits = async (page: Page) => { await expectNoSidewaysScroll(page); await expectComfortableTargets(page) }
+
+    test('the shelf and what is added to it fit', async ({ page }) => {
+      await useFakeApi(page)
+      await page.goto('/books')
+      await expect(page.getByRole('heading', { level: 1, name: 'Sourcebooks' })).toBeVisible()
+      await fits(page)
+      await page.locator('input[type=file]').first().setInputFiles([pdf('Tides and Everything That Comes With Them Every Evening'), pdf('Ropes')])
+      const dialog = page.getByRole('dialog')
+      await expect(dialog).toBeVisible()
+      expect(await dialog.evaluate((one) => one.scrollWidth - one.clientWidth)).toBeLessThanOrEqual(0)
+      await fits(page)
+    })
+
+    test('an open book fits', async ({ page }) => {
+      await useFakeApi(page)
+      await page.goto('/books/book-the-lantern-road?page=6&q=grappling')
+      await drawn(page, 'Page 4')
+      await fits(page)
+    })
+
     for (const story of STORIES) {
-      await page.goto(`/sessions/${story.session}/scenes/${story.scene}`)
-      await expect(page.getByRole('button', { name: 'Look it up' })).toBeVisible()
-      await fits()
-      await lookUp(page, 'grappling')
-      await fits()
+      test(`looking something up fits in a story of ${story.game}`, async ({ page }) => {
+        const server = await useFakeApi(page)
+        server.library.readUpTo('fifth-edition', 4)
+        await page.goto(`/sessions/${story.session}/scenes/${story.scene}`)
+        await expect(page.getByRole('button', { name: 'Look it up' })).toBeVisible()
+        await fits(page)
+        await lookUp(page, 'grappling')
+        await fits(page)
+      })
     }
   })
 }

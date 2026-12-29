@@ -16,7 +16,8 @@ export default defineConfig({
   testDir: './e2e',
   outputDir: `test-results/runs/${port}`,
   fullyParallel: true,
-  workers: 4,
+  /** The machines of GitHub have few cores, and tests that wait for each other run out of time. */
+  workers: process.env.GITHUB_ACTIONS ? 2 : 4,
   timeout: 30_000,
   reporter: process.env.GITHUB_ACTIONS ? [['list'], ['github']] : 'list',
   use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
