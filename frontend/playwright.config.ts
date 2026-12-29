@@ -18,7 +18,7 @@ export default defineConfig({
   fullyParallel: true,
   workers: 4,
   timeout: 30_000,
-  reporter: 'list',
+  reporter: process.env.GITHUB_ACTIONS ? [['list'], ['github']] : 'list',
   use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
   projects: [
     { name: 'app', testIgnore: FACES },
