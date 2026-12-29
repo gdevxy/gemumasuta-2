@@ -28,6 +28,7 @@ PLACES = {
     "street": airs.outdoors, "industrial": airs.outdoors, "open_road": airs.outdoors, "skyline": airs.outdoors,
     "village": airs.outdoors, "forest": airs.outdoors, "mountains": airs.outdoors,
     "interior": airs.indoors, "tavern": airs.indoors, "hall": airs.indoors, "clinical": lambda: [airs.Air("NIGHT")], "dungeon": lambda: [airs.Air("NIGHT")],
+    "cemetery": airs.outdoors, "salon": airs.indoors, "crypt": lambda: [airs.Air("NIGHT")], "club": lambda: [airs.Air("NIGHT")],
 }
 WIDE, HIGH = 1920, 1080
 SIZES = {"": (WIDE, 58), "-medium": (960, 56), "-small": (480, 55)}
