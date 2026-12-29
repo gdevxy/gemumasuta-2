@@ -56,6 +56,7 @@ test('one press deals the usual blow, and somebody falls only when every box is 
 
   await strike(skin, /^Heal Wounds empties 1 box$/).click()
   await expect(skin.getByRole('listitem')).toHaveText(['4 Wounds', '0 Bruises'])
+  await expect(page.getByRole('button', { name: /^Undo/ })).toBeEnabled()
   await page.keyboard.press('ControlOrMeta+z')
   await expect(skin.getByRole('listitem')).toHaveText(['5 Wounds', '0 Bruises'])
 })
