@@ -10,6 +10,7 @@ import ch.gdevxy.gemumasuta.ruleset.GameSystem.SheetSection;
 import ch.gdevxy.gemumasuta.ruleset.HouseStyle;
 import ch.gdevxy.gemumasuta.script.BattleMap;
 import ch.gdevxy.gemumasuta.script.Hour;
+import ch.gdevxy.gemumasuta.script.Mood;
 import ch.gdevxy.gemumasuta.script.PieceKind;
 import ch.gdevxy.gemumasuta.script.PieceState;
 import ch.gdevxy.gemumasuta.script.Scripts;
@@ -196,7 +197,7 @@ class ReadingTools {
 				("One square is %s. A map is at most %d squares wide and %d high. The first square, at the top left, is 0, 0. "
 						+ "Everything has to lie on the map. People stand on free squares, not inside things. Leave out the look or the state for a plain one.")
 						.formatted(field.measure().inWords(), BattleMap.WIDEST, BattleMap.HIGHEST),
-				scenery.moods(), scenery.grounds(), Stream.of(PieceKind.values()).map(kind -> new ThingGuide(kind,
+				scenery.moods().stream().map(mood -> Mood.valueOf(mood).explained()).toList(), scenery.grounds(), Stream.of(PieceKind.values()).map(kind -> new ThingGuide(kind,
 						Thing.of(kind).stream().filter(thing -> scenery.things().contains(thing.name())).toList(), kind.states())).toList());
 		}
 	}

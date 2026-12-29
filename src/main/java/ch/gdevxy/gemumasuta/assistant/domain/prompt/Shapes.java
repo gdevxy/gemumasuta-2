@@ -4,6 +4,7 @@ import ch.gdevxy.gemumasuta.ruleset.Battlefield.Scenery;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.SheetField;
 import ch.gdevxy.gemumasuta.script.DayTime;
+import ch.gdevxy.gemumasuta.script.Mood;
 import ch.gdevxy.gemumasuta.script.Season;
 import ch.gdevxy.gemumasuta.script.Thing;
 import ch.gdevxy.gemumasuta.script.Weather;
@@ -85,7 +86,8 @@ final class Shapes {
 	}
 
 	private static String moods(GameSystem game) {
-		return "- mood: the kind of place, one of " + String.join(", ", game.battlefield().scenery().moods()) + ".\n";
+		return "- mood: the kind of place, one of "
+				+ game.battlefield().scenery().moods().stream().map(mood -> Mood.valueOf(mood).explained()).collect(Collectors.joining(", ")) + ".\n";
 	}
 
 	private static String names(Enum<?>[] values) {
