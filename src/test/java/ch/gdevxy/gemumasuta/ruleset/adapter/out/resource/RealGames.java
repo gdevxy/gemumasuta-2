@@ -1,6 +1,7 @@
 package ch.gdevxy.gemumasuta.ruleset.adapter.out.resource;
 
 import ch.gdevxy.gemumasuta.ruleset.domain.Game;
+import ch.gdevxy.gemumasuta.ruleset.domain.Game.Availability;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
@@ -16,6 +17,11 @@ public final class RealGames {
 
 	public static List<Game> all() {
 		return GAMES;
+	}
+
+	/** The keys of the games a server speaks of, in the order it does. */
+	public static List<String> listed() {
+		return GAMES.stream().filter(game -> game.availability() != Availability.HIDDEN).map(game -> game.system().key().value()).toList();
 	}
 
 	public static Game called(String key) {

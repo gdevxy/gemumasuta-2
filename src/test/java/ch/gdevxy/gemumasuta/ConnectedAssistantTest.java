@@ -9,6 +9,10 @@ import ch.gdevxy.gemumasuta.identity.PublishedDocuments;
 import ch.gdevxy.gemumasuta.identity.adapter.in.web.AssistantFlow;
 import ch.gdevxy.gemumasuta.identity.adapter.in.web.AssistantFlow.Tokens;
 import ch.gdevxy.gemumasuta.ruleset.GameKeys;
+import ch.gdevxy.gemumasuta.ruleset.GameSystem;
+import ch.gdevxy.gemumasuta.ruleset.domain.Game;
+import ch.gdevxy.gemumasuta.ruleset.domain.Game.Availability;
+import ch.gdevxy.gemumasuta.ruleset.domain.Games;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.Language;
 import com.jayway.jsonpath.JsonPath;
@@ -48,7 +52,7 @@ import tools.jackson.databind.json.JsonMapper;
 /** An assistant with access that was really issued, through the real door of a running server. */
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
-@Import({TestDatabase.class, PublishedDocuments.class, OpenBooks.class})
+@Import({TestDatabase.class, PublishedDocuments.class, OpenBooks.class, OtherTimes.class})
 @ActiveProfiles("test")
 class ConnectedAssistantTest {
 
@@ -71,6 +75,8 @@ class ConnectedAssistantTest {
 	private JdbcClient database;
 	@Autowired
 	private OpenBooks books;
+	@Autowired
+	private Games games;
 
 	private AssistantFlow flow;
 	private GmId gm;
@@ -172,6 +178,24 @@ class ConnectedAssistantTest {
 		}
 	}
 
+	@Test
+	void nobody_hears_of_a_hidden_game() throws Exception {
+		var hidden = games.all().stream().filter(game -> game.availability() == Availability.HIDDEN).map(Game::system).toList();
+		assertThat(hidden).extracting(GameSystem::key).contains(OtherTimes.HIDDEN);
+
+		try (var claude = client(tokens)) {
+			var heard = List.of(api("GET", "/games", null).toString(), api("GET", "/samples", null).toString(), claude.listTools().tools().toString(),
+					claude.getServerInstructions(), call(claude, "list_stories", Map.of()));
+
+			assertThat(heard).allSatisfy(answer -> assertThat(answer).doesNotContain(OtherTimes.HIDDEN_STORY));
+			assertThat(hidden).allSatisfy(game -> {
+				assertThat(heard).allSatisfy(answer -> assertThat(answer).doesNotContain(game.key().value(), game.name()));
+				assertThatThrownBy(() -> call(claude, "how_to_write", Map.of("game", game.key().value()))).message().contains("shadowrun-6e").doesNotContain(game.name());
+			});
+		}
+		assertThat(send("POST", "/samples/" + OtherTimes.HIDDEN_STORY, Map.of()).statusCode()).isEqualTo(404);
+	}
+
 	/** Assistants offer to read a stream. They get one whole answer, and no for a stream that stays open. */
 	@Test
 	void whoever_asks_for_a_stream_gets_a_whole_answer() throws Exception {
@@ -248,13 +272,17 @@ class ConnectedAssistantTest {
 	}
 
 	private JsonNode api(String method, String path, Object body) throws Exception {
+		var response = send(method, path, body);
+		assertThat(response.statusCode()).as(method + " " + path + " " + response.body()).isBetween(200, 299);
+		return response.body().isEmpty() ? json.nullNode() : json.readTree(response.body());
+	}
+
+	private HttpResponse<String> send(String method, String path, Object body) throws Exception {
 		var request = HttpRequest.newBuilder(address("/api" + path)).header("Content-Type", "application/json")
 				.method(method, body == null ? BodyPublishers.noBody() : BodyPublishers.ofString(json.writeValueAsString(body)));
 		cookies.getCookieStore().getCookies().stream().filter(cookie -> cookie.getName().equals("XSRF-TOKEN")).map(HttpCookie::getValue)
 				.forEach(token -> request.header("X-XSRF-TOKEN", token));
-		var response = browser.send(request.build(), BodyHandlers.ofString());
-		assertThat(response.statusCode()).as(method + " " + path + " " + response.body()).isBetween(200, 299);
-		return response.body().isEmpty() ? json.nullNode() : json.readTree(response.body());
+		return browser.send(request.build(), BodyHandlers.ofString());
 	}
 
 	private URI address(String path) {

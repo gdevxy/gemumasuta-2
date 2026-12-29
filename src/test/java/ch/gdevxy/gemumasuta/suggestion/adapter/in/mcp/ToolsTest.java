@@ -12,6 +12,7 @@ import ch.gdevxy.gemumasuta.play.application.EveningService;
 import ch.gdevxy.gemumasuta.play.domain.Find;
 import ch.gdevxy.gemumasuta.play.domain.Improvisation;
 import ch.gdevxy.gemumasuta.ruleset.GameKeys;
+import ch.gdevxy.gemumasuta.ruleset.adapter.out.resource.RealGames;
 import ch.gdevxy.gemumasuta.script.Atmosphere;
 import ch.gdevxy.gemumasuta.script.DayTime;
 import ch.gdevxy.gemumasuta.script.Mood;
@@ -197,9 +198,9 @@ class ToolsTest {
 	@Test
 	void one_tool_names_the_games_and_the_others_point_to_it() {
 		assertThat(this.<List<String>>read(answer(claude, "list_stories", Map.of()), "$.games[*].key"))
-				.containsExactly("shadowrun-6e", "paranoia-perfect", "fifth-edition", "draw-steel");
+				.contains("draw-steel").containsExactlyElementsOf(RealGames.listed());
 		assertThat(claude.listTools().tools()).allSatisfy(tool ->
-				assertThat(tool.description() + tool.inputSchema()).doesNotContain("shadowrun", "paranoia", "fifth-edition", "draw-steel"));
+				assertThat(tool.description() + tool.inputSchema()).doesNotContain(RealGames.listed()));
 		assertThat(claude.listTools().tools()).filteredOn(tool -> List.of("search_books", "read_book_page", "how_to_write", "suggest_story").contains(tool.name()))
 				.hasSize(4).allSatisfy(tool -> assertThat(tool.inputSchema().toString()).contains("from list_stories"));
 	}

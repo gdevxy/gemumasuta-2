@@ -3,6 +3,7 @@ package ch.gdevxy.gemumasuta.ruleset.adapter.in.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
+import ch.gdevxy.gemumasuta.ruleset.adapter.out.resource.RealGames;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -26,13 +27,13 @@ class GameControllerTest {
 	@Test
 	void lists_the_games_without_the_guidance_meant_for_the_assistant() {
 		assertThat(mvc.get().uri("/api/games")).hasStatusOk().bodyJson()
-				.hasPathSatisfying("$[*].key", keys -> keys.assertThat().asArray().containsExactly("shadowrun-6e", "paranoia-perfect", "fifth-edition", "draw-steel"))
+				.hasPathSatisfying("$[*].key", keys -> keys.assertThat().asArray().contains("draw-steel").containsExactlyElementsOf(RealGames.listed()))
 				.hasPathSatisfying("$[0].sheet[0].fields[0].options", options -> options.assertThat().asArray().contains("Ork"))
 				.hasPathSatisfying("$[1].turnOrder", order -> order.assertThat().isEqualTo("CALLED"))
 				.hasPathSatisfying("$[0].words.player", word -> word.assertThat().isEqualTo("runner"))
 				.hasPathSatisfying("$[0].battlefield.measure.unit", unit -> unit.assertThat().isEqualTo("m"))
-				.hasPathSatisfying("$[3].battlefield.areas[0].shape", shape -> shape.assertThat().isEqualTo("AROUND"))
-				.hasPathSatisfying("$[*].offered", offered -> offered.assertThat().asArray().containsExactly(true, true, true, true))
+				.hasPathSatisfying("$[?(@.key == 'draw-steel')].battlefield.areas[0].shape", shape -> shape.assertThat().asArray().containsExactly("AROUND"))
+				.hasPathSatisfying("$[?(@.key == 'draw-steel')].offered", offered -> offered.assertThat().asArray().containsExactly(true))
 				.doesNotHavePath("$[0].writingGuidance")
 				.doesNotHavePath("$[0].paintingGuidance");
 	}

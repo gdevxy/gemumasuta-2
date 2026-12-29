@@ -55,6 +55,24 @@ Record it, and read the new file in `src/test/resources/recorded-games` before y
 
 After a change that is meant, do the same again and read the difference.
 
+## 5. Publish it
+
+Do all of this in one go, because a push to `main` is what publishes the game.
+
+1. Compare the finished rules file with the book if you can, and only then set `checkedAgainstRulebook: true`.
+   Until then the README is right to say that numbers have not been compared.
+2. Read the terms of whoever owns the game once more, and keep their answer if you asked them something.
+3. Set `availability: OFFERED`. No test may need a change for that. Hidden and retired games in tests are made-up ones, and lists of games come from the catalogue.
+4. Record the game again, see [above](#4-the-tests), and read the difference.
+5. Name the game in the credits, `frontend/src/features/credits/index.tsx`, in the words its owner asks for, and credit the letters its face brings.
+6. Put the signs of the owner where their terms want them. That includes every place that promotes the game, such as the README, a picture of it, or a post about it.
+7. Add the game to the list in the [README](../README.md) and to its heading, which counts the games, and to "Licence" there if the owner asks for a notice.
+8. Take the picture of the choice of games again, `docs/images/the-four-games.webp`, and change its description.
+9. Name the game in [the vision](product/vision.md), where it says that every game has a face of its own.
+10. Run everything: `./mvnw clean verify`, and `pnpm check` and `pnpm e2e` in `frontend`.
+
+To take a game back, set `RETIRED` and not `HIDDEN`, so that nobody loses a story.
+
 ## Keep it hidden
 
 With `availability: HIDDEN`, the server never mentions the game, unless `gemumasuta.games.show-hidden` is set, as it is in the profile `local`.

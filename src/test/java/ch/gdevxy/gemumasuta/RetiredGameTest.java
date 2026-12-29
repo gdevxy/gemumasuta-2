@@ -7,10 +7,6 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 
 import ch.gdevxy.gemumasuta.bookshelf.OpenBooks;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
-import ch.gdevxy.gemumasuta.ruleset.adapter.out.resource.RealGames;
-import ch.gdevxy.gemumasuta.ruleset.domain.Game;
-import ch.gdevxy.gemumasuta.ruleset.domain.Game.Availability;
-import ch.gdevxy.gemumasuta.ruleset.domain.Games;
 import ch.gdevxy.gemumasuta.samples.domain.Stories;
 import ch.gdevxy.gemumasuta.samples.domain.Story;
 import ch.gdevxy.gemumasuta.samples.domain.StoryCopy;
@@ -37,11 +33,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
-import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
@@ -51,15 +44,14 @@ import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** On a server where Paranoia is retired and Draw Steel is hidden. */
+/** On a server that also has a game that is retired and one that is hidden. */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import({TestDatabase.class, OpenBooks.class, RetiredGameTest.OtherTimes.class})
+@Import({TestDatabase.class, OpenBooks.class, OtherTimes.class})
 @ActiveProfiles("test")
 class RetiredGameTest {
 
-	private static final GameKey RETIRED = new GameKey("paranoia-perfect");
-	private static final String REFUSED = "Nothing new can begin with Paranoia, Perfect Edition any more.";
+	private static final String REFUSED = "Nothing new can begin with Spoons any more.";
 
 	private final GmId gm = new GmId(UUID.randomUUID());
 
@@ -86,14 +78,14 @@ class RetiredGameTest {
 	void a_retired_game_is_listed_but_not_offered_and_a_hidden_one_is_not_mentioned() throws Exception {
 		var games = call(HttpMethod.GET, "/games", null, 200);
 
-		assertThat(games.findValuesAsString("offered")).containsExactly("true", "false", "true");
-		assertThat(games.get(1).get("key").asString()).isEqualTo("paranoia-perfect");
-		assertThat(games.toString()).doesNotContain("Draw Steel", "draw-steel");
-		assertThat(call(HttpMethod.GET, "/samples", null, 200).findValuesAsString("game")).containsExactly("shadowrun-6e", "fifth-edition");
+		assertThat(games.findValuesAsString("key")).contains("shadowrun-6e", "kettles", "spoons");
+		assertThat(games).allSatisfy(game -> assertThat(game.get("offered").asBoolean()).isEqualTo(!game.get("key").asString().equals("spoons")));
+		assertThat(games.toString()).doesNotContain("Whispers", "whispers");
+		assertThat(call(HttpMethod.GET, "/samples", null, 200).findValuesAsString("game")).contains("shadowrun-6e").doesNotContain("spoons", "whispers");
 	}
 
 	@ParameterizedTest
-	@CsvSource({"paranoia-perfect, missing-minute, 422", "draw-steel, nine-saints, 404"})
+	@CsvSource({"spoons, the-last-spoon, 422", "whispers, a-quiet-word, 404"})
 	void nothing_new_begins(String game, String sample, int status) throws Exception {
 		var idea = Map.of("game", game, "idea", "A kettle that whistles at night", "answers", List.of());
 		var book = Map.of("game", game, "title", "Kettles", "kind", "RULES", "size", 1000, "sha256", "a".repeat(64), "mine", true);
@@ -111,7 +103,7 @@ class RetiredGameTest {
 		var head = new StoryHead("Kettles", "They whistle", "Warm");
 
 		assertThatExceptionOfType(InvalidInputException.class)
-				.isThrownBy(() -> arrival.story(gm, "Claude", RETIRED, null, null, new Parcel(head, null, null, null, null))).withMessageStartingWith(REFUSED);
+				.isThrownBy(() -> arrival.story(gm, "Claude", OtherTimes.RETIRED, null, null, new Parcel(head, null, null, null, null))).withMessageStartingWith(REFUSED);
 		var story = fromBefore().campaignId();
 		var corrected = new Rewording(story.value().toString(), sample().campaign().title(), "Kettles", null);
 		assertThat(arrival.changes(gm, "Claude", story, new Review(List.of(), List.of(corrected))).campaign()).isEqualTo(story);
@@ -128,7 +120,7 @@ class RetiredGameTest {
 		var session = fromBefore();
 		var story = "/campaigns/" + session.campaignId().value();
 		var campaign = call(HttpMethod.GET, story, null, 200).get("campaign");
-		var renamed = json.createObjectNode().put("game", "paranoia-perfect").put("title", "Still here").put("version", campaign.get("version").asLong());
+		var renamed = json.createObjectNode().put("game", "spoons").put("title", "Still here").put("version", campaign.get("version").asLong());
 
 		assertThat(call(HttpMethod.PUT, story, renamed, 200).toString()).contains("Still here");
 
@@ -141,12 +133,12 @@ class RetiredGameTest {
 
 	@Test
 	void a_book_from_before_can_be_searched_and_renamed_but_no_other_book_moves_there() throws Exception {
-		var kettles = books.add(gm, RETIRED, Language.ENGLISH, "Kettles", List.of(OpenBooks.text("Whistling", "Roll 2d6.")));
+		var kettles = books.add(gm, OtherTimes.RETIRED, Language.ENGLISH, "Kettles", List.of(OpenBooks.text("Whistling", "Roll 2d6.")));
 		var pans = books.add(gm, new GameKey("shadowrun-6e"), Language.ENGLISH, "Pans", List.of(OpenBooks.text("Frying", "Roll 3d6.")));
 
-		assertThat(call(HttpMethod.GET, "/books/search?game=paranoia-perfect&q=whistling", null, 200).get("passages")).hasSize(1);
-		assertThat(call(HttpMethod.PUT, "/books/" + kettles, bookOf("paranoia-perfect"), 200).get("title").asString()).isEqualTo("Renamed");
-		assertRefused(call(HttpMethod.PUT, "/books/" + pans, bookOf("paranoia-perfect"), 422), 422);
+		assertThat(call(HttpMethod.GET, "/books/search?game=spoons&q=whistling", null, 200).get("passages")).hasSize(1);
+		assertThat(call(HttpMethod.PUT, "/books/" + kettles, bookOf("spoons"), 200).get("title").asString()).isEqualTo("Renamed");
+		assertRefused(call(HttpMethod.PUT, "/books/" + pans, bookOf("spoons"), 422), 422);
 		call(HttpMethod.PUT, "/books/" + kettles, bookOf("fifth-edition"), 200);
 	}
 
@@ -158,7 +150,7 @@ class RetiredGameTest {
 		var copy = new StoryCopy(sample());
 		var world = copy.world();
 		return transaction.execute(_ -> {
-			var campaign = Campaign.begin(gm, RETIRED, CampaignDetails.written(world.title(), world.premise(), world.tone(), Party.called(world.players()), null));
+			var campaign = Campaign.begin(gm, OtherTimes.RETIRED, CampaignDetails.written(world.title(), world.premise(), world.tone(), Party.called(world.players()), null));
 			campaigns.add(campaign);
 			world.people().forEach(person -> worlds.add(gm, campaign.id(), person));
 			world.secrets().forEach(secret -> worlds.add(gm, campaign.id(), secret));
@@ -167,7 +159,7 @@ class RetiredGameTest {
 	}
 
 	private Story sample() {
-		return stories.all().stream().filter(story -> story.game().equals(RETIRED)).findFirst().orElseThrow();
+		return stories.all().stream().filter(story -> story.game().equals(OtherTimes.RETIRED)).findFirst().orElseThrow();
 	}
 
 	private JsonNode call(HttpMethod method, String path, Object body, int expected) throws Exception {
@@ -178,24 +170,5 @@ class RetiredGameTest {
 		var response = http.perform(request).andReturn().getResponse();
 		assertThat(response.getStatus()).as(path + " " + response.getContentAsString()).isEqualTo(expected);
 		return json.readTree(response.getContentAsString());
-	}
-
-	@TestConfiguration
-	static class OtherTimes {
-
-		@Bean
-		@Primary
-		Games gamesOfOtherTimes() {
-			var games = RealGames.all().stream().map(game -> switch (game.system().key().value()) {
-				case "paranoia-perfect" -> with(game, Availability.RETIRED);
-				case "draw-steel" -> with(game, Availability.HIDDEN);
-				default -> game;
-			}).toList();
-			return () -> games;
-		}
-
-		private static Game with(Game game, Availability availability) {
-			return new Game(game.system(), game.creatureSigns(), game.fight(), availability, game.position());
-		}
 	}
 }
