@@ -7,12 +7,12 @@ import { bloodOf, BOX } from './blood'
 const boxIn = (label: string) => label.split(',')[0] ?? label
 
 const Paper = ({ box, mark, className }: { box: string; mark: BoxMark; className?: string }) => {
-  const seeping = useId()
+  const id = useId()
   const { scratch, stain } = bloodOf(box)
   return (
     <span data-mark={mark} className={classes('blood-paper', className)}>
       <svg viewBox={`0 0 ${BOX.width} ${BOX.height}`} preserveAspectRatio="none">
-        <mask id={seeping} maskUnits="userSpaceOnUse" x="-10" y="-10" width={BOX.width + 20} height={BOX.height + 20}>
+        <mask id={`${id}seeping`} maskUnits="userSpaceOnUse" x="-10" y="-10" width={BOX.width + 20} height={BOX.height + 20}>
           <path d={scratch.line} className="blood-seeping" />
         </mask>
         <g className="blood-scratch">
@@ -20,10 +20,20 @@ const Paper = ({ box, mark, className }: { box: string; mark: BoxMark; className
           <path d={scratch.cut} className="blood-lip" />
           <path d={scratch.cut} className="blood-cut" />
         </g>
-        <g mask={`url(#${seeping})`}>
-          <path d={stain.wet} className="blood-wet" />
-          <path d={stain.body} className="blood-body" />
-          <path d={stain.pool} className="blood-pool" />
+        <filter id={`${id}grain`} filterUnits="userSpaceOnUse" x="-12" y="-12" width={BOX.width + 24} height={BOX.height + 24}>
+          <feTurbulence type="fractalNoise" baseFrequency=".07 .4" numOctaves="3" seed={stain.seed} result="fibres" />
+          <feDisplacementMap in="SourceGraphic" in2="fibres" scale="7" xChannelSelector="R" yChannelSelector="A" />
+          <feGaussianBlur stdDeviation=".45 .3" />
+        </filter>
+        <g mask={`url(#${id}seeping)`}>
+          <g filter={`url(#${id}grain)`}>
+            <path d={stain.body} className="blood-wet" />
+            <path d={stain.fingers} className="blood-finger" />
+            <path d={stain.body} className="blood-body" />
+            <path d={stain.body} className="blood-rim" />
+            <ellipse cx={stain.core.x} cy={stain.core.y} rx="11" ry="8" className="blood-core" />
+            {stain.drops.map(({ x, y, size }, index) => <circle key={index} cx={x} cy={y} r={size} className="blood-finger" />)}
+          </g>
         </g>
       </svg>
     </span>

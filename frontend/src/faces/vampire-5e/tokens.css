@@ -32,7 +32,7 @@
   --font-text: 'Castoro', 'Iowan Old Style', Georgia, serif;
   --display-weight: 500;
   --display-leading: 1;
-  --size-hero: clamp(44px, 6.4vw, 104px);
+  --size-hero: clamp(40px, 6.4vw, 104px);
   --size-title: clamp(27px, 2.3vw, 34px);
   --size-heading: 26px;
   --size-name: 24px;
@@ -88,10 +88,14 @@
   }
 }
 
-/* White flames turn blue behind a grey shade, so they are coloured before it falls on them. */
+/* A trace of candlelight, too little to take the cold out of moonlight. */
 [data-game='vampire-5e'] .grade {
-  background: radial-gradient(120% 100% at 50% 40%, #ffe5c0 45%, #a88d6e);
+  background: #fff7ec;
   mix-blend-mode: multiply;
+}
+/* Nobody here has opened the curtains for a century. */
+[data-game='vampire-5e'] :has(> img:is([src*='/day-'], [src*='/morning-'])) > .grade {
+  background: #a39c94;
 }
 
 @layer components {
@@ -248,4 +252,26 @@
   --map-veil: rgb(6 4 2 / 0.46); --map-veil-line: rgb(226 205 166 / 0.26); --map-sill: #6a5a44; --map-pane: #a8b4b4;
   --map-area: #ffd487;
   --map-area-edge: rgb(30 14 0 / 0.8);
+}
+
+/* Smoke gathers behind the words, so that a place may be as bright as its hour everywhere else. */
+[data-game='vampire-5e'] .play-title {
+  --smoke-from: calc(clamp(4px, 13dvh, 150px) - 6px);
+  position: relative;
+}
+[data-game='vampire-5e'] .play-title::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--smoke-from) - 64px) -16px -40px -110px;
+  z-index: -1;
+  background: radial-gradient(50% 60% at 50% 60%, rgb(9 8 9 / 0.76) 50%, transparent);
+}
+
+/* On a phone the letter comes before the view. */
+@media (width < 768px) {
+  [data-game='vampire-5e'] section > .play-title {
+    --smoke-from: 0px;
+    margin-bottom: 14px;
+    padding-top: 10px;
+  }
 }

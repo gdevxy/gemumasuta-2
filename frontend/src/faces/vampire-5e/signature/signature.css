@@ -13,7 +13,6 @@
   z-index: 1;
   width: 100%;
   height: 100%;
-  overflow: visible;
 }
 [data-game='vampire-5e'] .blood-scratch {
   opacity: 0;
@@ -21,6 +20,10 @@
 }
 [data-game='vampire-5e'] .blood-paper:not([data-mark='EMPTY']) .blood-scratch {
   opacity: 1;
+}
+[data-game='vampire-5e'] .blood-paper[data-mark='GRAVER'] .blood-scratch {
+  opacity: 0.4;
+  transition: opacity 0.85s;
 }
 [data-game='vampire-5e'] .blood-cut { fill: #6d0c0e; }
 [data-game='vampire-5e'] .blood-lip { fill: #fff8e4; transform: translate(0.6px, 0.8px); }
@@ -37,9 +40,12 @@
   stroke-width: 74px;
   transition: stroke-width 0.85s cubic-bezier(0.15, 0.6, 0.35, 1);
 }
-[data-game='vampire-5e'] .blood-wet { fill: #8e2418; opacity: 0.45; filter: blur(0.5px); }
-[data-game='vampire-5e'] .blood-body { fill: #740d10; stroke: #430507; stroke-width: 0.9; }
-[data-game='vampire-5e'] .blood-pool { fill: #4a0609; opacity: 0.8; filter: blur(2.5px); }
+[data-game='vampire-5e'] .blood-wet { fill: none; stroke: #a5462c; stroke-width: 3.4px; opacity: 0.5; filter: blur(0.9px); }
+[data-game='vampire-5e'] .blood-finger { fill: #7c1511; opacity: 0.85; }
+[data-game='vampire-5e'] .blood-body { fill: #801412; }
+/* It dries from the edge inwards, and longest where most of it was. */
+[data-game='vampire-5e'] .blood-rim { fill: none; stroke: #3f0507; stroke-width: 2.6px; opacity: 0.9; filter: blur(0.8px); }
+[data-game='vampire-5e'] .blood-core { fill: #3c0406; opacity: 0.8; filter: blur(4px); }
 
 [data-game='vampire-5e'] .blood-step {
   min-height: 44px;
@@ -118,33 +124,32 @@
   }
 }
 
-/* It is laid over a picture like coloured glass. A grey shade would turn every flame in it blue. */
+/* It is laid over a picture like smoked glass, so that every place keeps its own colours down into the dark. */
 [data-game='vampire-5e'] .candlelight {
   position: absolute;
   inset: 0;
   background-blend-mode: multiply;
   mix-blend-mode: multiply;
   background:
-    linear-gradient(90deg, #847664, #fff 46%),
-    radial-gradient(66vw 74vh at 58% 34%, #ffe5c4 24%, #847664 58%, #0f0d0b);
+    linear-gradient(90deg, #7f7a74, #fff 46%),
+    radial-gradient(66vw 74vh at 58% 34%, #fff3e0 24%, #7f7a74 58%, #0d0c0c);
 }
 [data-game='vampire-5e'] .candlelight[data-brought='true'] {
   background:
-    linear-gradient(90deg, #2a1c11, #fff 70%),
-    radial-gradient(58vw 56vh at 68% 32%, #b5a28b, #847664 34%, #2a1c11 72%, #0d0a09);
+    linear-gradient(90deg, #25221f, #fff 70%),
+    radial-gradient(58vw 56vh at 68% 32%, #aaa198, #7f7a74 34%, #25221f 72%, #0c0b0b);
 }
 [data-game='vampire-5e'] .candlelight[data-tone='quiet'] {
-  background:
-    radial-gradient(60vw 66vh at 68% 48%, #946b43, #2a1c11 62%, #120f0d);
+  background: radial-gradient(60vw 66vh at 68% 48%, #8d837a, #25221f 62%, #100f0e);
 }
 [data-game='vampire-5e'] .candlelight[data-tone='quiet'][data-brought='true'] {
-  background: radial-gradient(60vw 66vh at 68% 48%, #3e372f, #1c1814 62%, #0f0d0b);
+  background: radial-gradient(60vw 66vh at 68% 48%, #393633, #1a1918 62%, #0d0c0c);
 }
 @media (width < 768px) {
   [data-game='vampire-5e'] .candlelight[data-tone='scene'] {
-    background: radial-gradient(110vw 40vh at 50% 37%, #dcbd95, #4c3521 52%, #120f0d);
+    background: radial-gradient(110vw 40vh at 50% 37%, #dfd4c6, #474340 52%, #100f0e);
   }
   [data-game='vampire-5e'] .candlelight[data-tone='scene'][data-brought='true'] {
-    background: radial-gradient(110vw 42vh at 50% 34%, #6b5f51, #2a1c11 50%, #0f0d0b);
+    background: radial-gradient(110vw 42vh at 50% 34%, #645f5a, #25221f 50%, #0d0c0c);
   }
 }

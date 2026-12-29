@@ -4,7 +4,7 @@ import { between, type Chance, chanceOf } from './chance'
 export const BOX = { width: 44, height: 36 }
 
 const MIDDLE = { x: BOX.width / 2, y: BOX.height / 2 }
-const CORNERS = 96
+const CORNERS = 48
 const ROUND = 2 * Math.PI
 
 type Spot = readonly [x: number, y: number]
@@ -14,13 +14,13 @@ const at = ([x, y]: Spot) => `${round(x)} ${round(y)}`
 
 /** Runs through the middle between every two spots, so that nothing has a corner. */
 const softly = (spots: readonly Spot[]) => {
-  const between2 = spots.map(([x, y], index): Spot => {
+  const halfway = spots.map(([x, y], index): Spot => {
     const [nextX, nextY] = spots[(index + 1) % spots.length] ?? [x, y]
     return [(x + nextX) / 2, (y + nextY) / 2]
   })
-  const [start] = between2
+  const [start] = halfway
   if (!start) return ''
-  return `M${at(start)}${spots.slice(1).map((spot, index) => `Q${at(spot)} ${at(between2[index + 1] ?? spot)}`).join('')}Q${at(spots[0] ?? start)} ${at(start)}Z`
+  return `M${at(start)}${spots.slice(1).map((spot, index) => `Q${at(spot)} ${at(halfway[index + 1] ?? spot)}`).join('')}Q${at(spots[0] ?? start)} ${at(start)}Z`
 }
 
 /** Slow and quick waves around a circle. */
@@ -29,28 +29,36 @@ const wavesOf = (chance: Chance, paces: readonly number[]) => {
   return (angle: number) => waves.reduce((sum, { pace, shift, size }) => sum + Math.sin(angle * pace + shift) * size, 0) / waves.length
 }
 
-/** Blood follows the fibres of paper, so here and there it runs out further than the rest. */
-const runsOf = (chance: Chance) => {
-  const runs = Array.from({ length: 5 + Math.floor(chance() * 4) }, () => ({ angle: chance() * ROUND, far: between(chance, 0.08, 0.26), narrow: between(chance, 0.05, 0.12) }))
-  return (angle: number) => runs.reduce((sum, { angle: middle, far, narrow }) => {
-    const away = Math.abs(((angle - middle + 3 * Math.PI) % ROUND) - Math.PI)
-    return sum + far * Math.exp(-((away / narrow) ** 2))
-  }, 0)
+/** Paper is laid in lines, and blood creeps along them further than across. */
+const fingerOf = (chance: Chance, reachAt: (angle: number) => Spot) => {
+  const angle = between(chance, -0.75, 0.75) + (chance() < 0.5 ? 0 : Math.PI)
+  const [x, y] = reachAt(angle)
+  const [far, thick, bend] = [between(chance, 2.5, 7) * Math.sign(Math.cos(angle)), between(chance, 0.5, 1.1), between(chance, -0.8, 0.8)]
+  const root = x - Math.sign(far) * 4
+  return `M${at([root, y - thick * 1.6])}Q${at([x, y - thick])} ${at([x + far, y + bend])}Q${at([x, y + thick])} ${at([root, y + thick * 1.6])}Z`
+}
+
+const dropOf = (chance: Chance, reachAt: (angle: number) => Spot) => {
+  const angle = chance() * ROUND
+  const [x, y] = reachAt(angle)
+  return { x: round(x + Math.cos(angle) * between(chance, 2.5, 4.5)), y: round(y + Math.sin(angle) * between(chance, 1.5, 3)), size: round(between(chance, 0.5, 1)) }
 }
 
 const stainOf = (chance: Chance) => {
-  const waves = wavesOf(chance, [2, 3, 5, 9])
-  const fibres = wavesOf(chance, [17, 23, 31])
-  const runs = runsOf(chance)
-  const [aside, further] = [between(chance, 3, 6) * (chance() < 0.5 ? -1 : 1), between(chance, 1.5, 4) * (chance() < 0.5 ? -1 : 1)]
-  const outline = (size: number, runsBy: number, rough: number) => softly(Array.from({ length: CORNERS }, (_, index): Spot => {
-    const angle = (index / CORNERS) * ROUND
-    const [across, down] = [Math.cos(angle), Math.sin(angle)]
-    const nearlySquare = (Math.abs(across) ** 2.5 + Math.abs(down) ** 2.5) ** (-1 / 2.5)
-    const reach = nearlySquare * size * (1 + 0.16 * waves(angle) + rough * fibres(angle) + runsBy * runs(angle))
-    return [MIDDLE.x + aside + across * reach * MIDDLE.x, MIDDLE.y + further + down * reach * MIDDLE.y]
-  }))
-  return { wet: outline(0.9, 1.3, 0.05), body: outline(0.79, 1, 0.035), pool: outline(0.58, 0.2, 0.05) }
+  const waves = wavesOf(chance, [2, 3, 4, 6])
+  const [aside, further] = [between(chance, 3, 7) * (chance() < 0.5 ? -1 : 1), between(chance, 1.5, 4) * (chance() < 0.5 ? -1 : 1)]
+  const [long, high] = [between(chance, 0.72, 0.84), between(chance, 0.7, 0.86)]
+  const reachAt = (angle: number): Spot => {
+    const reach = 1 + 0.3 * waves(angle)
+    return [MIDDLE.x + aside + Math.cos(angle) * reach * long * MIDDLE.x, MIDDLE.y + further + Math.sin(angle) * reach * high * MIDDLE.y]
+  }
+  return {
+    body: softly(Array.from({ length: CORNERS }, (_, index) => reachAt((index / CORNERS) * ROUND))),
+    core: { x: round(MIDDLE.x + aside * 1.2), y: round(MIDDLE.y + further * 1.2) },
+    fingers: Array.from({ length: 7 }, () => fingerOf(chance, reachAt)).join(''),
+    drops: Array.from({ length: Math.floor(chance() * 3) }, () => dropOf(chance, reachAt)),
+    seed: Math.floor(chance() * 900),
+  }
 }
 
 /** Drawn as a thin leaf, because a scratch begins and ends in nothing. */
