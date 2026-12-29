@@ -245,9 +245,8 @@ So the game master asks Paradox first, naming the app, its public source, the co
 The question is drafted as part of this work, and sent by the game master.
 This is a reading of the terms and not legal advice.
 
-The source is public and a push to `main` deploys, so being hidden alone does not keep Vampire private.
-Until the answer is there, nothing that names Vampire is pushed: its commits stay on a local branch.
-The spec itself is such a file.
+A push to `main` deploys, so Vampire waits in a pull request.
+It is merged once Paradox agrees, and merging is what publishes it.
 The catalogue, the faces and the four moved games name nothing new and go to `main` as usual.
 
 With a yes, the credits get the notice and the logo, and Vampire is offered.

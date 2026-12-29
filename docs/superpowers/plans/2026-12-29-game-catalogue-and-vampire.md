@@ -2,7 +2,7 @@
 
 Spec: `docs/superpowers/specs/2026-12-29-game-catalogue-and-vampire-design.md`
 
-**How we work:** sub-agents build, tests come first, and one Opus review closes each milestone. Milestones 1 to 3 go to `main`, and each push deploys. Anything that names Vampire, the spec included, stays on a local branch `vampire` that is never pushed before Paradox agrees.
+**How we work:** sub-agents build, tests come first, and one Opus review closes each milestone. Milestones 1 to 3 go to `main`, and each push deploys. Anything that names Vampire, the spec included, waits in a pull request until Paradox agrees.
 
 ## 1. Rules become files (main)
 - [ ] Record today's `CombatProfile` for many sheets of all four games, empty and odd ones included, as the reference.
@@ -27,14 +27,14 @@ Spec: `docs/superpowers/specs/2026-12-29-game-catalogue-and-vampire-design.md`
 - [ ] Let a face replace the damage track, portrait, scene opening and veil. One set of accessibility tests runs over all faces.
 - [ ] Extend ADR 013, write the guide "Adding a game", then review and push.
 
-## 4. Vampire, first look (local branch)
+## 4. Vampire, first look (pull request)
 - [ ] Write `vampire/fifth-edition.yaml`, hidden, and compare it with the pages of your book. Recognise "Vampire The Masquerade 5th Edition.pdf" as Vampire.
 - [ ] Build the face and the blood signature on existing places, and set it beside Shadowrun in grey.
 - [ ] Judge it ourselves against the grey comparison and improve it until it holds. No stop: you review all graphics at the very end.
 
-## 5. Vampire, finished (local branch)
+## 5. Vampire, finished (pull request)
 - [ ] Model and paint `SALON`, `CRYPT`, `CLUB` and `CEMETERY` (58 pictures), and add them to the closed lists on both sides.
 - [ ] Write the ready-made story, and browser tests that prepare and play a whole evening up to impaired and out.
-- [ ] Final review, then you look at all graphics. **With a yes from Paradox:** credits, logo and notice, offered, merge and push. **With a no, or no answer:** Vampire stays local and we choose another game as proof.
+- [ ] Final review, then you look at all graphics. **With a yes from Paradox:** credits, logo and notice, offered, merge and push. **With a no, or no answer:** the pull request is closed and we choose another game as proof.
 
 **Biggest risks:** a small visual change in the four games (caught by the pictures), and frontend and backend going live at different moments (every new field is optional).
