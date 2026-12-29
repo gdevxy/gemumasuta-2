@@ -1,5 +1,6 @@
 import { globSync, readdirSync, readFileSync } from 'node:fs'
 import { games } from '../test/data/games'
+import { vampire } from '../test/data/vampire'
 import { strayRules } from '../test/strayRules'
 import { faceOf, FACES, frontOf, GAMES, hasFace } from '.'
 import { DEFAULT_GAME } from './default'
@@ -57,7 +58,7 @@ describe('a face', () => {
     expect(twice(FACES.flatMap(({ vignettes }) => vignettes))).toEqual([])
   })
 
-  it.each(games)('of $name has places its scenes can have, and its words', ({ key, battlefield, words }) => {
+  it.each([...games, vampire])('of $name has places its scenes can have, and its words', ({ key, battlefield, words }) => {
     expect(hasFace(key)).toBe(true)
     const face = faceOf(key)
     for (const mood of [face.front, face.work, ...face.covers]) expect(battlefield.scenery.moods).toContain(mood)

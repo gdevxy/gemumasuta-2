@@ -21,7 +21,7 @@ it('adds music for a fight only when there is one', () => {
   expect(ideasFor({ game: 'draw-steel', mood: 'HALL', fight: true }).filter(({ during }) => during === 'FIGHT')).toHaveLength(2)
 })
 
-const MOODS: (Mood | undefined)[] = [undefined, 'STREET', 'INTERIOR', 'INDUSTRIAL', 'CLINICAL', 'OPEN_ROAD', 'SKYLINE', 'TAVERN', 'VILLAGE', 'FOREST', 'MOUNTAINS', 'DUNGEON', 'HALL']
+const MOODS: (Mood | undefined)[] = [undefined, 'STREET', 'INTERIOR', 'INDUSTRIAL', 'CLINICAL', 'OPEN_ROAD', 'SKYLINE', 'TAVERN', 'VILLAGE', 'FOREST', 'MOUNTAINS', 'DUNGEON', 'HALL', 'SALON', 'CRYPT', 'CLUB', 'CEMETERY', 'FLAT']
 
 it.each(GAMES)('never leaves anybody empty-handed in %s', (game) => {
   for (const mood of MOODS) {

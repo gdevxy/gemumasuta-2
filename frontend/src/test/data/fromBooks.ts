@@ -11,6 +11,7 @@ const harbour = at('Harbour Creatures')
 const forms = at('Forms and How to Fear Them')
 const mill = at("The Miller's Handbook")
 const bridges = at('Bridges and How to Hold Them')
+const ledger = at('The Household Ledger')
 
 const TOLD: Record<GameKey, Told> = {
   'shadowrun-6e': {
@@ -102,6 +103,28 @@ const TOLD: Record<GameKey, Told> = {
     ],
     creatures: {
       'Stone toad': { role: 'It sits where the bridge is weakest', look: 'A boulder with an opinion.', voice: 'One deep word at a time.', hello: 'No.', wants: 'To be admired', fears: 'Being moved', sheet: { size: '2', organization: 'Platoon', role: 'Brute', level: '1', might: '3', agility: '-1', stamina: '40', speed: '1', stability: '9', freeStrike: '4' }, attacks: [{ name: 'Sit down', effect: '7 damage, and they stay there' }], gear: '' },
+    },
+  },
+  'vampire-5e': {
+    places: [ledger('Grappling with the silver'), ledger('What the bells mean')],
+    answer: {
+      answer: 'Take a soft cloth and the whole night. In the morning one spoon is missing.',
+      steps: [
+        { text: 'Count the spoons.', pages: [0] },
+        { text: 'Polish them one by one, without looking up.', pages: [0] },
+        { text: 'If a bell rings, count its strokes first.', pages: [1] },
+      ],
+      rolls: [{ who: 'Whoever polishes', roll: 'Patience', against: 'The silver', pages: [0] }],
+      table: { head: ['Strokes', 'Room', 'Haste'], rows: [['1', 'The library', 'None'], ['3', 'The attic', 'Do not go']], pages: [1] },
+      exceptions: [{ text: 'At three strokes nobody has to answer.', pages: [1] }],
+    },
+    finds: [
+      { name: 'Small brass bell', amount: '1', about: 'It has no clapper, and has been answered anyway.', from: ledger('What the bells mean') },
+      { name: 'Visiting card', amount: '1', about: 'The name has been scratched out with great care.', from: null },
+      { name: 'Teaspoon', amount: '1', about: 'Silver, wrapped in a handkerchief.', from: null },
+    ],
+    creatures: {
+      'Curtain moth': { role: 'It eats only what is forgotten', look: 'The colour of old velvet, and just as quiet.', voice: 'A rustle that sounds like a question.', hello: 'Is anybody using this?', wants: 'A coat nobody misses', fears: 'Spring cleaning', sheet: { kind: 'Mortal', strength: '1', dexterity: '2', stamina: '1', health: '4', willpower: '6' }, attacks: [{ name: 'Dust', effect: '1, and a sneeze' }], gear: '' },
     },
   },
 }

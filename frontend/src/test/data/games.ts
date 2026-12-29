@@ -1,4 +1,5 @@
 import { fantasyGames, fantasyProfile, fantasyStories } from './fantasy'
+import { vampire, vampireProfile, vampireStory } from './vampire'
 import type { Battlefield, CombatProfile, Game, GameKey, Sample, SheetField } from '../../api/contract'
 
 const number = (key: string, label: string): SheetField => ({ key, label, kind: 'NUMBER', options: [], least: 0, most: 99 })
@@ -77,17 +78,22 @@ export const games: Game[] = [
     battlefield: modern,
   },
   ...fantasyGames,
+  vampire,
 ]
+
+/** Of the games whose stories are those of the backend. */
+export const readyMade = [...fantasyStories, vampireStory]
 
 export const samples: Sample[] = [
   { key: 'berth-nine', game: 'shadowrun-6e', title: 'Berth Nine', line: 'A truck of tuna leaves the docks at four. There is no tuna.', language: 'en' },
   { key: 'perfect-day', game: 'paranoia-perfect', title: 'A Perfect Day in QLT', line: '211 days of perfect happiness. Friend Computer would like to know how.', language: 'en' },
-  ...fantasyStories.map(({ sample }) => sample),
+  ...readyMade.map(({ sample }) => sample),
 ]
 
 const steps = (count: number) => Array.from({ length: Math.max(1, count) }, () => '')
 
 export function combatProfile(game: GameKey, sheet: Record<string, string>): CombatProfile {
+  if (game === vampire.key) return vampireProfile(game, sheet)
   const fantasy = fantasyProfile(game, sheet)
   if (fantasy) return fantasy
   const value = (key: string, average: number) => Number(sheet[key] ?? average) || 0

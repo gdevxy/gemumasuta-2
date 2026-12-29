@@ -25,7 +25,8 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-@SpringBootTest
+/** Hidden games as well, since they have to be ready before anybody hears of them. */
+@SpringBootTest(properties = "gemumasuta.games.show-hidden=true")
 @AutoConfigureMockMvc
 @Import(TestDatabase.class)
 @ActiveProfiles("test")
@@ -44,7 +45,7 @@ class WholeEveningTest {
 	private JdbcClient database;
 
 	@ParameterizedTest
-	@ValueSource(strings = {"berth-nine", "missing-minute", "nine-saints", "the-night-mill"})
+	@ValueSource(strings = {"berth-nine", "missing-minute", "nine-saints", "the-night-mill", "visitors-book"})
 	void a_sample_can_be_played_from_start_to_end_and_removed_without_a_trace(String sample) throws Exception {
 		var story = post("/samples/" + sample, Map.of());
 		var campaign = "/campaigns/" + story.get("campaignId").asString();

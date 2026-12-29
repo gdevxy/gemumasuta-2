@@ -1,4 +1,4 @@
-/* One slice of every game. On a narrow screen they stand above the words, otherwise beside them. */
+/* Slices of some of the games. On a narrow screen they stand above the words, otherwise beside them. */
 .worlds {
   position: relative;
   flex-grow: 1;

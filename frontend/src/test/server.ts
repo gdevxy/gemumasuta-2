@@ -49,8 +49,7 @@ import type {
   World,
 } from '../api/contract'
 import { type Method, type Params, Raw, Refusal, type Route } from './answers'
-import { fantasyStories } from './data/fantasy'
-import { combatProfile as usualProfile, games as usualGames, samples } from './data/games'
+import { combatProfile as usualProfile, games as usualGames, readyMade, samples } from './data/games'
 import { afterLunch, lostProperty, perfectDay, reportThemselves, smileQuota, theFrownInquiry } from './data/paranoia'
 import { berthNine, buyTheCompany, harmonFiles, morningAfter, theNinthFloor, tolliversFlat } from './data/shadowrun'
 import { fromBooksOf, isAboutThings, isExplained, nobodyYet } from './data/fromBooks'
@@ -71,7 +70,7 @@ export interface FakeServerOptions {
   games?: Game[]
   /** What a sheet means in those games. */
   combatProfile?: typeof usualProfile
-  /** Starts with six books, with an empty shelf, or as a server that knows nothing about books. */
+  /** Starts with seven books, with an empty shelf, or as a server that knows nothing about books. */
   books?: 'some' | 'none' | 'unknown'
   /** False for a server from before books were asked questions. */
   answers?: boolean
@@ -98,7 +97,7 @@ export interface FakeResponse {
 
 /** What the assistant writes for games without drafts of their own is borrowed, their story is not. */
 const draftsOf = (game: GameKey) => {
-  const own = fantasyStories.find(({ world }) => world.campaign.game === game)
+  const own = readyMade.find(({ world }) => world.campaign.game === game)
   return own ? { ...DRAFTS['shadowrun-6e'], world: own.world, session: own.session } : DRAFTS[game === 'paranoia-perfect' ? game : 'shadowrun-6e']
 }
 
@@ -243,8 +242,8 @@ export function createFakeServer({
   let ways = signIns === 'unknown' ? [] : copy(signIns)
   let nextId = 1
   let leftToday = 40
-  const worlds = new Map<Id, World>(stories ? [harmonFiles, smileQuota, ...fantasyStories.map(({ world }) => world)].map((world) => [world.campaign.id, copy(world)]) : [])
-  const sessions = new Map<Id, Session>(stories ? [berthNine, perfectDay, ...fantasyStories.map(({ session }) => session)].map((session) => [session.id, copy(session)]) : [])
+  const worlds = new Map<Id, World>(stories ? [harmonFiles, smileQuota, ...readyMade.map(({ world }) => world)].map((world) => [world.campaign.id, copy(world)]) : [])
+  const sessions = new Map<Id, Session>(stories ? [berthNine, perfectDay, ...readyMade.map(({ session }) => session)].map((session) => [session.id, copy(session)]) : [])
   if (portraitsOfPlayers) for (const { campaign } of worlds.values()) campaign.party = partyOf(campaign.players)
   const evenings = new Map<Id, Evening>()
   const pinned = new Set<Id>()

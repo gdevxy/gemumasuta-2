@@ -39,17 +39,22 @@ You choose what becomes true, and it can prepare the next session from that.
 
 ![A fight: the map with everybody on it, whose turn it is, and the text to read when it begins](docs/images/a-fight.webp)
 
-## Four games
+## Five games
 
 - Shadowrun, Sixth World
 - Paranoia, Perfect Edition
 - Fifth Edition
 - Draw Steel
+- Vampire: The Masquerade, 5th Edition
 
 Each has its own look, its own sheets and its own way to fight.
 For each there is a complete story, ready to play, and opening it gives you your own copy to change.
 
-![Choosing a game: Shadowrun, Paranoia, Fifth Edition and Draw Steel](docs/images/the-four-games.webp)
+![Choosing a game: Shadowrun, Paranoia, Fifth Edition, Draw Steel and Vampire: The Masquerade](docs/images/choosing-a-game.webp)
+
+<a href="#licence"><img src="frontend/src/faces/vampire-5e/dark-pack.webp" alt="Dark Pack" width="144"></a>
+
+Vampire: The Masquerade is here under the Dark Pack agreement, and Gemumasuta is not official World of Darkness material.
 
 You can write in English, French, German, Italian, Spanish, Portuguese or Dutch.
 The buttons and menus are in English.
@@ -100,7 +105,8 @@ You can also delete your account there, with everything in it.
 - It does not play for your players.
   They roll their own dice and keep their own sheets, and only the initiative of their opponents is rolled for you, in games that have it.
 - It brings no rulebooks.
-  You need the rules of your game, and its numbers have not been compared with the books yet, so when in doubt, trust the book.
+  You need the rules of your game.
+  Only the numbers of Vampire have been compared with the book so far, so when in doubt, trust the book.
 - It has no connection with the publishers of these games.
   Whose work is in it is named under [Licence](#licence), and in the credits once you are signed in.
 
@@ -118,6 +124,10 @@ The licence does not cover what belongs to others:
   The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - **Draw Steel**: Gemumasuta is an independent product published under the DRAW STEEL Creator License and is not affiliated with MCDM Productions, LLC.
   DRAW STEEL © 2026 MCDM Productions, LLC.
+- **Vampire: The Masquerade**: Portions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with permission. All rights reserved.
+  For more information please visit [worldofdarkness.com](https://www.worldofdarkness.com).
+  Gemumasuta is not official World of Darkness material.
+  The Dark Pack logo belongs to Paradox Interactive AB.
 - The names and marks of games and companies belong to their owners.
 
 ---

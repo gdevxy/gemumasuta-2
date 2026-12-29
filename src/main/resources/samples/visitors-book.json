@@ -1,0 +1,1450 @@
+{
+  "key": "visitors-book",
+  "game": "vampire-5e",
+  "line": "Every favour in the city is written down in one book. It's gone, and it has to be back before the curtains open.",
+  "campaign": {
+    "title": "What Aldermouth Owes",
+    "premise": "For ninety years the old ones of Aldermouth have been polite to each other, because every favour is written down in a visitors' book. Now it's gone, and Constance Averill asks the vampires to find it before sunrise. Her night porter has it. He's eighty-six, he looked fifty until Monday, and he'd like to be let go. He was also the only one who fed the man in the cellar. He believes that Miss Averill does it now. She believes that it's taken care of. Both were too polite to ask.",
+    "tone": "Candlelight, frost and very good manners. Everybody is kind for a reason, and hunger is something one doesn't mention. The jokes are dry, and the sad parts are quiet.",
+    "players": [
+      "Sabine",
+      "Corbin",
+      "Ada",
+      "Wick"
+    ],
+    "people": [
+      {
+        "id": "constance",
+        "name": "Constance Averill",
+        "role": "Keeps the gallery, and the peace",
+        "group": false,
+        "wants": "The visitors' book back before sunrise, with its first page unread",
+        "fears": "That somebody asks who taught her to lay a table",
+        "look": "Small and upright, in grey silk that was the fashion once, and then once more. She has the hands of somebody who has scrubbed floors.",
+        "voice": "Soft and exact. The more it matters, the more polite she gets.",
+        "hello": "How good of you to come. I do hope nobody saw you hurry.",
+        "ask": [
+          {
+            "topic": "The book",
+            "say": "It's a visitors' book. People write down what others have done for them. It has kept forty of us from each other's throats for ninety years. I'm afraid I mean the throats.",
+            "how": "She straightens the pen on the desk while she says it."
+          },
+          {
+            "topic": "Who had a key",
+            "say": "I have one, and Mr. Pask has the other. He's been my night porter for thirty-six years. On Monday he sent a note that he had a cold. He can't have colds. I've thought about that note a good deal.",
+            "how": ""
+          },
+          {
+            "topic": "Why she doesn't go herself",
+            "say": "I don't go out. The house needs somebody in it. Old houses do.",
+            "how": "She glances at the curtain at the end of the room. Do it once, and quickly."
+          },
+          {
+            "topic": "The paintings",
+            "say": "I can't bear them. I've looked at them every night for ninety years, and not one of them has had the decency to look away.",
+            "how": "This one is allowed to be funny."
+          }
+        ],
+        "push": [
+          {
+            "topic": "They tell her nobody feeds the man downstairs",
+            "say": "Mr. Pask said it was two bottles a week. He said Mr. Lisle slept a great deal. Six? A night? ... Three nights. Oh, what have we done to him, with all this discretion.",
+            "how": "The first thing she says that she hasn't prepared."
+          },
+          {
+            "topic": "They ask her to let Pask go",
+            "say": "He'd only have had to ask. ... No. That isn't true. I'd have said, we'll talk about it on Sunday.",
+            "how": "Then ask for a pen. She'll write it down."
+          }
+        ],
+        "never": "That she was the housemaid here, and still gets up when a bell rings.",
+        "sheet": {
+          "kind": "Vampire",
+          "bloodPotency": "2",
+          "strength": "1",
+          "dexterity": "3",
+          "stamina": "2",
+          "charisma": "4",
+          "manipulation": "4",
+          "composure": "5",
+          "intelligence": "3",
+          "wits": "4",
+          "resolve": "4",
+          "disciplines": "Hears a lie. A room falls silent when she'd like it to"
+        },
+        "skills": [
+          {
+            "name": "Etiquette",
+            "level": "10 dice"
+          },
+          {
+            "name": "Insight",
+            "level": "8 dice"
+          },
+          {
+            "name": "Persuasion",
+            "level": "8 dice"
+          }
+        ],
+        "attacks": [],
+        "gear": "A key on a ribbon, a duster in her sleeve"
+      },
+      {
+        "id": "thole",
+        "name": "Cornelius Thole",
+        "role": "A guest who owes too much",
+        "group": false,
+        "wants": "The book in a fire, lit by somebody else",
+        "fears": "Being asked for all of it at once",
+        "look": "Tall and stooped, in a black coat that has been brushed every evening since it was new. He wears one glove, and carries the other like a letter.",
+        "voice": "Kind and slow, with long pauses. He owns an undertaker's, and he condoles with everybody.",
+        "hello": "Please, don't get up. I always think people should be comfortable before one asks them for something.",
+        "ask": [
+          {
+            "topic": "The book",
+            "say": "A remarkable volume. I'm in it a good deal. If anybody ever read it aloud I'd have to leave town, and I've only just had the curtains done.",
+            "how": ""
+          },
+          {
+            "topic": "What he'd like",
+            "say": "Suppose you found it, and suppose there was a fire. By morning you'd owe nobody anything, and neither would I. I'd call that a kindness all round.",
+            "how": "He means it as a present. Smile."
+          },
+          {
+            "topic": "Miss Averill",
+            "say": "Nobody knows where she came from. Poor Hugh Lisle burnt, up here, with half the house. The week after, there she was, with a key and a cake.",
+            "how": "He's been trying to find out for ninety years."
+          },
+          {
+            "topic": "Where Pask might be",
+            "say": "I couldn't say. My people are asking, very quietly. They're good at finding a man of his age. It's rather what they do.",
+            "how": "He's just told them that he sent somebody."
+          }
+        ],
+        "push": [
+          {
+            "topic": "They refuse him",
+            "say": "Of course. I admire that. I'll have a wreath sent.",
+            "how": "No threat in the voice. That's what is wrong with it."
+          },
+          {
+            "topic": "They mention his thirty-one pages",
+            "say": "Thirty-one. Yes. Do you know what the first one was for? Somebody lent me an umbrella. One says thank you, and one says it again, and then it's ninety years.",
+            "how": "For a moment he's only an old man with an umbrella."
+          }
+        ],
+        "never": "That he'd have paid it all back, if he'd dared to ask how much it was.",
+        "sheet": {
+          "kind": "Vampire",
+          "bloodPotency": "3",
+          "strength": "3",
+          "dexterity": "3",
+          "stamina": "3",
+          "charisma": "3",
+          "manipulation": "4",
+          "composure": "4",
+          "intelligence": "3",
+          "wits": "3",
+          "resolve": "2",
+          "disciplines": "People believe him for as long as he looks at them"
+        },
+        "skills": [
+          {
+            "name": "Subterfuge",
+            "level": "8 dice"
+          },
+          {
+            "name": "Persuasion",
+            "level": "7 dice"
+          },
+          {
+            "name": "Etiquette",
+            "level": "7 dice"
+          }
+        ],
+        "attacks": [
+          {
+            "name": "Walking stick",
+            "effect": "5 dice, +2, Superficial"
+          }
+        ],
+        "gear": "One glove too many, a walking stick, an umbrella that isn't his"
+      },
+      {
+        "id": "pask",
+        "name": "Edmund Pask",
+        "role": "The night porter",
+        "group": false,
+        "wants": "To be eighty-six, and to be let go",
+        "fears": "That she'll ask him to stay, because he would",
+        "look": "A very old man in a porter's waistcoat that fitted him last week. His hair is white on top, and still brown at the neck.",
+        "voice": "Unhurried, with a servant's good grammar. He answers the question, and then the one behind it.",
+        "hello": "Mind the frost, please. It's worst by the angels.",
+        "ask": [
+          {
+            "topic": "Why he took the book",
+            "say": "I'm in it. Page two hundred and six. E. Pask, until released. I thought, if I've got it, she'll have to come and ask me for something. Then I could ask her for something. I didn't know how else one starts.",
+            "how": ""
+          },
+          {
+            "topic": "His age",
+            "say": "Eighty-six in March. I was fifty for thirty-six years. It's a good age, but one shouldn't overdo it.",
+            "how": "He's pleased with how that came out."
+          },
+          {
+            "topic": "Nora",
+            "say": "My wife. She said, you finish your shift, I'll go on ahead. That was twelve years ago. I've never been so late for anything.",
+            "how": "Look at the stone, not at the players."
+          },
+          {
+            "topic": "The cellar",
+            "say": "That isn't for me to say. I will say that I always knock.",
+            "how": "Wait. He'd like to be asked again."
+          }
+        ],
+        "push": [
+          {
+            "topic": "They say nobody has brought the bottles",
+            "say": "But I left the list. I left it out, on the... No. I put it back under the sink. I always put it back. Oh, that poor gentleman. Give me your arm, please. Quickly now.",
+            "how": "He's forgotten the book entirely. Anyone can take it."
+          },
+          {
+            "topic": "They bring him her word",
+            "say": "She wrote that? With her own hand? She's spelt \"released\" wrong. She always does. ... There you are, then. It's all yours, and it's very heavy.",
+            "how": "He holds it out with both hands."
+          }
+        ],
+        "never": "That he brought one last glass of hers along, in case he lost his nerve. It's in the tomb behind him, and it's still full.",
+        "sheet": {
+          "kind": "Ghoul",
+          "physicalDice": "2",
+          "socialDice": "4",
+          "mentalDice": "4",
+          "unusualDice": "Etiquette 7, Awareness 6",
+          "health": "4",
+          "willpower": "7"
+        },
+        "skills": [
+          {
+            "name": "Etiquette",
+            "level": "7 dice"
+          },
+          {
+            "name": "Awareness",
+            "level": "6 dice"
+          },
+          {
+            "name": "Larceny",
+            "level": "5 dice, and he always locks up again"
+          }
+        ],
+        "attacks": [],
+        "gear": "The visitors' book, a folding chair"
+      },
+      {
+        "id": "ruth",
+        "name": "Ruth Pask",
+        "role": "The porter's daughter",
+        "group": false,
+        "wants": "To have a father who is older than she is, once, for a few days",
+        "fears": "That somebody kind makes him young again",
+        "look": "Sixty-two, a raincoat, good walking shoes. She has his nose, and hers has seen more weather.",
+        "voice": "Plain and friendly. She drove a bus for thirty years, and still talks to people over her shoulder.",
+        "hello": "Wipe your feet, please. He'll be back for his things, and he notices.",
+        "ask": [
+          {
+            "topic": "Where he is",
+            "say": "Somewhere cold, without his coat, I should think. I'll tell you where when you've told me what you want him for.",
+            "how": ""
+          },
+          {
+            "topic": "His age",
+            "say": "First I was his daughter. When I turned fifty, I was his sister. Last spring a nurse asked if I was his mum. He laughed. Then he stopped.",
+            "how": "Leave a gap before the last sentence."
+          },
+          {
+            "topic": "Miss Averill",
+            "say": "She sends a hamper every Christmas, with a card for Mum. Mum's been dead twelve years. None of us has liked to mention it.",
+            "how": ""
+          },
+          {
+            "topic": "The bottles",
+            "say": "People give a bit, and he pays them properly, and he brings them soup if they're poorly. He never told me who it's for. He said, a gentleman who doesn't get out much.",
+            "how": "She nods at the crate under the sink."
+          }
+        ],
+        "push": [
+          {
+            "topic": "They promise not to make him young again",
+            "say": "St Brannock's Hill. Top row, by the fence. He'll have taken the folding chair. And take him this rug, would you? He'll say he doesn't need it.",
+            "how": "Give them the rug. It matters on the hill, where it makes him talk."
+          },
+          {
+            "topic": "One of them is hungry, and it shows",
+            "say": "I drove the night bus, love. I've seen people want things. You sit over there by the window, and we'll both be all right.",
+            "how": "No fear and no pity."
+          }
+        ],
+        "never": "That she once asked him for a sip, and hasn't quite forgiven him for saying no.",
+        "sheet": {
+          "kind": "Mortal",
+          "physicalDice": "2",
+          "socialDice": "4",
+          "mentalDice": "3",
+          "unusualDice": "Drive 6, Insight 5",
+          "health": "5",
+          "willpower": "6"
+        },
+        "skills": [
+          {
+            "name": "Drive",
+            "level": "6 dice"
+          },
+          {
+            "name": "Insight",
+            "level": "5 dice"
+          }
+        ],
+        "attacks": [],
+        "gear": "A tartan rug, a suitcase, a bus pass"
+      },
+      {
+        "id": "dil",
+        "name": "Dilys Marsh",
+        "role": "Runs Platform Nought",
+        "group": false,
+        "wants": "One place where nobody young has to ask somebody old for permission",
+        "fears": "The night the pencil marks have to start again at one",
+        "look": "Twenty-five, and has been for some time. Bleached hair, a tea towel over one shoulder, a watch that stopped in 1988. She still winds it.",
+        "voice": "Quick and cheerful. When it gets serious she goes flat, and dries the same glass twice.",
+        "hello": "Coats go on the left. If you're from the gallery, so do the good manners.",
+        "ask": [
+          {
+            "topic": "The porter",
+            "say": "He sat right there last night and asked for a cup of tea. I had to send somebody out for a tea bag. Then he asked how late the taxis go up St Brannock's Hill, so I put him in one.",
+            "how": ""
+          },
+          {
+            "topic": "The book",
+            "say": "He wanted me to look after it. So forty old ones could come and ask me for it, with a smile. I said no. I've felt awful ever since, if that's any use to you.",
+            "how": ""
+          },
+          {
+            "topic": "The pencil marks",
+            "say": "Nights without an accident. Everybody gets hungry. In here you can say so out loud, and somebody sits with you till it passes. As revolutions go it's a small one, but the music's good.",
+            "how": "This is what she's proud of."
+          },
+          {
+            "topic": "The men by the door",
+            "say": "They're Thole's. They've had one lemonade each since half past eleven, and they've asked for a receipt.",
+            "how": ""
+          }
+        ],
+        "push": [
+          {
+            "topic": "They offer her something for what she read",
+            "say": "First page. It isn't a favour, it's a promise. To keep a door shut, whatever he says. Signed Hugh Lisle, who's supposed to be ash, and C. Averill, housemaid. Housemaid! And I've been curtsying since 1988.",
+            "how": "She leans in for this. A train goes over at the end."
+          },
+          {
+            "topic": "They start trouble in her club",
+            "say": "Out. All of you. Two hundred and eleven nights, and you want to do it here?",
+            "how": "Very quiet. The music has stopped."
+          }
+        ],
+        "never": "That the last accident, two hundred and twelve nights ago, was hers.",
+        "sheet": {
+          "kind": "Vampire",
+          "bloodPotency": "1",
+          "strength": "2",
+          "dexterity": "3",
+          "stamina": "3",
+          "charisma": "4",
+          "manipulation": "2",
+          "composure": "3",
+          "intelligence": "2",
+          "wits": "4",
+          "resolve": "3",
+          "disciplines": "Faster than the eye, when she has to be"
+        },
+        "skills": [
+          {
+            "name": "Streetwise",
+            "level": "7 dice"
+          },
+          {
+            "name": "Insight",
+            "level": "6 dice"
+          },
+          {
+            "name": "Brawl",
+            "level": "5 dice"
+          }
+        ],
+        "attacks": [
+          {
+            "name": "The bat under the bar",
+            "effect": "5 dice, +2, Superficial"
+          }
+        ],
+        "gear": "A tea towel, a pencil, a watch that stopped"
+      },
+      {
+        "id": "lisle",
+        "name": "Hugh Lisle",
+        "role": "The man downstairs",
+        "group": false,
+        "wants": "For the door to stay shut, and for somebody to knock on it",
+        "fears": "The next ten minutes. It has been the next ten minutes for ninety years",
+        "look": "Thin as a coat on a hook, shaved with great care, in a clean collar. He stands as far away from you as the room allows.",
+        "voice": "Courteous, and dry as paper. He stops whenever somebody moves.",
+        "hello": "Good evening. Would you stand a little further off? It's nothing personal. You've been near people.",
+        "ask": [
+          {
+            "topic": "Who he is",
+            "say": "Hugh Lisle. It's my house, I believe, or it was. Edmund tells me there's an entrance fee now.",
+            "how": ""
+          },
+          {
+            "topic": "Why he's down here",
+            "say": "I had guests, and I was hungry, and I thought I could sit through the fish. There were eleven of us at table. I'd rather not go on.",
+            "how": "Stop there. It's enough."
+          },
+          {
+            "topic": "The bolts",
+            "say": "They're mine. I had them put on this side, so that it would always be me who kept it shut. It's the one thing I've done that I'm proud of.",
+            "how": ""
+          },
+          {
+            "topic": "Miss Averill",
+            "say": "Connie? She can't dance, and she can't spell. The curtains were on fire, and she walked in and asked whether I'd be needing anything else.",
+            "how": "The only time he smiles."
+          }
+        ],
+        "push": [
+          {
+            "topic": "They bring him something to drink",
+            "say": "Put it down. Put it down, go up the stairs, and count to a hundred. Please. I should like you to have met me ten minutes from now.",
+            "how": "Each \"please\" costs him something."
+          },
+          {
+            "topic": "They ask him to come up",
+            "say": "Is it raining? No, don't tell me. ... Is there still a man in the square who whistles?",
+            "how": "Then let the bolt move, a finger's width."
+          }
+        ],
+        "never": "That he could have broken the door on any night since the spring. And that one day soon the bottles will stop helping.",
+        "sheet": {
+          "kind": "Vampire",
+          "bloodPotency": "2",
+          "strength": "4",
+          "dexterity": "4",
+          "stamina": "5",
+          "charisma": "3",
+          "manipulation": "3",
+          "composure": "2",
+          "intelligence": "5",
+          "wits": "3",
+          "resolve": "5",
+          "disciplines": "Stronger than the door. Faster than whoever stands in front of it"
+        },
+        "skills": [
+          {
+            "name": "Academics",
+            "level": "9 dice"
+          },
+          {
+            "name": "Etiquette",
+            "level": "6 dice"
+          },
+          {
+            "name": "Brawl",
+            "level": "8 dice, and he'd hate it"
+          }
+        ],
+        "attacks": [],
+        "gear": "A clean collar, a gramophone, five library books"
+      },
+      {
+        "id": "gannet",
+        "name": "Gannet",
+        "role": "Thole's driver",
+        "group": false,
+        "wants": "A thank you from Mr. Thole. One would do",
+        "fears": "Waking up one evening and finding he's been let go",
+        "look": "A long man in a chauffeur's cap. His nose has been broken twice, and the carnation in his buttonhole is fresh.",
+        "voice": "Sorry to trouble you. He says sorry a great deal, and means it every time.",
+        "hello": "Sorry about this. We'll have the old gentleman's book, and then we'll see him home.",
+        "ask": [
+          {
+            "topic": "Mr. Thole",
+            "say": "He remembered my birthday, the first year. That's eighteen years ago. I expect he's been busy.",
+            "how": "He has made his peace with it. Almost."
+          },
+          {
+            "topic": "The lamp and the can",
+            "say": "That's for the book. Only for the book. I've brought sand as well, I'm not an animal.",
+            "how": ""
+          }
+        ],
+        "push": [
+          {
+            "topic": "They tell him what Pask has done",
+            "say": "He just stopped? You can do that? And all that happens is... years?",
+            "how": "He takes off his cap. If nobody hits him now, he's done here."
+          },
+          {
+            "topic": "They hurt him",
+            "say": "I've had worse at home. Sorry. That's no thing to be proud of, is it?",
+            "how": ""
+          }
+        ],
+        "never": "That he keeps the birthday card in his wallet.",
+        "sheet": {
+          "kind": "Ghoul",
+          "physicalDice": "5",
+          "socialDice": "3",
+          "mentalDice": "3",
+          "unusualDice": "Melee 7, Drive 7",
+          "health": "6",
+          "willpower": "5",
+          "armor": "2",
+          "disciplines": "Hits harder than a man should"
+        },
+        "skills": [
+          {
+            "name": "Melee",
+            "level": "7 dice"
+          },
+          {
+            "name": "Drive",
+            "level": "7 dice"
+          },
+          {
+            "name": "Awareness",
+            "level": "4 dice"
+          }
+        ],
+        "attacks": [
+          {
+            "name": "Wheel brace",
+            "effect": "7 dice, +2, Superficial"
+          }
+        ],
+        "gear": "A wheel brace, a bucket of sand, a birthday card"
+      },
+      {
+        "id": "undertaker",
+        "name": "Undertaker",
+        "role": "Thole's men, with spades",
+        "group": true,
+        "wants": "To be home before the early shift",
+        "fears": "Being seen by a customer",
+        "look": "Black coats, black gloves, hats held to the chest. They look as if they've just heard, and are very sorry.",
+        "voice": "Hushed. They stay respectful, even with a spade in their hands.",
+        "hello": "Good evening. Our condolences. Would you step away from the grave, please?",
+        "ask": [
+          {
+            "topic": "What they're doing here",
+            "say": "We open them and we close them. Nobody's ever asked us to burn anything. It doesn't feel professional.",
+            "how": ""
+          },
+          {
+            "topic": "Who sent them",
+            "say": "The firm doesn't discuss its clients. It's Mr. Thole.",
+            "how": "He's sorry as soon as he's said it."
+          }
+        ],
+        "push": [
+          {
+            "topic": "One of them goes down",
+            "say": "Walter? Walter! He's got the Hendersons at nine. Who's going to tell the Hendersons?",
+            "how": "From here on they'd all rather go home."
+          },
+          {
+            "topic": "They see something impossible",
+            "say": "I didn't see that. Did you see that? No. Then nobody's seen anything, and we can all go home.",
+            "how": ""
+          }
+        ],
+        "never": "That they've buried people for Mr. Thole without asking for a name.",
+        "sheet": {
+          "kind": "Mortal",
+          "physicalDice": "4",
+          "socialDice": "2",
+          "mentalDice": "2",
+          "unusualDice": "Athletics 5",
+          "difficulty": "2",
+          "health": "5",
+          "willpower": "3"
+        },
+        "skills": [
+          {
+            "name": "Athletics",
+            "level": "5 dice"
+          },
+          {
+            "name": "Melee",
+            "level": "4 dice"
+          }
+        ],
+        "attacks": [
+          {
+            "name": "Spade",
+            "effect": "4 dice, +2, Superficial"
+          },
+          {
+            "name": "Paraffin lamp, thrown",
+            "effect": "5 dice, Aggravated, because it's fire"
+          }
+        ],
+        "gear": "Spade, black gloves, a packet of peppermints"
+      }
+    ],
+    "secrets": [
+      {
+        "id": "porter",
+        "text": "Edmund Pask, the night porter, took the book. Nobody broke in"
+      },
+      {
+        "id": "years",
+        "text": "Pask has stopped drinking what kept him fifty. He wants to grow old, and to lie beside his wife"
+      },
+      {
+        "id": "lisle",
+        "text": "Hugh Lisle never burnt. He lives in the cellar under the gallery"
+      },
+      {
+        "id": "promise",
+        "text": "The first line in the book is a promise: Constance Averill, then the housemaid, keeps his door shut because he asked her to"
+      },
+      {
+        "id": "hungry",
+        "text": "Only Pask fed him, and Pask has been gone for three nights. Before sunrise Lisle will open the door himself"
+      }
+    ]
+  },
+  "session": {
+    "title": "The Visitors' Book",
+    "recap": "",
+    "opening": "Tonight's story is one night in the city of Aldermouth, in November. The sun went down at half past four, and it comes up again at ten past seven. You're vampires, and by the standards of this city you're young ones. This evening each of you was brought a card, by hand, on very thick paper. It says: Miss Averill would be grateful. People have moved house to avoid a sentence like that. Before we begin, tell us your name, how long you've been dead, and one thing you still do out of habit.",
+    "timeline": [
+      {
+        "at": "22:00",
+        "what": "Miss Averill receives the vampires in the long gallery"
+      },
+      {
+        "at": "23:30",
+        "what": "Two of Thole's undertakers take up their post at the club, with their hats in their hands"
+      },
+      {
+        "at": "02:00",
+        "what": "Thole's hearse drives up St Brannock's Hill"
+      },
+      {
+        "at": "04:00",
+        "what": "Mr. Lisle draws back the first of his three bolts. In the gallery the chandelier rings"
+      },
+      {
+        "at": "06:00",
+        "what": "The second bolt"
+      },
+      {
+        "at": "06:45",
+        "what": "The third, if nobody has brought him anything"
+      },
+      {
+        "at": "07:10",
+        "what": "Sunrise"
+      }
+    ],
+    "scenes": [
+      {
+        "name": "After closing",
+        "place": "The Averill Gallery, Tanner's Square",
+        "mood": "SALON",
+        "atmosphere": {
+          "time": "NIGHT",
+          "season": "AUTUMN",
+          "weather": "CLEAR"
+        },
+        "readAloud": [
+          "The gallery closes at six. It's ten now, and every lamp is out but one, at the far end of a very long room.",
+          "The windows go up into the dark. Between them hang the portraits, forty or so. Two of the sitters are here this evening, each in a chair under their own frame. Neither of them has changed.",
+          "It's quiet, because this is Elysium. Nobody raises a hand in this house. Nobody raises a voice either, but that's only habit.",
+          "Under the lamp there's a reading desk, the kind that holds a visitors' book. There's a pen on it, and a square of darker wood where the book should be.",
+          "A small woman in grey stands beside it, with her hands folded. \"Do sit,\" she says. \"I'm afraid I'm about to be grateful to somebody. I haven't been since the war.\" She doesn't say which one."
+        ],
+        "lookCloser": [
+          {
+            "what": "The reading desk",
+            "text": "The drawer has a very good lock, and nobody has forced it. It was opened with its own key, and then locked again. Whoever did it has also wiped the pen."
+          },
+          {
+            "what": "The coat stand",
+            "text": "A porter's cap hangs there, brushed, and under it a pair of white gloves, folded. There are three days of dust on them. There's no dust on anything else in this building."
+          },
+          {
+            "what": "Behind the curtain at the end",
+            "text": "A hatch in the wall, and in it a little lift for plates, worked by a rope. Somebody has sent up a tray. There are six milk bottles on it, empty and rinsed, in a neat row. A slip of paper hangs from the last one. It says: none today?"
+          },
+          {
+            "what": "Miss Averill's portrait",
+            "text": "It's the only one without a date. She's standing very straight, with both hands behind her back. Beside her the varnish is thicker, as if the painter had been asked to take something out."
+          }
+        ],
+        "notes": [
+          {
+            "what": "What Miss Averill leaves out",
+            "text": "She thinks it was Pask, and she's ashamed of thinking it. Ask who had a key, and she tells them at once. She says nothing about the cellar, but she never moves far from the curtain. She hasn't looked behind it either."
+          },
+          {
+            "what": "What she offers",
+            "text": "Each of the vampires has a line in the book: one favour, owed to somebody they'd rather not owe. Ask every player to whom, and for what. Whoever brings the book back may tear out their own line."
+          },
+          {
+            "what": "If somebody breaks the peace",
+            "text": "Nobody stops them. Forty old ones remember it, and until they've apologised in writing, no door in the city opens to them."
+          }
+        ],
+        "people": [
+          "constance",
+          "thole"
+        ],
+        "secrets": [
+          "porter",
+          "lisle",
+          "hungry"
+        ],
+        "moments": [
+          "The glass drops of the chandelier begin to tremble, and ring, and stop. \"The trams,\" says Miss Averill. The last tram went an hour ago.",
+          "One of the two under the portraits gets up, walks to the reading desk and takes the pen. He finds nothing to write in. He puts it down and goes back to his chair. A minute later he does it again.",
+          "A dog barks, far out in the square. Everybody here who's older than the lamps turns their head at the same moment. Then they all look at a painting."
+        ],
+        "fight": null
+      },
+      {
+        "name": "Two beds",
+        "place": "The porter's flat, above a shoe repairer's",
+        "mood": "FLAT",
+        "atmosphere": {
+          "time": "NIGHT",
+          "season": "AUTUMN",
+          "weather": "CLEAR"
+        },
+        "readAloud": [
+          "The stairs smell of glue and shoe polish. At the top there's a door with a brass plate, E. and N. Pask, and it's standing open.",
+          "It's one room, with a kitchen you could cook in without getting up. There's a porter's coat on a hanger, and three pairs of black shoes beside it. They've been mended so often that there can't be much left of them but the laces.",
+          "There are two beds. One of them has been slept in. The other is made up with fresh sheets, and there's a woman's pair of reading glasses on the pillow.",
+          "At the table sits a woman of about sixty, in her raincoat, with a suitcase at her feet. There's one heartbeat in this room. It's hers, and it's quite steady.",
+          "\"You'll be from the gallery,\" she says. \"You don't blink much, do you? I always wondered. Dad would never say.\""
+        ],
+        "lookCloser": [
+          {
+            "what": "The photographs on the wall",
+            "text": "Twelve Christmases, three years apart. The same man stands in the middle of each, about fifty, in the same tie. The young woman next to him gets married, gets glasses, goes grey. In the last one you'd take her for his mother."
+          },
+          {
+            "what": "The shaving mirror",
+            "text": "There's a list stuck to it, in pencil. Monday, white hair, left. Tuesday, both sides. Wednesday, knees. Next to Wednesday he's drawn a small smiling face."
+          },
+          {
+            "what": "The suitcase",
+            "text": "It's packed for a man. One good suit, one clean shirt, and a card from a stonemason. It says: second name, as agreed. Date to follow."
+          },
+          {
+            "what": "The crate under the sink",
+            "text": "Two dozen empty milk bottles, very clean, and a notebook. A nurse, a baker, two brothers from the fire station. Each has a telephone number, a sum of money and a remark, such as: not this week, has a cold. It says six a night. The last tick is three nights old."
+          }
+        ],
+        "notes": [
+          {
+            "what": "What Ruth knows",
+            "text": "Everything about her father, and nothing about the cellar. She says where he is as soon as somebody promises not to make him young again. If the promise is a lie she'll hear of it, and she won't make a scene. She just won't pass on the rug."
+          },
+          {
+            "what": "When one of them is hungry",
+            "text": "Ruth notices before anybody says it. She does up her top button and goes on talking. Let the player decide what that's like."
+          },
+          {
+            "what": "The people in the notebook",
+            "text": "They're awake, or don't mind being woken, if somebody rings politely and mentions Mr. Pask. In an hour there could be six full bottles on this table."
+          }
+        ],
+        "people": [
+          "ruth"
+        ],
+        "secrets": [
+          "porter",
+          "years",
+          "hungry"
+        ],
+        "moments": [
+          "The kettle boils. She takes down a cup for everybody, looks round at you all, and puts every cup back but one.",
+          "The telephone rings. She lets it. \"That's the gentleman who says he's an old friend,\" she says. \"He's rung every hour, and he hasn't once asked how Dad is.\"",
+          "Something creaks behind you. It's the older of the two beds, the one with the glasses on the pillow. \"It does that every night,\" says the woman at the table. \"That's when she used to turn over.\""
+        ],
+        "fight": null
+      },
+      {
+        "name": "Platform Nought",
+        "place": "A club under the railway",
+        "mood": "CLUB",
+        "atmosphere": null,
+        "readAloud": [
+          "You notice the club before you hear it. It's in the pavement.",
+          "Platform Nought is a single long railway arch, with a bar down one side and a ball of small mirrors at the end. When a train goes over, all the bottles walk a finger's width to the left. When one comes back, they walk to the right.",
+          "There must be a hundred people dancing, and a hundred hearts, each a little faster than it should be. Hardly anyone here is over twenty-five. A few of them have been twenty-five for quite a while.",
+          "On the last stool at the bar hangs a porter's jacket with brass buttons. Somebody has put a cup of tea in front of it, and a card. The card says: taken.",
+          "The woman behind the bar has a tea towel over her shoulder. She looks at your faces, and then, for a moment longer, at your mouths. \"Evening,\" she says. \"We don't do that in here. Anything else, just ask.\""
+        ],
+        "lookCloser": [
+          {
+            "what": "The porter's jacket",
+            "text": "A ring of keys in the breast pocket, each with a paper label. Front door. Cloakroom. Book. Cellar. On the back of the last label, in the same careful hand, it says: and knock."
+          },
+          {
+            "what": "The board above the bar",
+            "text": "House rules, in white paint. No phones. No fighting. If you haven't eaten, say so. Underneath there are rows and rows of pencil marks, in fives. The last row isn't finished."
+          },
+          {
+            "what": "The card under the teacup",
+            "text": "Somebody has done sums on the back. Thirty-one pages, C.T. Under that, in capitals: burn it, and who'd still say good evening? The question mark has been gone over several times."
+          }
+        ],
+        "notes": [
+          {
+            "what": "What Dil knows",
+            "text": "Pask sat here last night with the book under his arm. She read the first page, closed it, and gave it back. Where he went, she tells anybody who is decent to her staff. What she read, she only trades, because that's how she was brought up."
+          },
+          {
+            "what": "The men by the door",
+            "text": "Two undertakers with their hats in their hands. They follow the vampires to wherever Pask is, unless somebody does something about it. Talking works: they'd love to be told to go home."
+          }
+        ],
+        "people": [
+          "dil",
+          "undertaker"
+        ],
+        "secrets": [
+          "porter",
+          "years",
+          "lisle",
+          "promise"
+        ],
+        "moments": [
+          "A train goes over. The music stops for exactly as long as that takes, and so does everybody on the floor, one foot in the air. Then it all goes on. Nobody seems to find this odd.",
+          "A nurse still in her work shoes leans on the bar beside you, out of breath. There's a fresh plaster in the crook of her arm. \"You all right?\" she asks. \"You look like my gran when she's forgotten to have lunch.\"",
+          "The woman behind the bar takes the cold tea away from the empty jacket, and puts down a hot one. She doesn't look at anybody while she does it."
+        ],
+        "fight": null
+      },
+      {
+        "name": "Room for a second name",
+        "place": "St Brannock's Hill, the top row",
+        "mood": "CEMETERY",
+        "atmosphere": {
+          "time": "NIGHT",
+          "season": "AUTUMN",
+          "weather": "CLEAR"
+        },
+        "readAloud": [
+          "St Brannock's Hill is where the city of Aldermouth puts its dead, so that they have the view.",
+          "From up here it's all very small and very bright. There's the river, there are the bridges, and there's a train, going over its arches like somebody closing a zip.",
+          "The path is white with frost. One person has come this way before you, slowly, with a chair. He's stopped four times to sit on it. Each time he's wiped the frost off the nearest stone before he went on.",
+          "He's at the end of the top row now, on that chair, a very old man in a waistcoat. There's a big book on his lap, in green leather. He's holding it the way you'd hold somebody else's cat.",
+          "He looks past you, down the path, for quite some time. \"She didn't come herself, then,\" he says."
+        ],
+        "lookCloser": [
+          {
+            "what": "The stone in front of him",
+            "text": "Nora Pask. She waited, and it was no trouble. Below that the stone has been polished and left empty, with room for one more line."
+          },
+          {
+            "what": "His hands",
+            "text": "They're shaking, and he's watching them do it, with interest. The skin is eighty-six. The fingernails haven't caught up yet."
+          },
+          {
+            "what": "The green book",
+            "text": "A name, a date and a favour on every line. Very kind of Mr. B. to lend me his carriage. Cornelius Thole has thirty-one pages to himself. The first page has been stuck down with stamp paper, and somebody has peeled it open again, very carefully. It begins: I, Constance, housemaid, promise."
+          },
+          {
+            "what": "The big tomb behind him",
+            "text": "It says Lisle over the door, and there's candlelight inside. The coffin has a brass plate: Hugh Lisle, lost in the fire. The lid isn't nailed down. There are nine bricks in it, each wrapped in good linen."
+          }
+        ],
+        "notes": [
+          {
+            "what": "What Pask wants",
+            "text": "One sentence from Miss Averill, in her own words, that he may stop. A line on a card is enough, and she writes one if somebody asks her. For that he gives them the book. He won't run away, and he won't be carried. If they've brought the rug, he lays it over his knees, and then he talks about the cellar without being asked twice."
+          },
+          {
+            "what": "If they tell him nobody has fed Lisle",
+            "text": "He thought Miss Averill would see to it, and she thinks he has. He gives them everything then: the book, every name in his notebook, which he knows by heart, and what the keys in his jacket at the club are for. He only wants to come along."
+          },
+          {
+            "what": "If the hearse comes",
+            "text": "Thole's people arrive at two, or right behind the vampires if they were followed. Fire is the one thing here that can finish a vampire. Say so before anything burns, and use your table's own rules for how vampires bear the sight of it."
+          }
+        ],
+        "people": [
+          "pask",
+          "gannet",
+          "undertaker"
+        ],
+        "secrets": [
+          "years",
+          "promise",
+          "lisle",
+          "hungry"
+        ],
+        "moments": [
+          "Down in the city the lights of one street go out, and come back on. The old man counts under his breath. \"That'll be the gallery,\" he says. \"He's leaning on the door again.\"",
+          "A fox comes along the row, stops in front of you, and lifts one paw off the ground. It doesn't come any closer. The old man clicks his tongue, and it goes to him in a wide circle around you.",
+          "Somewhere below, a church clock strikes. A second one answers, a little late, and then a third. The old man takes out his watch and shakes his head at all three of them."
+        ],
+        "fight": {
+          "name": "The top row",
+          "begin": "A hearse rolls up the path with its lights off, and stops as gently as if there were somebody in it. The doors open. A man in a chauffeur's cap lifts out a lamp and a can. \"Sorry,\" he says. The lamp goes on, and every angel on the hill suddenly has a shadow.",
+          "plan": "They want the book burnt, and nobody hurt who can be asked to step aside. Gannet walks straight to Pask, who stays on his chair behind Nora's stone. Two undertakers stand in the way with their spades held across. The third keeps the lamp beside the hearse and waits for the book. The undertakers leave as soon as Gannet or two of their own are down. Gannet stops if somebody tells him that Pask simply gave it up. If the vampires fall back, Gannet takes the book, if it's still there, and sees Pask home.",
+          "twist": "At the end of the second round the lamp falls, whoever is holding it. Read: \"The glass breaks on the frozen path, and the fire runs along the dry wreaths, from grave to grave, as if it were reading the names.\" From then on the row in front of Nora's stone is burning. To a vampire, fire is always Aggravated damage. The sand is in the hearse.",
+          "endings": [
+            {
+              "when": "The vampires win",
+              "text": "The last thing to fall is a hat. It rolls down the path, all the way to the gate, and nobody goes after it. It has passed Nora's stone on the way. Under her name there's still room for one more line."
+            },
+            {
+              "when": "The undertakers give up",
+              "text": "\"Right,\" says the oldest of them, and puts his hat on. \"We were never here, and we're very sorry for your loss.\" They close the doors of the hearse one after another, quietly, as they would with somebody inside."
+            },
+            {
+              "when": "The book burns",
+              "text": "It burns well. It's mostly good paper. For a moment you can read a line here and there, a carriage, an umbrella, a bed for the night in a hard winter, and then the page turns over by itself. Down in the city nothing has changed. All the lights are still on."
+            },
+            {
+              "when": "The vampires fall back",
+              "text": "The hearse turns round without hurrying, and comes past you down the hill. Whoever is driving lifts his hat to you. At the bottom somebody gets out and closes the gate, very gently, the way you'd close the door of a room where people are asleep."
+            }
+          ],
+          "map": {
+            "width": 26,
+            "height": 16,
+            "ground": "GRASS",
+            "pieces": [
+              {
+                "kind": "WALL",
+                "thing": "FENCE",
+                "x": 0,
+                "y": 0,
+                "w": 26,
+                "h": 1,
+                "state": null,
+                "note": "Iron spikes. Behind them the hill falls away, down to the lights.",
+                "variant": 0
+              },
+              {
+                "kind": "WALL",
+                "thing": "FENCE",
+                "x": 0,
+                "y": 15,
+                "w": 2,
+                "h": 1,
+                "state": null,
+                "note": "",
+                "variant": 1
+              },
+              {
+                "kind": "DOOR",
+                "thing": "GATE",
+                "x": 2,
+                "y": 15,
+                "w": 4,
+                "h": 1,
+                "state": "OPEN",
+                "note": "",
+                "variant": 2
+              },
+              {
+                "kind": "WALL",
+                "thing": "FENCE",
+                "x": 6,
+                "y": 15,
+                "w": 20,
+                "h": 1,
+                "state": null,
+                "note": "",
+                "variant": 3
+              },
+              {
+                "kind": "WALL",
+                "thing": null,
+                "x": 19,
+                "y": 3,
+                "w": 7,
+                "h": 1,
+                "state": null,
+                "note": "",
+                "variant": 4
+              },
+              {
+                "kind": "WALL",
+                "thing": null,
+                "x": 19,
+                "y": 9,
+                "w": 7,
+                "h": 1,
+                "state": null,
+                "note": "",
+                "variant": 5
+              },
+              {
+                "kind": "WALL",
+                "thing": null,
+                "x": 25,
+                "y": 4,
+                "w": 1,
+                "h": 5,
+                "state": null,
+                "note": "",
+                "variant": 6
+              },
+              {
+                "kind": "WALL",
+                "thing": null,
+                "x": 19,
+                "y": 4,
+                "w": 1,
+                "h": 2,
+                "state": null,
+                "note": "",
+                "variant": 7
+              },
+              {
+                "kind": "WALL",
+                "thing": null,
+                "x": 19,
+                "y": 8,
+                "w": 1,
+                "h": 1,
+                "state": null,
+                "note": "",
+                "variant": 8
+              },
+              {
+                "kind": "DOOR",
+                "thing": "GATE",
+                "x": 19,
+                "y": 6,
+                "w": 1,
+                "h": 2,
+                "state": null,
+                "note": "The Lisle tomb. The door is unlocked: Pask has put a small flask and a blanket in here.",
+                "variant": 9
+              },
+              {
+                "kind": "COVER",
+                "thing": "COFFIN",
+                "x": 21,
+                "y": 5,
+                "w": 2,
+                "h": 1,
+                "state": null,
+                "note": "A brass plate: Hugh Lisle, lost in the fire. There are bricks inside, wrapped in good linen.",
+                "variant": 10
+              },
+              {
+                "kind": "COVER",
+                "thing": "ALTAR",
+                "x": 21,
+                "y": 8,
+                "w": 3,
+                "h": 1,
+                "state": null,
+                "note": "",
+                "variant": 11
+              },
+              {
+                "kind": "LIGHT",
+                "thing": "CANDLES",
+                "x": 24,
+                "y": 4,
+                "w": 1,
+                "h": 1,
+                "state": null,
+                "note": "Pask lit them. He says the tomb looked neglected.",
+                "variant": 12
+              },
+              {
+                "kind": "COVER",
+                "thing": null,
+                "x": 14,
+                "y": 10,
+                "w": 1,
+                "h": 1,
+                "state": null,
+                "note": "Nora's stone. Pask sits right behind it on his folding chair, and doesn't move.",
+                "variant": 13
+              },
+              {
+                "kind": "COVER",
+                "thing": null,
+                "x": 11,
+                "y": 10,
+                "w": 2,
+                "h": 1,
+                "state": null,
+                "note": "",
+                "variant": 14
+              },
+              {
+                "kind": "COVER",
+                "thing": null,
+                "x": 16,
+                "y": 10,
+                "w": 2,
+                "h": 1,
+                "state": null,
+                "note": "",
+                "variant": 15
+              },
+              {
+                "kind": "COVER",
+                "thing": null,
+                "x": 7,
+                "y": 3,
+                "w": 3,
+                "h": 1,
+                "state": null,
+                "note": "",
+                "variant": 16
+              },
+              {
+                "kind": "COVER",
+                "thing": null,
+                "x": 12,
+                "y": 3,
+                "w": 3,
+                "h": 1,
+                "state": null,
+                "note": "",
+                "variant": 17
+              },
+              {
+                "kind": "COVER",
+                "thing": "ALTAR",
+                "x": 8,
+                "y": 12,
+                "w": 3,
+                "h": 1,
+                "state": null,
+                "note": "A tomb like a table. Good to stand on, and rude.",
+                "variant": 18
+              },
+              {
+                "kind": "COVER",
+                "thing": null,
+                "x": 13,
+                "y": 13,
+                "w": 2,
+                "h": 1,
+                "state": null,
+                "note": "",
+                "variant": 19
+              },
+              {
+                "kind": "COVER",
+                "thing": "STATUE",
+                "x": 10,
+                "y": 8,
+                "w": 1,
+                "h": 1,
+                "state": null,
+                "note": "An angel with one hand raised, as if she'd like to say something.",
+                "variant": 20
+              },
+              {
+                "kind": "COVER",
+                "thing": "STATUE",
+                "x": 17,
+                "y": 12,
+                "w": 1,
+                "h": 1,
+                "state": null,
+                "note": "This angel is heavy, and she's loose on her foot.",
+                "variant": 21
+              },
+              {
+                "kind": "COVER",
+                "thing": "TREE",
+                "x": 1,
+                "y": 1,
+                "w": 2,
+                "h": 2,
+                "state": null,
+                "note": "",
+                "variant": 22
+              },
+              {
+                "kind": "COVER",
+                "thing": "TREE",
+                "x": 21,
+                "y": 12,
+                "w": 2,
+                "h": 2,
+                "state": null,
+                "note": "",
+                "variant": 23
+              },
+              {
+                "kind": "COVER",
+                "thing": "BUSH",
+                "x": 16,
+                "y": 1,
+                "w": 2,
+                "h": 1,
+                "state": null,
+                "note": "",
+                "variant": 24
+              },
+              {
+                "kind": "COVER",
+                "thing": "BUSH",
+                "x": 0,
+                "y": 9,
+                "w": 2,
+                "h": 1,
+                "state": null,
+                "note": "",
+                "variant": 25
+              },
+              {
+                "kind": "VEHICLE",
+                "thing": "VAN",
+                "x": 12,
+                "y": 6,
+                "w": 5,
+                "h": 2,
+                "state": null,
+                "note": "The hearse. There's a bucket of sand in the back, next to the wreaths.",
+                "variant": 26
+              },
+              {
+                "kind": "LIGHT",
+                "thing": "CANDLES",
+                "x": 13,
+                "y": 11,
+                "w": 1,
+                "h": 1,
+                "state": null,
+                "note": "A little red grave light, and dry wreaths all along the row. They burn from the end of the second round.",
+                "variant": 27
+              }
+            ],
+            "rooms": [
+              {
+                "name": "",
+                "x": 3,
+                "y": 8,
+                "w": 2,
+                "h": 7,
+                "ground": "DIRT",
+                "unexplored": false,
+                "raised": false
+              },
+              {
+                "name": "The path",
+                "x": 3,
+                "y": 6,
+                "w": 16,
+                "h": 2,
+                "ground": "DIRT",
+                "unexplored": false,
+                "raised": false
+              },
+              {
+                "name": "The Lisle tomb",
+                "x": 20,
+                "y": 4,
+                "w": 5,
+                "h": 5,
+                "ground": "FLAGSTONE",
+                "unexplored": true,
+                "raised": false
+              }
+            ],
+            "pictureId": null
+          },
+          "foes": [
+            {
+              "person": "gannet",
+              "name": "Gannet",
+              "x": 17,
+              "y": 9
+            },
+            {
+              "person": "undertaker",
+              "name": "Walter",
+              "x": 12,
+              "y": 9
+            },
+            {
+              "person": "undertaker",
+              "name": "Peppermint",
+              "x": 12,
+              "y": 11
+            },
+            {
+              "person": "undertaker",
+              "name": "Lamp",
+              "x": 18,
+              "y": 8
+            }
+          ],
+          "playerSpots": [
+            {
+              "x": 3,
+              "y": 12
+            },
+            {
+              "x": 4,
+              "y": 12
+            },
+            {
+              "x": 3,
+              "y": 13
+            },
+            {
+              "x": 4,
+              "y": 13
+            }
+          ]
+        }
+      },
+      {
+        "name": "The man downstairs",
+        "place": "Twenty-two steps below the gallery",
+        "mood": "CRYPT",
+        "atmosphere": null,
+        "readAloud": [
+          "There are twenty-two steps, and somebody has swept them. The door at the bottom is iron. There's no handle on this side, only a small window with a grille, at the height of your eyes.",
+          "Behind the grille is a vaulted cellar, and candles that have burnt down to the saucer. You see books up to the ceiling, a gramophone, an armchair. You see a coffin, with a quilt folded over the end.",
+          "The door is shut with three bolts, each as thick as your wrist. All three of them are on the inside.",
+          "On the wall beside them somebody has scratched a line for every night. The lines go all the way round the room. At some point he ran out of wall, and began again on top of the old ones.",
+          "\"Edmund?\" says a voice, quite close to the door. It's polite, and very dry. \"You're late. I don't complain. But I'd go back up now, if I were you. I've been listening to your footsteps since the second stair.\""
+        ],
+        "lookCloser": [
+          {
+            "what": "The bolts",
+            "text": "There are dents in the iron, the size of fingers, dozens of them. They all point the same way. He's been holding it shut."
+          },
+          {
+            "what": "The books by the little lift",
+            "text": "Five of them, tied up with string, to go back to the library. There's a slip in the top one. It says: it was the vicar, but don't tell Edmund, he's only on page ninety."
+          },
+          {
+            "what": "The gramophone",
+            "text": "The record has been played so often that there's hardly any music left on it. On the label it says, in ink: for Connie, who dances like a broom. H.L."
+          },
+          {
+            "what": "The door itself",
+            "text": "The lock is on your side, and the bolts are on his. It takes two people to open this door, and they have to want it at the same time."
+          }
+        ],
+        "notes": [
+          {
+            "what": "Don't fight him",
+            "text": "It isn't his age that makes him dangerous. It's three nights without a drop, and nobody here is as strong as that. If somebody forces it, let him take one step and one sleeve, and slam the door himself. Then let him apologise."
+          },
+          {
+            "what": "What helps",
+            "text": "Three bottles, and he can listen. Six, and he's a gentleman again. It takes so many because what's been in a bottle stills him only half as well: with a Blood Potency of 2 he needs twice as much of it, and if he grows any older it won't help him at all. He knows that, and Pask doesn't. The people in the notebook give gladly. One of the vampires can offer their own instead. He takes very little, and he won't forget who it was."
+          },
+          {
+            "what": "If nobody does anything",
+            "text": "At a quarter to seven the third bolt goes, and he comes up. He walks past the vampires as if they were furniture, to the nearest beating heart. That's the man who sells newspapers in the square. There's time to be standing in front of him."
+          }
+        ],
+        "people": [
+          "lisle",
+          "constance"
+        ],
+        "secrets": [
+          "lisle",
+          "promise",
+          "hungry"
+        ],
+        "moments": [
+          "On the other side something slides down the door, slowly, and sits. The voice begins to recite a railway timetable. It's an old one, and half of the stations are gone. When he gets to Aldermouth, he starts again.",
+          "One of the bolts moves. It goes a finger's width to the left, and stays there, trembling. Then it goes back.",
+          "The rope of the little lift jerks. A tray comes down from above, very slowly, all by itself. There's nothing on it. \"Ah,\" says the voice. \"The trams.\""
+        ],
+        "fight": null
+      },
+      {
+        "name": "Before the curtains",
+        "place": "The gallery, ten minutes to sunrise",
+        "mood": "SALON",
+        "atmosphere": {
+          "time": "MORNING",
+          "season": "AUTUMN",
+          "weather": "CLEAR"
+        },
+        "readAloud": [
+          "It's the grey hour. The windows have begun to show the square outside, one branch at a time.",
+          "The two chairs under the portraits are empty. On one of them lies a visiting card, face down. In the whole long room there's a cord beside every curtain, and nobody has pulled one yet.",
+          "Miss Averill is at the middle window with her hand on the last of the cords. She's watching the sky the way you'd watch a pan of milk.",
+          "Outside, the first tram goes by. From the first tram to the sun it's nine minutes. Everybody in this city who has reason to know that knows it.",
+          "\"Before I draw these,\" she says, \"somebody will have to tell me what they know.\""
+        ],
+        "lookCloser": [
+          {
+            "what": "Her other hand",
+            "text": "She's holding a key on a ribbon. The ribbon is worn through and has been knotted twice. The key has never been used. Its teeth are as sharp as on the day it was cut."
+          },
+          {
+            "what": "Her portrait",
+            "text": "In this light you can see under the paint. She's wearing a white apron. Behind her back, where you couldn't see it before, she's holding a tray."
+          },
+          {
+            "what": "Behind the curtain at the end",
+            "text": "The rope of the little lift is moving. Somebody below is pulling it, hand over hand, without any hurry. The tray hasn't come up yet."
+          }
+        ],
+        "notes": [
+          {
+            "what": "What comes up on the tray",
+            "text": "If he's been fed, a card: with thanks, and is Edmund well? If there were bottles, they stand beside it, rinsed. If he hasn't, only a slip of paper. It says: I'm so sorry, Connie."
+          },
+          {
+            "what": "What she can do",
+            "text": "Let Pask go, tear out a line, open a door. She offers none of it. She does it if somebody asks her straight out, and she can't refuse anybody who calls her Connie."
+          },
+          {
+            "what": "What the city does next",
+            "text": "If the book is back, everybody agrees that it was never gone. If it burnt, they all stay polite for nine days, and then somebody remembers an old quarrel. If the vampires keep it, forty visiting cards arrive the next evening, on very thick paper."
+          },
+          {
+            "what": "If Mr. Lisle is up here",
+            "text": "Then the little lift stays where it is. He's in the chair under the empty nail where his own portrait used to hang. He's asking what they call that colour now, over the roofs."
+          }
+        ],
+        "people": [
+          "constance",
+          "lisle",
+          "pask"
+        ],
+        "secrets": [
+          "years",
+          "promise",
+          "hungry"
+        ],
+        "moments": [
+          "A line of light appears on the floorboards, as thin as a thread. It begins to cross the room. Miss Averill lifts the hem of her skirt out of its way, as she would for a cat.",
+          "Out in the square the newspaper man starts to whistle. He stops halfway through the tune to serve somebody. Under the floor, very softly, somebody whistles the rest of it.",
+          "A telephone rings in the cloakroom. It rings eleven times and stops. \"Mr. Thole,\" says Miss Averill, without turning round. \"He never could wait for the twelfth.\""
+        ],
+        "fight": null
+      }
+    ]
+  }
+}

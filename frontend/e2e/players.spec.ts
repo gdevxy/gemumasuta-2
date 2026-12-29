@@ -5,7 +5,7 @@ import { useFakeApi } from './fake'
 import { expectComfortableTargets, expectNoSidewaysScroll, picture, SIZES, STORIES, striped } from './helpers'
 
 const HARMON = '/campaigns/harmon/people'
-const FIGHTS: Record<string, string> = { shadowrun: 'The coast road', paranoia: 'Mood Pumping Station 3', 'fifth-edition': 'Nine stones', 'draw-steel': 'Nine feet wide' }
+const FIGHTS: Record<string, string> = { shadowrun: 'The coast road', paranoia: 'Mood Pumping Station 3', 'fifth-edition': 'Nine stones', 'draw-steel': 'Nine feet wide', vampire: 'Room for a second name' }
 
 const players = (page: Page) => page.getByRole('region', { name: 'Your players' })
 const faces = (page: Page) => players(page).locator('img')

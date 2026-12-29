@@ -21,6 +21,7 @@ The application refuses to start with a broken file, and says what is wrong with
 Make a folder `frontend/src/faces/<key>` with `face.ts`, `tokens.css`, `Emblem.tsx` and `Sleeve.tsx`.
 The type `Face` says what is needed, and the folder is found by itself.
 `hours` and `turnHelp` are optional: the time of day the game prefers, and one line about who usually goes first.
+`ownersSign` is optional too: a picture the owner of the game asks for, shown once where a new story begins, never while you play.
 
 A face may also draw four parts of the screen itself: the boxes for damage, a portrait without a picture, the title of a scene, and the veil over a picture.
 They go into `signature/index.tsx`, which exports `signature`, and `face.ts` gets the line `signature: () => import('./signature')`.
@@ -67,7 +68,7 @@ Do all of this in one go, because a push to `main` is what publishes the game.
 5. Name the game in the credits, `frontend/src/features/credits/index.tsx`, in the words its owner asks for, and credit the letters its face brings.
 6. Put the signs of the owner where their terms want them. That includes every place that promotes the game, such as the README, a picture of it, or a post about it.
 7. Add the game to the list in the [README](../README.md) and to its heading, which counts the games, and to "Licence" there if the owner asks for a notice.
-8. Take the picture of the choice of games again, `docs/images/the-four-games.webp`, and change its description.
+8. Take the picture of the choice of games again, `docs/images/choosing-a-game.webp`, and change its description.
 9. Name the game in [the vision](product/vision.md), where it says that every game has a face of its own.
 10. Run everything: `./mvnw clean verify`, and `pnpm check` and `pnpm e2e` in `frontend`.
 
@@ -80,4 +81,5 @@ With `availability: HIDDEN`, the server never mentions the game, unless `gemumas
 `RETIRED` ends new stories, while those there are go on.
 
 Hidden is not secret: this repository is public, and the page brings all faces along.
+A game that waits for its owner's permission waits in a pull request, because merging it is what publishes it.
 A game that nobody may hear of yet stays on a branch that is not pushed.

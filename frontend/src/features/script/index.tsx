@@ -98,7 +98,7 @@ function Opening({ head, first, onChange }: { head: SessionHead; first: boolean;
       {(!first || head.recap) && (
         <div>
           <SectionTitle icon="undo" className="mb-2.5 font-display text-title">Last time</SectionTitle>
-          <div className="rounded-panel bg-panel p-5 sm:p-6">
+          <div className="read-out rounded-panel bg-panel p-5 sm:p-6">
             <EditableText
               label="What happened last time"
               placeholder="What the players should remember, ready to read aloud"
@@ -111,7 +111,7 @@ function Opening({ head, first, onChange }: { head: SessionHead; first: boolean;
       )}
       <div>
         <SectionTitle icon="voice" className="mb-2.5 font-display text-title">How the session opens</SectionTitle>
-        <div className="rounded-panel bg-panel p-5 sm:p-6">
+        <div className="read-out rounded-panel bg-panel p-5 sm:p-6">
           <EditableText
             label="How the session opens"
             placeholder="The first words you read when everyone is sitting down"

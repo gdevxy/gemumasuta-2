@@ -188,12 +188,18 @@ class ConnectedAssistantTest {
 					claude.getServerInstructions(), call(claude, "list_stories", Map.of()));
 
 			assertThat(heard).allSatisfy(answer -> assertThat(answer).doesNotContain(OtherTimes.HIDDEN_STORY));
+			assertThat(moodsOnlyOf(hidden)).allSatisfy(mood -> assertThat(heard).noneMatch(answer -> answer.contains(mood)));
 			assertThat(hidden).allSatisfy(game -> {
 				assertThat(heard).allSatisfy(answer -> assertThat(answer).doesNotContain(game.key().value(), game.name()));
 				assertThatThrownBy(() -> call(claude, "how_to_write", Map.of("game", game.key().value()))).message().contains("shadowrun-6e").doesNotContain(game.name());
 			});
 		}
 		assertThat(send("POST", "/samples/" + OtherTimes.HIDDEN_STORY, Map.of()).statusCode()).isEqualTo(404);
+	}
+
+	private List<String> moodsOnlyOf(List<GameSystem> hidden) {
+		var known = games.all().stream().map(Game::system).filter(game -> !hidden.contains(game)).flatMap(game -> game.battlefield().scenery().moods().stream()).toList();
+		return hidden.stream().flatMap(game -> game.battlefield().scenery().moods().stream()).filter(mood -> !known.contains(mood)).toList();
 	}
 
 	/** Assistants offer to read a stream. They get one whole answer, and no for a stream that stays open. */

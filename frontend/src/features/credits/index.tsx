@@ -1,3 +1,4 @@
+import darkPack from '@/faces/vampire-5e/dark-pack.webp'
 import { External, Internal, Passage, ReadingPage, SourceLink } from '@/app/ReadingPage'
 
 const SRD = 'https://www.dndbeyond.com/srd'
@@ -5,7 +6,7 @@ const OFL = 'https://openfontlicense.org'
 const APACHE = 'https://www.apache.org/licenses/LICENSE-2.0'
 const CC_BY = 'https://creativecommons.org/licenses/by/4.0/legalcode'
 
-/** The wording of the first two is prescribed by their licences. */
+/** The wording about the first three games is prescribed by those who own them. */
 export function CreditsPage() {
   return (
     <ReadingPage title="Credits">
@@ -21,10 +22,18 @@ export function CreditsPage() {
           DRAW STEEL © 2026 MCDM Productions, LLC.
         </p>
       </Passage>
+      <Passage title="Vampire: The Masquerade">
+        <img src={darkPack} alt="Dark Pack" width={144} height={144} className="h-auto" />
+        <p>
+          Portions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with permission. All rights reserved.
+          For more information please visit <External to="https://www.worldofdarkness.com">worldofdarkness.com</External>.
+        </p>
+        <p>Gemumasuta is not official World of Darkness material.</p>
+      </Passage>
       <Passage title="Every game">
         <p>Gemumasuta brings no rulebooks of its own. You need the rules of your game to play it. The names of games belong to their owners.</p>
         <p>The books on your shelf are copies you own and added yourself. No other game master can open them, or learns that they are yours.</p>
-        <p>The letters are Sofia Sans, M PLUS Rounded 1c, Alegreya, Alegreya Sans and Grenze by their project authors, under the SIL Open Font License, available at <External to={OFL} />.</p>
+        <p>The letters are Sofia Sans, M PLUS Rounded 1c, Alegreya, Alegreya Sans, Grenze, Castoro and Ibarra Real Nova by their project authors, under the SIL Open Font License, available at <External to={OFL} />.</p>
       </Passage>
       <Passage title="Assistants and accounts">
         <p>The names and marks of Google, Gemini, OpenAI, ChatGPT, Claude, GitHub and Discord belong to their owners, and only show what you are connected to.</p>

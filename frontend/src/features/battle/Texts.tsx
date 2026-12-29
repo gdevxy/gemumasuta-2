@@ -4,7 +4,7 @@ import { Told } from '@/speech'
 import { ALONE, Button, Dialog, Disclosure, StoryText, TextField } from '@/ui'
 
 const Passage = ({ title, text, open = false }: { title: string; text: string; open?: boolean }) => text.trim() === '' ? null : (
-  <Disclosure title={title} icon="voice" defaultOpen={open}><Told text={text} /></Disclosure>
+  <Disclosure title={title} icon="voice" defaultOpen={open}><Told text={text} className="read-out" /></Disclosure>
 )
 
 interface Props { fight: Fight | null; round: number; onEnd: (ending: string) => Promise<unknown> }
@@ -31,7 +31,7 @@ export const Texts = ({ fight, round, onEnd }: Props) => {
       <div className="grid gap-2.5">
         {fight?.endings.map(({ when, text }, index) => (
           <Disclosure key={index} icon="voice" title={<StoryText>{when}</StoryText>}>
-            <Told text={text} />
+            <Told text={text} className="read-out" />
             <Button look="go" className="mt-4" onClick={() => setEnding(when)}>It ends like this</Button>
           </Disclosure>
         ))}

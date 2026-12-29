@@ -86,7 +86,7 @@ export const SceneStage = ({ sessionId, scene: known, evening, onRead, onMoment,
 
   return (
     <section aria-label={scene.name || 'A place without a name'}>
-      <header className="play-title mb-6 pt-[clamp(4px,13dvh,150px)] max-md:in-data-room:pt-1 md:max-wide:pt-1">
+      <header className="play-title mb-6 pt-(--title-from) [--title-from:clamp(4px,13dvh,150px)] max-md:in-data-room:[--title-from:4px] md:max-wide:[--title-from:4px]">
         <Part name="SceneTitle" usual={UsualTitle} with={{ name: scene.name, place: scene.place, reading: written ? `About ${minutesText(minutesToRead(scene.readAloud))} to read` : '' }} />
       </header>
       {people}

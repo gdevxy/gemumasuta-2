@@ -19,7 +19,7 @@ export const face: Face = {
     story: ['medieval fantasy ambient music', 'fantasy roleplaying background music'],
     fight: ['fantasy battle music', 'fantasy boss fight music'],
   },
-  book: { signs: /\b(d ?(&|n|and) ?d|dungeons?( and| &)? dragons?|donjons|5e|5\.5e?|5th edition|fifth edition|srd|phb|dmg|dungeon master'?s?|player'?s handbook)\b/, common: true },
+  book: { signs: /\b(d ?(&|n|and) ?d|dungeons?( and| &)? dragons?|donjons|(?<!^vampires )5e|5\.5e?|5th edition|fifth edition|srd|phb|dmg|dungeon master'?s?|player'?s handbook)\b/, common: true },
   Emblem,
   sleeve: {
     Art: Sleeve,

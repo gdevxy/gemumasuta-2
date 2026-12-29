@@ -175,6 +175,14 @@ const WRITTEN: Written[] = [
     ] },
     filled('Letting go', ['When the last cart is over', 'Counting the stones']),
   ] },
+  { title: 'The Household Ledger', game: 'vampire-5e', kind: 'RULES', language: 'en', colour: '#4b2a1c', parts: [
+    { title: 'Below stairs', sections: [
+      { heading: 'Grappling with the silver', text: 'Grappling with the silver takes a soft cloth and a whole night. The spoons are always one fewer in the morning.' },
+      { heading: 'What the bells mean', kind: 'TABLE', text: 'Count the strokes before you answer.', rows: [['Strokes', 'Room', 'Haste'], ['1', 'The library', 'None'], ['3', 'The attic', 'Do not go']] },
+      { heading: 'Curtain moth', kind: 'CREATURE', text: 'It eats only what is already forgotten. Wings 2, Manners 6, Appetite 8.', rows: [['Wings', 'Manners', 'Appetite'], ['2', '6', '8']] },
+    ] },
+    filled('Above stairs', ['Who sits where', 'Candles and their price', 'When a guest stays']),
+  ] },
 ]
 
 /** Two pages, for what a GM adds during a test. */

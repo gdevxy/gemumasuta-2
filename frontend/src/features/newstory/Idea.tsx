@@ -1,9 +1,20 @@
 import type { FormEvent, ReactNode } from 'react'
+import { Link } from 'react-router'
 import type { Drafting } from '@/api/assistant'
 import type { GameKey } from '@/api/contract'
 import { faceOf } from '@/faces'
 import { Busy, Button, classes, ErrorNote, TextArea } from '@/ui'
 import { useWritingHelp } from '@/writing/WritingHelp'
+
+/** Far from everything that can be pressed, because its colours are not ours. */
+const OwnersSign = ({ game }: { game: GameKey }) => {
+  const { ownersSign: sign } = faceOf(game)
+  return sign && (
+    <Link to="/credits" className="mt-14 justify-self-end lg:absolute lg:right-[max(3.4vw,16px)] lg:bottom-10">
+      <img src={sign.picture} alt={sign.name} width={84} height={84} className="h-auto" />
+    </Link>
+  )
+}
 
 export function Idea({
   game,
@@ -32,7 +43,7 @@ export function Idea({
   }
 
   return (
-    <main className="below-art gutter grid flex-1 content-start lg:content-center pb-10">
+    <main className="below-art gutter relative grid flex-1 content-start lg:content-center pb-10">
       <form onSubmit={submit} className="max-w-[760px]">
         <h1 className="font-display text-hero">One idea is enough</h1>
         <TextArea
@@ -74,6 +85,7 @@ export function Idea({
           {reason && <p className="max-w-[560px] rounded-panel bg-panel p-4 text-pretty">{reason}</p>}
         </div>
       </form>
+      <OwnersSign game={game} />
     </main>
   )
 }

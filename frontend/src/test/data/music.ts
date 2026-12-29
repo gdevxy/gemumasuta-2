@@ -27,6 +27,12 @@ export const musicIdeas: Record<GameKey, Idea[]> = {
   ],
   'fifth-edition': FANTASY,
   'draw-steel': FANTASY,
+  'vampire-5e': [
+    { title: 'Gymnopédie No. 1', by: 'Erik Satie', why: 'Slow and polite. Somebody is waiting for you to speak first.', during: 'SCENE' },
+    { title: 'Spiegel im Spiegel', by: 'Arvo Pärt', why: 'For whoever has been awake for ninety years.', during: 'SCENE' },
+    { title: 'Danse macabre', by: 'Camille Saint-Saëns', why: 'When good manners run out.', during: 'FIGHT' },
+    { title: 'Clair de lune', by: 'Claude Debussy', why: 'The way home, just before the first tram.', during: 'SCENE' },
+  ],
 }
 
 const track = (id: string, title: string, by: string, why: string, link: string | null, during: Track['during'] = 'SCENE'): Track => ({ id, title, by, why, link, during })

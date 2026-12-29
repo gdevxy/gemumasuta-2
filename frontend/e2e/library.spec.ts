@@ -122,7 +122,7 @@ test('stories are found by words, whatever their accents, and what was looked fo
 
 test('stories are narrowed to one game, with the ready-made ones, and put in another order', async ({ page }) => {
   const server = await useFakeApi(page)
-  fillLibrary(server, 9)
+  fillLibrary(server, 10)
   server.played.set('nine-saints-1', '2026-02-01T20:00:00Z')
   server.played.set('perfect-day', '2026-01-01T20:00:00Z')
   await page.goto('/')
@@ -141,6 +141,19 @@ test('stories are narrowed to one game, with the ready-made ones, and put in ano
   await expect(page.getByRole('combobox', { name: 'Order' })).toHaveValue('name')
 })
 
+for (const width of [320, 390, 640, 768, 1024, 1280]) {
+  test(`every game can be chosen on a screen ${width} wide, with many stories`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    const server = await useFakeApi(page)
+    fillLibrary(server, 200)
+    await page.goto('/')
+    await landed(page)
+    await expect(page.getByRole('group', { name: 'Game' }).getByRole('radio')).toHaveCount(6)
+    await expectNoSidewaysScroll(page)
+    await picture(page, `library-games-${width}`, false)
+  })
+}
+
 test('when nothing is found, one step brings everything back', async ({ page }) => {
   const server = await useFakeApi(page)
   fillLibrary(server, 9)
@@ -156,9 +169,9 @@ test('when nothing is found, one step brings everything back', async ({ page }) 
 })
 
 test('a few stories need no help to be found', async ({ page }) => {
-  await useFakeApi(page)
+  fillLibrary(await useFakeApi(page, { stories: false }), 4)
   await page.goto('/')
-  await expect(card(page, 'The Harmon Files')).toBeVisible()
+  await expect(card(page, 'Mandatory Fun')).toBeVisible()
   await expect(finder(page)).toHaveCount(0)
 })
 
@@ -206,7 +219,7 @@ test('two hundred stories are found while typing, and pictures are fetched only 
 
 test('the language of a story comes out by name when its card is looked at', async ({ page }) => {
   const server = await useFakeApi(page)
-  fillLibrary(server, 5)
+  fillLibrary(server, 6)
   await page.goto('/')
   await landed(page)
   const moulin = card(page, 'Le Moulin à Écorces')

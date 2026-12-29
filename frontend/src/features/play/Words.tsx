@@ -36,7 +36,7 @@ export const Words = ({ cue, kept = false, fresh = false, busy = false, onKeep, 
 
   const words = (
     <>
-      <Told text={cue.read} />
+      <Told text={cue.read} className="read-out" />
       {cue.lines.map((line, index) => <Spoken key={index} {...line} />)}
       {cue.note && (
         <p className={classes('mt-3.5 flex items-start gap-2.5 rounded-panel px-3.5 py-2.5 text-[16.5px] leading-snug', ALONE)}>

@@ -315,6 +315,7 @@ test.describe('looks', () => {
         const section = page.locator('#music')
         await section.scrollIntoViewIfNeeded()
         await section.screenshot({ path: `test-results/pictures/music-${story.game}-${name}-section.png`, animations: 'disabled' })
+        await page.evaluate(() => { scrollTo(0, 0) })
         await check('scene')
         await section.getByRole('button', { name: 'Find music' }).click()
         await dialog(page).getByRole('button', { name: 'Find music' }).click()

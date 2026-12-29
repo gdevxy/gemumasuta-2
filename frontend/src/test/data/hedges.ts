@@ -1,6 +1,6 @@
 import type { CombatProfile, Game, GameKey, Person, Scene, Session, World } from '../../api/contract'
 
-/** A game nobody plays, for everything the four games do not have: two kinds of damage, and a track that puts nobody out. */
+/** A game nobody plays, for everything no real game has together: two kinds of damage, and a track that puts nobody out. */
 export const hedges: Game = {
   key: 'hedges', name: 'Hedge Duels', setting: 'Gardeners who settle everything with shears.', checkedAgainstRulebook: false,
   sheet: [{ label: 'Who they are', fields: [{ key: 'skin', label: 'Skin', kind: 'NUMBER', options: [], least: 1, most: 20 }] }],

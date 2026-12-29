@@ -3,10 +3,11 @@ import { Navigate, useLocation } from 'react-router'
 import type { Me, Mood } from '@/api/contract'
 import { explain } from '@/api/client'
 import { useChangeMe, useMe, useSignInOptions, useSignIns } from '@/api/identity'
+import { useGames } from '@/api/ruleset'
 import { PageBar } from '@/app/PageBar'
 import { Section } from '@/app/Section'
 import { LanguageChoice, useUsualLanguage } from '@/language'
-import { Backdrop, classes, Icon, TextField, useToast, Vignette, VignetteArt, VIGNETTES, vignetteOf } from '@/ui'
+import { Backdrop, classes, Icon, TextField, useToast, Vignette, VignetteArt, vignetteOf, vignettesFor } from '@/ui'
 import { DeleteAccount } from './DeleteAccount'
 import { useOutcome } from './outcome'
 import { WaysToSignIn } from './WaysToSignIn'
@@ -29,11 +30,12 @@ const Hero = ({ me }: { me: Me }) => (
 
 const Places = ({ me, onChoose }: { me: Me; onChoose: (mood: Mood) => void }) => {
   const chosen = vignetteOf(me).mood
+  const { data: games = [] } = useGames()
   return (
     <fieldset>
       <legend className="sr-only">Your vignette</legend>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-x-1.5 gap-y-5">
-        {VIGNETTES.map(({ mood, name }) => (
+        {vignettesFor(games.flatMap(({ battlefield }) => battlefield.scenery.moods)).map(({ mood, name }) => (
           <label key={mood} className="group/place relative grid cursor-pointer content-start justify-items-center gap-2 text-center">
             <input type="radio" name="vignette" checked={mood === chosen} onChange={() => onChoose(mood)} className="peer sr-only" />
             <span className={classes('relative rounded-full p-1.5 transition-shadow peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-(--focus)', mood === chosen && 'shadow-[inset_0_0_0_3px_var(--ink)]')}>
