@@ -1,7 +1,7 @@
 import type { Atmosphere, Id, Mood } from '@/api/contract'
 import { classes } from './classes'
 import { SceneArt, type SceneArtProps } from './SceneArt'
-import { useWorld } from './worlds'
+import { useFace } from './GameFace'
 
 export interface BackdropProps {
   /** What the game is known by, when nobody says. */
@@ -26,7 +26,7 @@ const keyOf = ({ mood, atmosphere, pictureId, seed }: SceneArtProps) => [mood, s
 
 /** The place the whole page happens in. */
 export function Backdrop({ tone = 'scene', mood, ...rest }: BackdropProps) {
-  const world = useWorld()
+  const world = useFace()
   const art = { ...rest, mood: mood ?? world.front }
   if (world.pictures === 'posters') return tone === 'scene' ? <Billboard {...art} /> : <Rings />
   return (

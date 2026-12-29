@@ -65,7 +65,8 @@ export interface AiSources {
  * GET    /games                                     -> Game[]
  * POST   /games/{key}/combat-profile  { sheet }     -> CombatProfile
  */
-export type GameKey = 'shadowrun-6e' | 'paranoia-perfect' | 'fifth-edition' | 'draw-steel'
+/** Games are data of the backend, so any text may be one. */
+export type GameKey = string
 export interface Game {
   key: GameKey
   name: string

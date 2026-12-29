@@ -52,7 +52,7 @@ import { fantasyStories } from './data/fantasy'
 import { combatProfile, games, samples } from './data/games'
 import { afterLunch, lostProperty, perfectDay, reportThemselves, smileQuota, theFrownInquiry } from './data/paranoia'
 import { berthNine, buyTheCompany, harmonFiles, morningAfter, theNinthFloor, tolliversFlat } from './data/shadowrun'
-import { fromBooks, isAboutThings, isExplained, nobodyYet } from './data/fromBooks'
+import { fromBooksOf, isAboutThings, isExplained, nobodyYet } from './data/fromBooks'
 import { musicIdeas } from './data/music'
 import { fakeLibrary } from './library'
 
@@ -393,12 +393,12 @@ export function createFakeServer({
   }
 
   /** `from` is where a find stands, as long as the GM has that book. */
-  const findsIn = (game: GameKey): Find[] => fromBooks[game].finds.map(({ from, ...find }) => ({ ...find, id: newId('find'), page: from && library.pageOf(from.book, from.heading), kept: false }))
+  const findsIn = (game: GameKey): Find[] => fromBooksOf(game).finds.map(({ from, ...find }) => ({ ...find, id: newId('find'), page: from && library.pageOf(from.book, from.heading), kept: false }))
 
   function lookUp({ game, question }: { game: GameKey; question: string }): BookAnswer {
     if (!question.trim()) throw new Refusal(422, 'Ask something first.')
     draft(game)
-    const { answer, places } = fromBooks[game]
+    const { answer, places } = fromBooksOf(game)
     const pages = places.map(({ book, heading }) => library.pageOf(book, heading))
     if (isExplained(question) && pages.every((page) => page !== null)) return { ...copy(answer), pages }
     const near = question.split(/\s+/).filter((word) => word.length > 3).flatMap((word) => library.search({ game, q: word, limit: '2' }).passages)
@@ -411,7 +411,7 @@ export function createFakeServer({
     const found = library.onPage(bookId, page).find(({ kind, heading }) => kind === 'CREATURE' && (name.trim() === '' || heading.toLowerCase() === name.trim().toLowerCase()))
     draft(campaign.game)
     if (!found) throw new Refusal(422, name.trim() ? `${name.trim()} isn't on this page.` : 'Nobody is described on this page.')
-    return { ...nobodyYet, ...copy(fromBooks[campaign.game].creatures[found.heading] ?? {}), name: found.heading, source: found.ref }
+    return { ...nobodyYet, ...copy(fromBooksOf(campaign.game).creatures[found.heading] ?? {}), name: found.heading, source: found.ref }
   }
 
   function condition(combatant: Combatant): Condition {

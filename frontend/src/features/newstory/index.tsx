@@ -6,7 +6,8 @@ import type { GameKey, Language } from '@/api/contract'
 import { LanguagePicker, useUsualLanguage } from '@/language'
 import { useGames } from '@/api/ruleset'
 import { Loading, Trouble } from '@/app/states'
-import { Backdrop, Button, GamePage, StoryLanguage, useToast, worldOf } from '@/ui'
+import { faceOf } from '@/faces'
+import { Backdrop, Button, GamePage, StoryLanguage, useToast } from '@/ui'
 import { ChooseGame } from './ChooseGame'
 import { Idea } from './Idea'
 import { answersOf, EMPTY_PLAN, loadPlan, outlineByHand, storePlan, type StoryPlan } from './model'
@@ -51,7 +52,7 @@ export function NewStoryPage() {
     update({ language, questions: draft.questions, askedIn: language, answers: [] })
     if (plan.answers.some(Boolean)) toast('New questions, without your answers', { undo: () => setPlan({ ...plan, language }) })
   }
-  const writeByHand = (idea: string) => update({ idea, language, outline: outlineByHand(idea, worldOf(game).front) })
+  const writeByHand = (idea: string) => update({ idea, language, outline: outlineByHand(idea, faceOf(game).front) })
   const sketch = async (next: StoryPlan) => {
     const draft = await outline.ask({ game, idea: next.idea, answers: answersOf(next), language })
     if (draft) update({ outline: draft, language })
@@ -103,7 +104,7 @@ export function NewStoryPage() {
   )
 }
 
-function Frame({ game = 'shadowrun-6e', quiet = false, onStartOver, children }: { game?: GameKey; quiet?: boolean; onStartOver?: () => void; children: ReactNode }) {
+function Frame({ game, quiet = false, onStartOver, children }: { game?: GameKey; quiet?: boolean; onStartOver?: () => void; children: ReactNode }) {
   return (
     <GamePage game={game}>
       <div className="relative isolate flex min-h-dvh flex-col">
@@ -119,7 +120,7 @@ function Frame({ game = 'shadowrun-6e', quiet = false, onStartOver, children }: 
           </div>
         </header>
         <div className="relative isolate flex flex-1 flex-col md:[--billboard:300px] lg:[--billboard:min(62vh,560px)]">
-          <Backdrop mood={worldOf(game).work} tone={quiet ? 'quiet' : 'scene'} />
+          <Backdrop mood={faceOf(game).work} tone={quiet ? 'quiet' : 'scene'} />
           {children}
         </div>
       </div>

@@ -1,5 +1,5 @@
 import type { CampaignCard, GameKey, LastPlayed } from '@/api/contract'
-import { GAMES } from '@/ui'
+import { GAMES } from '@/faces'
 
 export const ORDERS = { newest: 'Newest first', played: 'Played last', name: 'By name' } as const
 export type Order = keyof typeof ORDERS

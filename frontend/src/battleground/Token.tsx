@@ -1,6 +1,6 @@
 import type { SVGProps } from 'react'
 import { SQUARE, type Spot } from './geometry'
-import { initials, useWorld } from '@/ui'
+import { initials, useFace } from '@/ui'
 import { conditionWord, type MapToken } from './tokens'
 
 const radiusOf = (space: number) => (space * SQUARE) / 2 - 2
@@ -36,7 +36,7 @@ const describe = ({ name, player, ally, condition, hidden, marks = [], x, y }: M
 
 export const Token = ({ token, at, clipId, hasTurn, selected, dragging, interactive, ...handlers }: Props) => {
   const { player, ally, portraitId, condition, hidden, space = 1, strength = 1 } = token
-  const { badlyHurt } = useWorld()
+  const { badlyHurt } = useFace()
   const letters = initials(token.name)
   const r = radiusOf(space)
   const outline = outlineOf(player, r)

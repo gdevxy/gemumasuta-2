@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { flushSync } from 'react-dom'
 import type { Atmosphere, Id, Mood } from '@/api/contract'
 import { useStory } from '@/app/story'
-import { atmosphereOf, Button, chosen as chosenIn, classes, SceneArt, SectionTitle, useWorld, variesIn } from '@/ui'
+import { atmosphereOf, Button, chosen as chosenIn, classes, SceneArt, SectionTitle, useFace, variesIn } from '@/ui'
 import { DAY_TIMES, MOODS, SEASONS, WEATHERS } from '@/writing/words'
 import { withCurrent } from './map'
 import { OwnPicture } from './OwnPicture'
@@ -31,7 +31,7 @@ interface Props {
 /** The place of a scene, and how it feels there. */
 export function Looks({ mood, atmosphere, pictureId, pictureRefused, seed, onMood, onAtmosphere, onPicture, describe }: Props) {
   const { moods } = useStory().game.battlefield.scenery
-  const { pictures } = useWorld()
+  const { pictures } = useFace()
   const section = useRef<HTMLDivElement>(null)
   const now = atmosphereOf(mood, atmosphere, seed)
   const parts = pictures === 'photos' && !pictureId ? variesIn(mood) : []

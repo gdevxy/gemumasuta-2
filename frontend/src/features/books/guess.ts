@@ -1,11 +1,5 @@
 import type { BookKind, BookWords, GameKey, Language } from '@/api/contract'
-
-const GAMES: [GameKey, RegExp][] = [
-  ['shadowrun-6e', /\b(shadowrun|sr ?[1-6]e?|cat ?28\d{3}\w?|sixth world)\b/],
-  ['paranoia-perfect', /\b(paranoia|alpha complex|friend computer)\b/],
-  ['draw-steel', /\b(draw ?steel|mcdm|orden)\b/],
-  ['fifth-edition', /\b(d ?(&|n|and) ?d|dungeons?( and| &)? dragons?|donjons|5e|5\.5e?|5th edition|fifth edition|srd|phb|dmg|dungeon master'?s?|player'?s handbook)\b/],
-]
+import { FACES } from '@/faces'
 
 const KINDS: [BookKind, RegExp][] = [
   ['CREATURES', /\b(monsters?|monstres?|monster\w*|monstruos|monstros|mostri|bestiary|bestiaire|bestiari[aou]|bestiarium|creatures?|creatures|kreaturen|critters?|foes|npcs?|beasts?)\b/],
@@ -74,12 +68,23 @@ function languageOf(text: string): Language | null {
   return best && best.signs > (second?.signs ?? 0) ? best.language : null
 }
 
+const ASKED_FIRST = FACES.toSorted((one, other) => Number(one.book.common ?? false) - Number(other.book.common ?? false))
+
+const gameOf = (text: string, games: readonly GameKey[]) => ASKED_FIRST.find(({ key, book }) => games.includes(key) && book.signs.test(text))?.key
+
+interface Usual {
+  game: GameKey
+  /** Those a new book can belong to. */
+  games: readonly GameKey[]
+  language: Language
+}
+
 /** What the name of a file says about the book. The GM corrects the rest. */
-export function guessFrom(name: string, usual: { game: GameKey; language: Language }): BookWords {
+export function guessFrom(name: string, usual: Usual): BookWords {
   const text = plain(spaced(name))
   return {
     title: titleFrom(name),
-    game: first(GAMES, text) ?? usual.game,
+    game: gameOf(text, usual.games) ?? usual.game,
     kind: first(KINDS, text) ?? 'OTHER',
     language: languageOf(text) ?? usual.language,
   }

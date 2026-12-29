@@ -5,7 +5,7 @@ import type { Game, Language, Outline, SceneDraft } from '@/api/contract'
 import { useGames } from '@/api/ruleset'
 import { useCreateSession } from '@/api/script'
 import { useCreateCampaign } from '@/api/world'
-import { Button, Disclosure, EditableText, EntryList, ErrorNote, IconButton, KeepBar, Icon, Portrait, SceneArt, SectionTitle, useFocusAdded, useToast, useWorld } from '@/ui'
+import { Button, Disclosure, EditableText, EntryList, ErrorNote, IconButton, KeepBar, Icon, Portrait, SceneArt, SectionTitle, useFocusAdded, useToast, useFace } from '@/ui'
 import { removeAt, replaceAt } from '@/ui/lists'
 import { PersonDetails } from '@/writing/PersonPreview'
 import { FightReady, SceneFacts } from '@/writing/SceneFacts'
@@ -155,7 +155,7 @@ const hasDetails = ({ lookCloser, notes, moments, people, secrets, fight }: Scen
   fight !== null || [lookCloser, notes, moments, people, secrets].some((part) => part.length > 0)
 
 function FirstSession({ outline, onChange }: PartProps) {
-  const { front } = useWorld()
+  const { front } = useFace()
   const { session } = outline
   const toast = useToast()
   const edit = (patch: Partial<typeof session>) => onChange({ session: { ...session, ...patch } })

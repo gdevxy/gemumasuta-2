@@ -4,7 +4,7 @@ import type { Id, Person, Scene, SceneDraft, Session } from '@/api/contract'
 import { useAddScene } from '@/api/script'
 import { useStory } from '@/app/story'
 import { useRemoval } from '@/editing'
-import { Button, classes, Drawer, ErrorNote, Icon, PictureCard, Portrait, SceneArt, StoryText, useWorld } from '@/ui'
+import { Button, classes, Drawer, ErrorNote, Icon, PictureCard, Portrait, SceneArt, StoryText, useFace } from '@/ui'
 import { moveItem } from '@/ui/lists'
 import { FightReady, SceneFacts } from '@/writing/SceneFacts'
 import { WriteScene } from './WriteScene'
@@ -159,7 +159,7 @@ function AddScene({ sessionId, first }: { sessionId: Id; first: boolean }) {
   const add = (scene: SceneDraft) =>
     addScene.mutate(scene, { onSuccess: ({ id }) => navigate(`/sessions/${sessionId}/scenes/${id}`) })
 
-  const { front } = useWorld()
+  const { front } = useFace()
   return (
     <div className="flex min-h-[220px] flex-col justify-end gap-3 rounded-panel bg-panel p-5">
       <h3 className="font-display text-title">{first ? 'Where does it start?' : 'One more place'}</h3>

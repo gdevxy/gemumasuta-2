@@ -1,6 +1,7 @@
 import type { ReactNode, Ref } from 'react'
 import type { CampaignCard, GameKey } from '@/api/contract'
-import { classes, GameEmblem, Icon, Select, TextField, worldOf } from '@/ui'
+import { faceOf } from '@/faces'
+import { classes, GameEmblem, Icon, Select, TextField } from '@/ui'
 import { gamesIn, type Order, ORDERS, type Search } from './finding'
 
 interface Props {
@@ -39,7 +40,7 @@ export function FindBar({ stories, search, orders, onChange, field }: Props) {
 }
 
 const GameChip = ({ game, ...rest }: Omit<ChipProps, 'name' | 'mark'> & { game: GameKey }) =>
-  <Chip {...rest} name={worldOf(game).name} mark={<GameEmblem game={game} className="size-8" />} />
+  <Chip {...rest} name={faceOf(game).name} mark={<GameEmblem game={game} className="size-8" />} />
 
 interface ChipProps { name: string; count: number; mark?: ReactNode; chosen: boolean; onChoose: () => void }
 

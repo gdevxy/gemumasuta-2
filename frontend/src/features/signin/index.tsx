@@ -5,7 +5,8 @@ import { SIGN_IN_NAMES, signInUrl, useLocalSignIn, useMe, useSignInOptions } fro
 import { useLandingHold } from '@/app/landing/leaving'
 import { Loading } from '@/app/states'
 import { rememberWayBack } from '@/app/wayBack'
-import { BrandMark, Button, classes, ErrorNote, FullMark, GameFace, Mark, SceneArt, worldOf } from '@/ui'
+import { faceOf } from '@/faces'
+import { BrandMark, Button, classes, ErrorNote, FullMark, GameFace, Mark, SceneArt } from '@/ui'
 import './signin.css'
 
 const ABOUT = [{ to: '/privacy', name: 'Privacy' }, { to: '/terms', name: 'Terms' }]
@@ -143,7 +144,7 @@ function Worlds() {
       <div aria-hidden="true" className="worlds -z-10">
         {GAMES.map((game) => (
           <GameFace key={game} game={game} className="world absolute inset-0 overflow-hidden">
-            <SceneArt mood={worldOf(game).covers[0]} className="translate-x-(--centred)" />
+            <SceneArt mood={faceOf(game).covers[0]} className="translate-x-(--centred)" />
           </GameFace>
         ))}
       </div>

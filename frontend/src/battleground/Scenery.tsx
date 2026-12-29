@@ -1,6 +1,6 @@
 import { type CSSProperties, memo, type RefObject, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { BattleMap, Piece } from '@/api/contract'
-import { useWorld } from '@/ui'
+import { useFace } from '@/ui'
 import { AirAbove } from './air/AirAbove'
 import { airOf, calm } from './air/weather'
 import { Effects, keyOf, useBlasts } from './Effects'
@@ -31,7 +31,7 @@ export const Scenery = ({ crowd = NOBODY, ...place }: Props) => <>
 </>
 
 const Place = ({ map, picture = null, players = false }: Omit<Props, 'crowd'>) => {
-  const { maps } = useWorld()
+  const { maps } = useFace()
   const [able, setAble] = useState(canPaint)
   if (maps === 'drawn' || !able) return <><Terrain map={map} picture={picture} players={players} /><Effects map={map} /></>
   return <Painted map={map} picture={picture} players={players} era={maps} onUnable={(trouble) => { if (trouble instanceof CannotPaint) giveUpPainting(); setAble(false) }} />

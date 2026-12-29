@@ -12,7 +12,7 @@ const forms = at('Forms and How to Fear Them')
 const mill = at("The Miller's Handbook")
 const bridges = at('Bridges and How to Hold Them')
 
-export const fromBooks: Record<GameKey, Told> = {
+const TOLD: Record<GameKey, Told> = {
   'shadowrun-6e': {
     places: [lantern('Grappling'), lantern('Breaking free'), lantern('Lamps lost in a struggle')],
     answer: {
@@ -113,3 +113,9 @@ export const nobodyYet: PersonDraft = {
 export const isAboutThings = (prompt: string) => /\b(find|finds|bod(y|ies)|pockets|carr(y|ies|ying)|on (him|her|them|it))\b/i.test(prompt)
 
 export const isExplained = (question: string) => /gra?p+l|hold/i.test(question)
+
+export function fromBooksOf(game: GameKey): Told {
+  const told = TOLD[game]
+  if (!told) throw new Error(`No books of ${game}`)
+  return told
+}

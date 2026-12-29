@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Combatant, Game, Id } from '@/api/contract'
-import { Button, classes, Icon, initials, useToast, useWorld } from '@/ui'
+import { Button, classes, Icon, initials, useToast, useFace } from '@/ui'
 import { conditionWord } from '@/battleground'
 import { inSquads, isAlly, isPlayer, isPool, nameOfSquad } from './battle'
 import { FaceOf } from './FaceOf'
@@ -42,7 +42,7 @@ const Go = ({ name, now, went, theirSide, onGo }: { name: string; now: boolean; 
 )
 
 const Squad = ({ name, squad, selectedId, onSelect }: { name: string; squad: Combatant[]; selectedId: string | null; onSelect: (combatantId: string) => void }) => {
-  const { badlyHurt } = useWorld()
+  const { badlyHurt } = useFace()
   return (
     <div role="group" aria-label={name} className="min-w-0 flex-1 py-2 pr-2 pl-2.5 leading-tight">
       <b>{name}</b> <span className="text-[15px]">{squad.filter(({ out }) => !out).length} of {squad.length} standing</span>
@@ -70,7 +70,7 @@ interface Props {
 export const TurnOrder = ({ game, actions, portraitOf, selectedId, onSelect, onTurn }: Props) => {
   const { battle } = actions
   const toast = useToast()
-  const { badlyHurt } = useWorld()
+  const { badlyHurt } = useFace()
   const called = game.turnOrder !== 'INITIATIVE'
   const { players } = game.words
   const asked = battle.nextSide === 'PLAYERS' ? `Now one of the ${players}${battle.combatants.some((one) => isAlly(one) && !one.out) ? ' or an ally' : ''}` : battle.nextSide === 'FOES' ? 'Now somebody on your side' : 'Who goes now?'

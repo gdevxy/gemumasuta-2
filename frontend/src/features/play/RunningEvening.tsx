@@ -7,7 +7,8 @@ import { useCurrentSession, useStory } from '@/app/story'
 import { Pins } from '@/features/books/Pins'
 import { MusicNow, MusicOffer, useClearOfDock } from '@/features/music'
 import { passagesOf, voicesOf } from '@/speech'
-import { Backdrop, Busy, Button, ErrorNote, useToast, worldOf } from '@/ui'
+import { faceOf } from '@/faces'
+import { Backdrop, Busy, Button, ErrorNote, useToast } from '@/ui'
 import { Elsewhere } from './Elsewhere'
 import { type AfterFight, answeredBefore, learnables, searchFor } from './evening'
 import { Learned } from './Learned'
@@ -125,7 +126,7 @@ export const RunningEvening = ({ evening: known }: { evening: Evening }) => {
       </main>
       <Elsewhere open={places.open} typed={places.typed} onType={places.setTyped} onClose={() => places.setOpen(false)}
         onWrite={(brief) => void places.write(brief, evening.currentSceneId)}
-        onEmpty={(name) => void places.addEmpty(name, scene?.mood ?? worldOf(game.key).front, evening.currentSceneId)} />
+        onEmpty={(name) => void places.addEmpty(name, scene?.mood ?? faceOf(game.key).front, evening.currentSceneId)} />
       <PersonDrawer person={world.people.find(({ id }) => id === personId)} campaignId={world.campaign.id} game={game} replies={replies} onClose={() => setPersonId(null)} />
     </>
   )

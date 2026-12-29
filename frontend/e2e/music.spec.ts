@@ -153,7 +153,7 @@ test.describe('preparing', () => {
     await expect(ideas).toHaveCount(3)
     await dialog(page).getByRole('button', { name: 'Done' }).click()
     await saved(page)
-    expect(sceneOf(server).music).toMatchObject([{ ...musicIdeas['shadowrun-6e'][0], link: null }])
+    expect(sceneOf(server).music).toMatchObject([{ ...musicIdeas['shadowrun-6e']?.[0], link: null }])
 
     await page.getByRole('button', { name: 'Find music' }).click()
     await expect(ideas, 'what was not decided about is still there').toHaveCount(3)

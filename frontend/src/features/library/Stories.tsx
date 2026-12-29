@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import type { CampaignCard, LastPlayed } from '@/api/contract'
 import { usePinCampaign } from '@/api/world'
-import { Button, EmptyState, useToast, worldOf } from '@/ui'
+import { faceOf } from '@/faces'
+import { Button, EmptyState, useToast } from '@/ui'
 import { FindBar } from './FindBar'
 import { find, lastPlayedOf, type Order, type Search } from './finding'
 import { GoOn } from './GoOn'
@@ -58,7 +59,7 @@ export function Stories({ stories, evenings, inTime, compact, searching: { searc
 }
 
 const nothingFor = ({ words, game }: Search) => {
-  const kind = game ? `${worldOf(game).name} stories` : 'stories'
+  const kind = game ? `${faceOf(game).name} stories` : 'stories'
   return words.trim() ? <p className="wrap-anywhere">None of your {kind} mentions “{words.trim()}” in its title or in what it is about.</p> : <p>There are no {kind} here yet.</p>
 }
 

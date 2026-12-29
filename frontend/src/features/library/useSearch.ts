@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { GAMES } from '@/ui'
+import { GAMES } from '@/faces'
 import { type Order, ORDERS, type Search } from './finding'
 
 const isOrder = (text: string | null): text is Order => text !== null && Object.hasOwn(ORDERS, text)

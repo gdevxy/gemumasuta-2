@@ -41,7 +41,7 @@ export function SuggestionPage() {
   )
 }
 
-function Frame({ game, world, children }: { game: GameKey; world?: World; children: ReactNode }) {
+function Frame({ game, world, children }: { game?: GameKey; world?: World; children: ReactNode }) {
   return (
     <GamePage game={game}>
       <div className="relative isolate flex min-h-dvh flex-col">
@@ -63,7 +63,7 @@ function Frame({ game, world, children }: { game: GameKey; world?: World; childr
 }
 
 const Gone = () => (
-  <Frame game="shadowrun-6e">
+  <Frame>
     <main className="gutter py-20">
       <EmptyState title="This is not waiting any more" action={<ButtonLink to="/">To your stories</ButtonLink>}>
         It was kept or discarded in the meantime, perhaps in another tab.

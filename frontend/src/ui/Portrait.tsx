@@ -3,7 +3,7 @@ import { pictureUrl } from '@/api/illustration'
 import { classes } from './classes'
 import { pick } from './hash'
 import { initials } from './initials'
-import { useWorld } from './worlds'
+import { useFace } from './GameFace'
 
 type Sitter = Pick<Person, 'name'> & Partial<Pick<Person, 'portraitId' | 'group'>>
 
@@ -36,7 +36,7 @@ const clearanceOf = (name: string) => CLEARANCES[/-([ROYGBIVU])(?:-|$)/.exec(nam
 
 /** Fills its box with the portrait, or with a card set in type when there is none. */
 export function Portrait({ person, className }: { person: Sitter; className?: string }) {
-  const Card = CARDS[useWorld().portraits]
+  const Card = CARDS[useFace().portraits]
   return (
     <span className={classes('@container-[size] relative block overflow-hidden rounded-[min(var(--round-panel),12%)]', className)} aria-hidden="true">
       {person.portraitId ? (

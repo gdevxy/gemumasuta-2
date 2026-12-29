@@ -2,7 +2,8 @@ import { useNavigate } from 'react-router'
 import type { GameKey, Sample } from '@/api/contract'
 import { useCopySample, useSamples } from '@/api/samples'
 import { LanguageFlag } from '@/language'
-import { classes, ErrorNote, GameFace, GameRibbon, PictureCard, SceneArt, worldOf } from '@/ui'
+import { faceOf } from '@/faces'
+import { classes, ErrorNote, GameFace, GameRibbon, PictureCard, SceneArt } from '@/ui'
 
 export function Samples({ game, compact }: { game: GameKey | null; compact: boolean }) {
   const samples = useSamples()
@@ -26,7 +27,7 @@ export function Samples({ game, compact }: { game: GameKey | null; compact: bool
             <GameFace key={sample.key} game={sample.game} className={classes('grid', !compact && 'sm:only:col-span-2')}>
               <PictureCard
                 onOpen={() => copySample.isPending || open(sample)}
-                art={<SceneArt size="medium" lazy mood={worldOf(sample.game).work} seed={sample.key} />}
+                art={<SceneArt size="medium" lazy mood={faceOf(sample.game).work} seed={sample.key} />}
                 ribbon={<GameRibbon game={sample.game} />}
                 title={sample.title}
                 className={compact ? 'min-h-[272px]' : 'min-h-[340px]'}

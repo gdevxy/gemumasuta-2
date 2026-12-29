@@ -1,6 +1,7 @@
 import type { CampaignCard } from '@/api/contract'
 import { LanguageFlag } from '@/language'
-import { classes, GameFace, GameRibbon, Icon, IconButton, PictureCard, pick, SceneArt, StoryLanguage, StoryText, worldOf } from '@/ui'
+import { faceOf } from '@/faces'
+import { classes, GameFace, GameRibbon, Icon, IconButton, PictureCard, pick, SceneArt, StoryLanguage, StoryText } from '@/ui'
 import { dayOf } from '@/ui/days'
 
 export interface StoryActions {
@@ -14,7 +15,7 @@ export const playedOn = (at: string) => {
 }
 
 export const CoverOf = ({ story, large = false }: { story: CampaignCard; large?: boolean }) =>
-  <SceneArt size={large ? 'full' : 'medium'} lazy={!large} mood={pick(worldOf(story.game).covers, story.title)} seed={story.id} />
+  <SceneArt size={large ? 'full' : 'medium'} lazy={!large} mood={pick(faceOf(story.game).covers, story.title)} seed={story.id} />
 
 const nameOf = ({ title }: CampaignCard) => title || 'the untitled story'
 

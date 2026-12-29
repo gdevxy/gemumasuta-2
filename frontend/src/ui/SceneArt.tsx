@@ -5,7 +5,7 @@ import { Atmosphere, type Presence } from './atmosphere/Atmosphere'
 import { addressOf, atmosphereOf, type PictureSize, pictureOf } from './atmosphere/pictures'
 import { classes } from './classes'
 import { Poster } from './posters'
-import { useWorld } from './worlds'
+import { useFace } from './GameFace'
 
 export interface SceneArtProps {
   mood: Mood
@@ -24,7 +24,7 @@ export interface SceneArtProps {
 
 /** Decoration that fills its box: the scene's own picture, or the game's picture for its mood. */
 export function SceneArt({ mood, atmosphere = null, pictureId, seed = '', className, size = 'full', alive, lazy = false }: SceneArtProps) {
-  const { pictures } = useWorld()
+  const { pictures } = useFace()
   const picture = useRef<HTMLImageElement>(null)
   const fill = classes('absolute inset-0 size-full object-cover', className)
   if (!pictureId && pictures === 'posters') return <Poster mood={mood} seed={seed} className={fill} />

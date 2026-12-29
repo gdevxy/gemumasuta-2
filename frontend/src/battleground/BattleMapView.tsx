@@ -6,7 +6,7 @@ import { SQUARE, centreOf, distanceBetween, drawnBox, drawnSpots, inUnits, inWor
 import { labelSizeForDesk, labelSizeForTable, placeLabels } from './labels'
 import { Scenery } from './Scenery'
 import { Token } from './Token'
-import { useWorld } from '@/ui'
+import { useFace } from '@/ui'
 import { labelOf, type MapToken } from './tokens'
 import { useTokenMove, type HeldToken } from './useTokenMove'
 import { conditionOf, changesOf } from './changes'
@@ -117,7 +117,7 @@ export const BattleMapView = ({
   map, label, tokens = [], measure = METRES, turnOf = null, selectedId = null, fit = 'desk', onSelect, onMove, children, overlay, areas = [], picture = null, selectedPlace = null, onSelectPlace,
 }: Props) => {
   const id = useId()
-  const { badlyHurt } = useWorld()
+  const { badlyHurt } = useFace()
   const svg = useRef<SVGSVGElement>(null)
   const { held, handlersFor } = useTokenMove({ map, svg, onSelect, onMove })
   const spots = useMemo(() => drawnSpots(tokens), [tokens])

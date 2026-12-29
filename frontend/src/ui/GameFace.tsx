@@ -1,30 +1,33 @@
 import { createContext, type ReactNode, useContext, useEffect } from 'react'
 import type { GameKey } from '@/api/contract'
+import { faceOf } from '@/faces'
 
-const GameContext = createContext<GameKey>('shadowrun-6e')
+const FaceContext = createContext(faceOf())
 
-/** The game whose face the surrounding screen wears. */
-export const useGameFace = () => useContext(GameContext)
+/** The face the surrounding screen wears. */
+export const useFace = () => useContext(FaceContext)
 
 /** Gives everything inside the look of a game. */
 export function GameFace({ game, children, className }: { game: GameKey; children: ReactNode; className?: string }) {
+  const face = faceOf(game)
   return (
-    <GameContext value={game}>
-      <div data-game={game} className={className}>
+    <FaceContext value={face}>
+      <div data-game={face.key} className={className}>
         {children}
       </div>
-    </GameContext>
+    </FaceContext>
   )
 }
 
 /** Gives the whole page the look of a game, including drawers and messages. */
-export function GamePage({ game, children }: { game: GameKey; children: ReactNode }) {
+export function GamePage({ game, children }: { /** Missing while nobody knows it. */ game?: GameKey; children: ReactNode }) {
+  const face = faceOf(game)
   useEffect(() => {
     const root = document.documentElement
-    root.dataset.game = game
+    root.dataset.game = face.key
     return () => {
       delete root.dataset.game
     }
-  }, [game])
-  return <GameContext value={game}>{children}</GameContext>
+  }, [face])
+  return <FaceContext value={face}>{children}</FaceContext>
 }

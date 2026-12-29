@@ -1,7 +1,8 @@
 import type { FormEvent, ReactNode } from 'react'
 import type { Drafting } from '@/api/assistant'
 import type { GameKey } from '@/api/contract'
-import { Busy, Button, classes, ErrorNote, TextArea, worldOf } from '@/ui'
+import { faceOf } from '@/faces'
+import { Busy, Button, classes, ErrorNote, TextArea } from '@/ui'
 import { useWritingHelp } from '@/writing/WritingHelp'
 
 export function Idea({
@@ -45,7 +46,7 @@ export function Idea({
         />
         {!text && (
           <ul className="mt-3 grid gap-1.5" aria-label="Examples">
-            {worldOf(game).examples.map((example) => (
+            {faceOf(game).examples.map((example) => (
               <li key={example}>
                 <button type="button" onClick={() => onType(example)} className="min-h-11 rounded-panel bg-panel px-4 py-2 text-left hover:bg-sheet">
                   {example}

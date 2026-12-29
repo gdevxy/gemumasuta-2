@@ -46,7 +46,7 @@ export const TablePage = () => {
   useAwakeScreen()
 
   return (
-    <GamePage game={view?.game ?? 'shadowrun-6e'}>
+    <GamePage game={view?.game}>
       <main className="table-screen" onClick={() => void toggleFullScreen()}>
         <h1 className="sr-only">The table</h1>
         {status === 'closed' && <Message title="The fight is over.">Eyes back on the story.</Message>}

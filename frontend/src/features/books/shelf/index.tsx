@@ -46,7 +46,7 @@ function MyBooks({ shelf: { books, most, used, room }, games }: { shelf: Shelf; 
   const take = async (files: File[]) => {
     if (!usualGame) return
     const added = await Promise.all(files.map(async (file): Promise<Candidate> => ({
-      key: crypto.randomUUID(), file, words: guessFrom(file.name, { game: usualGame.key, language }), problem: await problemWith(file),
+      key: crypto.randomUUID(), file, words: guessFrom(file.name, { game: usualGame.key, games: games.map(({ key }) => key), language }), problem: await problemWith(file),
     })))
     setCandidates((now) => [...now, ...added.filter(({ file }) => !now.some((one) => one.file.name === file.name && one.file.size === file.size))])
   }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { BattleMap, Ground } from '@/api/contract'
-import { useWorld } from '@/ui'
+import { useFace } from '@/ui'
 import { calm } from './air/weather'
 import { type Model, pieceOf } from './models'
 import { canPaint } from './painting'
@@ -53,7 +53,7 @@ const paintShelf = async (models: Model[], ground: Ground, era: Era, signal: Abo
 
 /** What the things on a shelf look like, by name. Empty until they are painted, or where they are drawn. */
 export const useShelfPictures = (models: Model[], ground: Ground): ReadonlyMap<string, string> => {
-  const { maps } = useWorld()
+  const { maps } = useFace()
   const [pictures, setPictures] = useState<ReadonlyMap<string, string>>(new Map())
   const names = models.map(({ name }) => name).join()
   useEffect(() => {
