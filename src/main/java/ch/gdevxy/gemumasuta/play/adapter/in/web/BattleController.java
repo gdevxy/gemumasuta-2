@@ -4,6 +4,7 @@ import ch.gdevxy.gemumasuta.play.EveningView;
 import ch.gdevxy.gemumasuta.play.application.BattleService;
 import ch.gdevxy.gemumasuta.play.application.BattleView;
 import ch.gdevxy.gemumasuta.play.domain.Area;
+import ch.gdevxy.gemumasuta.play.domain.Harm;
 import ch.gdevxy.gemumasuta.play.domain.Side;
 import ch.gdevxy.gemumasuta.script.PieceState;
 import ch.gdevxy.gemumasuta.shared.GmId;
@@ -49,7 +50,7 @@ class BattleController {
 	@PostMapping("/hurt")
 	BattleView hurt(GmId gm, @PathVariable UUID id, @RequestBody Hurt hurt) {
 		var blows = Inputs.list("One blow", hurt.blows(), 100).stream().collect(Collectors.toMap(Blow::combatantId, Blow::amount, Integer::sum));
-		return battles.hurt(gm, id, hurt.track(), blows, Boolean.TRUE.equals(hurt.area()));
+		return battles.hurt(gm, id, hurt.track(), blows, Harm.of(Boolean.TRUE.equals(hurt.grave()), Boolean.TRUE.equals(hurt.spent())), Boolean.TRUE.equals(hurt.area()));
 	}
 
 	@PostMapping("/condition")
@@ -134,7 +135,8 @@ class BattleController {
 	record Undo(String what) {
 	}
 
-	record Hurt(String track, List<Blow> blows, Boolean area) {
+	/** @param grave and {@code spent} only for tracks with two kinds of damage. Without them it is the lighter one */
+	record Hurt(String track, List<Blow> blows, Boolean area, Boolean grave, Boolean spent) {
 	}
 
 	record Blow(UUID combatantId, int amount) {

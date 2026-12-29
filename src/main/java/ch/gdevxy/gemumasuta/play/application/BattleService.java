@@ -8,6 +8,7 @@ import ch.gdevxy.gemumasuta.play.domain.BattleRepository;
 import ch.gdevxy.gemumasuta.play.domain.Dice;
 import ch.gdevxy.gemumasuta.play.domain.Evening;
 import ch.gdevxy.gemumasuta.play.domain.EveningRepository;
+import ch.gdevxy.gemumasuta.play.domain.Harm;
 import ch.gdevxy.gemumasuta.play.domain.Muster;
 import ch.gdevxy.gemumasuta.play.domain.Side;
 import ch.gdevxy.gemumasuta.play.domain.Step;
@@ -91,20 +92,26 @@ public class BattleService {
 		});
 	}
 
-	public BattleView hurt(GmId gm, UUID id, String track, Map<UUID, Integer> blows, boolean byArea) {
+	public BattleView hurt(GmId gm, UUID id, String track, Map<UUID, Integer> blows, Harm harm, boolean byArea) {
 		return change(gm, id, battle -> {
 			if (byArea) {
-				battle.hurtOnly(track, blows);
+				battle.hurtOnly(track, blows, harm);
 			} else {
-				battle.hurt(track, blows);
+				battle.hurt(track, blows, harm);
 			}
-			return nameOf(blows, battle);
+			return nameOf(track, blows, harm, battle);
 		});
 	}
 
-	private static String nameOf(Map<UUID, Integer> blows, Battle battle) {
+	private static String nameOf(String track, Map<UUID, Integer> blows, Harm harm, Battle battle) {
+		var somebody = blows.keySet().stream().findFirst();
+		var who = blows.size() == 1 ? battle.nameOf(somebody.orElseThrow()) : "%d at once".formatted(blows.size());
+		var kind = somebody.flatMap(one -> battle.kindOf(one, track, harm)).map(name -> ": " + name).orElse("");
+		if (harm == Harm.SPENT && somebody.isPresent()) {
+			return "%s spent by %s%s".formatted(battle.labelOf(somebody.get(), track), who, kind);
+		}
 		var deed = blows.values().stream().allMatch(amount -> amount < 0) ? "Healing" : "Damage";
-		return deed + (blows.size() == 1 ? " to " + battle.nameOf(blows.keySet().iterator().next()) : " to %d at once".formatted(blows.size()));
+		return "%s to %s%s".formatted(deed, who, kind);
 	}
 
 	public BattleView mark(GmId gm, UUID id, UUID who, String mark, boolean on) {

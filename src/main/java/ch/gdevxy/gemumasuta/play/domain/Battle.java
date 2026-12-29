@@ -178,24 +178,36 @@ public final class Battle {
 	}
 
 	/** One blow for several people, or for nobody when one of them can't be hurt like that. */
-	public void hurt(String track, Map<UUID, Integer> blows) {
-		var beyond = blows.size() == 1 ? blowBeyond(track, blows.entrySet().iterator().next()) : Map.<UUID, Integer>of();
-		hurtOnly(track, blows);
+	public void hurt(String track, Map<UUID, Integer> blows, Harm harm) {
+		strikeOnwards(track, pointsOf(track, blows, harm), harm);
+	}
+
+	private void strikeOnwards(String track, Map<UUID, Integer> points, Harm harm) {
+		var beyond = points.size() == 1 ? blowBeyond(track, points.entrySet().iterator().next(), harm) : Map.<UUID, Integer>of();
+		strike(track, points, harm);
 		if (!beyond.isEmpty()) {
-			hurt(track, beyond);
+			strikeOnwards(track, beyond, harm);
 		}
 	}
 
 	/** Like a blow, but what is left of it stays with whoever it hit. An area hurts nobody outside. */
-	public void hurtOnly(String track, Map<UUID, Integer> blows) {
-		var hurt = blows.entrySet().stream().map(blow -> find(blow.getKey()).hurtBy(track, blow.getValue())).toList();
+	public void hurtOnly(String track, Map<UUID, Integer> blows, Harm harm) {
+		strike(track, pointsOf(track, blows, harm), harm);
+	}
+
+	private Map<UUID, Integer> pointsOf(String track, Map<UUID, Integer> blows, Harm harm) {
+		return blows.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, blow -> find(blow.getKey()).pointsOf(track, blow.getValue(), harm)));
+	}
+
+	private void strike(String track, Map<UUID, Integer> points, Harm harm) {
+		var hurt = points.entrySet().stream().map(blow -> find(blow.getKey()).hurtBy(track, blow.getValue(), harm)).toList();
 		hurt.forEach(combatant -> change(combatant.id(), _ -> combatant));
 	}
 
 	/** In a squad, what is left of a blow hits whoever stands nearest and can still take some. */
-	private Map<UUID, Integer> blowBeyond(String track, Map.Entry<UUID, Integer> blow) {
+	private Map<UUID, Integer> blowBeyond(String track, Map.Entry<UUID, Integer> blow, Harm harm) {
 		var target = find(blow.getKey());
-		int left = target.tooMuch(track, blow.getValue());
+		int left = target.tooMuch(track, blow.getValue(), harm);
 		return left == 0 ? Map.of() : squadOf(target).filter(mate -> !mate.out() && mate.canTakeMore(track))
 				.min(Comparator.comparingInt(target::distanceTo)).map(mate -> Map.of(mate.id(), left)).orElse(Map.of());
 	}
@@ -217,6 +229,15 @@ public final class Battle {
 
 	public String nameOf(UUID who) {
 		return find(who).name();
+	}
+
+	/** What the game calls that kind of damage, or nothing where there is only one. */
+	public Optional<String> kindOf(UUID who, String track, Harm harm) {
+		return find(who).kindOf(track, harm);
+	}
+
+	public String labelOf(UUID who, String track) {
+		return find(who).labelOf(track);
 	}
 
 	/** Friends become enemies, and the other way round. */

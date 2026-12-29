@@ -778,6 +778,54 @@ class PlayModuleTest {
 		mvc.perform(get("/api/table/{code}", code(battle))).andExpect(jsonPath("$.tokens[?(@.ally == true)].name", contains("Friend")));
 	}
 
+	@Test
+	void two_kinds_of_damage_are_dealt_healed_and_taken_back() throws Exception {
+		doReturn(Stage.TWO_KINDS).when(rulesets).combatProfile(any(), any());
+		var battle = fight(start());
+		var mage = combatant(battle, "Mage");
+		var toMage = "\"blows\": [{\"combatantId\": \"%s\", \"amount\": 5}]".formatted(mage);
+		var theMage = "$.combatants[?(@.name == 'Mage')]";
+
+		send(gm, get("/api/battles/{id}", battle))
+				.andExpect(jsonPath(theMage + ".grave.skin", contains(0)))
+				.andExpect(jsonPath(theMage + ".profile.tracks[0].grades.lighter", contains("Bruises")))
+				.andExpect(jsonPath(theMage + ".profile.tracks[0].grades.graver", contains("Wounds")))
+				.andExpect(jsonPath(theMage + ".profile.tracks[0].grades.lighterHalved", contains(true)))
+				.andExpect(jsonPath(theMage + ".profile.tracks[1].decides", contains(false)));
+		command(battle, "hurt", "\"track\": \"skin\", " + toMage)
+				.andExpect(jsonPath(theMage + ".damage.skin", contains(3)))
+				.andExpect(jsonPath("$.undo").value("Damage to Mage: Bruises"));
+		command(battle, "hurt", "\"track\": \"skin\", \"grave\": true, \"area\": true, " + toMage)
+				.andExpect(jsonPath(theMage + ".damage.skin", contains(5)))
+				.andExpect(jsonPath(theMage + ".grave.skin", contains(5)))
+				.andExpect(jsonPath(theMage + ".condition", contains("OUT")))
+				.andExpect(jsonPath("$.undo").value("Damage to Mage: Wounds"));
+		command(battle, "hurt", "\"track\": \"skin\", \"grave\": true, " + toMage.replace("\"amount\": 5", "\"amount\": -1"))
+				.andExpect(jsonPath("$.undo").value("Healing to Mage: Wounds"));
+		command(battle, "hurt", "\"track\": \"nerve\", \"spent\": true, " + toMage)
+				.andExpect(jsonPath("$.undo").value("Nerve spent by Mage: Bruises"));
+
+		undo(battle, "Nerve spent by Mage: Bruises").andExpect(jsonPath(theMage + ".damage.nerve", contains(0)));
+		undo(battle, "Healing to Mage: Wounds").andExpect(jsonPath(theMage + ".grave.skin", contains(5)));
+		undo(battle, "Damage to Mage: Wounds")
+				.andExpect(jsonPath(theMage + ".damage.skin", contains(3)))
+				.andExpect(jsonPath(theMage + ".grave.skin", contains(0)));
+	}
+
+	@Test
+	void a_kind_of_damage_that_does_not_fit_is_refused_and_changes_nothing() throws Exception {
+		var battle = fight(start());
+		var blow = "\"track\": \"physical\", \"blows\": [{\"combatantId\": \"%s\", \"amount\": 1}]".formatted(combatant(battle, "Mage"));
+
+		command(battle, "hurt", blow + ", \"grave\": true").andExpect(status().isUnprocessableContent())
+				.andExpect(jsonPath("$.detail").value("Physical has only one kind of damage."));
+		command(battle, "hurt", blow + ", \"spent\": true").andExpect(status().isUnprocessableContent());
+		command(battle, "hurt", blow + ", \"grave\": true, \"spent\": true").andExpect(status().isUnprocessableContent());
+		send(gm, get("/api/battles/{id}", battle)).andExpect(jsonPath("$.undo").isEmpty());
+
+		command(battle, "hurt", blow + ", \"grave\": false, \"spent\": null").andExpect(jsonPath("$.undo").value("Damage to Mage"));
+	}
+
 	private ResultActions undo(UUID battle, String what) throws Exception {
 		return send(gm, post("/api/battles/{id}/undo", battle), "{\"what\": \"%s\"}".formatted(what));
 	}

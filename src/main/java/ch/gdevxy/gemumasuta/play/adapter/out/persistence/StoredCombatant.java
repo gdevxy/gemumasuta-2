@@ -12,20 +12,23 @@ import java.util.UUID;
 /**
  * @param side null in fights stored before anybody could fight alongside the players
  * @param playerId null for everybody of the story, and for players in fights stored before they had an id
+ * @param grave null in fights stored before there were two kinds of damage
  */
 record StoredCombatant(UUID id, String name, UUID personId, UUID portraitId, int x, int y, boolean hidden, Integer initiative,
-		Profile profile, List<Attack> attacks, Map<String, Integer> damage, Boolean outByHand, List<String> marks, Side side, UUID playerId) {
+		Profile profile, List<Attack> attacks, Map<String, Integer> damage, Boolean outByHand, List<String> marks, Side side, UUID playerId,
+		Map<String, Integer> grave) {
 
 	static StoredCombatant of(Combatant combatant) {
 		return new StoredCombatant(combatant.id(), combatant.name(), combatant.personId(), combatant.portraitId(), combatant.x(),
 				combatant.y(), combatant.hidden(), combatant.initiative(), combatant.profile() == null ? null : Profile.of(combatant.profile()),
 				combatant.attacks().stream().map(attack -> new Attack(attack.name(), attack.effect())).toList(),
-				combatant.damage(), combatant.outByHand(), combatant.marks(), combatant.side(), combatant.playerId());
+				combatant.damage(), combatant.outByHand(), combatant.marks(), combatant.side(), combatant.playerId(), combatant.grave());
 	}
 
 	Combatant toCombatant() {
 		return new Combatant(id, name, personId, playerId, portraitId, x, y, hidden, initiative, profile == null ? null : profile.toProfile(),
-				Missing.toList(attacks, attack -> new WorldView.Attack(attack.name, attack.effect)), Missing.toMap(damage), outByHand, Missing.toList(marks),
+				Missing.toList(attacks, attack -> new WorldView.Attack(attack.name, attack.effect)), Missing.toMap(damage), Missing.toMap(grave), outByHand,
+				Missing.toList(marks),
 				side == null ? usualSide() : side);
 	}
 
@@ -41,7 +44,7 @@ record StoredCombatant(UUID id, String name, UUID personId, UUID portraitId, int
 		static Profile of(CombatProfile profile) {
 			var initiative = profile.initiative();
 			return new Profile(
-					profile.tracks().stream().map(track -> new Track(track.key(), track.label(), track.levels(), track.outAt(), track.badlyHurtAt())).toList(),
+					profile.tracks().stream().map(Track::of).toList(),
 					initiative == null ? null : new Initiative(initiative.base(), initiative.dice(), initiative.sides()),
 					profile.numbers().stream().map(number -> new Derived(number.label(), number.value())).toList(), profile.space(), profile.squad());
 		}
@@ -54,12 +57,33 @@ record StoredCombatant(UUID id, String name, UUID personId, UUID portraitId, int
 		}
 	}
 
-	/** @param badlyHurtAt null in fights stored when that was the same for every game */
-	record Track(String key, String label, List<String> levels, int outAt, Integer badlyHurtAt) {
+	/**
+	 * @param badlyHurtAt null in fights stored when that was the same for every game
+	 * @param grades null with only one kind of damage, and in fights stored before there were two
+	 * @param decides null in fights stored when every track did
+	 */
+	record Track(String key, String label, List<String> levels, int outAt, Integer badlyHurtAt, Grades grades, Boolean decides) {
+
+		static Track of(CombatProfile.DamageTrack track) {
+			return new Track(track.key(), track.label(), track.levels(), track.outAt(), track.badlyHurtAt(),
+					track.grades() == null ? null : Grades.of(track.grades()), track.decides());
+		}
 
 		CombatProfile.DamageTrack toTrack() {
 			return new CombatProfile.DamageTrack(key, label, Missing.toList(levels), outAt,
-					Objects.requireNonNullElseGet(badlyHurtAt, () -> Math.ceilDiv(outAt * 3, 5)));
+					Objects.requireNonNullElseGet(badlyHurtAt, () -> Math.ceilDiv(outAt * 3, 5)),
+					grades == null ? null : grades.toGrades(), !Boolean.FALSE.equals(decides));
+		}
+	}
+
+	record Grades(String lighter, String graver, boolean lighterHalved) {
+
+		static Grades of(CombatProfile.Grades grades) {
+			return new Grades(grades.lighter(), grades.graver(), grades.lighterHalved());
+		}
+
+		CombatProfile.Grades toGrades() {
+			return new CombatProfile.Grades(lighter, graver, lighterHalved);
 		}
 	}
 

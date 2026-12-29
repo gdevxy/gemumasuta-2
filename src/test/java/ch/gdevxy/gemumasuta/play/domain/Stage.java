@@ -7,6 +7,8 @@ import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.TurnOrder;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.Words;
+import ch.gdevxy.gemumasuta.ruleset.adapter.out.resource.RealGames;
+import ch.gdevxy.gemumasuta.ruleset.domain.Sheet;
 import ch.gdevxy.gemumasuta.script.BattleMap;
 import ch.gdevxy.gemumasuta.script.Foe;
 import ch.gdevxy.gemumasuta.script.Ground;
@@ -46,6 +48,8 @@ public final class Stage {
 	public static final CombatProfile PROFILE = new CombatProfile(
 			List.of(new DamageTrack("physical", "Physical", Collections.nCopies(10, ""), 10, 6), new DamageTrack("stun", "Stun", Collections.nCopies(9, ""), 9, 6)),
 			new Initiative(8, 2, 6, false), List.of(), 1, false);
+	/** Skin has five boxes and decides who is out. Nerve has three and does not. */
+	public static final CombatProfile TWO_KINDS = RealGames.withTwoKindsOfDamage().fight().combatProfile(new Sheet(Map.of()));
 
 	private Stage() {
 	}

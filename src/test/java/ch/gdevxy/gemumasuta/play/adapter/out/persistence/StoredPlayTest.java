@@ -4,15 +4,19 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ch.gdevxy.gemumasuta.bookshelf.Bookshelf.Place;
 import ch.gdevxy.gemumasuta.play.EveningView.Spoken;
+import ch.gdevxy.gemumasuta.play.domain.Condition;
 import ch.gdevxy.gemumasuta.play.domain.Find;
 import ch.gdevxy.gemumasuta.play.domain.LogEntry;
 import ch.gdevxy.gemumasuta.play.domain.Side;
+import ch.gdevxy.gemumasuta.ruleset.CombatProfile.DamageTrack;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Derived;
+import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Grades;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Initiative;
 import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.script.Piece;
 import ch.gdevxy.gemumasuta.script.PieceKind;
 import ch.gdevxy.gemumasuta.world.WorldView.Attack;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
@@ -106,5 +110,34 @@ class StoredPlayTest {
 		assertThat(guard.side()).isEqualTo(Side.FOES);
 		assertThat(guard.playerId()).isNull();
 		assertThat(battle.areas()).isEmpty();
+	}
+
+	@Test
+	void damage_stored_before_there_were_two_kinds_of_it_counts_as_before() {
+		var guard = json.readValue("""
+				{"game": "shadowrun-6e", "turnOrder": "CALLED", "map": {"width": 5, "height": 5, "ground": "TILE"}, "round": 1,
+				 "combatants": [{"name": "Guard", "personId": "00000000-0000-0000-0000-000000000001", "x": 0, "y": 0, "hidden": false,
+				  "profile": {"tracks": [{"key": "stun", "label": "Stun", "levels": ["", "", ""], "outAt": 3, "badlyHurtAt": 2}]},
+				  "damage": {"stun": 2}}]}""", StoredBattle.class).toState().combatants().getFirst();
+
+		assertThat(guard.profile().tracks()).containsExactly(new DamageTrack("stun", "Stun", List.of("", "", ""), 3, 2));
+		assertThat(guard.grave()).isEmpty();
+		assertThat(guard.condition()).isEqualTo(Condition.BADLY_HURT);
+	}
+
+	@Test
+	void two_kinds_of_damage_are_read() {
+		var guard = json.readValue("""
+				{"game": "shadowrun-6e", "turnOrder": "CALLED", "map": {"width": 5, "height": 5, "ground": "TILE"}, "round": 1,
+				 "combatants": [{"name": "Guard", "personId": "00000000-0000-0000-0000-000000000001", "x": 0, "y": 0, "hidden": false,
+				  "profile": {"tracks": [{"key": "nerve", "label": "Nerve", "levels": ["", ""], "outAt": 2, "badlyHurtAt": 2,
+				   "grades": {"lighter": "Bruises", "graver": "Wounds", "lighterHalved": true}, "decides": false}]},
+				  "damage": {"nerve": 2}, "grave": {"nerve": 1}}]}""", StoredBattle.class).toState().combatants().getFirst();
+
+		assertThat(guard.profile().tracks())
+				.containsExactly(new DamageTrack("nerve", "Nerve", List.of("", ""), 2, 2, new Grades("Bruises", "Wounds", true), false));
+		assertThat(guard.damage()).containsEntry("nerve", 2);
+		assertThat(guard.grave()).containsEntry("nerve", 1);
+		assertThat(json.readValue(json.writeValueAsString(StoredCombatant.of(guard)), StoredCombatant.class).toCombatant()).isEqualTo(guard);
 	}
 }

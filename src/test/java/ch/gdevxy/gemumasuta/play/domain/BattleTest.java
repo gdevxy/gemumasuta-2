@@ -379,13 +379,13 @@ class BattleTest {
 
 	@Test
 	void one_blow_hurts_several_people_each_for_their_own_amount() {
-		battle.hurt("physical", Map.of(id(battle, "Left guard"), 4, id(battle, "Mage"), 99));
+		battle.hurt("physical", Map.of(id(battle, "Left guard"), 4, id(battle, "Mage"), 99), Harm.LIGHTER);
 
 		assertThat(find(battle, "Left guard").damage()).containsEntry("physical", 4);
 		assertThat(find(battle, "Mage").damage()).containsEntry("physical", 10);
 		assertThat(find(battle, "Mage").out()).isTrue();
 
-		battle.hurt("physical", Map.of(id(battle, "Left guard"), -9));
+		battle.hurt("physical", Map.of(id(battle, "Left guard"), -9), Harm.LIGHTER);
 		assertThat(find(battle, "Left guard").damage()).containsEntry("physical", 0);
 	}
 
@@ -402,7 +402,7 @@ class BattleTest {
 	@Test
 	void a_blow_too_big_for_one_of_a_squad_goes_on_to_the_nearest() {
 		var battle = squadOf(3);
-		battle.hurt("stamina", Map.of(id(battle, "Reaver 1"), 9));
+		battle.hurt("stamina", Map.of(id(battle, "Reaver 1"), 9), Harm.LIGHTER);
 
 		assertThat(find(battle, "Reaver 1").out()).isTrue();
 		assertThat(find(battle, "Reaver 2").out()).isTrue();
@@ -412,11 +412,11 @@ class BattleTest {
 	@Test
 	void a_blow_ends_with_a_squad_that_cannot_take_any_more() {
 		var battle = squadOf(2);
-		battle.hurt("stamina", Map.of(id(battle, "Reaver 1"), 8));
+		battle.hurt("stamina", Map.of(id(battle, "Reaver 1"), 8), Harm.LIGHTER);
 		battle.setOut(id(battle, "Reaver 1"), false);
 		battle.setOut(id(battle, "Reaver 2"), false);
 
-		battle.hurt("stamina", Map.of(id(battle, "Reaver 1"), 9));
+		battle.hurt("stamina", Map.of(id(battle, "Reaver 1"), 9), Harm.LIGHTER);
 
 		assertThat(find(battle, "Reaver 2").damage()).containsEntry("stamina", 4);
 	}
@@ -424,7 +424,7 @@ class BattleTest {
 	@Test
 	void a_blow_on_several_of_a_squad_stays_with_them() {
 		var battle = squadOf(3);
-		battle.hurt("stamina", Map.of(id(battle, "Reaver 1"), 9, id(battle, "Reaver 2"), 9));
+		battle.hurt("stamina", Map.of(id(battle, "Reaver 1"), 9, id(battle, "Reaver 2"), 9), Harm.LIGHTER);
 
 		assertThat(find(battle, "Reaver 3").condition()).isEqualTo(Condition.UNHURT);
 	}
@@ -433,7 +433,7 @@ class BattleTest {
 	void a_blow_that_cannot_hurt_one_of_them_hurts_nobody() {
 		var blows = Map.of(id(battle, "Left guard"), 4, id(battle, "Ana"), 4);
 
-		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(() -> battle.hurt("physical", blows));
+		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(() -> battle.hurt("physical", blows, Harm.LIGHTER));
 		assertThat(find(battle, "Left guard").damage()).containsEntry("physical", 0);
 	}
 
@@ -486,7 +486,7 @@ class BattleTest {
 		var profile = new CombatProfile(List.of(DamageTrack.pool("stamina", "Stamina", 4, 4)), null, List.of(), 1, true);
 		var kind = UUID.randomUUID();
 		IntStream.rangeClosed(1, size).forEach(number -> battle.join(new Combatant(UUID.randomUUID(), "Reaver " + number, kind, null, null, 2 + number, 5,
-				false, null, profile, List.of(), Map.of(), null, List.of(), Side.FOES)));
+				false, null, profile, List.of(), Map.of(), Map.of(), null, List.of(), Side.FOES)));
 		return battle;
 	}
 
@@ -622,7 +622,7 @@ class BattleTest {
 	@Test
 	void an_area_hurts_nobody_of_the_squad_outside() {
 		var battle = squadOf(3);
-		battle.hurtOnly("stamina", Map.of(id(battle, "Reaver 1"), 9));
+		battle.hurtOnly("stamina", Map.of(id(battle, "Reaver 1"), 9), Harm.LIGHTER);
 
 		assertThat(find(battle, "Reaver 2").condition()).isEqualTo(Condition.UNHURT);
 		assertThat(find(battle, "Reaver 3").condition()).isEqualTo(Condition.UNHURT);

@@ -78,11 +78,12 @@ public record Muster(GameSystem game, Function<PersonView, CombatProfile> rules,
 
 	private static Combatant combatant(PersonView person, String name, Spot spot, CombatProfile profile, Integer score) {
 		return new Combatant(UUID.randomUUID(), name == null || name.isBlank() ? person.name() : name, person.id(), null, person.portraitId(),
-				spot.x(), spot.y(), false, score, profile, person.attacks(), unhurt(profile), null, List.of(), Side.FOES);
+				spot.x(), spot.y(), false, score, profile, person.attacks(), unhurt(profile.tracks().stream()),
+				unhurt(profile.tracks().stream().filter(track -> track.grades() != null)), null, List.of(), Side.FOES);
 	}
 
-	private static Map<String, Integer> unhurt(CombatProfile profile) {
-		return profile.tracks().stream().collect(Collectors.toMap(DamageTrack::key, _ -> 0));
+	private static Map<String, Integer> unhurt(Stream<DamageTrack> tracks) {
+		return tracks.collect(Collectors.toMap(DamageTrack::key, _ -> 0));
 	}
 
 	private boolean rollsTogether(CombatProfile profile) {

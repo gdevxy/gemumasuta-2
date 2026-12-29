@@ -10,6 +10,7 @@ import ch.gdevxy.gemumasuta.world.WorldView.PlayerView;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 import lombok.AccessLevel;
@@ -24,11 +25,14 @@ import lombok.Builder;
  * @param profile null for a player
  * @param marks conditions, in the order they came
  * @param side whom they fight for. Players always fight for their own
+ * @param damage how much each track has taken, of any kind
+ * @param grave how much of that is of the graver kind, for tracks that know two
  * @param outByHand what the game master decided against the damage, or null when the damage decides
  */
 @Builder(toBuilder = true, access = AccessLevel.PACKAGE)
 public record Combatant(UUID id, String name, UUID personId, UUID playerId, UUID portraitId, int x, int y, boolean hidden, Integer initiative,
-		CombatProfile profile, List<Attack> attacks, Map<String, Integer> damage, Boolean outByHand, List<String> marks, Side side) {
+		CombatProfile profile, List<Attack> attacks, Map<String, Integer> damage, Map<String, Integer> grave,
+		Boolean outByHand, List<String> marks, Side side) {
 
 	private static final int LOWEST_SCORE = -99;
 	private static final int HIGHEST_SCORE = 999;
@@ -36,7 +40,7 @@ public record Combatant(UUID id, String name, UUID personId, UUID playerId, UUID
 	private static final int LONGEST_MARK = 40;
 
 	static Combatant player(PlayerView player, String name, Spot spot) {
-		return new Combatant(UUID.randomUUID(), name, null, player.id(), player.portraitId(), spot.x(), spot.y(), false, null, null, List.of(), Map.of(), null, List.of(), Side.PLAYERS);
+		return new Combatant(UUID.randomUUID(), name, null, player.id(), player.portraitId(), spot.x(), spot.y(), false, null, null, List.of(), Map.of(), Map.of(), null, List.of(), Side.PLAYERS);
 	}
 
 	public boolean player() {
@@ -56,10 +60,10 @@ public record Combatant(UUID id, String name, UUID personId, UUID playerId, UUID
 		if (out()) {
 			return Condition.OUT;
 		}
-		if (tracks().stream().anyMatch(track -> damageOn(track) > 0 && damageOn(track) >= track.badlyHurtAt())) {
+		if (decidingTracks().anyMatch(track -> damageOn(track) > 0 && damageOn(track) >= track.badlyHurtAt())) {
 			return Condition.BADLY_HURT;
 		}
-		return tracks().stream().anyMatch(track -> damageOn(track) > 0) ? Condition.HURT : Condition.UNHURT;
+		return decidingTracks().anyMatch(track -> damageOn(track) > 0) ? Condition.HURT : Condition.UNHURT;
 	}
 
 	Combatant at(Spot spot) {
@@ -91,22 +95,64 @@ public record Combatant(UUID id, String name, UUID personId, UUID playerId, UUID
 		return toBuilder().initiative(score).build();
 	}
 
-	/** Damage that puts someone out, or healing that brings them back, replaces what was decided by hand. */
 	Combatant withDamage(String trackKey, int level) {
 		var track = track(trackKey);
+		if (track.grades() != null) {
+			throw new InvalidInputException("%s has two kinds of damage. Say whether it is %s or %s."
+					.formatted(track.label(), track.grades().lighter(), track.grades().graver()));
+		}
 		if (level < 0 || level > track.most()) {
 			throw new InvalidInputException("%s goes from 0 to %d.".formatted(track.label(), track.most()));
 		}
-		var newDamage = new HashMap<>(damage);
-		newDamage.put(trackKey, level);
-		var hurt = toBuilder().damage(Map.copyOf(newDamage)).build();
+		return suffering(with(damage, trackKey, level), grave);
+	}
+
+	/** How much of a blow counts. Only the lighter of two kinds may be halved, and healing never is. */
+	int pointsOf(String trackKey, int amount, Harm harm) {
+		var track = track(trackKey);
+		if (harm == Harm.SPENT && amount < 0) {
+			throw new InvalidInputException("Nobody can spend less than nothing.");
+		}
+		if (track.grades() == null) {
+			return switch (harm) {
+				case LIGHTER -> amount;
+				case GRAVER -> throw new InvalidInputException(track.label() + " has only one kind of damage.");
+				case SPENT -> throw new InvalidInputException("Nobody can spend %s.".formatted(track.label()));
+			};
+		}
+		return harm == Harm.LIGHTER && amount > 0 && track.grades().lighterHalved() ? Math.ceilDiv(amount, 2) : amount;
+	}
+
+	/** Any number of points. What goes beyond the end of the track is lost, and a negative number heals. */
+	Combatant hurtBy(String trackKey, int points, Harm harm) {
+		var track = track(trackKey);
+		if (track.grades() == null) {
+			return withDamage(trackKey, (int) Math.clamp((long) damageOn(track) + points, 0, track.most()));
+		}
+		var before = marksOn(track);
+		var after = points < 0 ? before.healed(-(long) points, harm == Harm.GRAVER) : before.struck(points, harm == Harm.GRAVER);
+		return suffering(with(damage, trackKey, after.marked()), with(grave, trackKey, after.grave()));
+	}
+
+	/** Damage that puts someone out, or healing that brings them back, replaces what was decided by hand. */
+	private Combatant suffering(Map<String, Integer> newDamage, Map<String, Integer> newGrave) {
+		var hurt = toBuilder().damage(newDamage).grave(newGrave).build();
 		return hurt.outByDamage() == outByDamage() ? hurt : hurt.decidedByDamage();
 	}
 
-	/** A blow of any size. What goes beyond the end of the track is lost, and a negative one heals. */
-	Combatant hurtBy(String trackKey, int amount) {
-		var track = track(trackKey);
-		return withDamage(trackKey, (int) Math.clamp((long) damageOn(track) + amount, 0, track.most()));
+	private static Map<String, Integer> with(Map<String, Integer> levels, String trackKey, int level) {
+		var changed = new HashMap<>(levels);
+		changed.put(trackKey, level);
+		return Map.copyOf(changed);
+	}
+
+	/** What the game calls that kind of damage, or nothing where there is only one. */
+	Optional<String> kindOf(String trackKey, Harm harm) {
+		return Optional.ofNullable(track(trackKey).grades()).map(harm::nameIn);
+	}
+
+	String labelOf(String trackKey) {
+		return track(trackKey).label();
 	}
 
 	Combatant withMark(String wanted, boolean on) {
@@ -131,13 +177,17 @@ public record Combatant(UUID id, String name, UUID personId, UUID playerId, UUID
 		return !id.equals(other.id) && profile != null && profile.squad() && personId.equals(other.personId) && side == other.side;
 	}
 
-	/** What a blow of that size would do beyond the end of the track. */
-	int tooMuch(String trackKey, int amount) {
-		return Math.max(0, damageOn(track(trackKey)) + amount - track(trackKey).outAt());
+	/** What is left for the next one of a squad. A track that puts nobody out leaves nothing, and neither does what somebody spends. */
+	int tooMuch(String trackKey, int points, Harm harm) {
+		var track = track(trackKey);
+		if (!track.decides() || harm == Harm.SPENT) {
+			return 0;
+		}
+		return track.grades() == null ? Math.max(0, damageOn(track) + points - track.outAt()) : marksOn(track).lostOf(points, harm == Harm.GRAVER);
 	}
 
 	boolean canTakeMore(String trackKey) {
-		return damageOn(track(trackKey)) < track(trackKey).outAt();
+		return towardsOut(track(trackKey)) < track(trackKey).outAt();
 	}
 
 	int distanceTo(Combatant other) {
@@ -158,7 +208,7 @@ public record Combatant(UUID id, String name, UUID personId, UUID playerId, UUID
 	}
 
 	private boolean outByDamage() {
-		return tracks().stream().anyMatch(track -> damageOn(track) > 0 && damageOn(track) >= track.outAt());
+		return decidingTracks().anyMatch(track -> towardsOut(track) > 0 && towardsOut(track) >= track.outAt());
 	}
 
 	private DamageTrack track(String key) {
@@ -168,6 +218,18 @@ public record Combatant(UUID id, String name, UUID personId, UUID playerId, UUID
 
 	private int damageOn(DamageTrack track) {
 		return damage.getOrDefault(track.key(), 0);
+	}
+
+	private int towardsOut(DamageTrack track) {
+		return track.grades() == null ? damageOn(track) : marksOn(track).grave();
+	}
+
+	private GradedMarks marksOn(DamageTrack track) {
+		return new GradedMarks(track.most(), damageOn(track), grave.getOrDefault(track.key(), 0));
+	}
+
+	private Stream<DamageTrack> decidingTracks() {
+		return tracks().stream().filter(DamageTrack::decides);
 	}
 
 	private List<DamageTrack> tracks() {
