@@ -28,3 +28,4 @@ One decision per file. A changed decision gets a new record that replaces the ol
 - [024 - Players have a face, and keep it](024-players-have-a-face.md)
 - [025 - A game is a file of blocks](025-a-game-is-a-file-of-blocks.md)
 - [026 - Every game has a face of its own](026-every-game-has-a-face-of-its-own.md)
+- [027 - Damage of two kinds](027-damage-of-two-kinds.md)
