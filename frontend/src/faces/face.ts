@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
-import type { GameKey, Mood } from '@/api/contract'
+import type { DayTime, GameKey, Mood } from '@/api/contract'
+import type { Signature } from './signature'
 
 /** What each of them is for is up to the drawing. */
 export type SleeveColours = readonly [string, string, string]
@@ -31,6 +32,12 @@ export interface Face {
   Emblem: ComponentType
   /** What music comes in, on a square of 64. */
   sleeve: { Art: ComponentType<{ colours: SleeveColours }>; calm: readonly [SleeveColours, ...SleeveColours[]]; fight: SleeveColours }
+  /** The hours of scenes that name none, the dearest first. Without them every place has its own. */
+  hours?: readonly [DayTime, ...DayTime[]]
+  /** One line for games in which the game master calls the turns, about who usually goes first. */
+  turnHelp?: string
+  /** Parts of the screen that only this game has, in a folder `signature` of its own. Loaded when a story of the game is open. */
+  signature?: () => Promise<{ signature: Signature }>
 }
 
 export interface FaceOfGame extends Face { key: GameKey }

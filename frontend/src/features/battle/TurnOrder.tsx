@@ -70,7 +70,7 @@ interface Props {
 export const TurnOrder = ({ game, actions, portraitOf, selectedId, onSelect, onTurn }: Props) => {
   const { battle } = actions
   const toast = useToast()
-  const { badlyHurt } = useFace()
+  const { badlyHurt, turnHelp } = useFace()
   const called = game.turnOrder !== 'INITIATIVE'
   const { players } = game.words
   const asked = battle.nextSide === 'PLAYERS' ? `Now one of the ${players}${battle.combatants.some((one) => isAlly(one) && !one.out) ? ' or an ally' : ''}` : battle.nextSide === 'FOES' ? 'Now somebody on your side' : 'Who goes now?'
@@ -85,7 +85,7 @@ export const TurnOrder = ({ game, actions, portraitOf, selectedId, onSelect, onT
         <h2 className="near-title mb-0!">Round {battle.round}</h2>
         {!called && <Button look="go" onClick={() => void giveTurn()}>{battle.turnOf ? 'Next turn' : 'First turn'}</Button>}
       </div>
-      {called && <p className="mb-2 rounded-panel bg-panel px-4 py-2.5 font-bold">{asked}</p>}
+      {called && <p className="mb-2 rounded-panel bg-panel px-4 py-2.5 font-bold">{asked}{turnHelp && <span className="mt-0.5 block text-[15px] leading-snug font-normal text-mute">{turnHelp}</span>}</p>}
       <ol className="grid gap-1 sm:max-lg:grid-cols-2">
         {inSquads(battle.combatants).map((squad) => {
           const [first] = squad

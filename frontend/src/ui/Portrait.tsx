@@ -4,6 +4,7 @@ import { classes } from './classes'
 import { pick } from './hash'
 import { initials } from './initials'
 import { useFace } from './GameFace'
+import { Part } from './signature'
 
 type Sitter = Pick<Person, 'name'> & Partial<Pick<Person, 'portraitId' | 'group'>>
 
@@ -42,7 +43,7 @@ export function Portrait({ person, className }: { person: Sitter; className?: st
       {person.portraitId ? (
         <img src={pictureUrl(person.portraitId)} alt="" className="size-full object-cover object-[50%_20%]" />
       ) : (
-        <Card name={person.name} />
+        <Part name="PortraitCard" usual={Card} with={{ name: person.name }} />
       )}
     </span>
   )

@@ -2,7 +2,8 @@ import { useState, type ReactNode } from 'react'
 import type { Detail, Evening, Id, Person, Scene } from '@/api/contract'
 import { useSceneEditor } from '@/editing'
 import { passagesOf, Told, voicesOf } from '@/speech'
-import { ALONE, Button, classes, Disclosure, EditableText, Icon, SectionTitle, StoryText } from '@/ui'
+import type { SceneTitleProps } from '@/faces'
+import { ALONE, Button, classes, Disclosure, EditableText, Icon, Part, SectionTitle, StoryText } from '@/ui'
 import { minutesToRead, readInScene } from './evening'
 import { EditReadAloud, ReadAloud } from './ReadAloud'
 
@@ -45,6 +46,13 @@ const Progress = ({ read, of }: { read: number; of: number }) => {
   )
 }
 
+const UsualTitle = ({ name, place, reading }: SceneTitleProps) => (
+  <>
+    <h1 className="font-display text-hero"><StoryText or="A place without a name">{name}</StoryText></h1>
+    <p className="mt-2 text-lg">{place && <><StoryText>{place}</StoryText>{reading && '. '}</>}{reading}</p>
+  </>
+)
+
 interface Props {
   sessionId: Id
   scene: Scene
@@ -79,8 +87,7 @@ export const SceneStage = ({ sessionId, scene: known, evening, onRead, onMoment,
   return (
     <section aria-label={scene.name || 'A place without a name'}>
       <header className="play-title mb-6 pt-[clamp(4px,13dvh,150px)] max-md:in-data-room:pt-1 md:max-wide:pt-1">
-        <h1 className="font-display text-hero"><StoryText or="A place without a name">{scene.name}</StoryText></h1>
-        <p className="mt-2 text-lg">{scene.place && <><StoryText>{scene.place}</StoryText>{written && '. '}</>}{written && `About ${minutesText(minutesToRead(scene.readAloud))} to read`}</p>
+        <Part name="SceneTitle" usual={UsualTitle} with={{ name: scene.name, place: scene.place, reading: written ? `About ${minutesText(minutesToRead(scene.readAloud))} to read` : '' }} />
       </header>
       {people}
       <div>

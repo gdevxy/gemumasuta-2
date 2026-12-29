@@ -31,9 +31,9 @@ interface Props {
 /** The place of a scene, and how it feels there. */
 export function Looks({ mood, atmosphere, pictureId, pictureRefused, seed, onMood, onAtmosphere, onPicture, describe }: Props) {
   const { moods } = useStory().game.battlefield.scenery
-  const { pictures } = useFace()
+  const { pictures, hours } = useFace()
   const section = useRef<HTMLDivElement>(null)
-  const now = atmosphereOf(mood, atmosphere, seed)
+  const now = atmosphereOf(mood, atmosphere, seed, hours)
   const parts = pictures === 'photos' && !pictureId ? variesIn(mood) : []
   const goBack = () => {
     flushSync(() => onAtmosphere(null))
@@ -54,8 +54,8 @@ export function Looks({ mood, atmosphere, pictureId, pictureRefused, seed, onMoo
         return (
           <Pictures
             key={part} group={part} legend={<span className="font-semibold">{title}</span>} className="grid-cols-4" tile="h-18 text-[13px]" seed={seed}
-            looks={Object.entries(words).map(([value, name]) => ({ value, name, mood, atmosphere: chosenIn(mood, atmosphere, { [part]: value }, seed) }))}
-            chosen={now[part]} onChoose={(value) => onAtmosphere(chosenIn(mood, atmosphere, { [part]: value }, seed))}
+            looks={Object.entries(words).map(([value, name]) => ({ value, name, mood, atmosphere: chosenIn(mood, atmosphere, { [part]: value }, seed, hours) }))}
+            chosen={now[part]} onChoose={(value) => onAtmosphere(chosenIn(mood, atmosphere, { [part]: value }, seed, hours))}
           />
         )
       })}

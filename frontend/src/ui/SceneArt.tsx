@@ -24,11 +24,11 @@ export interface SceneArtProps {
 
 /** Decoration that fills its box: the scene's own picture, or the game's picture for its mood. */
 export function SceneArt({ mood, atmosphere = null, pictureId, seed = '', className, size = 'full', alive, lazy = false }: SceneArtProps) {
-  const { pictures } = useFace()
+  const { pictures, hours } = useFace()
   const picture = useRef<HTMLImageElement>(null)
   const fill = classes('absolute inset-0 size-full object-cover', className)
   if (!pictureId && pictures === 'posters') return <Poster mood={mood} seed={seed} className={fill} />
-  const feeling = atmosphereOf(mood, atmosphere, seed)
+  const feeling = atmosphereOf(mood, atmosphere, seed, hours)
   const address = pictureId ? pictureUrl(pictureId) : addressOf(pictureOf(mood, feeling), size)
   return (
     <>

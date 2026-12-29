@@ -1,7 +1,9 @@
 import type { Atmosphere, Id, Mood } from '@/api/contract'
 import { classes } from './classes'
 import { SceneArt, type SceneArtProps } from './SceneArt'
+import type { VeilProps } from '@/faces'
 import { useFace } from './GameFace'
+import { Part } from './signature'
 
 export interface BackdropProps {
   /** What the game is known by, when nobody says. */
@@ -22,6 +24,8 @@ const VEIL = {
   quiet: 'bg-[rgb(var(--shade)/.86)]',
 }
 
+const UsualVeil = ({ tone, brought }: VeilProps) => <div className={classes('grain absolute inset-0', VEIL[tone === 'scene' && brought ? 'brought' : tone])} />
+
 const keyOf = ({ mood, atmosphere, pictureId, seed }: SceneArtProps) => [mood, seed, pictureId, ...Object.values(atmosphere ?? {})].join()
 
 /** The place the whole page happens in. */
@@ -33,7 +37,7 @@ export function Backdrop({ tone = 'scene', mood, ...rest }: BackdropProps) {
     <div aria-hidden="true" className={classes('fixed inset-0 -z-10 overflow-hidden bg-ground', art.pictureId && 'brought')}>
       <SceneArt key={keyOf(art)} {...art} alive={tone} className="animate-[fade_1.1s]" />
       <div className="grade" />
-      <div className={classes('grain absolute inset-0', VEIL[tone === 'scene' && art.pictureId ? 'brought' : tone])} />
+      <Part name="Veil" usual={UsualVeil} with={{ tone, brought: Boolean(art.pictureId) }} />
     </div>
   )
 }

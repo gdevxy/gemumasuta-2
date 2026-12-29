@@ -4,7 +4,7 @@ import type { Game, Session, SessionCard, World } from '@/api/contract'
 import { useGames } from '@/api/ruleset'
 import { useSession, useSessions } from '@/api/script'
 import { useWorld } from '@/api/world'
-import { GamePage, StoryLanguage } from '@/ui'
+import { GamePage, StoryLanguage, WithSignature } from '@/ui'
 import { Loading, Trouble } from './states'
 
 export interface Story {
@@ -58,11 +58,13 @@ export function StoryProvider({ children }: { children: ReactNode }) {
   const open = session.data ?? sessions.data.find(({ id }) => id === lastOpen) ?? sessions.data.at(-1)
   return (
     <GamePage game={game.key}>
-      <StoryLanguage language={world.data.campaign.language}>
-        <StoryContext value={{ world: world.data, game, sessions: sessions.data, open }}>
-          <SessionContext value={session.data ?? null}>{children}</SessionContext>
-        </StoryContext>
-      </StoryLanguage>
+      <WithSignature>
+        <StoryLanguage language={world.data.campaign.language}>
+          <StoryContext value={{ world: world.data, game, sessions: sessions.data, open }}>
+            <SessionContext value={session.data ?? null}>{children}</SessionContext>
+          </StoryContext>
+        </StoryLanguage>
+      </WithSignature>
     </GamePage>
   )
 }

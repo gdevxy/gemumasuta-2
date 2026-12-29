@@ -23,6 +23,18 @@ it('lets a scene without an atmosphere keep one that suits its place', () => {
   expect(atmosphereOf('STREET', EVENING_RAIN, 'scene-1')).toEqual(EVENING_RAIN)
 })
 
+it('prefers the hours of a game where nobody named one', () => {
+  const seeds = ['', ...Array.from({ length: 30 }, (_, index) => `scene-${index}`)]
+  const hoursOf = (mood: Mood, hours: Feeling['time'][]) => new Set(seeds.map((seed) => atmosphereOf(mood, null, seed, hours).time))
+  expect(hoursOf('STREET', ['NIGHT', 'EVENING'])).toEqual(new Set(['NIGHT']))
+  expect(hoursOf('VILLAGE', ['NIGHT', 'EVENING'])).toEqual(new Set(['EVENING']))
+  expect(hoursOf('MOUNTAINS', ['NIGHT'])).toEqual(new Set(['NIGHT']))
+  expect(new Set(seeds.map((seed) => atmosphereOf('STREET', null, seed, ['NIGHT']).weather)).size).toBeGreaterThan(1)
+  expect(atmosphereOf('STREET', EVENING_RAIN, 'scene-1', ['NIGHT'])).toEqual(EVENING_RAIN)
+  expect(chosen('STREET', null, { weather: 'SNOW' }, '', ['EVENING'])).toEqual({ time: 'EVENING', season: 'WINTER', weather: 'SNOW' })
+  expect(chosen('HALL', null, {}, '', ['EVENING']).time).toBe('EVENING')
+})
+
 it('brings winter with the snow, and ends the snow with the winter', () => {
   const snow = changed(EVENING_RAIN, { weather: 'SNOW' })
   expect(snow).toEqual({ time: 'EVENING', season: 'WINTER', weather: 'SNOW' })

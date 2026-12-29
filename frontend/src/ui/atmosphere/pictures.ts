@@ -1,4 +1,4 @@
-import type { Atmosphere, Mood } from '@/api/contract'
+import type { Atmosphere, DayTime, Mood } from '@/api/contract'
 import { pick } from '../hash'
 
 const OUTSIDE = ['time', 'season', 'weather'] as const
@@ -34,9 +34,23 @@ export const variesIn = (mood: Mood): readonly Part[] => PLACES[mood].varies
 /** Snow and winter come together. */
 const wintry = (feeling: Feeling): Feeling => (feeling.weather === 'SNOW' ? { ...feeling, season: 'WINTER' } : feeling)
 
-/** What a scene feels like. What was never told follows the usual look of its place, which stays the same for a scene. */
-export function atmosphereOf(mood: Mood, atmosphere: Atmosphere | null | undefined, seed = ''): Feeling {
-  const usual = seed ? pick(PLACES[mood].usual, seed) : PLACES[mood].usual[0]
+/** The usual looks of a place at the first of these hours it is usually seen at. If there is none, all of them at the dearest hour. */
+function usualAt(mood: Mood, hours: readonly DayTime[]): Usual {
+  const { usual } = PLACES[mood]
+  const [dearest] = hours
+  if (!dearest) return usual
+  for (const hour of hours) {
+    const [first, ...others] = usual.filter(({ time }) => time === hour)
+    if (first) return [first, ...others]
+  }
+  const [first, ...others] = usual
+  return [{ ...first, time: dearest }, ...others.map((feeling) => ({ ...feeling, time: dearest }))]
+}
+
+/** What a scene feels like. What was never told follows the usual look of its place, which stays the same for a scene. `hours` are those a game prefers. */
+export function atmosphereOf(mood: Mood, atmosphere: Atmosphere | null | undefined, seed = '', hours: readonly DayTime[] = []): Feeling {
+  const looks = usualAt(mood, hours)
+  const usual = seed ? pick(looks, seed) : looks[0]
   if (!atmosphere) return usual
   const { time, season, weather } = atmosphere
   const now = changed(usual, { time, ...(season && { season }) })
@@ -49,9 +63,10 @@ export function changed(now: Feeling, change: Partial<Feeling>): Feeling {
 }
 
 /** What to remember after a choice. Nobody chose what a place does not show, so that stays as it was. */
-export function chosen(mood: Mood, atmosphere: Atmosphere | null, change: Partial<Feeling>, seed = ''): Atmosphere {
-  if (variesIn(mood).includes('weather')) return changed(atmosphereOf(mood, atmosphere, seed), change)
-  return { time: atmosphereOf(mood, atmosphere, seed).time, season: atmosphere?.season ?? null, weather: atmosphere?.weather ?? null, ...change }
+export function chosen(mood: Mood, atmosphere: Atmosphere | null, change: Partial<Feeling>, seed = '', hours: readonly DayTime[] = []): Atmosphere {
+  const now = atmosphereOf(mood, atmosphere, seed, hours)
+  if (variesIn(mood).includes('weather')) return changed(now, change)
+  return { time: now.time, season: atmosphere?.season ?? null, weather: atmosphere?.weather ?? null, ...change }
 }
 
 /** The part of an atmosphere that can be seen in a place. */
