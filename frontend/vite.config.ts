@@ -7,9 +7,14 @@ import { pdfFiles } from './pdfFiles.ts'
 
 const backend = { target: process.env.REAL_API ?? 'http://localhost:8080', changeOrigin: false }
 
-export default defineConfig({
+const here = (path: string) => fileURLToPath(new URL(path, import.meta.url))
+
+/** Only the build that tests faces knows the made-up ones. */
+const madeUpFaces = { find: /^@\/faces$/, replacement: here('./e2e/faces/index.ts') }
+
+export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss(), landing(), pdfFiles()],
-  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  resolve: { alias: [...(mode === 'faces' ? [madeUpFaces] : []), { find: '@', replacement: here('./src') }] },
   server: {
     port: 3000,
     strictPort: true,
@@ -23,4 +28,4 @@ export default defineConfig({
     },
   },
   test: { globals: true, environment: 'jsdom', setupFiles: './src/test/setup.ts', include: ['src/**/*.test.{ts,tsx}'] },
-})
+}))

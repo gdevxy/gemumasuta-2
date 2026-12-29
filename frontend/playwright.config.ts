@@ -1,8 +1,16 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const port = Number(process.env.E2E_PORT ?? 3100)
+const FACES = /faces\.spec\.ts$/
 
-const built = `node_modules/.e2e/${port}`
+const serve = (at: number, mode: string) => {
+  const folder = `node_modules/.e2e/${at}`
+  return {
+    command: `pnpm exec vite build --mode ${mode} --outDir ${folder} --emptyOutDir && pnpm exec vite preview --mode ${mode} --outDir ${folder} --port ${at} --strictPort`,
+    url: `http://localhost:${at}`,
+    reuseExistingServer: true,
+  }
+}
 
 export default defineConfig({
   testDir: './e2e',
@@ -12,9 +20,10 @@ export default defineConfig({
   timeout: 30_000,
   reporter: 'list',
   use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
-  webServer: {
-    command: `pnpm exec vite build --outDir ${built} --emptyOutDir && pnpm exec vite preview --outDir ${built} --port ${port} --strictPort`,
-    url: `http://localhost:${port}`,
-    reuseExistingServer: true,
-  },
+  projects: [
+    { name: 'app', testIgnore: FACES },
+    /** The same app, with two faces more that are made up. */
+    { name: 'faces', testMatch: FACES, use: { baseURL: `http://localhost:${port + 1}` } },
+  ],
+  webServer: [serve(port, 'production'), serve(port + 1, 'faces')],
 })

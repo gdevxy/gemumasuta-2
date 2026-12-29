@@ -46,6 +46,12 @@ describe('a face', () => {
     expect(movements.filter(({ name, ofFace }) => ofFace && taken.includes(name))).toEqual([])
   })
 
+  it.each([FOLDER, 'e2e/faces'].flatMap((parent) => globSync(`${parent}/*/face.ts`)))('in %s loads its own parts only with a story', (path) => {
+    const hasOwn = globSync(path.replace('face.ts', 'signature/index.tsx')).length > 0
+    expect(read(path).includes("signature: () => import('./signature')")).toBe(hasOwn)
+    expect(read(path)).not.toMatch(/from '\.\/signature/)
+  })
+
   it('has a place among the others, and letters of its own', () => {
     expect(twice(FACES.map(({ order }) => order))).toEqual([])
     expect(twice(FACES.flatMap(({ vignettes }) => vignettes))).toEqual([])
