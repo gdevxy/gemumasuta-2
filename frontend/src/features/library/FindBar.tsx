@@ -11,6 +11,8 @@ interface Props {
   field: Ref<HTMLInputElement>
 }
 
+const ONE_ROW_ON_A_PHONE = 4
+
 export function FindBar({ stories, search, orders, onChange, field }: Props) {
   const games = gamesIn(stories)
   const nameOf = useNameOfGame()
@@ -24,7 +26,7 @@ export function FindBar({ stories, search, orders, onChange, field }: Props) {
       {(games.length > 1 || search.game) && (
         <fieldset className="min-w-0 max-xl:order-1 max-xl:w-full">
           <legend className="sr-only">Game</legend>
-          <div className="flex gap-1.5">
+          <div className={classes('flex gap-1.5', games.length > ONE_ROW_ON_A_PHONE && 'max-sm:grid max-sm:grid-cols-3')}>
             <Chip chosen={search.game === null} onChoose={() => onChange({ game: null })} name="All" count={stories.length} />
             {games.map(({ game, count }) => <Chip key={game} name={nameOf(game) || 'Another game'} mark={<GameEmblem game={game} className="size-8" />} count={count} chosen={search.game === game} onChoose={() => onChange({ game })} />)}
           </div>

@@ -112,6 +112,9 @@
     background: none;
     font-size: min(56cqw, 60cqh);
   }
+  [data-game='vampire-5e'] .plate-name[data-wide] {
+    font-size: min(42cqw, 60cqh);
+  }
 }
 
 [data-game='vampire-5e'] .out-of-the-dark,

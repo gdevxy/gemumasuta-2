@@ -8,11 +8,15 @@ const round = (value: number) => value.toFixed(1)
 /** How far into the face the light comes, from its edge. */
 const REACH: Record<Exposure, number> = { CHEEK: 0.78, TURNED: 0.42, MOVED: 0.85, LOST: 0.6, HAND: 0.6 }
 
+/** Letters that need more room than two others. */
+const WIDE = /[MW]|.{3}/u
+
 /** A plate that was poured by hand and lit by one candle for minutes. Whoever sat for it has mostly left the picture. */
 export const PortraitCard = ({ name }: PortraitCardProps) => {
   const id = useId()
   const { tone: { light, middle, dark }, exposure, side, head, tilt, near, light: falls, skull, seen, shoulders, collar, hand, seed, blemish, scratch } = sitterOf(name)
   const lit = 0.5 + side * 0.46
+  const letters = initials(name)
   return (
     <span className="plate" style={{ background: dark }}>
       <svg viewBox="0 0 100 130" preserveAspectRatio="xMidYMin slice" className="plate-picture">
@@ -69,7 +73,7 @@ export const PortraitCard = ({ name }: PortraitCardProps) => {
         <path d="M0 0H100V130H0Z" filter={`url(#${id}grain)`} opacity=".26" />
         <path d="M0 0H100V130H0ZM5 7C30 3 66 6 95 4C97 40 94 88 96 126C70 123 30 128 4 125C6 90 3 44 5 7Z" fillRule="evenodd" fill="#050302" opacity=".8" transform={side < 0 ? 'matrix(-1 0 0 1 100 0)' : undefined} />
       </svg>
-      <span className="plate-name">{initials(name)}</span>
+      <span className="plate-name" data-wide={WIDE.test(letters) || undefined}>{letters}</span>
     </span>
   )
 }
