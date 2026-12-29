@@ -12,6 +12,7 @@ from places.towers import block, skin, tower
 
 CREST, PLAIN = 27.0, -95.0
 TOMB, TOMB_TURN = (4.1, 15.6), -0.36
+EYE = (0.35, -1.3, 1.72)
 FIGURE = (-1.0, 11.6)
 CATHEDRAL = (-330.0, 1500.0)
 WARM = ("#ffb869", "#ffcd90", "#ffa552", "#ffdcae")
@@ -39,7 +40,6 @@ def at_ground(x, y, sink=0.0):
 
 def build(kit):
     air = kit.air
-    rng = np.random.default_rng(13)
     sky.hang(kit, sun={"MORNING": 27, "DAY": 62, "EVENING": -13, "NIGHT": -48}[air.time], glow=(0.02, 0.012, 0.0065), clouds=0.45)
     old.moonlight(kit, -62, 0.42)
     if air.time == "NIGHT":
@@ -50,18 +50,20 @@ def build(kit):
     m.pale = kit.surface("grave stone", "#8f8a7c", "#55524a", pattern="stones", size=0.5, rough=0.9, bump=0.6, grime=0.8, detail=_aged)
     m.grey = kit.surface("grave slate", "#5c5c5a", "#33332f", pattern="stones", size=0.5, rough=0.8, bump=0.5, grime=0.8, detail=_aged)
     m.letters = kit.surface("worn letters", "#4b483f", "#35322b", rough=0.95, sheltered=True)
-    _hill(kit, m, rng)
-    _graves(kit, m, rng)
+    # Each has its own chance, so that nothing moves when the season changes how much grass there is.
+    hill, graves, trees, city = (np.random.default_rng(seed) for seed in (13, 14, 15, 16))
+    _hill(kit, m, hill)
+    _graves(kit, m, graves)
     _mausoleum(kit, m)
     _figure(kit, m)
     _fence(kit, m)
-    _trees(kit, rng)
-    _city(kit, rng)
+    _trees(kit, trees)
+    _city(kit, city)
     valley = {"CLEAR": 0.00005 if air.time in ("DAY", "EVENING") else 0.0001, "RAIN": 0.0004, "SNOW": 0.0005, "FOG": 0.0022}[air.weather]
     kit.fog(valley, size=(18000, 26000, 520), at=(0, 0, PLAIN - 5))
     mist = {"CLEAR": 0.0012, "RAIN": 0.004, "SNOW": 0.004, "FOG": 0.024}[air.weather] * (2.2 if air.weather == "CLEAR" and air.time in ("MORNING", "NIGHT") else 1.0)
     kit.fog(mist, size=(160, 70, 60), at=(0, 24, -14), forward=0.5)
-    view = kit.camera((0.35, -1.3, 1.72), (1.35, 20, 2.3), lens=25)
+    view = kit.camera(EYE, (1.35, 20, 2.3), lens=25)
     view.data.clip_end = 60000
     return {"glow": 0.5, "colour": {"EVENING": 1.0, "NIGHT": 0.74}.get(air.time, 0.82), "key": {"DAY": 0.62, "MORNING": 0.56, "EVENING": 0.62 if air.weather == "CLEAR" else 0.8, "NIGHT": 0.7}[air.time]}
 
@@ -213,6 +215,11 @@ def _broken_column(kit, m, surface):
     return kit.model("broken column", make)
 
 
+def _hides_figure(x, y):
+    t = (y - EYE[1]) / (FIGURE[1] - EYE[1])
+    return t < 1 and abs(x - EYE[0] - t * (FIGURE[0] - EYE[0])) < 0.75
+
+
 def _graves(kit, m, rng):
     stones = [_headstone(kit, m, "round", 0.31, 0.72, 1, m.pale), _headstone(kit, m, "pointed", 0.33, 0.82, 2, m.grey), _headstone(kit, m, "shoulders", 0.36, 0.86, 3, m.pale), _headstone(kit, m, "low", 0.4, 0.78, 4, m.grey),
               _headstone(kit, m, "round", 0.26, 0.5, 5, m.grey), _headstone(kit, m, "pointed", 0.29, 1.05, 6, m.pale), _cross(kit, m, 1.45, 7, m.pale), _cross(kit, m, 1.2, 8, m.grey)]
@@ -228,7 +235,7 @@ def _graves(kit, m, rng):
     for y in np.arange(5.5, CREST - 1, 1.95):
         for x in np.arange(-19, 19, 1.25):
             spot = np.array((x + rng.normal(0, 0.22), y + rng.normal(0, 0.2)))
-            if abs(spot[0] - path(spot[1])) < 1.0 or np.hypot(*(spot - TOMB)) < 3.3 or min(np.hypot(*(spot - other)) for other in taken) < 1.15 or np.hypot(spot[0] + 6.3, spot[1] - 9.6) < 2.2 or rng.random() < 0.3:
+            if abs(spot[0] - path(spot[1])) < 1.0 or _hides_figure(*spot) or np.hypot(*(spot - TOMB)) < 3.3 or min(np.hypot(*(spot - other)) for other in taken) < 1.15 or np.hypot(spot[0] + 6.3, spot[1] - 9.6) < 2.2 or rng.random() < 0.3:
                 continue
             sown[int(rng.integers(len(stones)))].append((*spot, at_ground(*spot)))
     for one, spots in zip(stones, sown):
