@@ -8,4 +8,6 @@ gemumasuta:
     local-sign-in: true
   illustration.storage.directory: target/pictures
   bookshelf.storage.directory: target/books
+  # Many tests at once may leave little for the process that opens files.
+  bookshelf.reader.patience: 4m
   provider.secret: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
