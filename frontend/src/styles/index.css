@@ -1,9 +1,5 @@
 @import 'tailwindcss';
-@import '@fontsource/alegreya-sans/500.css';
-@import '@fontsource/alegreya-sans/700.css';
-@import '@fontsource/grenze/800.css';
 @import '../ui/mark.css';
-@import './tokens.css';
 
 @custom-variant roomy (@media (width >= 640px) and (height >= 600px));
 /* A phone on its side. */
@@ -161,10 +157,6 @@
   [data-room] {
     --size-hero: clamp(36px, 3.5vw, 68px);
   }
-  [data-game='draw-steel'] {
-    font-size: 1.0625em;
-    line-height: 1.42;
-  }
   button:not(:disabled),
   summary,
   [role='button'] {
@@ -275,9 +267,6 @@ body:has(.brought) :is(.hero, .play-title, .near-title, main h2, main legend):no
 }
 .vignette-letters::before {
   content: attr(data-letters);
-}
-.vignette[data-game='draw-steel'] .vignette-letters {
-  translate: 0 -2.5%;
 }
 .vignette-light {
   border-radius: inherit;

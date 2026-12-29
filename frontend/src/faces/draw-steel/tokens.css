@@ -1,5 +1,3 @@
-/* Names describe a role, so each game can answer with its own look through data-game on a wrapper. */
-
 [data-game='draw-steel'] {
   color-scheme: dark;
   --ink: #f6efe4;
@@ -56,4 +54,35 @@
   --node: #f0bd5c;
   --ember: #ffe0a0;
   --ember-glow: rgb(224 140 40 / 0.9);
+}
+
+@layer base {
+  [data-game='draw-steel'] {
+    font-size: 1.0625em;
+    line-height: 1.42;
+  }
+}
+
+[data-game='draw-steel'] .grade {
+  --grade-high: rgb(110 48 92 / 0.13);
+  --grade-low: rgb(210 120 40 / 0.07);
+}
+
+.vignette[data-game='draw-steel'] .vignette-letters {
+  translate: 0 -2.5%;
+}
+
+/* Hammered flat, and the letters cut into it. */
+.ribbon[data-game='draw-steel'] .ribbon-band {
+  padding-right: 24px;
+  background:
+    radial-gradient(circle at calc(100% - 12px) 50%, #4c434c 0 2px, #f4f0ec 2.3px 3px, transparent 3.3px),
+    linear-gradient(180deg, #f3efeb 0 1.5px, transparent 1.5px calc(100% - 1.5px), #6e656d 0),
+    linear-gradient(174deg, #ddd7d3, #b4acae 48%, #cfc8c5 52%, #a39a9e);
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+}
+.ribbon[data-game='draw-steel'] .ribbon-name {
+  color: #241820;
+  font-size: 21px;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.55);
 }
