@@ -16,6 +16,7 @@ import ch.gdevxy.gemumasuta.bookshelf.application.LookUp;
 import ch.gdevxy.gemumasuta.bookshelf.domain.BookText.Hit;
 import ch.gdevxy.gemumasuta.bookshelf.domain.BookText.Piece;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
@@ -30,7 +31,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 @QuietBookshelfTest
 class JdbcBookTextTest {
 
-	private static final GameKey GAME = GameKey.FIFTH_EDITION;
+	private static final GameKey GAME = GameKeys.FIFTH_EDITION;
 
 	@Autowired
 	LookUp lookUp;
@@ -310,8 +311,8 @@ class JdbcBookTextTest {
 	void what_is_in_a_book_of_another_game_is_not_there() {
 		var ids = bookshelf.search(gm, GAME, "whistling", 3).passages().stream().map(PassageView::id).toList();
 
-		assertThat(bookshelf.passages(gm, GameKey.DRAW_STEEL, ids)).isEmpty();
-		assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> bookshelf.page(gm, GameKey.DRAW_STEEL, book, 1));
+		assertThat(bookshelf.passages(gm, GameKeys.DRAW_STEEL, ids)).isEmpty();
+		assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> bookshelf.page(gm, GameKeys.DRAW_STEEL, book, 1));
 	}
 
 	@Test

@@ -11,7 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.script.Mood;
 import ch.gdevxy.gemumasuta.script.Scripts;
 import ch.gdevxy.gemumasuta.script.Scripts.NewScene;
@@ -72,14 +72,14 @@ class SuggestionApiTest {
 
 	@BeforeEach
 	void a_story_with_a_session() {
-		story = worlds.create(gm, new NewWorld(GameKey.SHADOWRUN, null, "Wet Neon", "", "", List.of(), List.of(), List.of()));
+		story = worlds.create(gm, new NewWorld(GameKeys.SHADOWRUN, null, "Wet Neon", "", "", List.of(), List.of(), List.of()));
 		session = scripts.create(gm, new NewSession(story, "Friday", "", "", List.of(), List.of())).id();
 	}
 
 	@Test
 	void the_list_says_what_each_brings() {
 		var person = arrival.person(gm, "Claude", story, personWithSecret("Mira"));
-		var whole = arrival.story(gm, "OpenCode", GameKey.SHADOWRUN, null, Language.FRENCH, wholeStory());
+		var whole = arrival.story(gm, "OpenCode", GameKeys.SHADOWRUN, null, Language.FRENCH, wholeStory());
 
 		var list = send(gm, HttpMethod.GET, LIST, "");
 
@@ -99,7 +99,7 @@ class SuggestionApiTest {
 
 	@Test
 	void reading_answers_every_part() {
-		var suggested = arrival.story(gm, "Claude", GameKey.SHADOWRUN, null, null, wholeStory());
+		var suggested = arrival.story(gm, "Claude", GameKeys.SHADOWRUN, null, null, wholeStory());
 		var mira = suggested.contents().people().getFirst().id().toString();
 
 		var answer = send(gm, HttpMethod.GET, path(suggested), "");
@@ -181,7 +181,7 @@ class SuggestionApiTest {
 
 	@Test
 	void keeping_answers_where_it_went() {
-		var story = keep(arrival.story(gm, "Claude", GameKey.SHADOWRUN, null, null, wholeStory()));
+		var story = keep(arrival.story(gm, "Claude", GameKeys.SHADOWRUN, null, null, wholeStory()));
 		assertThat(story).hasStatusOk();
 		assertThat(this.<Map<String, Object>>read(story, "$")).containsOnlyKeys("campaignId", "sessionId", "personId", "sceneId")
 				.containsEntry("personId", null).containsEntry("sceneId", null);

@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.awaitility.Awaitility.await;
 
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.script.BattleMap;
 import ch.gdevxy.gemumasuta.script.Foe;
 import ch.gdevxy.gemumasuta.script.Ground;
@@ -87,7 +87,7 @@ class ChangesModuleTest {
 
 	@BeforeEach
 	void a_story_with_a_scene() {
-		story = worlds.create(gm, new NewWorld(GameKey.SHADOWRUN, null, "Wet Neon", "A quiet job", "Tired", List.of("Bo"),
+		story = worlds.create(gm, new NewWorld(GameKeys.SHADOWRUN, null, "Wet Neon", "A quiet job", "Tired", List.of("Bo"),
 				List.of(new NewPerson(ann, "Ann", "Smuggler", false, "Money", "", "", "", "", List.of(), List.of(), "", Map.of("body", "4"), List.of(), List.of(), "")),
 				List.of(new SecretView(debt, "Ann owes money."))));
 		var fight = new FightView("Ambush", "Now!", "They flank.", "", List.of(), new BattleMap(10, 8, Ground.METAL, List.of()), List.of(new Foe(ann, "Ann", 1, 1)), List.of());
@@ -293,7 +293,7 @@ class ChangesModuleTest {
 	@Test
 	void something_in_another_story_cannot_be_changed_or_referred_to() {
 		var elsewhere = UUID.randomUUID();
-		worlds.create(gm, new NewWorld(GameKey.SHADOWRUN, null, "Other", "", "", List.of(), List.of(),
+		worlds.create(gm, new NewWorld(GameKeys.SHADOWRUN, null, "Other", "", "", List.of(), List.of(),
 				List.of(new SecretView(elsewhere, "Not yours."))));
 
 		refused(review(wish(Subject.SECRET, elsewhere, Field.SECRET, "Mine."))).withMessageContaining(elsewhere.toString());

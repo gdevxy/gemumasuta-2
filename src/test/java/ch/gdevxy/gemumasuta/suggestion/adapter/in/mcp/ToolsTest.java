@@ -11,7 +11,7 @@ import ch.gdevxy.gemumasuta.play.EveningView;
 import ch.gdevxy.gemumasuta.play.application.EveningService;
 import ch.gdevxy.gemumasuta.play.domain.Find;
 import ch.gdevxy.gemumasuta.play.domain.Improvisation;
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.script.Atmosphere;
 import ch.gdevxy.gemumasuta.script.DayTime;
 import ch.gdevxy.gemumasuta.script.Mood;
@@ -152,7 +152,7 @@ class ToolsTest {
 
 	@BeforeEach
 	void a_story_that_is_being_played() {
-		story = worlds.create(gm, new NewWorld(GameKey.SHADOWRUN, null, "Wet Neon", "A quiet job", "Tired", List.of("Bo"), List.of(person(ann, "Ann")),
+		story = worlds.create(gm, new NewWorld(GameKeys.SHADOWRUN, null, "Wet Neon", "A quiet job", "Tired", List.of("Bo"), List.of(person(ann, "Ann")),
 				List.of(new SecretView(ship, "The ship is empty."), new SecretView(debt, "Ann owes money."))));
 		worlds.remember(gm, story, "The bar burned down.", Origin.INVENTED);
 		var written = scripts.create(gm, new NewSession(story, "Friday", "", "It rains.", List.of(), List.of(written("The pier"))));
@@ -262,9 +262,9 @@ class ToolsTest {
 
 	@Test
 	void books_of_the_game_master_are_searched_and_read_a_page_at_a_time() {
-		var kettles = books.add(gm, GameKey.SHADOWRUN, Language.ENGLISH, "Kettles", 3, List.of(OpenBooks.text("Whistling", "Roll 2d6.")),
+		var kettles = books.add(gm, GameKeys.SHADOWRUN, Language.ENGLISH, "Kettles", 3, List.of(OpenBooks.text("Whistling", "Roll 2d6.")),
 				List.of(OpenBooks.text("Mending", "Mending. " + "word ".repeat(5_000)), OpenBooks.text("Tea", "Hot.")));
-		books.add(stranger, GameKey.SHADOWRUN, Language.ENGLISH, "Secret spoons", List.of(OpenBooks.text("Whistling spoons", "Whistling.")));
+		books.add(stranger, GameKeys.SHADOWRUN, Language.ENGLISH, "Secret spoons", List.of(OpenBooks.text("Whistling spoons", "Whistling.")));
 
 		var found = answer(librarian, "search_books", Map.of("game", "shadowrun-6e", "words", "whistling"));
 		assertThat(this.<List<String>>read(found, "$.books[*].title")).containsExactly("Kettles");
@@ -283,8 +283,8 @@ class ToolsTest {
 
 	@Test
 	void whoever_may_not_read_books_learns_how_to_change_that_and_nothing_about_the_books() {
-		var kettles = books.add(gm, GameKey.SHADOWRUN, Language.ENGLISH, "Secret kettles", List.of(OpenBooks.text("Whistling", "Roll 2d6."))).toString();
-		worlds.create(gm, new NewWorld(GameKey.SHADOWRUN, null, "Steam", "", "", List.of(), List.of(), List.of()));
+		var kettles = books.add(gm, GameKeys.SHADOWRUN, Language.ENGLISH, "Secret kettles", List.of(OpenBooks.text("Whistling", "Roll 2d6."))).toString();
+		worlds.create(gm, new NewWorld(GameKeys.SHADOWRUN, null, "Steam", "", "", List.of(), List.of(), List.of()));
 		var page = Map.<String, Object>of("game", "shadowrun-6e", "bookId", kettles, "page", 1);
 
 		assertThat(refusal(claude, "search_books", Map.of("game", "shadowrun-6e", "words", "whistling"))).contains("\"AI\"").doesNotContain("kettles", "2d6");
@@ -294,7 +294,7 @@ class ToolsTest {
 
 	@Test
 	void where_somebody_or_something_is_from_is_told_only_to_whoever_may_read_books() {
-		var kettles = books.add(gm, GameKey.SHADOWRUN, Language.ENGLISH, "Secret kettles", List.of(OpenBooks.text("Whistling", "Roll 2d6.")));
+		var kettles = books.add(gm, GameKeys.SHADOWRUN, Language.ENGLISH, "Secret kettles", List.of(OpenBooks.text("Whistling", "Roll 2d6.")));
 		var place = new Place(kettles, 1);
 		var before = worlds.view(gm, story).people().getFirst();
 		people.revise(gm, story, ann, new Profile("Ann", "", false, "", "", "", "", "", List.of(), List.of(), "", Map.of(), List.of(), List.of(), ""), place, before.version());
@@ -312,7 +312,7 @@ class ToolsTest {
 
 	@Test
 	void a_book_of_somebody_else_or_a_page_that_is_not_there_is_not_found() {
-		var kettles = books.add(gm, GameKey.SHADOWRUN, Language.ENGLISH, "Kettles", List.of(OpenBooks.text("Whistling", "Roll 2d6."))).toString();
+		var kettles = books.add(gm, GameKeys.SHADOWRUN, Language.ENGLISH, "Kettles", List.of(OpenBooks.text("Whistling", "Roll 2d6."))).toString();
 		var spy = client(stranger, "Claude", true);
 
 		assertThat(this.<List<Object>>read(answer(spy, "search_books", Map.of("game", "shadowrun-6e", "words", "whistling")), "$.passages")).isEmpty();
@@ -350,7 +350,7 @@ class ToolsTest {
 
 	@Test
 	void an_assistant_sees_which_language_to_write_in() {
-		var french = worlds.create(gm, new NewWorld(GameKey.SHADOWRUN, Language.FRENCH, "Pluie", "", "", List.of(), List.of(), List.of()));
+		var french = worlds.create(gm, new NewWorld(GameKeys.SHADOWRUN, Language.FRENCH, "Pluie", "", "", List.of(), List.of(), List.of()));
 		var answer = answer(client(gm, "Claude de"), "list_stories", Map.of());
 
 		assertThat(this.<String>read(answer, "$.usualLanguage")).isEqualTo("de");
@@ -647,7 +647,7 @@ class ToolsTest {
 
 	@Test
 	void two_callers_at_the_same_time_are_never_mistaken_for_each_other() throws Exception {
-		var otherStory = worlds.create(stranger, new NewWorld(GameKey.PARANOIA, null, "Soap", "", "", List.of(), List.of(), List.of()));
+		var otherStory = worlds.create(stranger, new NewWorld(GameKeys.PARANOIA, null, "Soap", "", "", List.of(), List.of(), List.of()));
 		var openCode = client(stranger, "OpenCode");
 		try (var threads = Executors.newVirtualThreadPerTaskExecutor()) {
 			var waiting = transaction.execute(_ -> {

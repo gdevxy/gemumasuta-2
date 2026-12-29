@@ -37,7 +37,7 @@ import ch.gdevxy.gemumasuta.play.application.BattleService;
 import ch.gdevxy.gemumasuta.play.application.EveningService;
 import ch.gdevxy.gemumasuta.play.domain.LastPlayed;
 import ch.gdevxy.gemumasuta.play.domain.Stage;
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.TurnOrder;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
 import ch.gdevxy.gemumasuta.script.Scripts;
@@ -133,7 +133,7 @@ class PlayModuleTest {
 		doThrow(new NotFoundException("Session")).when(scripts).view(any(), any());
 		doReturn(Stage.session(session, campaign)).when(scripts).view(gm, session);
 		doReturn(Stage.world(campaign, "Ana", "Bo")).when(worlds).view(gm, campaign);
-		doReturn(Stage.game(TurnOrder.INITIATIVE)).when(rulesets).get(GameKey.SHADOWRUN);
+		doReturn(Stage.game(TurnOrder.INITIATIVE)).when(rulesets).get(GameKeys.SHADOWRUN);
 		doReturn(Stage.PROFILE).when(rulesets).combatProfile(any(), any());
 	}
 

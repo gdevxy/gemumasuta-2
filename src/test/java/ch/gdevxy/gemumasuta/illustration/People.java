@@ -1,6 +1,7 @@
 package ch.gdevxy.gemumasuta.illustration;
 
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.FieldKind;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.SheetField;
@@ -18,10 +19,10 @@ import java.util.UUID;
 /** Invented people to paint. */
 public final class People {
 
-	public static final GameSystem SHADOWRUN = game(GameKey.SHADOWRUN,
+	public static final GameSystem SHADOWRUN = game(GameKeys.SHADOWRUN,
 			new SheetField("metatype", "Metatype", FieldKind.CHOICE, List.of("Human", "Elf", "Dwarf", "Ork", "Troll"), null, null),
 			"A rain-soaked near-future city where magic came back: neon, chrome, worn work clothes, corporate glass.");
-	public static final GameSystem PARANOIA = game(GameKey.PARANOIA,
+	public static final GameSystem PARANOIA = game(GameKeys.PARANOIA,
 			new SheetField("clearance", "Security clearance", FieldKind.CHOICE, List.of("INFRARED", "RED", "ORANGE"), null, null),
 			"A sealed underground city run by a cheerful, paranoid computer: colour-coded jumpsuits, flickering strip lights, stained concrete.");
 
@@ -44,7 +45,7 @@ public final class People {
 	}
 
 	public static WorldView worldOf(CampaignId campaign, PersonView person) {
-		return new WorldView(new CampaignView(campaign, GameKey.SHADOWRUN, null, "Cold Harbour", "", "", List.of(), 0),
+		return new WorldView(new CampaignView(campaign, GameKeys.SHADOWRUN, null, "Cold Harbour", "", "", List.of(), 0),
 				List.of(person), List.of(), List.of());
 	}
 

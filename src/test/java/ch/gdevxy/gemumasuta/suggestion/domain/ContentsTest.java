@@ -12,7 +12,7 @@ import static ch.gdevxy.gemumasuta.suggestion.Samples.wholeStory;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.script.BattleMap;
 import ch.gdevxy.gemumasuta.script.Foe;
 import ch.gdevxy.gemumasuta.script.Ground;
@@ -176,7 +176,7 @@ class ContentsTest {
 	}
 
 	private static Suggestion arrived(Kind kind, Parcel parcel) {
-		return Suggestion.arrived(new GmId(UUID.randomUUID()), new Meant(kind, GameKey.SHADOWRUN, null, null, null), null, parcel,
+		return Suggestion.arrived(new GmId(UUID.randomUUID()), new Meant(kind, GameKeys.SHADOWRUN, null, null, null), null, parcel,
 				kind == Kind.STORY ? Known.NOTHING : STORY, "Claude", Instant.EPOCH);
 	}
 }

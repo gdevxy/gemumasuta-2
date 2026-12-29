@@ -29,7 +29,7 @@ import ch.gdevxy.gemumasuta.bookshelf.domain.Pieces;
 import ch.gdevxy.gemumasuta.bookshelf.domain.ShelvedBook;
 import ch.gdevxy.gemumasuta.bookshelf.domain.Upload;
 import ch.gdevxy.gemumasuta.bookshelf.domain.Uploads;
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import java.io.ByteArrayInputStream;
@@ -193,7 +193,7 @@ class ArrivalsTest {
 	}
 
 	private static BookWords words() {
-		return new BookWords(GameKey.SHADOWRUN, "Kettles", BookKind.RULES, null);
+		return new BookWords(GameKeys.SHADOWRUN, "Kettles", BookKind.RULES, null);
 	}
 
 	private static Fingerprint fingerprint() {

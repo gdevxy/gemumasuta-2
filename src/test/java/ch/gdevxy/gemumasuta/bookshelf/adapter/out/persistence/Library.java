@@ -12,7 +12,7 @@ import ch.gdevxy.gemumasuta.bookshelf.domain.layout.PagePassage;
 import ch.gdevxy.gemumasuta.bookshelf.domain.layout.PageText;
 import ch.gdevxy.gemumasuta.bookshelf.domain.layout.PageText.PlacedWord;
 import ch.gdevxy.gemumasuta.bookshelf.domain.layout.Spot;
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.Language;
 import java.time.Duration;
@@ -54,7 +54,7 @@ class Library {
 
 	UUID book(GmId gm, UUID file, String title) {
 		var id = UUID.randomUUID();
-		books.add(gm, id, file, UUID.randomUUID(), new BookWords(GameKey.FIFTH_EDITION, title, BookKind.RULES, null));
+		books.add(gm, id, file, UUID.randomUUID(), new BookWords(GameKeys.FIFTH_EDITION, title, BookKind.RULES, null));
 		return id;
 	}
 

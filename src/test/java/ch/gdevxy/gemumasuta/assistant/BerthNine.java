@@ -5,7 +5,7 @@ import ch.gdevxy.gemumasuta.play.EveningView;
 import ch.gdevxy.gemumasuta.play.EveningView.Cue;
 import ch.gdevxy.gemumasuta.play.EveningView.Find;
 import ch.gdevxy.gemumasuta.play.EveningView.Spoken;
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.script.Detail;
 import ch.gdevxy.gemumasuta.script.Hour;
 import ch.gdevxy.gemumasuta.script.Mood;
@@ -49,7 +49,7 @@ public final class BerthNine {
 	public static final SessionId SESSION = new SessionId(id(32));
 
 	public static final WorldView WORLD = new WorldView(
-			new CampaignView(CAMPAIGN, GameKey.SHADOWRUN, null, "Berth Nine",
+			new CampaignView(CAMPAIGN, GameKeys.SHADOWRUN, null, "Berth Nine",
 					"Ines Marrow hires the runners to steal a truck of tuna. The tuna is her father, an engineer everyone thinks is dead, kept frozen by Meridian Cold Chain.",
 					"Rain, tired people, dry jokes", Stream.of("Vesper", "Latch", "Psalm", "Old Nine").map(name -> new PlayerView(UUID.randomUUID(), name, null)).toList(), 3),
 			List.of(new PersonView(INES, "Ines Marrow", "The client", false, "Her father home before morning", "That he won't know her",

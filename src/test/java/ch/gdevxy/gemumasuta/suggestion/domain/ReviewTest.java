@@ -3,7 +3,7 @@ package ch.gdevxy.gemumasuta.suggestion.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.script.Atmosphere;
 import ch.gdevxy.gemumasuta.script.BattleMap;
 import ch.gdevxy.gemumasuta.script.DayTime;
@@ -353,7 +353,7 @@ class ReviewTest {
 	}
 
 	private static Story story(List<String> readAloud) {
-		var world = new WorldView(new CampaignView(STORY, GameKey.SHADOWRUN, null, "Wet Neon", "A quiet job", "Tired", List.of(), 1),
+		var world = new WorldView(new CampaignView(STORY, GameKeys.SHADOWRUN, null, "Wet Neon", "A quiet job", "Tired", List.of(), 1),
 				List.of(new PersonView(ANN, "Ann", "Smuggler", false, "Money", "", "", "", "", List.of(), List.of(), "", Map.of("body", "4", "agility", "2"),
 						List.of(), List.of(), "", null, null, 2)),
 				List.of(new SecretView(DEBT, "Ann owes money.")), List.of());

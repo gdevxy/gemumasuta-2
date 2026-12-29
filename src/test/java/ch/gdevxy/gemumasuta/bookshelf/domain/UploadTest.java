@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import ch.gdevxy.gemumasuta.bookshelf.BookKind;
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import java.util.Random;
@@ -45,7 +45,7 @@ class UploadTest {
 	}
 
 	private static Upload upload(long size, UUID known) {
-		return Upload.begin(new GmId(UUID.randomUUID()), new BookWords(GameKey.FIFTH_EDITION, "Kettles", BookKind.RULES, null), new Pieces(size),
+		return Upload.begin(new GmId(UUID.randomUUID()), new BookWords(GameKeys.FIFTH_EDITION, "Kettles", BookKind.RULES, null), new Pieces(size),
 				new Fingerprint("a".repeat(64)), known, new Random(7));
 	}
 }

@@ -35,7 +35,7 @@ import ch.gdevxy.gemumasuta.provider.AiProvider;
 import ch.gdevxy.gemumasuta.provider.Job;
 import ch.gdevxy.gemumasuta.provider.domain.ApiKey;
 import ch.gdevxy.gemumasuta.provider.domain.KeyRings;
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.suggestion.application.Arrival;
 import ch.gdevxy.gemumasuta.world.CampaignId;
@@ -288,7 +288,7 @@ class AccountRemovalTest {
 		var face = json.readTree(send(who, HttpMethod.PUT, campaign + "/players/" + player + "/portrait", picture("jpg"))).get("party").get(0).get("portraitId").asString();
 		post(who, "/assistant/questions", Map.of("game", "shadowrun-6e", "idea", "Kettles"));
 		suggestions.person(who, "Claude", new CampaignId(UUID.fromString(story)), onlyPerson("Mira"));
-		suggestions.story(who, "Claude", GameKey.SHADOWRUN, null, null, wholeStory());
+		suggestions.story(who, "Claude", GameKeys.SHADOWRUN, null, null, wholeStory());
 		fight(who, sample.get("sessionId").asString());
 		return new Belongings(fileOf(shared), fileOf(own), List.of(UUID.fromString(portrait), UUID.fromString(place), UUID.fromString(face)));
 	}

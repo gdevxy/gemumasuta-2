@@ -3,7 +3,7 @@ package ch.gdevxy.gemumasuta.world;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
@@ -150,8 +150,8 @@ class WorldsTest {
 		var second = worlds.create(writer, world(List.of(), List.of()));
 
 		assertThat(worlds.stories(writer)).containsExactly(
-				new StoryCard(second, GameKey.SHADOWRUN, null, "Wet Neon", "A quiet job"),
-				new StoryCard(first, GameKey.SHADOWRUN, null, "Wet Neon", "A quiet job"));
+				new StoryCard(second, GameKeys.SHADOWRUN, null, "Wet Neon", "A quiet job"),
+				new StoryCard(first, GameKeys.SHADOWRUN, null, "Wet Neon", "A quiet job"));
 		assertThat(worlds.stories(new GmId(UUID.randomUUID()))).isEmpty();
 	}
 
@@ -184,7 +184,7 @@ class WorldsTest {
 		worlds.revise(gm, campaign, new SecretView(secret.id(), "The well is deep."));
 
 		var revised = worlds.view(gm, campaign);
-		assertThat(revised.campaign()).isEqualTo(new CampaignView(campaign, GameKey.SHADOWRUN, read.campaign().language(), "Dry Neon", "A loud job", "Awake",
+		assertThat(revised.campaign()).isEqualTo(new CampaignView(campaign, GameKeys.SHADOWRUN, read.campaign().language(), "Dry Neon", "A loud job", "Awake",
 				read.campaign().party(), read.campaign().version() + 1));
 		assertThat(revised.people()).singleElement().satisfies(person -> {
 			assertThat(person.sheet()).isEqualTo(Map.of("body", "6"));
@@ -213,14 +213,14 @@ class WorldsTest {
 	@Test
 	void a_person_who_would_be_refused_is_refused_by_the_check() {
 		assertThatExceptionOfType(InvalidInputException.class)
-				.isThrownBy(() -> worlds.check(GameKey.SHADOWRUN, person(UUID.randomUUID(), Map.of("sanity", "5"))))
+				.isThrownBy(() -> worlds.check(GameKeys.SHADOWRUN, person(UUID.randomUUID(), Map.of("sanity", "5"))))
 				.withMessageContaining("sanity");
 		assertThatExceptionOfType(InvalidInputException.class)
-				.isThrownBy(() -> worlds.check(GameKey.SHADOWRUN, person(null, Map.of())));
+				.isThrownBy(() -> worlds.check(GameKeys.SHADOWRUN, person(null, Map.of())));
 		assertThatExceptionOfType(InvalidInputException.class)
 				.isThrownBy(() -> worlds.check(new SecretView(UUID.randomUUID(), " ")));
 		assertThatExceptionOfType(InvalidInputException.class)
-				.isThrownBy(() -> worlds.check(new NewWorld(GameKey.SHADOWRUN, null, " ", "", "", List.of(), List.of(), List.of())))
+				.isThrownBy(() -> worlds.check(new NewWorld(GameKeys.SHADOWRUN, null, " ", "", "", List.of(), List.of(), List.of())))
 				.withMessageContaining("title");
 	}
 
@@ -229,7 +229,7 @@ class WorldsTest {
 		var bare = new NewPerson(UUID.randomUUID(), " Marta ", null, false, null, null, null, null, null, null, null, null,
 				Map.of("metatype", "ork"), null, null, null);
 
-		var tidy = worlds.check(GameKey.SHADOWRUN, bare);
+		var tidy = worlds.check(GameKeys.SHADOWRUN, bare);
 
 		assertThat(tidy).hasNoNullFieldsOrProperties();
 		assertThat(tidy.name()).isEqualTo("Marta");
@@ -254,7 +254,7 @@ class WorldsTest {
 	}
 
 	private static NewWorld world(List<NewPerson> people, List<SecretView> secrets) {
-		return new NewWorld(GameKey.SHADOWRUN, null, "Wet Neon", "A quiet job", "Tired", List.of("Ana", "Bo"), people, secrets);
+		return new NewWorld(GameKeys.SHADOWRUN, null, "Wet Neon", "A quiet job", "Tired", List.of("Ana", "Bo"), people, secrets);
 	}
 
 	private static NewPerson person(UUID id, Map<String, String> sheet) {

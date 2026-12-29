@@ -1,6 +1,6 @@
 package ch.gdevxy.gemumasuta.samples.domain;
 
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.samples.domain.Story.Campaign;
 import ch.gdevxy.gemumasuta.samples.domain.Story.Fight;
 import ch.gdevxy.gemumasuta.samples.domain.Story.Foe;
@@ -43,7 +43,7 @@ final class SmallStory {
 		var lines = List.of(new Line("The door", "It's locked.", ""));
 		var guard = new Person("guard", "Guard", "Guards", false, "Sleep", "Noise", "Tired", "Slow", "Halt.", lines, lines,
 				"That he is asleep", Map.of("body", "3"), List.of(), List.of(), "");
-		return new Story("small", GameKey.SHADOWRUN, "A small story", new Campaign("Small", "A door", "Quiet",
+		return new Story("small", GameKeys.SHADOWRUN, "A small story", new Campaign("Small", "A door", "Quiet",
 				List.of("Vesper"), List.of(guard), List.of(new Secret("key", "The key is under the mat"))),
 				new Session("Small", "", "Welcome.", List.of(new Hour("01:00", "Nothing")), List.of(scenes)));
 	}

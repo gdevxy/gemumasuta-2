@@ -35,7 +35,7 @@ import ch.gdevxy.gemumasuta.illustration.domain.PortraitPainter;
 import ch.gdevxy.gemumasuta.illustration.domain.PortraitPainter.Painting;
 import ch.gdevxy.gemumasuta.illustration.domain.PortraitPainters;
 import ch.gdevxy.gemumasuta.provider.AiProvider;
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
@@ -106,7 +106,7 @@ class PortraitTest {
 		gm = new GmId(UUID.randomUUID());
 		campaign = CampaignId.random();
 		person = People.foreman(null);
-		when(rulesets.get(GameKey.SHADOWRUN)).thenReturn(People.SHADOWRUN);
+		when(rulesets.get(GameKeys.SHADOWRUN)).thenReturn(People.SHADOWRUN);
 		reset(painter);
 		when(painters.of(any())).thenReturn(Optional.empty());
 		doReturn(Optional.of(painter)).when(painters).of(gm);

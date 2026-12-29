@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import ch.gdevxy.gemumasuta.play.application.TableState;
 import ch.gdevxy.gemumasuta.play.domain.TableView;
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import java.time.Duration;
 import java.util.List;
@@ -43,6 +43,6 @@ class TableScreensTest {
 	}
 
 	private static TableState state() {
-		return new TableState(1, new TableView(GameKey.SHADOWRUN, 1, null, null, null, List.of(), List.of()));
+		return new TableState(1, new TableView(GameKeys.SHADOWRUN, 1, null, null, null, List.of(), List.of()));
 	}
 }

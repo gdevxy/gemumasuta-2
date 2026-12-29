@@ -6,6 +6,7 @@ import ch.gdevxy.gemumasuta.ruleset.Battlefield;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
 import ch.gdevxy.gemumasuta.ruleset.CreatureSigns;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.FieldKind;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.SheetField;
@@ -25,7 +26,7 @@ public final class Games implements Rulesets {
 	private static final Battlefield MODERN = new Battlefield(new Measure("m", 1, false), List.of("Prone"), new Scenery(List.of("INTERIOR", "STREET", "INDUSTRIAL", "CLINICAL", "OPEN_ROAD", "SKYLINE"),
 			List.of("CONCRETE", "ASPHALT", "TILE", "WOOD", "GRASS", "METAL"), List.of("CAR", "VAN", "DESK", "CRATE", "CONTAINER", "BARREL", "BARRIER", "RUBBLE", "TABLE", "COUNTER", "SHELF", "WINDOW", "GATE", "FENCE", "NEON", "FIRE")), List.of(), null);
 
-	public static final GameSystem SHADOWRUN = new GameSystem(GameKey.SHADOWRUN, "Shadowrun, Sixth World",
+	public static final GameSystem SHADOWRUN = new GameSystem(GameKeys.SHADOWRUN, "Shadowrun, Sixth World",
 			"The 2080s. Megacorporations are above the law, magic is back, and deniable criminals called shadowrunners do their dirty work.", false,
 			List.of(new SheetSection("Attributes", Stream.concat(Stream.of(choice("metatype", "Human", "Elf", "Dwarf", "Ork", "Troll")),
 							Stream.of("body", "agility", "reaction", "strength", "willpower", "logic", "intuition", "charisma", "edge", "magic").map(Games::number)).toList()),
@@ -35,7 +36,7 @@ public final class Games implements Rulesets {
 					+ "Attributes run from 1 to 6, 3 is ordinary, orks and trolls are stronger. Leave magic out for people without it. "
 					+ "Rating is how professional someone is as an opponent, from 0 to 10. Attack effects are short, such as 3P or 5S.", "Rain and neon.", "Wet streets.");
 
-	public static final GameSystem PARANOIA = new GameSystem(GameKey.PARANOIA, "Paranoia, Perfect Edition",
+	public static final GameSystem PARANOIA = new GameSystem(GameKeys.PARANOIA, "Paranoia, Perfect Edition",
 			"Alpha Complex, an underground city run by a well-meaning and dangerously confused computer. Everyone is a mutant, everyone is in a secret society, both are treason.",
 			false,
 			List.of(new SheetSection("Citizen", List.of(

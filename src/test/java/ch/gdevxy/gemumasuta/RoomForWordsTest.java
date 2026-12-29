@@ -12,7 +12,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.script.domain.Sessions;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
@@ -132,7 +132,7 @@ class RoomForWordsTest {
 
 	@Test
 	void a_suggested_story_that_does_not_fit_stays_a_suggestion() throws Exception {
-		var suggestion = suggestions.story(gm, "Claude", GameKey.SHADOWRUN, null, null, wholeStory());
+		var suggestion = suggestions.story(gm, "Claude", GameKeys.SHADOWRUN, null, null, wholeStory());
 		elsewhere(EACH_ACCOUNT - 1);
 
 		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(() -> keep(suggestion)).withMessage(ACCOUNT_IS_FULL);

@@ -2,7 +2,7 @@ package ch.gdevxy.gemumasuta.world;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.world.WorldView.Attack;
 import ch.gdevxy.gemumasuta.world.WorldView.Line;
@@ -98,7 +98,7 @@ class StoredWorldTest {
 
 	@Test
 	void names_are_still_stored_where_the_version_before_reads_them() {
-		campaign = worlds.create(gm, new NewWorld(GameKey.SHADOWRUN, null, "Wet Neon", "", "", List.of("Ana", "Bo"), List.of(), List.of()));
+		campaign = worlds.create(gm, new NewWorld(GameKeys.SHADOWRUN, null, "Wet Neon", "", "", List.of("Ana", "Bo"), List.of(), List.of()));
 
 		assertThat(jdbc.sql("SELECT jsonb_array_elements_text(content -> 'players') FROM world.campaign WHERE id = :id")
 				.param("id", campaign.value()).query(String.class).list()).containsExactly("Ana", "Bo");

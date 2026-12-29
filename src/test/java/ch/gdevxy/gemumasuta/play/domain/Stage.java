@@ -3,7 +3,7 @@ package ch.gdevxy.gemumasuta.play.domain;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.DamageTrack;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Initiative;
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.TurnOrder;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem.Words;
@@ -55,7 +55,7 @@ public final class Stage {
 	}
 
 	public static WorldView world(CampaignId campaign, List<PlayerView> party) {
-		return new WorldView(new CampaignView(campaign, GameKey.SHADOWRUN, null, "Rain", "", "", party, 1),
+		return new WorldView(new CampaignView(campaign, GameKeys.SHADOWRUN, null, "Rain", "", "", party, 1),
 				List.of(person(GUARD, "Guard"), person(MAGE, "Mage")),
 				List.of(new SecretView(EMPTY_VAN, "The van is empty"), new SecretView(TRAITOR, "Mr. Johnson lies!")), List.of());
 	}
@@ -97,7 +97,7 @@ public final class Stage {
 	}
 
 	public static GameSystem game(TurnOrder order) {
-		return new GameSystem(GameKey.SHADOWRUN, "Shadowrun", "", false, List.of(), order, new Words("", "", "", "", ""), null, "", "", "");
+		return new GameSystem(GameKeys.SHADOWRUN, "Shadowrun", "", false, List.of(), order, new Words("", "", "", "", ""), null, "", "", "");
 	}
 
 	static FightView ambush() {

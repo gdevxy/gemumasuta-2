@@ -8,7 +8,7 @@ import ch.gdevxy.gemumasuta.bookshelf.OpenBooks;
 import ch.gdevxy.gemumasuta.identity.PublishedDocuments;
 import ch.gdevxy.gemumasuta.identity.adapter.in.web.AssistantFlow;
 import ch.gdevxy.gemumasuta.identity.adapter.in.web.AssistantFlow.Tokens;
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.shared.Language;
 import com.jayway.jsonpath.JsonPath;
@@ -155,7 +155,7 @@ class ConnectedAssistantTest {
 
 	@Test
 	void an_assistant_reads_books_only_while_its_game_master_allows_it() throws Exception {
-		var kettles = books.add(gm, GameKey.SHADOWRUN, Language.ENGLISH, "Kettles", List.of(OpenBooks.text("Whistling", "Roll 2d6.")));
+		var kettles = books.add(gm, GameKeys.SHADOWRUN, Language.ENGLISH, "Kettles", List.of(OpenBooks.text("Whistling", "Roll 2d6.")));
 		var connection = "/connections/" + api("GET", "/connections", null).get(0).get("id").asString();
 		var question = Map.<String, Object>of("game", "shadowrun-6e", "words", "whistling");
 		try (var claude = client(tokens)) {

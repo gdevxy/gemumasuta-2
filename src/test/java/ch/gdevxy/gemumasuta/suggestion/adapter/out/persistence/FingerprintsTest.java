@@ -2,7 +2,7 @@ package ch.gdevxy.gemumasuta.suggestion.adapter.out.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.script.Atmosphere;
 import ch.gdevxy.gemumasuta.script.DayTime;
 import ch.gdevxy.gemumasuta.script.Mood;
@@ -59,6 +59,6 @@ class FingerprintsTest {
 	}
 
 	private static Meant meant(Language language) {
-		return new Meant(Kind.STORY, GameKey.SHADOWRUN, language, null, null);
+		return new Meant(Kind.STORY, GameKeys.SHADOWRUN, language, null, null);
 	}
 }

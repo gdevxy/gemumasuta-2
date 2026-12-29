@@ -22,7 +22,7 @@ import ch.gdevxy.gemumasuta.illustration.domain.Pictures;
 import ch.gdevxy.gemumasuta.illustration.domain.PortraitPainter;
 import ch.gdevxy.gemumasuta.illustration.domain.PortraitPainter.Painting;
 import ch.gdevxy.gemumasuta.illustration.domain.PortraitPainters;
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.world.CampaignId;
@@ -78,7 +78,7 @@ class PictureRoomTest {
 
 	@BeforeEach
 	void a_story_with_one_person_and_somebody_who_paints() {
-		when(rulesets.get(GameKey.SHADOWRUN)).thenReturn(People.SHADOWRUN);
+		when(rulesets.get(GameKeys.SHADOWRUN)).thenReturn(People.SHADOWRUN);
 		doReturn(People.worldOf(campaign, person)).when(worlds).view(gm, campaign);
 		when(worlds.givePortrait(any(), any(), any(), any())).thenReturn(Optional.empty());
 		when(painters.of(any())).thenReturn(Optional.of(painter));

@@ -22,7 +22,7 @@ import ch.gdevxy.gemumasuta.bookshelf.Bookshelf;
 import ch.gdevxy.gemumasuta.illustration.PictureUsers;
 import ch.gdevxy.gemumasuta.illustration.PicturesOfPlaces;
 import ch.gdevxy.gemumasuta.illustration.PicturesOfPlaces.Place;
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.script.application.ScriptService;
 import ch.gdevxy.gemumasuta.shared.AccountRemoved;
 import ch.gdevxy.gemumasuta.shared.GmId;
@@ -609,7 +609,7 @@ class ScriptModuleTest {
 	}
 
 	private void campaignHas(List<UUID> people, List<UUID> secrets) {
-		var view = new WorldView(new CampaignView(campaign, GameKey.SHADOWRUN, null, "Rain", "", "", List.of(), 1),
+		var view = new WorldView(new CampaignView(campaign, GameKeys.SHADOWRUN, null, "Rain", "", "", List.of(), 1),
 				people.stream().map(ScriptModuleTest::person).toList(),
 				secrets.stream().map(id -> new SecretView(id, "The van is empty")).toList(), List.of());
 		doReturn(view).when(worlds).view(gm, campaign);

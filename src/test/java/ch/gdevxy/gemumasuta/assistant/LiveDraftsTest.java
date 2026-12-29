@@ -19,6 +19,7 @@ import ch.gdevxy.gemumasuta.play.Evenings;
 import ch.gdevxy.gemumasuta.provider.AiProvider;
 import ch.gdevxy.gemumasuta.provider.application.KeyCabinet;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
 import ch.gdevxy.gemumasuta.script.Scripts;
 import ch.gdevxy.gemumasuta.script.SessionId;
@@ -100,7 +101,7 @@ class LiveDraftsTest {
 		String idea = "A retired troll wants the runners to steal her own name plate back from the corporate stadium that is being torn down tomorrow";
 		SessionId session = BerthNine.SESSION;
 
-		answer("shadowrun-questions", () -> preparation.questions(GM, GameKey.SHADOWRUN, LANGUAGE, idea));
+		answer("shadowrun-questions", () -> preparation.questions(GM, GameKeys.SHADOWRUN, LANGUAGE, idea));
 		answer("shadowrun-person", () -> preparation.person(GM, BerthNine.CAMPAIGN, "The one who cleans Row Fourteen at night"));
 		answer("shadowrun-scene", () -> preparation.scene(GM, session, "The locker room of the night shift, with a fight if the guards walk in"));
 		answer("shadowrun-cue-company", () -> atTheTable.cue(GM, session, BerthNine.YARD, "They try to buy the fish company, right now, over the phone"));
@@ -115,7 +116,7 @@ class LiveDraftsTest {
 		answer("shadowrun-aftermath", () -> afterwards.aftermath(GM, session, "They got Elias out alive. Dr. Venn stayed behind. Tolliver was seen helping them."));
 		answer("shadowrun-next-session", () -> afterwards.nextSession(GM, session,
 				List.of("Elias draws all day and turns the page over when Ines comes in.", "Meridian puts Dr. Venn's face on every screen in Tacoma.")));
-		answer("shadowrun-outline", () -> preparation.outline(GM, GameKey.SHADOWRUN, LANGUAGE, idea,
+		answer("shadowrun-outline", () -> preparation.outline(GM, GameKeys.SHADOWRUN, LANGUAGE, idea,
 				List.of(new Answer("Why does she need it tonight?", "Her granddaughter plays her first match tomorrow and thinks she lied about her career"),
 						new Answer("How should it feel?", "Funny until it isn't"))));
 	}
@@ -126,7 +127,7 @@ class LiveDraftsTest {
 		when(scripts.view(GM, BerthNine.SESSION)).thenReturn(BerthNine.SCRIPT);
 		when(evenings.of(GM, BerthNine.SESSION)).thenReturn(Optional.of(BerthNine.EVENING));
 		when(evenings.learned(GM, BerthNine.CAMPAIGN)).thenReturn(BerthNine.STORY.learned());
-		UUID harbour = books.add(GM, GameKey.SHADOWRUN, Language.ENGLISH, "Harbour Nights",
+		UUID harbour = books.add(GM, GameKeys.SHADOWRUN, Language.ENGLISH, "Harbour Nights",
 				List.of(text("Holding on in the wind", "Whoever stands on a crane in a storm rolls 7 dice against 3. With a rope the storm needs 5 instead of 3. "
 								+ "Whoever fails slides 1d6 meters. At 4 meters they hang by their hands."),
 						text("Wet rope", "A wet rope holds, but climbing it takes twice as long.")),
@@ -135,10 +136,10 @@ class LiveDraftsTest {
 				List.of(creature("Bilge Hound", "A dog that the tide brought back. Body 6, agility 4, reaction 5, armor 2. Bite 4P. It fears bells.")),
 				List.of(creature("Bilge Hound", "Skills: Tracking 8. It never leaves the water for longer than 10 minutes.")));
 
-		answer("books-look-up", () -> fromBooks.lookUp(GM, GameKey.SHADOWRUN, BerthNine.CAMPAIGN, "How do they hold on to the crane in the storm?"));
-		answer("books-look-up-foreign", () -> fromBooks.lookUp(GM, GameKey.SHADOWRUN, null, "Was passiert, wenn jemand bei Sturm vom Kran rutscht?"));
-		answer("books-look-up-price", () -> fromBooks.lookUp(GM, GameKey.SHADOWRUN, BerthNine.CAMPAIGN, "What does a dock worker carry, and what is it worth?"));
-		answer("books-look-up-nothing", () -> fromBooks.lookUp(GM, GameKey.SHADOWRUN, BerthNine.CAMPAIGN, "How does hacking a satellite work?"));
+		answer("books-look-up", () -> fromBooks.lookUp(GM, GameKeys.SHADOWRUN, BerthNine.CAMPAIGN, "How do they hold on to the crane in the storm?"));
+		answer("books-look-up-foreign", () -> fromBooks.lookUp(GM, GameKeys.SHADOWRUN, null, "Was passiert, wenn jemand bei Sturm vom Kran rutscht?"));
+		answer("books-look-up-price", () -> fromBooks.lookUp(GM, GameKeys.SHADOWRUN, BerthNine.CAMPAIGN, "What does a dock worker carry, and what is it worth?"));
+		answer("books-look-up-nothing", () -> fromBooks.lookUp(GM, GameKeys.SHADOWRUN, BerthNine.CAMPAIGN, "How does hacking a satellite work?"));
 		answer("books-cue-pockets", () -> atTheTable.cue(GM, BerthNine.SESSION, BerthNine.YARD, "They search the pockets of a dock worker"));
 		answer("books-cue-talk", () -> atTheTable.cue(GM, BerthNine.SESSION, BerthNine.YARD, "They sing for the guard"));
 		answer("books-from-book", () -> fromBooks.person(GM, BerthNine.CAMPAIGN, harbour, 3, ""));
@@ -148,7 +149,7 @@ class LiveDraftsTest {
 
 	@Test
 	void an_outline_of_paranoia_and_its_first_minutes_at_the_table() {
-		Outline outline = answer("paranoia-outline", () -> preparation.outline(GM, GameKey.PARANOIA, LANGUAGE,
+		Outline outline = answer("paranoia-outline", () -> preparation.outline(GM, GameKeys.PARANOIA, LANGUAGE,
 				"The Troubleshooters must find out who has been replacing the mandatory happiness posters with slightly better ones",
 				List.of(new Answer("Who is behind it?", "A bot that has discovered taste"))));
 		SessionView session = written(outline);
@@ -168,7 +169,7 @@ class LiveDraftsTest {
 		SceneView first = script.scenes().getFirst();
 		when(scripts.view(GM, session)).thenReturn(script);
 		when(worlds.view(GM, campaign)).thenReturn(new WorldView(
-				new CampaignView(campaign, GameKey.PARANOIA, LANGUAGE, outline.title(), outline.premise(), outline.tone(), List.of(), 0),
+				new CampaignView(campaign, GameKeys.PARANOIA, LANGUAGE, outline.title(), outline.premise(), outline.tone(), List.of(), 0),
 				outline.people().stream().map(person -> new PersonView(person.id(), person.name(), person.role(), person.group(), person.wants(), person.fears(),
 						person.look(), person.voice(), person.hello(), person.ask(), person.push(), person.never(), person.sheet(), person.skills(), person.attacks(),
 						person.gear(), null, null, 0)).toList(), outline.secrets(), List.of()));

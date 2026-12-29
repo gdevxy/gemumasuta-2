@@ -9,7 +9,7 @@ import ch.gdevxy.gemumasuta.play.domain.LogEntry;
 import ch.gdevxy.gemumasuta.play.domain.Side;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Derived;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Initiative;
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.script.Piece;
 import ch.gdevxy.gemumasuta.script.PieceKind;
 import ch.gdevxy.gemumasuta.world.WorldView.Attack;
@@ -87,7 +87,7 @@ class StoredPlayTest {
 				  "attacks": [{"name": "Pistol", "effect": "3P"}], "damage": {"stun": 1}, "outByHand": false}],
 				 "hadTheirTurn": ["00000000-0000-0000-0000-000000000001"], "turnOf": "00000000-0000-0000-0000-000000000001", "round": 3}""", StoredBattle.class).toState();
 
-		assertThat(battle.game()).isEqualTo(GameKey.SHADOWRUN);
+		assertThat(battle.game()).isEqualTo(GameKeys.SHADOWRUN);
 		assertThat(battle.map().pieces()).containsExactly(new Piece(PieceKind.WALL, 0, 0, 3, 1));
 		assertThat(battle.hadTheirTurn()).containsExactly(ONE);
 		assertThat(battle.lastSeenTurn()).isEqualTo(ONE);

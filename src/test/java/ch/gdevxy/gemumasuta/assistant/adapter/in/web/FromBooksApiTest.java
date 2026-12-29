@@ -34,7 +34,7 @@ import ch.gdevxy.gemumasuta.assistant.domain.Writers;
 import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers;
 import ch.gdevxy.gemumasuta.bookshelf.OpenBooks;
 import ch.gdevxy.gemumasuta.play.Evenings;
-import ch.gdevxy.gemumasuta.ruleset.GameKey;
+import ch.gdevxy.gemumasuta.ruleset.GameKeys;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
 import ch.gdevxy.gemumasuta.script.Scripts;
 import ch.gdevxy.gemumasuta.shared.GmId;
@@ -107,7 +107,7 @@ class FromBooksApiTest {
 		when(writers.of(any())).thenAnswer(_ -> Optional.of(writer));
 		when(writer.write(any())).thenAnswer(call -> Objects.requireNonNull(answers.get(call.<Assignment<?>>getArgument(0).answer())));
 		answers.put(Answers.BookWords.class, new Answers.BookWords(List.of(), List.of()));
-		kettles = books.add(gm, GameKey.SHADOWRUN, Language.ENGLISH, "Kettles", 5,
+		kettles = books.add(gm, GameKeys.SHADOWRUN, Language.ENGLISH, "Kettles", 5,
 				List.of(text("Whistling", "The cook rolls 2d6 against 9. Everyone within 30 meters hears it.")),
 				List.of(text("Copper kettle", "A copper kettle costs 45 nuyen and holds 4 cups."), text("Orders", ORDERS)),
 				List.of(creature("Boiler Wight", "Body 5. It hates thieves. Steam 4P.")),
@@ -189,7 +189,7 @@ class FromBooksApiTest {
 	void nothing_of_somebody_else_is_opened() throws Exception {
 		lookUp(stranger, "whistling", CAMPAIGN).andExpect(status().isNotFound());
 		fromBook(stranger, kettles, 3, "").andExpect(status().isNotFound());
-		var theirs = books.add(stranger, GameKey.SHADOWRUN, Language.ENGLISH, "Secret spoons", List.of(text("Whistling spoons", "Whistling costs 99 nuyen.")));
+		var theirs = books.add(stranger, GameKeys.SHADOWRUN, Language.ENGLISH, "Secret spoons", List.of(text("Whistling spoons", "Whistling costs 99 nuyen.")));
 		fromBook(gm, theirs, 1, "").andExpect(status().isNotFound());
 		verify(writer, never()).write(any());
 
@@ -288,7 +288,7 @@ class FromBooksApiTest {
 
 	@Test
 	void a_story_whose_language_nobody_chose_is_recognised_by_its_text() throws Exception {
-		books.add(gm, GameKey.SHADOWRUN, Language.FRENCH, "Bouilloires", List.of(text("Bouilloire en cuivre", "Elle vaut 45 nuyens.")));
+		books.add(gm, GameKeys.SHADOWRUN, Language.FRENCH, "Bouilloires", List.of(text("Bouilloire en cuivre", "Elle vaut 45 nuyens.")));
 		doReturn(BerthNine.WORLD).when(worlds).view(gm, BerthNine.CAMPAIGN);
 		answers.put(Answers.BookWords.class, new Answers.BookWords(List.of("bouilloire"), List.of()));
 		answers.put(Answers.Cue.class, new Answers.Cue("It creaks.", List.of(), "", List.of()));
