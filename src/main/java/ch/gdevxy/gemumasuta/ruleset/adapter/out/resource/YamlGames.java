@@ -40,6 +40,9 @@ class YamlGames implements Games {
 				})
 				.sorted(Comparator.comparingInt(Game::position).thenComparing(game -> game.system().key().value()))
 				.toList();
+		if (games.isEmpty()) {
+			throw new IllegalStateException("There are no games in " + folder);
+		}
 	}
 
 	@Override

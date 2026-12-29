@@ -98,4 +98,12 @@ class YamlGamesTest {
 		assertThatIllegalStateException().isThrownBy(() -> new YamlGames(resources, "games"))
 				.withMessageContaining("its key \"kettles\" belongs to games/");
 	}
+
+	@Test
+	void nobody_starts_without_a_game(@TempDir Path folder) throws IOException {
+		Files.createDirectories(folder.resolve("games"));
+		var resources = new PathMatchingResourcePatternResolver(new DefaultResourceLoader(new URLClassLoader(new URL[] {folder.toUri().toURL()}, null)));
+
+		assertThatIllegalStateException().isThrownBy(() -> new YamlGames(resources, "games")).withMessage("There are no games in games");
+	}
 }

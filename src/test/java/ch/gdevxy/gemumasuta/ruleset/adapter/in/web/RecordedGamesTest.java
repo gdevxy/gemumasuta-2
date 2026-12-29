@@ -7,14 +7,16 @@ import ch.gdevxy.gemumasuta.ruleset.CreatureSigns;
 import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
+import ch.gdevxy.gemumasuta.ruleset.adapter.out.resource.RealGames;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.ComponentScan;
@@ -25,7 +27,7 @@ import tools.jackson.databind.json.JsonMapper;
  * Compares every game with what was written down about it, so that nothing changes by accident.
  * After a change that is meant, run it with {@code -Dgames.record=true} and read the difference before you commit it.
  */
-@WebMvcTest(GameController.class)
+@WebMvcTest(controllers = GameController.class, properties = "gemumasuta.games.show-hidden=true")
 @ComponentScan("ch.gdevxy.gemumasuta.ruleset")
 @ActiveProfiles("test")
 class RecordedGamesTest {
@@ -39,7 +41,7 @@ class RecordedGamesTest {
 	private JsonMapper json;
 
 	@ParameterizedTest
-	@ValueSource(strings = {"shadowrun-6e", "paranoia-perfect", "fifth-edition", "draw-steel"})
+	@MethodSource("everyGame")
 	void a_game_is_what_was_written_down_about_it(String name) throws IOException {
 		var key = new GameKey(name);
 		var file = RECORDS.resolve(name + ".json");
@@ -54,6 +56,10 @@ class RecordedGamesTest {
 		assertThat(rulesets.creatureSigns()).contains(recorded.creatureSigns());
 		assertThat(recorded.fights()).hasSizeGreaterThan(90).allSatisfy(fight ->
 				assertThat(rulesets.combatProfile(key, fight.sheet())).as("%s", fight.sheet()).isEqualTo(fight.profile()));
+	}
+
+	static Stream<String> everyGame() {
+		return RealGames.all().stream().map(game -> game.system().key().value());
 	}
 
 	private Recorded record(GameKey key) {
