@@ -6,7 +6,7 @@ import type { GameKey, Language } from '@/api/contract'
 import { LanguagePicker, useUsualLanguage } from '@/language'
 import { isOffered, useGames } from '@/api/ruleset'
 import { Loading, Trouble } from '@/app/states'
-import { faceOf } from '@/faces'
+import { faceOf, frontOf } from '@/faces'
 import { Backdrop, Button, GamePage, StoryLanguage, useToast } from '@/ui'
 import { ChooseGame } from './ChooseGame'
 import { Idea } from './Idea'
@@ -40,8 +40,15 @@ export function NewStoryPage() {
   /** The plan may be from a day when there were still new stories in its game. */
   const goesOn = plan.campaignId !== null || offered.some(({ key }) => key === plan.game)
   const game = goesOn ? plan.game : null
+  const known = games.data.find(({ key }) => key === plan.game)
   if (!game) {
-    const choose = (chosen: GameKey) => setPlan({ ...EMPTY_PLAN, game: chosen, idea: plan.idea, language: plan.language })
+    const choose = (chosen: GameKey) => {
+      setPlan({ ...EMPTY_PLAN, game: chosen, idea: plan.idea, language: plan.language })
+      if (plan.outline === null && plan.questions.length === 0) return
+      questions.clear()
+      outline.clear()
+      toast(`${known?.name ?? 'The game you had chosen'} takes no new stories any more, so only your idea was kept.`, { undo: () => setPlan(plan) })
+    }
     return (
       <Frame>
         <ChooseGame games={offered} onChoose={choose} />
@@ -56,7 +63,7 @@ export function NewStoryPage() {
     update({ language, questions: draft.questions, askedIn: language, answers: [] })
     if (plan.answers.some(Boolean)) toast('New questions, without your answers', { undo: () => setPlan({ ...plan, language }) })
   }
-  const writeByHand = (idea: string) => update({ idea, language, outline: outlineByHand(idea, faceOf(game).front) })
+  const writeByHand = (idea: string) => update({ idea, language, outline: outlineByHand(idea, frontOf(game, known?.battlefield.scenery.moods ?? [])) })
   const sketch = async (next: StoryPlan) => {
     const draft = await outline.ask({ game, idea: next.idea, answers: answersOf(next), language })
     if (draft) update({ outline: draft, language })

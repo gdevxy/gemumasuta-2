@@ -26,9 +26,9 @@ const keyOf = ({ mood, atmosphere, pictureId, seed }: SceneArtProps) => [mood, s
 
 /** The place the whole page happens in. */
 export function Backdrop({ tone = 'scene', mood, ...rest }: BackdropProps) {
-  const world = useFace()
-  const art = { ...rest, mood: mood ?? world.front }
-  if (world.pictures === 'posters') return tone === 'scene' ? <Billboard {...art} /> : <Rings />
+  const face = useFace()
+  const art = { ...rest, mood: mood ?? face.front }
+  if (face.pictures === 'posters') return tone === 'scene' ? <Billboard {...art} /> : <Rings />
   return (
     <div aria-hidden="true" className={classes('fixed inset-0 -z-10 overflow-hidden bg-ground', art.pictureId && 'brought')}>
       <SceneArt key={keyOf(art)} {...art} alive={tone} className="animate-[fade_1.1s]" />

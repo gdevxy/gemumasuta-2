@@ -1,4 +1,4 @@
-import type { GameKey } from '@/api/contract'
+import type { GameKey, Mood } from '@/api/contract'
 import { DEFAULT_GAME } from './default'
 import type { Face, FaceOfGame } from './face'
 
@@ -22,5 +22,11 @@ export const hasFace = (game: GameKey) => faceIn(game) !== undefined
 
 /** Never fails, because the backend may know a game before this page does. */
 export const faceOf = (game?: GameKey): FaceOfGame => faceIn(game) ?? usual
+
+/** Where something new begins. The face may be borrowed, or know a place that the game has given up. */
+export function frontOf(game: GameKey, moods: readonly Mood[]): Mood {
+  const { front } = faceOf(game)
+  return moods.includes(front) ? front : (moods[0] ?? front)
+}
 
 export type { Face, FaceOfGame, SleeveColours } from './face'
