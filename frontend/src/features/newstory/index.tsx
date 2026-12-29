@@ -4,7 +4,7 @@ import { ProfileMenu } from '@/app/ProfileMenu'
 import { useOutline, useQuestions } from '@/api/assistant'
 import type { GameKey, Language } from '@/api/contract'
 import { LanguagePicker, useUsualLanguage } from '@/language'
-import { useGames } from '@/api/ruleset'
+import { isOffered, useGames } from '@/api/ruleset'
 import { Loading, Trouble } from '@/app/states'
 import { faceOf } from '@/faces'
 import { Backdrop, Button, GamePage, StoryLanguage, useToast } from '@/ui'
@@ -36,11 +36,15 @@ export function NewStoryPage() {
     toast('Started over', { undo: () => setPlan(plan) })
   }
 
-  const { game } = plan
+  const offered = games.data.filter(isOffered)
+  /** The plan may be from a day when there were still new stories in its game. */
+  const goesOn = plan.campaignId !== null || offered.some(({ key }) => key === plan.game)
+  const game = goesOn ? plan.game : null
   if (!game) {
+    const choose = (chosen: GameKey) => setPlan({ ...EMPTY_PLAN, game: chosen, idea: plan.idea, language: plan.language })
     return (
       <Frame>
-        <ChooseGame games={games.data} onChoose={(key) => update({ game: key })} />
+        <ChooseGame games={offered} onChoose={choose} />
       </Frame>
     )
   }

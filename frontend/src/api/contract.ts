@@ -72,6 +72,7 @@ export interface Game {
   name: string
   setting: string
   checkedAgainstRulebook: boolean
+  offered?: boolean /* false means no new stories, while those there are go on working. Missing from an older backend, which offers every game it names */
   sheet: { label: string; fields: SheetField[] }[]
   turnOrder: 'INITIATIVE' | 'CALLED' | 'SIDES' /* SIDES: called as well, and the two sides take turns */
   words: { player: string; players: string; gameMaster: string; mission: string; badlyHurt: string }

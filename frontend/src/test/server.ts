@@ -21,6 +21,7 @@ import type {
   Evening,
   Fact,
   Find,
+  Game,
   GameKey,
   Id,
   Kept,
@@ -49,7 +50,7 @@ import type {
 } from '../api/contract'
 import { type Method, type Params, Raw, Refusal, type Route } from './answers'
 import { fantasyStories } from './data/fantasy'
-import { combatProfile, games, samples } from './data/games'
+import { combatProfile, games as usualGames, samples } from './data/games'
 import { afterLunch, lostProperty, perfectDay, reportThemselves, smileQuota, theFrownInquiry } from './data/paranoia'
 import { berthNine, buyTheCompany, harmonFiles, morningAfter, theNinthFloor, tolliversFlat } from './data/shadowrun'
 import { fromBooksOf, isAboutThings, isExplained, nobodyYet } from './data/fromBooks'
@@ -65,6 +66,8 @@ export interface FakeServerOptions {
   keys?: Partial<Record<AiProvider, string>>
   /** Starts with the Shadowrun and the Paranoia story, or with nothing. */
   stories?: boolean
+  /** What the server knows instead of the usual games. */
+  games?: Game[]
   /** Starts with six books, with an empty shelf, or as a server that knows nothing about books. */
   books?: 'some' | 'none' | 'unknown'
   /** False for a server from before books were asked questions. */
@@ -223,6 +226,7 @@ export function createFakeServer({
   signIns = [{ provider: 'google', name: 'Robin', email: 'robin@example.org', since: '2026-03-02T18:00:00Z' }],
   keys = { GEMINI: '4f2a' },
   stories = true,
+  games = usualGames,
   books,
   answers = true,
   music = true,

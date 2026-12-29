@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router'
 import { useShelf } from '@/api/books'
 import type { Book, BookWords, Game, Shelf } from '@/api/contract'
-import { useGames } from '@/api/ruleset'
+import { isOffered, useGames } from '@/api/ruleset'
 import { PageBar } from '@/app/PageBar'
 import { Loading, Trouble } from '@/app/states'
 import { useUsualLanguage } from '@/language'
@@ -36,7 +36,8 @@ function MyBooks({ shelf: { books, most, used, room }, games }: { shelf: Shelf; 
   const { sending, parcels } = useSending()
   const language = useUsualLanguage()
   const [asked] = useSearchParams()
-  const usualGame = games.find(({ key }) => key === asked.get('game')) ?? games.find(({ key }) => key === books.at(-1)?.game) ?? games[0]
+  const offered = games.filter(isOffered)
+  const usualGame = offered.find(({ key }) => key === asked.get('game')) ?? offered.find(({ key }) => key === books.at(-1)?.game) ?? offered[0]
   const [candidates, setCandidates] = useState<Candidate[]>([])
   const [editing, setEditing] = useState<Book | null>(null)
   const [removing, setRemoving] = useState<Book | null>(null)
@@ -46,7 +47,7 @@ function MyBooks({ shelf: { books, most, used, room }, games }: { shelf: Shelf; 
   const take = async (files: File[]) => {
     if (!usualGame) return
     const added = await Promise.all(files.map(async (file): Promise<Candidate> => ({
-      key: crypto.randomUUID(), file, words: guessFrom(file.name, { game: usualGame.key, games: games.map(({ key }) => key), language }), problem: await problemWith(file),
+      key: crypto.randomUUID(), file, words: guessFrom(file.name, { game: usualGame.key, games: offered.map(({ key }) => key), language }), problem: await problemWith(file),
     })))
     setCandidates((now) => [...now, ...added.filter(({ file }) => !now.some((one) => one.file.name === file.name && one.file.size === file.size))])
   }
@@ -99,10 +100,10 @@ function MyBooks({ shelf: { books, most, used, room }, games }: { shelf: Shelf; 
         </div>
       </main>
       {candidates.length > 0 && (
-        <AddBooks candidates={candidates} games={games} books={books} room={roomLeft(most, books.length, parcels.length)} onChange={change} onFiles={(files) => void take(files)}
+        <AddBooks candidates={candidates} games={offered} books={books} room={roomLeft(most, books.length, parcels.length)} onChange={change} onFiles={(files) => void take(files)}
           onLeaveOut={(key) => setCandidates((now) => now.filter((one) => one.key !== key))} onAdd={add} onClose={() => setCandidates([])} />
       )}
-      {editing && <EditBook key={editing.id} book={editing} games={games} onClose={() => setEditing(null)} />}
+      {editing && <EditBook key={editing.id} book={editing} games={games.filter((game) => isOffered(game) || game.key === editing.game)} onClose={() => setEditing(null)} />}
       {removing && <RemoveBook book={removing} onClose={() => setRemoving(null)} />}
       {over && (
         <div aria-hidden="true" className="pointer-events-none fixed inset-3 z-60 grid animate-[fade_.15s] place-content-center justify-items-center gap-4 rounded-panel border-4 border-dashed border-accent bg-sheet/92 text-center">

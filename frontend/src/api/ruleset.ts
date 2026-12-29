@@ -6,6 +6,9 @@ import { keys } from './keys'
 /** The frontend goes live some minutes before a backend that knows about areas. */
 const withAreas = (game: Game): Game => ({ ...game, battlefield: { ...game.battlefield, areas: (game.battlefield as Partial<Game['battlefield']>).areas ?? [] } })
 
+/** Whether somebody may begin something new in it. */
+export const isOffered = ({ offered = true }: Pick<Game, 'offered'>) => offered
+
 export function useGames() {
   return useQuery({
     queryKey: keys.games,
