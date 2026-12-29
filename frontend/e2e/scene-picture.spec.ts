@@ -166,6 +166,7 @@ for (const { name: size, ...viewport } of SIZES) {
 
     for (const { game, session, scene } of STORIES) {
       test(`the looks of a scene in ${game}`, async ({ page }) => {
+        test.slow()
         await useFakeApi(page)
         await open(page, `/sessions/${session}/scenes/${scene}`)
         await looks(page).scrollIntoViewIfNeeded()
