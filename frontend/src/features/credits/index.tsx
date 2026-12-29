@@ -1,6 +1,7 @@
 import { External, Internal, Passage, ReadingPage, SourceLink } from '@/app/ReadingPage'
 
 const SRD = 'https://www.dndbeyond.com/srd'
+const OFL = 'https://openfontlicense.org'
 const APACHE = 'https://www.apache.org/licenses/LICENSE-2.0'
 const CC_BY = 'https://creativecommons.org/licenses/by/4.0/legalcode'
 
@@ -23,6 +24,7 @@ export function CreditsPage() {
       <Passage title="Every game">
         <p>Gemumasuta brings no rulebooks of its own. You need the rules of your game to play it. The names of games belong to their owners.</p>
         <p>The books on your shelf are copies you own and added yourself. No other game master can open them, or learns that they are yours.</p>
+        <p>The letters are Sofia Sans, M PLUS Rounded 1c, Alegreya, Alegreya Sans and Grenze by their project authors, under the SIL Open Font License, available at <External to={OFL} />.</p>
       </Passage>
       <Passage title="Assistants and accounts">
         <p>The names and marks of Google, Gemini, OpenAI, ChatGPT, Claude, GitHub and Discord belong to their owners, and only show what you are connected to.</p>
