@@ -1,4 +1,5 @@
 import { fantasyGames, fantasyProfile, fantasyStories } from './fantasy'
+import { vampire, vampireProfile } from './vampire'
 import type { Battlefield, CombatProfile, Game, GameKey, Sample, SheetField } from '../../api/contract'
 
 const number = (key: string, label: string): SheetField => ({ key, label, kind: 'NUMBER', options: [], least: 0, most: 99 })
@@ -88,6 +89,7 @@ export const samples: Sample[] = [
 const steps = (count: number) => Array.from({ length: Math.max(1, count) }, () => '')
 
 export function combatProfile(game: GameKey, sheet: Record<string, string>): CombatProfile {
+  if (game === vampire.key) return vampireProfile(game, sheet)
   const fantasy = fantasyProfile(game, sheet)
   if (fantasy) return fantasy
   const value = (key: string, average: number) => Number(sheet[key] ?? average) || 0

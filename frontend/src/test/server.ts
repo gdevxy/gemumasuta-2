@@ -50,7 +50,8 @@ import type {
 } from '../api/contract'
 import { type Method, type Params, Raw, Refusal, type Route } from './answers'
 import { fantasyStories } from './data/fantasy'
-import { combatProfile as usualProfile, games as usualGames, samples } from './data/games'
+import { combatProfile as usualProfile, games as usualGames, samples as usualSamples } from './data/games'
+import { vampire, vampireStory } from './data/vampire'
 import { afterLunch, lostProperty, perfectDay, reportThemselves, smileQuota, theFrownInquiry } from './data/paranoia'
 import { berthNine, buyTheCompany, harmonFiles, morningAfter, theNinthFloor, tolliversFlat } from './data/shadowrun'
 import { fromBooksOf, isAboutThings, isExplained, nobodyYet } from './data/fromBooks'
@@ -67,6 +68,8 @@ export interface FakeServerOptions {
   keys?: Partial<Record<AiProvider, string>>
   /** Starts with the Shadowrun and the Paranoia story, or with nothing. */
   stories?: boolean
+  /** Whether the server names games that are hidden from everybody else, and has their stories. */
+  showsHidden?: boolean
   /** What the server knows instead of the usual games. */
   games?: Game[]
   /** What a sheet means in those games. */
@@ -98,7 +101,7 @@ export interface FakeResponse {
 
 /** What the assistant writes for games without drafts of their own is borrowed, their story is not. */
 const draftsOf = (game: GameKey) => {
-  const own = fantasyStories.find(({ world }) => world.campaign.game === game)
+  const own = [...fantasyStories, vampireStory].find(({ world }) => world.campaign.game === game)
   return own ? { ...DRAFTS['shadowrun-6e'], world: own.world, session: own.session } : DRAFTS[game === 'paranoia-perfect' ? game : 'shadowrun-6e']
 }
 
@@ -229,7 +232,8 @@ export function createFakeServer({
   signIns = [{ provider: 'google', name: 'Robin', email: 'robin@example.org', since: '2026-03-02T18:00:00Z' }],
   keys = { GEMINI: '4f2a' },
   stories = true,
-  games = usualGames,
+  showsHidden = false,
+  games = showsHidden ? [...usualGames, vampire] : usualGames,
   combatProfile = usualProfile,
   books,
   answers = true,
@@ -239,12 +243,14 @@ export function createFakeServer({
   keepsLibrary = true,
   pieceSize,
 }: FakeServerOptions = {}) {
+  const readyMade = showsHidden ? [...fantasyStories, vampireStory] : fantasyStories
+  const samples = showsHidden ? [...usualSamples, vampireStory.sample] : usualSamples
   let me: Me | null = signedIn ? { id: 'gm-robin', name: 'Robin', email: 'robin@example.org', vignette: null, language: null } : null
   let ways = signIns === 'unknown' ? [] : copy(signIns)
   let nextId = 1
   let leftToday = 40
-  const worlds = new Map<Id, World>(stories ? [harmonFiles, smileQuota, ...fantasyStories.map(({ world }) => world)].map((world) => [world.campaign.id, copy(world)]) : [])
-  const sessions = new Map<Id, Session>(stories ? [berthNine, perfectDay, ...fantasyStories.map(({ session }) => session)].map((session) => [session.id, copy(session)]) : [])
+  const worlds = new Map<Id, World>(stories ? [harmonFiles, smileQuota, ...readyMade.map(({ world }) => world)].map((world) => [world.campaign.id, copy(world)]) : [])
+  const sessions = new Map<Id, Session>(stories ? [berthNine, perfectDay, ...readyMade.map(({ session }) => session)].map((session) => [session.id, copy(session)]) : [])
   if (portraitsOfPlayers) for (const { campaign } of worlds.values()) campaign.party = partyOf(campaign.players)
   const evenings = new Map<Id, Evening>()
   const pinned = new Set<Id>()
