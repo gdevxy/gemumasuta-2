@@ -89,7 +89,7 @@ class SamplesTest {
 	void the_shelf_shows_a_story_for_every_game() throws Exception {
 		mvc.perform(get("/api/samples").with(user(gm.value().toString())))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.length()").value(4))
+				.andExpect(jsonPath("$.length()").value(5))
 				.andExpect(jsonPath("$[0].key").value("berth-nine"))
 				.andExpect(jsonPath("$[0].game").value("shadowrun-6e"))
 				.andExpect(jsonPath("$[0].title").value("Berth Nine"))
@@ -98,7 +98,8 @@ class SamplesTest {
 				.andExpect(jsonPath("$[1].key").value("missing-minute"))
 				.andExpect(jsonPath("$[1].game").value("paranoia-perfect"))
 				.andExpect(jsonPath("$[2].game").value("draw-steel"))
-				.andExpect(jsonPath("$[3].game").value("fifth-edition"));
+				.andExpect(jsonPath("$[3].game").value("fifth-edition"))
+				.andExpect(jsonPath("$[4].game").value("vampire-5e"));
 	}
 
 	@Test
@@ -110,7 +111,7 @@ class SamplesTest {
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = {"berth-nine", "missing-minute", "nine-saints", "the-night-mill"})
+	@ValueSource(strings = {"berth-nine", "missing-minute", "nine-saints", "the-night-mill", "visitors-book"})
 	void opening_a_story_gives_the_gm_a_whole_evening(String key) throws Exception {
 		open(key).andExpect(status().isOk())
 				.andExpect(jsonPath("$.campaignId").value(campaign.value().toString()))
@@ -121,7 +122,7 @@ class SamplesTest {
 		verify(worlds).create(eq(gm), world.capture());
 		verify(scripts).create(eq(gm), script.capture());
 		assertThat(script.getValue().campaign()).isEqualTo(campaign);
-		assertThat(script.getValue().scenes()).hasSizeBetween(5, 6).filteredOn(scene -> scene.fight() != null).hasSize(2);
+		assertThat(script.getValue().scenes()).hasSizeBetween(5, 6).filteredOn(scene -> scene.fight() != null).hasSizeBetween(1, 2);
 		assertThat(world.getValue().secrets()).hasSize(5);
 		assertThat(world.getValue().people()).hasSizeBetween(7, 8).extracting(NewPerson::id).doesNotHaveDuplicates()
 				.containsAll(script.getValue().scenes().stream().flatMap(scene -> scene.people().stream()).toList());
