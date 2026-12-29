@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import type { CampaignCard } from '@/api/contract'
+import { useGames } from '@/api/ruleset'
 import { hasFace } from '@/faces'
 import { type Order, ORDERS, type Search } from './finding'
 
@@ -23,7 +24,9 @@ const readFrom = (address: URLSearchParams): Search => {
 export function useSearch(stories: CampaignCard[] = []) {
   const [address, setAddress] = useSearchParams()
   const [asked, setAsked] = useState(() => readFrom(address))
-  const isKnown = asked.game !== null && (hasFace(asked.game) || stories.some(({ game }) => game === asked.game))
+  const { data: games } = useGames()
+  const isNamed = (game: string) => games?.some(({ key }) => key === game) ?? hasFace(game)
+  const isKnown = asked.game !== null && (isNamed(asked.game) || stories.some(({ game }) => game === asked.game))
   const search: Search = { ...asked, game: isKnown ? asked.game : null }
   const change = (patch: Partial<Search>) => {
     const next = { ...search, ...patch }

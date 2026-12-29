@@ -176,6 +176,7 @@ export interface Session {
 }
 export type Mood = 'STREET' | 'INTERIOR' | 'INDUSTRIAL' | 'CLINICAL' | 'OPEN_ROAD' | 'SKYLINE'
   | 'TAVERN' | 'VILLAGE' | 'FOREST' | 'MOUNTAINS' | 'DUNGEON' | 'HALL'
+  | 'SALON' | 'CRYPT' | 'CLUB' | 'CEMETERY'
 export type DayTime = 'MORNING' | 'DAY' | 'EVENING' | 'NIGHT'
 export type Season = 'SPRING' | 'SUMMER' | 'AUTUMN' | 'WINTER'
 export type Weather = 'CLEAR' | 'RAIN' | 'SNOW' | 'FOG'

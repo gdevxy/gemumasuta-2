@@ -18,6 +18,10 @@ const PLACES: Record<Mood, { music: string; sound: string; outside: boolean }> =
   MOUNTAINS: { music: 'mountain journey music', sound: 'mountain wind', outside: true },
   DUNGEON: { music: 'dungeon music', sound: 'dripping cave', outside: false },
   HALL: { music: 'royal court music', sound: 'great hall fireplace', outside: false },
+  SALON: { music: 'chamber music', sound: 'old house clock', outside: false },
+  CRYPT: { music: 'crypt music', sound: 'candle lit cellar', outside: false },
+  CLUB: { music: 'night club music', sound: 'night club next door', outside: false },
+  CEMETERY: { music: 'cemetery music', sound: 'cemetery wind', outside: true },
 }
 
 const WEATHERS: Record<Weather, string> = { CLEAR: '', RAIN: 'rainy', SNOW: 'snowy', FOG: 'foggy' }

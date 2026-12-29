@@ -22,11 +22,15 @@ const PLACES: Record<Mood, { varies: readonly Part[]; usual: Usual }> = {
   VILLAGE: { varies: OUTSIDE, usual: [air('EVENING', 'SUMMER'), air('MORNING', 'SPRING'), air('EVENING', 'AUTUMN', 'FOG')] },
   FOREST: { varies: OUTSIDE, usual: [air('MORNING', 'SUMMER'), air('DAY', 'AUTUMN', 'FOG'), air('EVENING', 'SPRING')] },
   MOUNTAINS: { varies: OUTSIDE, usual: [air('MORNING', 'WINTER'), air('EVENING', 'SUMMER'), air('DAY', 'WINTER', 'SNOW')] },
+  CEMETERY: { varies: OUTSIDE, usual: [air('NIGHT', 'AUTUMN'), air('EVENING', 'AUTUMN', 'FOG'), air('NIGHT', 'WINTER', 'SNOW')] },
   INTERIOR: { varies: WITH_WINDOWS, usual: [air('NIGHT'), air('EVENING')] },
   TAVERN: { varies: WITH_WINDOWS, usual: [air('EVENING'), air('NIGHT')] },
   HALL: { varies: WITH_WINDOWS, usual: [air('DAY'), air('EVENING')] },
+  SALON: { varies: WITH_WINDOWS, usual: [air('NIGHT'), air('EVENING')] },
   CLINICAL: { varies: CLOSED, usual: [air('NIGHT')] },
   DUNGEON: { varies: CLOSED, usual: [air('NIGHT')] },
+  CRYPT: { varies: CLOSED, usual: [air('NIGHT')] },
+  CLUB: { varies: CLOSED, usual: [air('NIGHT')] },
 }
 
 export const variesIn = (mood: Mood): readonly Part[] => PLACES[mood].varies

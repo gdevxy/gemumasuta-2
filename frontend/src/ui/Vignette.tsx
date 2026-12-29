@@ -7,8 +7,8 @@ import { initials } from './initials'
 
 interface Place { mood: Mood; name: string }
 
-/** Every painted place somebody can put their name on. */
-export const VIGNETTES: readonly [Place, ...Place[]] = [
+/** Painted places that suit everybody. */
+const EVERYWHERE: readonly [Place, ...Place[]] = [
   { mood: 'TAVERN', name: 'The tavern' },
   { mood: 'VILLAGE', name: 'The village' },
   { mood: 'FOREST', name: 'The forest' },
@@ -23,10 +23,21 @@ export const VIGNETTES: readonly [Place, ...Place[]] = [
   { mood: 'CLINICAL', name: 'The clinic' },
 ]
 
+/** Painted places that only show themselves to somebody whose games have them. */
+const SOMEWHERE: readonly Place[] = [
+  { mood: 'SALON', name: 'The gallery' },
+  { mood: 'CRYPT', name: 'The cellar' },
+  { mood: 'CLUB', name: 'The night club' },
+  { mood: 'CEMETERY', name: 'The cemetery' },
+]
+
+/** What somebody can put their name on, given the places in their games. */
+export const vignettesFor = (moods: readonly Mood[]) => [...EVERYWHERE, ...SOMEWHERE.filter(({ mood }) => moods.includes(mood))]
+
 export interface Bearer { name: string; vignette: Mood | null }
 
 /** Whoever has not chosen gets one that stays the same for their name. */
-export const vignetteOf = ({ name, vignette }: Bearer) => VIGNETTES.find(({ mood }) => mood === vignette) ?? pick(VIGNETTES, name)
+export const vignetteOf = ({ name, vignette }: Bearer) => [...EVERYWHERE, ...SOMEWHERE].find(({ mood }) => mood === vignette) ?? pick(EVERYWHERE, name)
 
 /** The game whose letters stand there. */
 const lettersOn = (mood: Mood): GameKey => (FACES.find(({ vignettes }) => vignettes.includes(mood)) ?? faceOf()).key

@@ -7,7 +7,7 @@ export type Shining = readonly [kind: string, x: number, y: number, reach: numbe
 const float = (value: number) => value.toFixed(1)
 
 const WARM = 'vec3(1., .78, .5)'
-const GREEN: readonly Mood[] = ['VILLAGE', 'FOREST', 'OPEN_ROAD']
+const GREEN: readonly Mood[] = ['VILLAGE', 'FOREST', 'OPEN_ROAD', 'CEMETERY']
 
 /** Nobody here knows what a picture shows that somebody brought. A little dust is at home everywhere. */
 const UNKNOWN = 'dust(.6, vec3(1., .96, .9));'
@@ -19,6 +19,9 @@ const INSIDE: Partial<Record<Mood, string>> = {
   TAVERN: `dust(1.4, ${WARM});`,
   DUNGEON: `mist(1., .2, 360., vec2(.012, -.004)); dust(1.3, ${WARM});`,
   HALL: `dust(1.5, ${WARM});`,
+  SALON: `dust(1.2, ${WARM});`,
+  CRYPT: `mist(1., .1, 360., vec2(.008, -.004)); dust(1.3, ${WARM});`,
+  CLUB: `mist(1., .24, 420., vec2(.016, -.006)); dust(.7, ${WARM});`,
 }
 
 function clear(mood: Mood, { time, season }: Feeling) {
