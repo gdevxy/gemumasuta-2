@@ -55,7 +55,7 @@ export function ReadAloud({ paragraphs, passages, voices, here, onChange }: Prop
   const add = () => apply({ paragraphs: [...paragraphs, ''], caret: { paragraph: paragraphs.length, offset: 0 } })
 
   return (
-    <div className="rounded-panel bg-panel p-5 sm:p-7">
+    <div className="read-out rounded-panel bg-panel p-5 sm:p-7">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4">
         <SectionTitle icon="voice">Read aloud</SectionTitle>
         {paragraphs.some((text) => text.trim()) && <p className="text-mute">{readingTime(paragraphs)}</p>}

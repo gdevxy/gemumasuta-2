@@ -83,7 +83,7 @@ export const ReadAloud = ({ passages, voices, read, onRead }: Props) => {
   }
 
   return (
-    <div ref={list} role="group" aria-label="Read aloud" className="grid gap-1 rounded-t-panel bg-panel py-4 text-read">
+    <div ref={list} role="group" aria-label="Read aloud" className="read-out grid gap-1 rounded-t-panel bg-panel py-4 text-read">
       {passages.map((passage, index) => (
         <button key={index} type="button" aria-current={index === read ? 'step' : undefined} onKeyUp={(event) => event.key === ' ' && event.preventDefault()}
           onKeyDown={goOnFromParagraph} onClick={() => onRead(index === read ? index + 1 : index)}
@@ -107,7 +107,7 @@ interface EditProps {
 }
 
 export const EditReadAloud = ({ paragraphs, passages, voices, here, onChange }: EditProps) => (
-  <div className="grid gap-3 rounded-t-panel bg-panel px-5 py-5 text-read">
+  <div className="read-out grid gap-3 rounded-t-panel bg-panel px-5 py-5 text-read">
     {paragraphs.map((text, index) => (
       <EditableSpeech key={index} label={`Paragraph ${index + 1}`} value={text} passage={passages[index]} voice={voiceOf(voices, passages[index])} here={here}
         onChange={(next) => onChange(paragraphs.map((other, at) => (at === index ? next : other)))} />

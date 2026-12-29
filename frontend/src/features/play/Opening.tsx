@@ -4,7 +4,7 @@ import { Told } from '@/speech'
 import { Button, classes, Dialog, SceneArt, SectionTitle, StoryText } from '@/ui'
 
 const Passage = ({ title, text }: { title: string; text: string }) => text.trim() === '' ? null : (
-  <section className="mb-6 max-w-[920px] rounded-panel bg-panel p-5 sm:p-6">
+  <section className="read-out mb-6 max-w-[920px] rounded-panel bg-panel p-5 sm:p-6">
     <SectionTitle icon="voice" className="mb-2 font-display text-title">{title}</SectionTitle>
     <Told text={text} />
   </section>
