@@ -1,0 +1,146 @@
+key: shadowrun-6e
+name: 'Shadowrun, Sixth World'
+setting: 'Megacorporations, magic and people who work in the shadows, in the 2080s'
+availability: OFFERED
+position: 1
+checkedAgainstRulebook: false
+
+words: {player: runner, players: runners, gameMaster: gamemaster, mission: run, badlyHurt: badly hurt}
+
+sheet:
+  - label: Who they are
+    fields:
+      - {key: metatype, label: Metatype, kind: CHOICE, options: [Human, Elf, Dwarf, Ork, Troll]}
+      - {key: rating, label: Professional rating, kind: NUMBER, least: 0, most: 99}
+  - label: Physical
+    fields:
+      - {key: body, label: Body, kind: NUMBER, least: 0, most: 99}
+      - {key: agility, label: Agility, kind: NUMBER, least: 0, most: 99}
+      - {key: reaction, label: Reaction, kind: NUMBER, least: 0, most: 99}
+      - {key: strength, label: Strength, kind: NUMBER, least: 0, most: 99}
+  - label: Mental
+    fields:
+      - {key: willpower, label: Willpower, kind: NUMBER, least: 0, most: 99}
+      - {key: logic, label: Logic, kind: NUMBER, least: 0, most: 99}
+      - {key: intuition, label: Intuition, kind: NUMBER, least: 0, most: 99}
+      - {key: charisma, label: Charisma, kind: NUMBER, least: 0, most: 99}
+  - label: Special
+    fields:
+      - {key: edge, label: Edge, kind: NUMBER, least: 0, most: 99}
+      - {key: magic, label: Magic, kind: NUMBER, least: 0, most: 99}
+      - {key: armor, label: Armor, kind: NUMBER, least: 0, most: 99}
+      - {key: initiativeDice, label: Initiative dice, kind: NUMBER, least: 0, most: 99}
+
+fight:
+  turnOrder: INITIATIVE
+  measure: {unit: m, perSquare: 1, straightDiagonals: false}
+  conditions: [
+    Blinded, Burning, Confused, Corrosive, Dazed, Deafened, Frightened, Hobbled, Immobilized, Invisible, Nauseated, Panicked, Poisoned,
+    Prone, Stunned, Zapped
+  ]
+  areas:
+    - {name: Blast, shape: CIRCLE, size: 5}
+    - {name: Cone, shape: CONE, size: 6}
+    - {name: Line, shape: LINE, size: 10}
+  blocks:
+    damage:
+      - boxes:
+          key: physical
+          label: Physical
+          count: {fixed: 8, plus: [{field: body, whenEmpty: 3, halved: true}]}
+          badlyHurtFrom: {parts: 3, of: 5}
+      - boxes:
+          key: stun
+          label: Stun
+          count: {fixed: 8, plus: [{field: willpower, whenEmpty: 3, halved: true}]}
+          badlyHurtFrom: {parts: 3, of: 5}
+    initiative:
+      amount: {plus: [{field: reaction, whenEmpty: 3}, {field: intuition, whenEmpty: 3}]}
+      dice: {plus: [{field: initiativeDice, whenEmpty: 1}], atLeast: 1}
+      sides: 6
+      together: false
+    numbers:
+      - label: Defense Rating
+        amount: {plus: [{field: body, whenEmpty: 3}, {field: armor, whenEmpty: 0}]}
+      - label: Dodge
+        amount: {plus: [{field: reaction, whenEmpty: 3}, {field: intuition, whenEmpty: 3}]}
+        unit: {one: die, many: dice}
+      - label: Resist damage
+        amount: {plus: [{field: body, whenEmpty: 3}]}
+        unit: {one: die, many: dice}
+
+scenery:
+  moods: [INTERIOR, STREET, INDUSTRIAL, CLINICAL, OPEN_ROAD, SKYLINE]
+  grounds: [CONCRETE, ASPHALT, TILE, WOOD, GRASS, METAL]
+  things: [
+    WINDOW, FENCE, GATE, CRATE, CONTAINER, BARREL, BARRIER, RUBBLE, DESK, TABLE, COUNTER, SHELF, SOFA, BED, SERVER, MACHINE, TANK, TREE,
+    BUSH, PILLAR, CAR, VAN, TRUCK, AIRCRAFT, NEON, FIRE
+  ]
+
+creatures:
+  enough: 3
+  signs:
+    - '\bB\s*\|?\s+A\s*\|?\s+R\s*\|?\s+S\s*\|?\s+W\s*\|?\s+L\s*\|?\s+I\s*\|?\s+C\b|\bK\s*\|?\s+G\s*\|?\s+R\s*\|?\s+S\s*\|?\s+W\s*\|?\s+L\s*\|?\s+I\s*\|?\s+C\b'
+    - '(?i)\b(condition monitor|zustandsmonitor|moniteur de condition)\b'
+    - '(?i)\b(initiative)\b[^\n]{0,20}\d+\s*\+\s*\d+\s*[dw]6?'
+    - '(?i)\b(defense rating|verteidigungswert|score défensif|dr)\s*:?\s*\d+'
+    - '(?i)\b(skills|fertigkeiten|compétences)\s*:?\s*\p{L}+[^\n]{0,30}\d'
+
+# One empty line would only break the line. Two begin a new paragraph.
+guidance:
+  writing: >-
+    The 2080s: rain on neon, corporations that own the water and the police, magic in cheap apartments.
+    Everyone is tired and everyone owes somebody.
+    Under the cynicism there is warmth: people share noodles, remember a dead friend's birthday, and keep a promise that costs them.
+
+
+    Write for the ear.
+    Short sentences, one clear picture each, with a longer one now and then to let the voice breathe.
+    Start with a sound, a smell or something somebody is doing, never with history.
+    Pick the odd concrete detail: a troll's reading glasses, a guard's packed lunch.
+    Let people talk around what they want, make dry jokes, and leave things unsaid.
+    Give each speaker a rhythm of their own, so the listener knows who it is without a name.
+
+
+    Use the setting's words lightly: runner, fixer, Mr. Johnson, nuyen, commlink, corp, astral, the Matrix.
+    One in a sentence is plenty, and the sentence must make sense to somebody who does not know it.
+
+
+    Avoid speeches that explain the world, stacked adjectives, chosen ones, spotless heroes and villains who are evil for fun.
+    Menace is quiet and polite.
+    Violence is quick, and somebody has to clean up.
+    Never say what the runners do, think or feel.
+
+  people: >-
+    A cinematic painted portrait, head and shoulders, seen at eye level by somebody sitting across the table.
+    Night, after rain.
+    One strong colored light from the side, such as a magenta or cyan sign out of frame, against a weak warm light from a lamp, a stove or a screen.
+    The rest falls into deep blue-black shadow.
+    Loose, visible brushwork in the background and careful detail in the eyes, mouth and hands.
+
+
+    A real, particular face: pores, scars, tiredness, uneven features, any age and any build.
+    The person is caught in the middle of a thought, not posing.
+    Clothes are practical and worn: damp collars, repaired seams, armor hidden under a good coat.
+    Technology is used and slightly dirty: a scratched implant, a cable, a chipped chrome finger.
+    Magic is a small wrong thing in the light, never fireworks.
+
+
+    Elves, dwarfs, orks and trolls are people first, with believable anatomy: pointed ears, tusks, horns and heavy bones that belong to the skull they grow from.
+
+
+    Avoid glossy skin, plastic or wooden textures, pin-up poses, raised weapons, symmetrical studio light, lettering, logos, frames and any resemblance to existing characters or actors.
+
+  places: >-
+    A cinematic painting of a near-future city that never dries: night or grey daylight, wet ground that doubles every lamp.
+    One strong colored light, magenta or cyan, against a weak warm one from a window, a stove or a screen.
+    The rest falls into deep blue-black shadow.
+    Loose, visible brushwork at the edges and careful detail where the eye rests.
+
+
+    Everything is used and repaired: cables along a wall, a dented shutter, steam from a grate, a plastic chair somebody mended.
+    Large, clean corporate buildings stand far off and look down on it.
+    Magic is a small wrong thing in the light, never fireworks.
+
+
+    Avoid glossy surfaces, spotless streets, flying cars and glowing signs with letters on them.

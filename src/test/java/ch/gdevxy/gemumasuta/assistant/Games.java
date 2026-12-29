@@ -65,6 +65,16 @@ public final class Games implements Rulesets {
 	}
 
 	@Override
+	public List<GameSystem> offered() {
+		return all();
+	}
+
+	@Override
+	public GameSystem offered(GameKey key) {
+		return get(key);
+	}
+
+	@Override
 	public GameSystem get(GameKey key) {
 		return all().stream().filter(game -> game.key().equals(key)).findFirst().orElseThrow(() -> new NotFoundException("Game"));
 	}

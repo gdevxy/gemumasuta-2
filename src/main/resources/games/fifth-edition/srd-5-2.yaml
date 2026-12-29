@@ -1,0 +1,127 @@
+# Built from the System Reference Document 5.2.1, which asks not to call the game by its trademark.
+key: fifth-edition
+name: Fifth Edition
+setting: 'Old roads, older ruins and something with too many teeth. Compatible with fifth edition'
+availability: OFFERED
+position: 3
+checkedAgainstRulebook: false
+
+words: {player: adventurer, players: adventurers, gameMaster: Game Master, mission: adventure, badlyHurt: bloodied}
+
+sheet:
+  - label: What they are
+    fields:
+      - {key: size, label: Size, kind: CHOICE, options: [Tiny, Small, Medium, Large, Huge, Gargantuan]}
+      - {key: challenge, label: Challenge rating, kind: CHOICE, options: [
+          '0', '1/8', '1/4', '1/2', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18',
+          '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30'
+        ]}
+      - {key: type, label: Kind of creature, kind: TEXT}
+  - label: Abilities
+    fields:
+      - {key: strength, label: Strength, kind: NUMBER, least: 1, most: 30}
+      - {key: dexterity, label: Dexterity, kind: NUMBER, least: 1, most: 30}
+      - {key: constitution, label: Constitution, kind: NUMBER, least: 1, most: 30}
+      - {key: intelligence, label: Intelligence, kind: NUMBER, least: 1, most: 30}
+      - {key: wisdom, label: Wisdom, kind: NUMBER, least: 1, most: 30}
+      - {key: charisma, label: Charisma, kind: NUMBER, least: 1, most: 30}
+  - label: Defense
+    fields:
+      - {key: armorClass, label: Armor Class, kind: NUMBER, least: 1, most: 40}
+      - {key: hitPoints, label: Hit points, kind: NUMBER, least: 1, most: 999}
+      - {key: speed, label: Speed in feet, kind: NUMBER, least: 0, most: 200}
+      - {key: initiative, label: Initiative bonus, kind: NUMBER, least: -10, most: 30}
+      - {key: saves, label: Trained saves, kind: TEXT}
+      - {key: resistances, label: Resists or ignores, kind: TEXT}
+      - {key: senses, label: Senses, kind: TEXT}
+
+fight:
+  turnOrder: INITIATIVE
+  measure: {unit: ft, perSquare: 5, straightDiagonals: true}
+  conditions: [
+    Blinded, Charmed, Concentrating, Deafened, Exhaustion, Frightened, Grappled, Incapacitated, Invisible, Paralyzed, Petrified, Poisoned,
+    Prone, Restrained, Stunned, Unconscious
+  ]
+  areas:
+    - {name: Sphere, shape: CIRCLE, size: 4}
+    - {name: Cone, shape: CONE, size: 3}
+    - {name: Cube, shape: SQUARE, size: 3}
+    - {name: Line, shape: LINE, size: 12}
+    - {name: Emanation, shape: AROUND, size: 3}
+  ownRules: fifth-edition
+
+scenery:
+  moods: [TAVERN, VILLAGE, FOREST, MOUNTAINS, DUNGEON, HALL]
+  grounds: [FLAGSTONE, DIRT, GRASS, WOOD, CAVE, SAND, SNOW]
+  things: [
+    WINDOW, FENCE, PALISADE, GATE, PORTCULLIS, PILLAR, CRATE, BARREL, SACKS, CHEST, SHELF, TABLE, BENCH, COUNTER, BED, BOOKCASE, THRONE,
+    ALTAR, STATUE, COFFIN, ANVIL, TREE, PINE, BUSH, STUMP, LOG, BOULDER, STALAGMITE, RUBBLE, HAY, WELL, TENT, CART, BOAT, LAVA, CHASM,
+    FIRE, TORCH, BRAZIER, CANDLES, CRYSTAL
+  ]
+
+creatures:
+  enough: 4
+  signs:
+    - '(?i)\b(tiny|small|medium|large|huge|gargantuan|winzige?r?|kleine?r?|mittelgroße?r?|große?r?|riesige?r?|gigantische?r?|très petite?|petite?|moyenne?|grande?|énorme|gigantesque)\b[^\n.]{3,80},'
+    - '(?i)\b(ac|armor class|rk|rüstungsklasse|ca|classe d.armure)\s*:?\s*\d{1,2}\b'
+    - '(?i)\b(hp|hit points|tp|trefferpunkte|pv|points de vie)\s*:?\s*\d{1,3}\s*\(\s*\d+\s*[dw]\s*\d+'
+    - '(?i)\b(speed|bewegungsrate|vitesse)\s*:?\s*\d+([.,]\d)? ?(ft|m\b)'
+    - '(?i)\b(str|stä|for)\b[\s\S]{0,60}\b(dex|ges)\b[\s\S]{0,60}\b(con|kon)\b'
+    - '(?i)\b(challenge|cr|herausforderungsgrad|hg|dangerosité|fp|facteur de puissance)\s*:?\s*\d+(/\d)?\s*\('
+
+# One empty line would only break the line. Two begin a new paragraph.
+guidance:
+  writing: >-
+    A wide old world of muddy roads, small gods and ruins that somebody once called home.
+    Magic is real, and it is work: it has a price, a smell and a neighbour who complains about it.
+    Wonder and supper stand side by side.
+
+
+    Write for the ear.
+    Short sentences, one clear picture each, with a longer one now and then to let the voice breathe.
+    Start with weather, a sound or somebody at work, never with the history of the realm.
+    Pick the odd concrete detail: a knight's darned socks, a goblin who counts on somebody else's fingers.
+    Let common folk be funny because they are practical.
+    Monsters want something, too, and it makes sense to them.
+
+
+    Use the setting's words lightly: tavern, warden, spell, hold, the old road.
+    Invent your own places, gods and creatures' names, and never use a published world's.
+    One made-up name in a sentence is plenty, and it can be said aloud at the first try.
+
+
+    Avoid thee and thou, prophecies, chosen ones, dark lords without a reason, stacked adjectives and speeches that explain the world.
+    Danger is close and physical: cold water, a loose stair, breath on the neck.
+    Never say what the adventurers do, think or feel.
+
+  people: >-
+    A painted portrait in oils, head and shoulders, seen at eye level by somebody sitting by the same fire.
+    Warm light from low on one side, a candle, a hearth or a late sun, against cool green or blue shadow.
+    Loose, visible brushwork in the background and careful detail in the eyes, mouth and hands.
+
+
+    A real, particular face: weather, scars, freckles, uneven features, any age and any build.
+    The person is caught in the middle of a thought, not posing.
+    Clothes are wool, leather and linen that somebody mended: a frayed hood, a pin from a grandmother, dented mail.
+    Magic is a small wrong thing in the light, never fireworks.
+
+
+    Elves, dwarves, orcs, goblins and halflings are people first, with believable anatomy.
+    A beast or a monster is painted as the living animal it is, wet, scarred and breathing, in the same light.
+
+
+    Avoid glossy skin, plastic or wooden textures, pin-up poses, raised weapons, symmetrical studio light, lettering, logos, frames and any resemblance to existing characters, creatures or actors.
+
+  places: >-
+    A painting in oils of a wide old world where wonder and supper stand side by side.
+    Warm light from low on one side, a hearth, a lantern or a late sun, against cool green or blue shadow.
+    Loose, visible brushwork in the distance and careful detail where the eye rests.
+
+
+    Places are built by hand from stone, timber and thatch, and have been lived in: a worn step, a mended roof, washing on a line, moss on a wall.
+    Nature is larger than people.
+    Ruins once were somebody's home.
+    Magic is a small wrong thing in the light, never fireworks.
+
+
+    Avoid glossy surfaces, castles without a purpose, floating rocks and glowing runes.

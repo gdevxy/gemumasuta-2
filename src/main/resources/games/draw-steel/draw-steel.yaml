@@ -1,0 +1,125 @@
+key: draw-steel
+name: Draw Steel
+setting: 'Heroes who stand together, monsters who fight dirty, and a world worth the trouble'
+availability: OFFERED
+position: 4
+checkedAgainstRulebook: false
+
+words: {player: hero, players: heroes, gameMaster: Director, mission: adventure, badlyHurt: winded}
+
+sheet:
+  - label: What they are
+    fields:
+      - {key: size, label: Size, kind: CHOICE, options: ['1T', '1S', '1M', '1L', '2', '3', '4', '5']}
+      - {key: organization, label: Organization, kind: CHOICE, options: [Minion, Horde, Platoon, Elite, Leader, Solo]}
+      - {key: role, label: Role, kind: CHOICE, options: [Ambusher, Artillery, Brute, Controller, Defender, Harrier, Hexer, Mount, Support]}
+      - {key: level, label: Level, kind: NUMBER, least: 1, most: 20}
+  - label: Characteristics
+    fields:
+      - {key: might, label: Might, kind: NUMBER, least: -5, most: 5}
+      - {key: agility, label: Agility, kind: NUMBER, least: -5, most: 5}
+      - {key: reason, label: Reason, kind: NUMBER, least: -5, most: 5}
+      - {key: intuition, label: Intuition, kind: NUMBER, least: -5, most: 5}
+      - {key: presence, label: Presence, kind: NUMBER, least: -5, most: 5}
+  - label: In a fight
+    fields:
+      - {key: stamina, label: Stamina, kind: NUMBER, least: 1, most: 999}
+      - {key: speed, label: Speed, kind: NUMBER, least: 0, most: 40}
+      - {key: stability, label: Stability, kind: NUMBER, least: 0, most: 20}
+      - {key: freeStrike, label: Free strike, kind: NUMBER, least: 0, most: 50}
+      - {key: movement, label: Moves by, kind: TEXT}
+      - {key: immunity, label: Immunity, kind: TEXT}
+      - {key: weakness, label: Weakness, kind: TEXT}
+      - {key: captain, label: With captain, kind: TEXT}
+
+fight:
+  turnOrder: SIDES
+  measure: {unit: squares, perSquare: 1, straightDiagonals: true}
+  conditions: [Bleeding, Dazed, Frightened, Grabbed, Prone, Restrained, Slowed, Surprised, Taunted, Weakened]
+  areas:
+    - {name: Burst, shape: AROUND, size: 2}
+    - {name: Cube, shape: SQUARE, size: 3}
+    - {name: Line, shape: LINE, size: 10}
+  pool:
+    name: Malice
+    rule: 'Begin with the average Victories of the heroes. Each round adds one for every hero, and the number of the round'
+    perPlayer: 1
+    perRound: 1
+  ownRules: draw-steel
+
+scenery:
+  moods: [TAVERN, VILLAGE, FOREST, MOUNTAINS, DUNGEON, HALL]
+  grounds: [FLAGSTONE, DIRT, GRASS, WOOD, CAVE, SAND, SNOW]
+  things: [
+    WINDOW, FENCE, PALISADE, GATE, PORTCULLIS, PILLAR, CRATE, BARREL, SACKS, CHEST, SHELF, TABLE, BENCH, COUNTER, BED, BOOKCASE, THRONE,
+    ALTAR, STATUE, COFFIN, ANVIL, TREE, PINE, BUSH, STUMP, LOG, BOULDER, STALAGMITE, RUBBLE, HAY, WELL, TENT, CART, BOAT, LAVA, CHASM,
+    FIRE, TORCH, BRAZIER, CANDLES, CRYSTAL
+  ]
+
+creatures:
+  enough: 4
+  signs:
+    - '(?i)\blevel \d+ (minion|horde|platoon|elite|leader|solo)\b'
+    - '\bEV\s*:?\s*\d+'
+    - '(?i)\bstamina\s*:?\s*\d+|\b\d+\s+stamina\b'
+    - '(?i)\bfree strike\b'
+    - '(?i)\bstability\b'
+    - '(?i)\bmight\s*[+−–-]?\s*\d[\s\S]{0,40}\bagility\s*[+−–-]?\s*\d'
+    - '(?i)\bspeed\s*:?\s*\d+|\b\d+\s+speed\b'
+
+# One empty line would only break the line. Two begin a new paragraph.
+guidance:
+  writing: >-
+    Heroes against monsters, tyrants and the end of the world, told like the best fight scene in a film everybody loves.
+    The stakes are high and the people are warm.
+    Villains have a plan, a voice and a good reason to say it out loud.
+    A town is worth saving because of the baker in it.
+
+
+    Write for the ear.
+    Short sentences with strong verbs, one clear picture each, and a longer one now and then before the blow lands.
+    Start with movement: a banner coming down, a bridge that shakes, a door that will not hold.
+    Places invite a fight: ledges, chains, braziers, a river with ice on it.
+    Name what can be climbed, dropped, pushed or set on fire, and let the players decide.
+
+
+    Use the setting's words lightly: hero, keep, warlord, war band, the old empire.
+    Invent your own places, gods and creatures' names, and never use a published world's.
+    One made-up name in a sentence is plenty, and it can be said aloud at the first try.
+
+
+    Avoid grim hopelessness, torture, prophecies that do the work for the heroes, stacked adjectives and speeches that explain the world.
+    Courage may be plain and a little funny.
+    Never say what the heroes do, think or feel.
+
+  people: >-
+    A bold painted portrait, head and shoulders, seen from slightly below, a breath before something happens.
+    Hard rim light from behind in one strong color, a burning gate, a storm or a rising sun, and a cool fill from the front.
+    Broad, confident strokes, large clear shapes and a background that is only smoke, banners or sky.
+
+
+    A real, particular face: scars, broken noses, grey in the beard, uneven features, any age and any build.
+    The person is about to speak or move, not posing.
+    Armor and cloth are used and repaired: a strap replaced with rope, a crest scratched off, wind in a torn cloak.
+    Magic is a color in the light and never covers the face.
+
+
+    Every ancestry is people first, with believable anatomy.
+    A beast or a monster is painted as the living animal it is, heavy, scarred and breathing, in the same light.
+
+
+    Avoid glossy skin, plastic or wooden textures, pin-up poses, raised weapons, symmetrical studio light, lettering, logos, frames and any resemblance to existing characters, creatures or actors.
+
+  places: >-
+    A bold painting of a place where something is about to be decided, seen from slightly below.
+    Hard light from behind in one strong color, a burning gate, a storm or a rising sun, and a cool fill from the front.
+    Broad, confident strokes, large clear shapes and a wide sky, smoke or a high ceiling.
+
+
+    The place invites a fight: ledges, chains, braziers, a bridge, a river with ice on it.
+    It was built by an empire that is gone, and people have repaired it with rope and timber since.
+    Wind moves whatever can move.
+    Magic is a color in the light.
+
+
+    Avoid glossy surfaces, grim hopelessness, heaps of skulls and glowing runes.

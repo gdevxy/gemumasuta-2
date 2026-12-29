@@ -1,0 +1,131 @@
+key: paranoia-perfect
+name: 'Paranoia, Perfect Edition'
+setting: 'A happy underground city, a helpful Computer and traitors everywhere'
+availability: OFFERED
+position: 2
+checkedAgainstRulebook: false
+
+words: {player: Troubleshooter, players: Troubleshooters, gameMaster: Gamemaster, mission: mission, badlyHurt: badly hurt}
+
+sheet:
+  - label: Citizen
+    fields:
+      - {key: clearance, label: Security clearance, kind: CHOICE, options: [Infrared, Red, Orange, Yellow, Green, Blue, Indigo, Violet, Ultraviolet]}
+  - label: Stats
+    fields:
+      - {key: violence, label: Violence, kind: NUMBER, least: 0, most: 99}
+      - {key: brains, label: Brains, kind: NUMBER, least: 0, most: 99}
+      - {key: chutzpah, label: Chutzpah, kind: NUMBER, least: 0, most: 99}
+      - {key: mechanics, label: Mechanics, kind: NUMBER, least: 0, most: 99}
+      - {key: moxie, label: Moxie, kind: NUMBER, least: 0, most: 99}
+  - label: Secrets
+    fields:
+      - {key: mutantPower, label: Mutant power, kind: TEXT}
+      - {key: secretSociety, label: Secret society, kind: TEXT}
+      - {key: treason, label: Treason stars, kind: NUMBER, least: 0, most: 99}
+
+fight:
+  turnOrder: CALLED
+  measure: {unit: m, perSquare: 1, straightDiagonals: false}
+  conditions: [Confused, On fire, Prone, Radioactive, Stunned, Stuck, Under arrest]
+  areas:
+    - {name: Blast, shape: CIRCLE, size: 3}
+    - {name: Cone, shape: CONE, size: 4}
+    - {name: Line, shape: LINE, size: 10}
+  blocks:
+    damage:
+      - steps:
+          key: wounds
+          label: Wounds
+          steps: [Hurt, Injured, Maimed, Dead]
+          badlyHurtFrom: Maimed
+    numbers:
+      - {label: Clearance, text: clearance, whenEmpty: Infrared}
+      - {label: Violence, amount: {plus: [{field: violence, whenEmpty: 1}]}}
+      - {label: Moxie, text: moxie}
+      - {label: Mutant power, text: mutantPower}
+
+scenery:
+  moods: [INTERIOR, STREET, INDUSTRIAL, CLINICAL, OPEN_ROAD, SKYLINE]
+  grounds: [CONCRETE, ASPHALT, TILE, WOOD, GRASS, METAL]
+  things: [
+    WINDOW, FENCE, GATE, CRATE, CONTAINER, BARREL, BARRIER, RUBBLE, DESK, TABLE, COUNTER, SHELF, SOFA, BED, SERVER, MACHINE, TANK, TREE,
+    BUSH, PILLAR, CAR, VAN, TRUCK, AIRCRAFT, NEON, FIRE
+  ]
+
+creatures:
+  enough: 3
+  signs:
+    - '(?i)\b(security )?clearance\s*:?\s*(infrared|red|orange|yellow|green|blue|indigo|violet|ultraviolet)\b'
+    - '(?i)\bviolence\s*:?\s*[+-]?\d'
+    - '(?i)\bbrains\s*:?\s*[+-]?\d'
+    - '(?i)\bchutzpah\s*:?\s*[+-]?\d'
+    - '(?i)\bmechanics\s*:?\s*[+-]?\d'
+    - '(?i)\b(moxie|wounds|health)\s*:?\s*\d'
+
+# One empty line would only break the line. Two begin a new paragraph.
+guidance:
+  writing: >-
+    Alpha Complex is an underground city run by Friend Computer, who loves everyone and is always helpful.
+    That is the horror and the joke.
+    Happiness is mandatory, everything is fine, and everyone is guilty of something: a mutant power, a secret society, or a pen of the wrong color.
+
+
+    Write cheerful bureaucratic menace with a straight face.
+    The calmer and kinder the voice, the funnier the threat.
+    Build jokes for the ear: a reassuring announcement, a second one, then the small correction that ruins both.
+    Put the funniest word last.
+    Officials are polite, terrified and quoting a form.
+    Give forms, products and slogans exact, silly names.
+    Friend Computer speaks in short, bright sentences, says "citizen", and never raises its voice.
+
+
+    Security clearance follows the rainbow from Infrared up to Ultraviolet.
+    Who may touch, know or walk on what is a daily danger, and asking about it is suspicious.
+
+
+    Troubleshooters die often, suddenly and comically, and the next clone arrives with paperwork about the last one.
+    Keep death slapstick: smoke, boots, an invoice.
+    Never linger on pain.
+
+
+    Avoid winking at the audience, random nonsense, modern politics, cruelty without a punchline, and gloom.
+    Every order should make sense to whoever gave it.
+    Never decide what the troubleshooters do.
+
+  people: >-
+    A mid-century propaganda poster crossed with a badly timed identity photo.
+    Gouache and screen print: flat, bold shapes, hard-edged shadows, slight misregistration of the inks and visible paper grain.
+    Head and shoulders, square to the viewer, a little too close.
+
+
+    Even, merciless fluorescent light, with no night and no mystery.
+    The background is one plain color with a simple geometric motif, such as rays, pipes or a round camera lens watching from a corner.
+    The palette is limited to three or four inks.
+    The person's security clearance color dominates the jumpsuit: black for Infrared, white for Ultraviolet, otherwise the color itself.
+
+
+    The comedy is in the face.
+    The mouth performs perfect happiness while the eyes know exactly what is about to happen.
+    Push the features towards caricature, but keep the person human and likeable.
+    Add one small thing that has gone wrong: singed hair, a bandage, a badge pinned upside down, a trace of smoke.
+
+
+    Robots are rounded, enamelled household appliances with too much confidence.
+
+
+    Avoid realism, neon, rain, gore, grim shadows, lettering, logos, real political symbols and any resemblance to existing characters or artwork.
+
+  places: >-
+    A mid-century propaganda poster of a sealed underground city that is perfectly happy.
+    Gouache and screen print: flat, bold shapes, hard-edged shadows, slight misregistration of the inks and visible paper grain.
+    Three or four bright inks on cream, seen straight on, almost symmetrical.
+
+
+    Even, merciless fluorescent light, with no sky, no night and no mystery.
+    Pipes, ducts, rounded doors, conveyor belts and colored stripes on the floor that say who may walk where.
+    A round camera lens watches from somewhere.
+    Everything is tidy apart from one small thing that has gone wrong: a leak, a scorch mark, a door hung upside down.
+
+
+    Avoid realism, neon, rain, gore, grim shadows and real political symbols.

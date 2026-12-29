@@ -3,6 +3,7 @@ package ch.gdevxy.gemumasuta.ruleset.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
+import ch.gdevxy.gemumasuta.ruleset.adapter.out.resource.RealGames;
 import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import java.util.HashMap;
 import java.util.Map;
@@ -12,8 +13,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class SheetCheckTest {
 
-	private final SheetCheck shadowrun = new SheetCheck(new ShadowrunSixthWorld().system());
-	private final SheetCheck paranoia = new SheetCheck(new ParanoiaPerfectEdition().system());
+	private final SheetCheck shadowrun = new SheetCheck(RealGames.called("shadowrun-6e").system());
+	private final SheetCheck paranoia = new SheetCheck(RealGames.called("paranoia-perfect").system());
 
 	@Test
 	void tidies_values_and_drops_blank_ones() {
@@ -32,7 +33,7 @@ class SheetCheckTest {
 
 	@Test
 	void numbers_stay_within_what_the_field_allows() {
-		var drawSteel = new SheetCheck(new DrawSteel().system());
+		var drawSteel = new SheetCheck(RealGames.called("draw-steel").system());
 
 		assertThat(drawSteel.check(new Sheet(Map.of("might", "-2", "stamina", "240")))).isEqualTo(Map.of("might", "-2", "stamina", "240"));
 		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(() -> drawSteel.check(new Sheet(Map.of("might", "-6"))))

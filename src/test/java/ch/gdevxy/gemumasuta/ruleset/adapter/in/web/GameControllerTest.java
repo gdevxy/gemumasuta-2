@@ -48,6 +48,13 @@ class GameControllerTest {
 		assertThat(combatProfile("chess")).hasStatus(HttpStatus.NOT_FOUND);
 	}
 
+	@Test
+	void speaks_json_only() {
+		assertThat(mvc.post().uri("/api/games/shadowrun-6e/combat-profile").with(csrf()).contentType(MediaType.APPLICATION_YAML).content("sheet: {body: 4}"))
+				.hasStatus(HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+		assertThat(mvc.get().uri("/api/games").accept(MediaType.APPLICATION_YAML)).hasStatus(HttpStatus.NOT_ACCEPTABLE);
+	}
+
 	private MvcTestResult combatProfile(String game) {
 		return mvc.post().uri("/api/games/{key}/combat-profile", game).with(csrf())
 				.contentType(MediaType.APPLICATION_JSON).content("{\"sheet\": {\"body\": \"4\"}}").exchange();

@@ -5,12 +5,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.DamageTrack;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Derived;
 import ch.gdevxy.gemumasuta.ruleset.CombatProfile.Initiative;
+import ch.gdevxy.gemumasuta.ruleset.adapter.out.resource.RealGames;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class ShadowrunSixthWorldTest {
 
-	private final ShadowrunSixthWorld shadowrun = new ShadowrunSixthWorld();
+	private final FightRules shadowrun = RealGames.called("shadowrun-6e").fight();
 
 	@Test
 	void damage_tracks_grow_with_half_the_attribute_rounded_up() {

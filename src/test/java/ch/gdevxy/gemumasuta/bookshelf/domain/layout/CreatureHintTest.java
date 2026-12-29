@@ -2,11 +2,8 @@ package ch.gdevxy.gemumasuta.bookshelf.domain.layout;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import ch.gdevxy.gemumasuta.ruleset.domain.DrawSteel;
-import ch.gdevxy.gemumasuta.ruleset.domain.FifthEdition;
-import ch.gdevxy.gemumasuta.ruleset.domain.ParanoiaPerfectEdition;
-import ch.gdevxy.gemumasuta.ruleset.domain.ShadowrunSixthWorld;
-import java.util.List;
+import ch.gdevxy.gemumasuta.ruleset.adapter.out.resource.RealGames;
+import ch.gdevxy.gemumasuta.ruleset.domain.Game;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -14,8 +11,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 /** With the signs of the real games, and creatures nobody ever met. */
 class CreatureHintTest {
 
-	private final CreatureHint hint = new CreatureHint(List.of(new FifthEdition().creatureSigns(), new DrawSteel().creatureSigns(),
-			new ShadowrunSixthWorld().creatureSigns(), new ParanoiaPerfectEdition().creatureSigns()));
+	private final CreatureHint hint = new CreatureHint(RealGames.all().stream().map(Game::creatureSigns).toList());
 
 	@ParameterizedTest
 	@ValueSource(strings = {

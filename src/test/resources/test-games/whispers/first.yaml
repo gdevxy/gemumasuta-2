@@ -1,0 +1,51 @@
+key: whispers
+name: Whispers
+setting: People who mend kettles in a town that has forgotten tea
+availability: HIDDEN
+position: 3
+checkedAgainstRulebook: false
+
+words: {player: tinker, players: tinkers, gameMaster: host, mission: call, badlyHurt: cracked}
+
+sheet:
+  - label: Who they are
+    fields:
+      - {key: metal, label: Metal, kind: CHOICE, options: [Copper, Tin]}
+      - {key: heat, label: Heat, kind: NUMBER, least: 0, most: 9}
+      - {key: tune, label: Tune, kind: TEXT}
+
+fight:
+  turnOrder: INITIATIVE
+  measure: {unit: m, perSquare: 1, straightDiagonals: false}
+  conditions: [Dented, Dry]
+  areas:
+    - {name: Steam, shape: CONE, size: 3}
+    - {name: Spill, shape: LINE, size: 4, width: 2}
+  blocks:
+    damage:
+      - boxes:
+          key: cracks
+          label: Cracks
+          count: {fixed: 2, plus: [{field: heat, whenEmpty: 3, halved: true}]}
+          badlyHurtFrom: {parts: 1, of: 2}
+    initiative:
+      amount: {plus: [{field: heat, whenEmpty: 3}]}
+      dice: {fixed: 1}
+      sides: 6
+      together: false
+    numbers:
+      - {label: Metal, text: metal, whenEmpty: Tin}
+
+scenery:
+  moods: [INTERIOR]
+  grounds: [TILE]
+  things: [TABLE]
+
+creatures:
+  enough: 1
+  signs: ['Whistle \d+']
+
+guidance:
+  writing: Write about steam.
+  people: Paint copper.
+  places: Paint kitchens.

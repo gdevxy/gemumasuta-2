@@ -5,10 +5,22 @@ import java.util.Map;
 
 public interface Rulesets {
 
+	/** Every game somebody may have a story in, also where nothing new can begin. */
 	List<GameSystem> all();
+
+	/** The games in which something new can begin. */
+	List<GameSystem> offered();
 
 	/** @throws ch.gdevxy.gemumasuta.shared.NotFoundException when the game is not supported */
 	GameSystem get(GameKey key);
+
+	/**
+	 * For whatever begins a new story or brings a new book.
+	 *
+	 * @throws ch.gdevxy.gemumasuta.shared.NotFoundException when the game is not supported
+	 * @throws ch.gdevxy.gemumasuta.shared.InvalidInputException when nothing new can begin with it any more
+	 */
+	GameSystem offered(GameKey key);
 
 	/**
 	 * Drops blank values and rejects unknown fields and values of the wrong kind.
