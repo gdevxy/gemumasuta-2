@@ -1,5 +1,5 @@
 import type { CampaignCard, GameKey, LastPlayed } from '@/api/contract'
-import { GAMES } from '@/faces'
+import { GAMES, hasFace } from '@/faces'
 
 export const ORDERS = { newest: 'Newest first', played: 'Played last', name: 'By name' } as const
 export type Order = keyof typeof ORDERS
@@ -43,5 +43,6 @@ export function find(stories: CampaignCard[], { words, game, order }: Search, ev
   return order === 'played' ? found.toSorted(byLastPlayed(evenings)) : found
 }
 
+/** The games that have a face come in their usual order, the others after them. */
 export const gamesIn = (stories: CampaignCard[]) =>
-  GAMES.map((game) => ({ game, count: stories.filter((story) => story.game === game).length })).filter(({ count }) => count > 0)
+  [...GAMES, ...new Set(stories.map(({ game }) => game).filter((game) => !hasFace(game)).sort())].map((game) => ({ game, count: stories.filter((story) => story.game === game).length })).filter(({ count }) => count > 0)

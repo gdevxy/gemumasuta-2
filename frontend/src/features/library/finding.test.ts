@@ -49,6 +49,11 @@ it('counts the stories of each game they have, always in the same order', () => 
   expect(gamesIn(STORIES)).toEqual([{ game: 'shadowrun-6e', count: 1 }, { game: 'paranoia-perfect', count: 1 }, { game: 'fifth-edition', count: 1 }])
 })
 
+it('counts the stories of games that have no face as well, after the others', () => {
+  expect(gamesIn([card('late', { game: 'lanterns-2e' }), card('early', { game: 'anvils' }), ...STORIES]).map(({ game }) => game))
+    .toEqual(['shadowrun-6e', 'paranoia-perfect', 'fifth-edition', 'anvils', 'lanterns-2e'])
+})
+
 it('goes on with the story that was played last and is still there', () => {
   const evenings = [played('removed', '2026-03-01T20:00:00Z'), played('files', '2026-02-01T20:00:00Z'), played('mill', null)]
   expect(lastPlayedOf(STORIES, evenings)).toMatchObject({ story: { id: 'files' }, sessionId: 'files-1' })

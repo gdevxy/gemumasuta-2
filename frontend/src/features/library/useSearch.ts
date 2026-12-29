@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { GAMES } from '@/faces'
+import type { CampaignCard } from '@/api/contract'
+import { hasFace } from '@/faces'
 import { type Order, ORDERS, type Search } from './finding'
 
 const isOrder = (text: string | null): text is Order => text !== null && Object.hasOwn(ORDERS, text)
@@ -15,16 +16,18 @@ const addressOf = ({ words, game, order }: Search) => {
 
 const readFrom = (address: URLSearchParams): Search => {
   const order = address.get('order')
-  return { words: address.get('find') ?? '', game: GAMES.find((game) => game === address.get('game')) ?? null, order: isOrder(order) ? order : 'newest' }
+  return { words: address.get('find') ?? '', game: address.get('game'), order: isOrder(order) ? order : 'newest' }
 }
 
 /** What the GM looks for stands in the address too, so that it is still there when they come back. */
-export function useSearch() {
+export function useSearch(stories: CampaignCard[] = []) {
   const [address, setAddress] = useSearchParams()
-  const [search, setSearch] = useState(() => readFrom(address))
+  const [asked, setAsked] = useState(() => readFrom(address))
+  const isKnown = asked.game !== null && (hasFace(asked.game) || stories.some(({ game }) => game === asked.game))
+  const search: Search = { ...asked, game: isKnown ? asked.game : null }
   const change = (patch: Partial<Search>) => {
     const next = { ...search, ...patch }
-    setSearch(next)
+    setAsked(next)
     setAddress(addressOf(next), { replace: true })
   }
   return { search, change, narrowed: search.words.trim() !== '' || search.game !== null }

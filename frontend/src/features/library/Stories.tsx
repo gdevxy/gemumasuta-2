@@ -1,10 +1,9 @@
 import { useRef, useState } from 'react'
 import type { CampaignCard, LastPlayed } from '@/api/contract'
 import { usePinCampaign } from '@/api/world'
-import { faceOf } from '@/faces'
-import { Button, EmptyState, useToast } from '@/ui'
+import { Button, EmptyState, useNameOfGame, useToast } from '@/ui'
 import { FindBar } from './FindBar'
-import { find, lastPlayedOf, type Order, type Search } from './finding'
+import { find, lastPlayedOf, type Order } from './finding'
 import { GoOn } from './GoOn'
 import { RemoveStory } from './RemoveStory'
 import { Shelf, useFocusOnPin } from './Shelf'
@@ -25,6 +24,7 @@ interface Props {
 export function Stories({ stories, evenings, inTime, compact, searching: { search, change, narrowed } }: Props) {
   const [removing, setRemoving] = useState<CampaignCard | null>(null)
   const field = useRef<HTMLInputElement>(null)
+  const nameOf = useNameOfGame()
   const actions: StoryActions = { onPin: usePinning(stories), onRemove: setRemoving }
 
   const orders: Order[] = evenings.length > 0 ? ['newest', 'played', 'name'] : ['newest', 'name']
@@ -49,7 +49,7 @@ export function Stories({ stories, evenings, inTime, compact, searching: { searc
         <Shelf stories={found.filter((story) => story !== latest?.story)} evenings={inTime ? evenings : []} size={compact ? 'compact' : latest ? 'medium' : 'large'} {...actions} />
         {found.length === 0 && (
           <EmptyState title="No story like that" action={<Button look="go" onClick={showAll}>Show all stories</Button>}>
-            {nothingFor(search)}
+            {nothingFor(search.words, search.game && nameOf(search.game))}
           </EmptyState>
         )}
       </div>
@@ -58,8 +58,8 @@ export function Stories({ stories, evenings, inTime, compact, searching: { searc
   )
 }
 
-const nothingFor = ({ words, game }: Search) => {
-  const kind = game ? `${faceOf(game).name} stories` : 'stories'
+const nothingFor = (words: string, game: string | null) => {
+  const kind = game ? `${game} stories` : 'stories'
   return words.trim() ? <p className="wrap-anywhere">None of your {kind} mentions “{words.trim()}” in its title or in what it is about.</p> : <p>There are no {kind} here yet.</p>
 }
 

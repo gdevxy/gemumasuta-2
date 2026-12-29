@@ -17,7 +17,7 @@ export function LibraryPage() {
   const campaigns = useCampaigns()
   const evenings = useLastPlayed()
   const patience = usePatience(evenings.isPending)
-  const searching = useSearch()
+  const searching = useSearch(campaigns.data)
   const waiting = campaigns.isPending || (campaigns.isSuccess && patience === 'waiting')
   const stories = waiting ? undefined : campaigns.data
   const crowded = (stories?.length ?? 0) > ROOM_FOR_LARGE_CARDS

@@ -1,7 +1,6 @@
 import type { ReactNode, Ref } from 'react'
-import type { CampaignCard, GameKey } from '@/api/contract'
-import { faceOf } from '@/faces'
-import { classes, GameEmblem, Icon, Select, TextField } from '@/ui'
+import type { CampaignCard } from '@/api/contract'
+import { classes, GameEmblem, Icon, Select, TextField, useNameOfGame } from '@/ui'
 import { gamesIn, type Order, ORDERS, type Search } from './finding'
 
 interface Props {
@@ -14,6 +13,7 @@ interface Props {
 
 export function FindBar({ stories, search, orders, onChange, field }: Props) {
   const games = gamesIn(stories)
+  const nameOf = useNameOfGame()
   return (
     <search className="mb-6 flex flex-wrap items-center gap-2.5">
       <div className="relative min-w-0 flex-1 basis-40 xl:basis-48">
@@ -26,7 +26,7 @@ export function FindBar({ stories, search, orders, onChange, field }: Props) {
           <legend className="sr-only">Game</legend>
           <div className="flex gap-1.5">
             <Chip chosen={search.game === null} onChoose={() => onChange({ game: null })} name="All" count={stories.length} />
-            {games.map(({ game, count }) => <GameChip key={game} game={game} count={count} chosen={search.game === game} onChoose={() => onChange({ game })} />)}
+            {games.map(({ game, count }) => <Chip key={game} name={nameOf(game) || 'Another game'} mark={<GameEmblem game={game} className="size-8" />} count={count} chosen={search.game === game} onChoose={() => onChange({ game })} />)}
           </div>
         </fieldset>
       )}
@@ -38,9 +38,6 @@ export function FindBar({ stories, search, orders, onChange, field }: Props) {
     </search>
   )
 }
-
-const GameChip = ({ game, ...rest }: Omit<ChipProps, 'name' | 'mark'> & { game: GameKey }) =>
-  <Chip {...rest} name={faceOf(game).name} mark={<GameEmblem game={game} className="size-8" />} />
 
 interface ChipProps { name: string; count: number; mark?: ReactNode; chosen: boolean; onChoose: () => void }
 
