@@ -39,7 +39,7 @@ async function holdOwnParts(page: Page) {
   }
 }
 
-/** Letters drawn into a portrait stand for a name beside them, and their colour is not found by the check. */
+/** The check takes the rim of a token for what is behind its letters. The test of portraits measures those. */
 async function expectAccessible(page: Page, part: string) {
   const { violations } = await new AxeBuilder({ page }).include(part).exclude('.map-face').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze()
   expect(violations.flatMap(({ id, nodes }) => nodes.map(({ target, failureSummary }) => `${id}: ${target.join(' ')} ${failureSummary}`))).toEqual([])
@@ -54,8 +54,8 @@ const expectStill = async (locator: Locator) =>
 
 /** How well letters in the colour of the text stand out from what is behind them, without the letters themselves. */
 async function contrastBehind(page: Page, text: Locator) {
-  const colour = await text.evaluate((element) => getComputedStyle(element).color)
-  const hidden = await page.addStyleTag({ content: 'main * { color: transparent !important }' })
+  const colour = await text.evaluate((element) => getComputedStyle(element)[element instanceof SVGElement ? 'fill' : 'color'])
+  const hidden = await page.addStyleTag({ content: 'main * { color: transparent !important } main text { fill: transparent !important }' })
   const shot = (await text.screenshot({ animations: 'disabled' })).toString('base64')
   await hidden.evaluate((element) => { element.parentNode?.removeChild(element) })
   return page.evaluate(async ([png, ink]) => {
@@ -198,6 +198,7 @@ for (const { face, own } of EVERY_FACE) {
         return inner !== undefined && Math.abs(inner.width - outer.width) < 1 && Math.abs(inner.height - outer.height) < 1
       })
       expect(await fits()).toBe(true)
+      expect(await contrastBehind(page, frame.getByText('IT', { exact: true }))).toBeGreaterThanOrEqual(3)
       await expectStill(frame)
       await here.click()
       await expect(page.getByRole('dialog', { name: 'Ivy Thorne' })).toBeVisible()
