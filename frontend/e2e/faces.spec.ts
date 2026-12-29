@@ -184,6 +184,19 @@ for (const { face, own } of EVERY_FACE) {
       expect(Math.abs((await boxOf(amount)).y - (await boxOf(skin)).y - before)).toBeLessThan(1)
     })
 
+    test('whoever stands on a box stays there when own parts arrive', async ({ page }) => {
+      test.skip(!own, 'It has none')
+      await useHedgeStory(page, face)
+      const letThemIn = await holdOwnParts(page)
+      await startHedgeFight(page)
+      const boxes = group(await choose(page, 'Old Moss'), 'Hat').getByRole('button', { name: /^Hat/ })
+      await boxes.nth(1).focus()
+      await letThemIn()
+      await expect(boxes.nth(1)).toBeFocused()
+      await page.keyboard.press('Enter')
+      await expect(boxes.nth(1)).toHaveAttribute('aria-pressed', 'true')
+    })
+
     test('a portrait without a picture fills its frame, and still tells people apart', async ({ page }) => {
       await useHedgeStory(page, face)
       await openScene(page, SCENE)
@@ -267,6 +280,22 @@ test.describe('own parts', () => {
     await page.waitForLoadState('networkidle')
     await expect(page.locator('[class*=hedge-]')).toHaveCount(0)
     expect(loads).toBe(1)
+  })
+
+  test('that are on their way do not hide that a file of the usual app is gone', async ({ page }) => {
+    await useHedgeStory(page)
+    await holdOwnParts(page)
+    await openScene(page, SCENE)
+    let gone = 0
+    await page.route(/\/assets\/battle-[^/]*\.js$/, (route) => {
+      gone += 1
+      return gone === 1 ? route.abort() : route.continue()
+    })
+    const loadedAgain = page.waitForEvent('load')
+    await page.getByRole('button', { name: 'Start the fight' }).filter({ visible: true }).click()
+    await loadedAgain
+    await expect(page.getByRole('heading', { name: 'Round 1' })).toBeVisible()
+    expect(gone).toBeGreaterThan(1)
   })
 
   test('that nobody finds leave the usual ones', async ({ page }) => {
