@@ -5,6 +5,7 @@ import '@fontsource/castoro/400.css'
 import '@fontsource/castoro/700.css'
 import './tokens.css'
 import type { Face } from '../face'
+import darkPack from './dark-pack.webp'
 import { Emblem } from './Emblem'
 import { Sleeve } from './Sleeve'
 
@@ -36,5 +37,6 @@ export const face: Face = {
   },
   hours: ['NIGHT', 'EVENING'],
   turnHelp: 'Those already fighting hand to hand go first, then shots, then new attacks, then everybody else.',
+  ownersSign: { picture: darkPack, name: 'Dark Pack' },
   signature: () => import('./signature'),
 }

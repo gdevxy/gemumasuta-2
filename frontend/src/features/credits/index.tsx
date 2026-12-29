@@ -1,3 +1,4 @@
+import darkPack from '@/faces/vampire-5e/dark-pack.webp'
 import { External, Internal, Passage, ReadingPage, SourceLink } from '@/app/ReadingPage'
 
 const SRD = 'https://www.dndbeyond.com/srd'
@@ -5,7 +6,7 @@ const OFL = 'https://openfontlicense.org'
 const APACHE = 'https://www.apache.org/licenses/LICENSE-2.0'
 const CC_BY = 'https://creativecommons.org/licenses/by/4.0/legalcode'
 
-/** The wording of the first two is prescribed by their licences. */
+/** The wording about the first three games is prescribed by those who own them. */
 export function CreditsPage() {
   return (
     <ReadingPage title="Credits">
@@ -20,6 +21,14 @@ export function CreditsPage() {
           Gemumasuta is an independent product published under the DRAW STEEL Creator License and is not affiliated with MCDM Productions, LLC.
           DRAW STEEL © 2026 MCDM Productions, LLC.
         </p>
+      </Passage>
+      <Passage title="Vampire: The Masquerade">
+        <img src={darkPack} alt="Dark Pack" width={144} height={144} className="h-auto" />
+        <p>
+          Portions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with permission. All rights reserved.
+          For more information please visit <External to="https://www.worldofdarkness.com">worldofdarkness.com</External>.
+        </p>
+        <p>Gemumasuta is not official World of Darkness material.</p>
       </Passage>
       <Passage title="Every game">
         <p>Gemumasuta brings no rulebooks of its own. You need the rules of your game to play it. The names of games belong to their owners.</p>

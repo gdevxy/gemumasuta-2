@@ -21,6 +21,7 @@ The application refuses to start with a broken file, and says what is wrong with
 Make a folder `frontend/src/faces/<key>` with `face.ts`, `tokens.css`, `Emblem.tsx` and `Sleeve.tsx`.
 The type `Face` says what is needed, and the folder is found by itself.
 `hours` and `turnHelp` are optional: the time of day the game prefers, and one line about who usually goes first.
+`ownersSign` is optional too: a picture the owner of the game asks for, shown once where a new story begins, never while you play.
 
 A face may also draw four parts of the screen itself: the boxes for damage, a portrait without a picture, the title of a scene, and the veil over a picture.
 They go into `signature/index.tsx`, which exports `signature`, and `face.ts` gets the line `signature: () => import('./signature')`.

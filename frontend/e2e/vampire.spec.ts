@@ -203,11 +203,50 @@ test('a scratch becomes a stain in less than a second', async ({ page }) => {
 
 test('nobody hears of the game from a server that keeps it hidden', async ({ page }) => {
   await useFakeApi(page)
-  for (const path of ['/', '/new', '/profile', '/books', '/credits', '/?game=vampire-5e']) {
+  for (const path of ['/', '/new', '/profile', '/books', '/?game=vampire-5e']) {
     await page.goto(path)
     await page.waitForLoadState('networkidle')
     await expect(page.locator('body')).not.toContainText(/vampire|masquerade/i)
     await expect(page.locator('[data-game="vampire-5e"]')).toHaveCount(0)
+    await expect(page.getByRole('img', { name: 'Dark Pack' })).toHaveCount(0)
     await expect(page.locator('img[src*="/salon/"], img[src*="/crypt/"], img[src*="/club/"], img[src*="/cemetery/"], img[src*="/flat/"]')).toHaveCount(0)
   }
+})
+
+for (const { name: size, ...viewport } of SIZES) {
+  test(`the sign of the owner stands where a story begins on a ${size}, and leads to the credits`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await useEvening(page)
+    await page.goto('/new')
+    await expect(page.getByRole('img', { name: 'Dark Pack' })).toHaveCount(0)
+    await page.getByRole('button', { name: GAME }).click()
+    const sign = page.getByRole('link', { name: 'Dark Pack' })
+    await expect(sign).toHaveCount(1)
+    await expectNoSidewaysScroll(page)
+    await expectComfortableTargets(page)
+    await picture(page, `vampire-sign-${size}`)
+    await sign.click()
+    await expect(page).toHaveURL('/credits')
+  })
+}
+
+test('the owner of the game is named in the words they ask for', async ({ page }) => {
+  await useFakeApi(page)
+  await page.goto('/credits')
+  const passage = page.getByRole('region', { name: 'Vampire: The Masquerade' })
+  await expect(passage.getByRole('paragraph').first()).toHaveText('Portions of the materials are the copyrights and trademarks of Paradox Interactive AB, and are used with permission. All rights reserved. For more information please visit worldofdarkness.com.')
+  await expect(passage.getByText('Gemumasuta is not official World of Darkness material.')).toBeVisible()
+  await expect(passage.getByRole('img', { name: 'Dark Pack' })).toBeVisible()
+  await picture(page, 'vampire-credits')
+})
+
+test('the sign stays away from an evening and from the players', async ({ page }) => {
+  const server = await useEvening(page)
+  await openEvening(page, FIGHT_SCENE)
+  await expect(page.getByRole('img', { name: 'Dark Pack' })).toHaveCount(0)
+  await startFight(page)
+  await expect(page.getByRole('img', { name: 'Dark Pack' })).toHaveCount(0)
+  await page.goto(`/table/${[...server.battles.values()][0]?.tableCode}`)
+  await expect(page.getByText('Get ready')).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Dark Pack' })).toHaveCount(0)
 })

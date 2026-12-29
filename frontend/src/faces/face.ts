@@ -36,6 +36,8 @@ export interface Face {
   hours?: readonly [DayTime, ...DayTime[]]
   /** One line for games in which the game master calls the turns, about who usually goes first. */
   turnHelp?: string
+  /** A sign the owner of the game asks to be shown beside it, exactly as they drew it. It leads to the credits. */
+  ownersSign?: { picture: string; name: string }
   /** Parts of the screen that only this game has, in a folder `signature` of its own. Loaded when a story of the game is open. */
   signature?: () => Promise<{ signature: Signature }>
 }
