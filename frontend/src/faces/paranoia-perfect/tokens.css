@@ -1,0 +1,235 @@
+[data-game='paranoia-perfect'] {
+  color-scheme: light;
+  --ink: #1b1240;
+  --mute: #554c74;
+  --ground: #ffd23d;
+  --panel: #fffefa;
+  --sheet: #fffefa;
+  --line: rgb(27 18 64 / 0.2);
+  --soft: #ece6fb;
+  --soft-strong: #d9cff6;
+  --field: #f4f0fd;
+  --accent: #d81f34;
+  --accent-strong: #b8142a;
+  --on-accent: #ffffff;
+  --known: #0a7544;
+  --voice-1: #1552b8;
+  --voice-2: #855000;
+  --voice-3: #7327b8;
+  --voice-4: #456400;
+  --voice-5: #a81470;
+  --voice-6: #00687a;
+  --warn: #b5121f;
+  --player: #1760d6;
+  --on-player: #ffffff;
+  --foe: #d81f34;
+  --on-foe: #ffffff;
+  --focus: #1760d6;
+  --veil: rgb(27 18 64 / 0.72);
+  --font-display: 'M PLUS Rounded 1c', 'Arial Rounded MT Bold', sans-serif;
+  --font-text: 'M PLUS Rounded 1c', 'Arial Rounded MT Bold', sans-serif;
+  --display-weight: 900;
+  --display-leading: 1.08;
+  --size-hero: clamp(36px, 5vw, 76px);
+  --size-title: clamp(25px, 2.3vw, 34px);
+  --size-heading: 21px;
+  --size-name: 18px;
+  --size-read: clamp(19px, 1.6vw, 23px);
+  --size-quote: clamp(23px, 2.4vw, 29px);
+  --card-height: 340px;
+  --round-control: 999px;
+  --round-panel: 22px;
+  --round-token: 999px;
+
+  --flash: #fffefa;
+  --flash-warm: #ff9a3d;
+  --fire-1: #ff6a3d;
+  --fire-2: #ee3340;
+  --fire-3: #d81f34;
+  --fire-4: #a5102a;
+  --coal: rgb(216 31 52 / 0.5);
+  --coal-edge: rgb(216 31 52 / 0.12);
+  --circuit: #1b1240;
+  --trace: #4a35a8;
+  --light: #b79dff;
+  --node: #8c6cf0;
+  --ember: #d81f34;
+  --ember-glow: rgb(255 106 61 / 0.55);
+
+  --map-edge: #1b1240;
+  --map-grid: rgb(27 18 64 / 0.12);
+  --map-concrete: #ece9f2;
+  --map-asphalt: #cfcadd;
+  --map-tile: #e2f4ee;
+  --map-wood: #f7dcb0;
+  --map-grass: #c5ebbd;
+  --map-metal: #d3e3f2;
+  --map-flagstone: #dcd8ea;
+  --map-dirt: #ecc9a0;
+  --map-cave: #c3bcd8;
+  --map-sand: #ffe9b0;
+  --map-snow: #fffefa;
+  --map-wall: #362a69;
+  --map-wall-edge: #1b1240;
+  --map-cover: #ff9a3d;
+  --map-cover-edge: #1b1240;
+  --map-vehicle: #6d4fd0;
+  --map-door: #ffd23d;
+  --map-water: #58b7ff;
+  --map-light: #ffe063;
+}
+
+@layer base {
+  html[data-game='paranoia-perfect'] {
+    --story-bar: 74px;
+  }
+}
+
+@layer components {
+  [data-game='paranoia-perfect'] .caption {
+    padding: 14px 20px 18px;
+    background: var(--panel);
+  }
+  [data-game='paranoia-perfect'] .card-art {
+    bottom: auto;
+    height: 72%;
+  }
+  @media (width >= 768px) {
+    [data-game='paranoia-perfect'] .hero {
+      max-width: min(45vw, 800px);
+    }
+  }
+  @media (width < 1024px) {
+    [data-game='paranoia-perfect'] .below-art {
+      align-content: start;
+      padding-top: calc(var(--billboard) + 28px);
+    }
+  }
+  @media (width < 768px) {
+    [data-game='paranoia-perfect'] {
+      --billboard: 188px;
+    }
+    [data-game='paranoia-perfect'] .hero {
+      padding-top: calc(var(--billboard) + 20px);
+    }
+  }
+  [data-game='paranoia-perfect'] [data-room]:not([data-room~='xl']) {
+    --billboard: 188px;
+    .hero {
+      max-width: none;
+      padding-top: calc(var(--billboard) + 20px);
+    }
+  }
+  [data-game='paranoia-perfect'] .story-bar {
+    background: var(--panel);
+    border-bottom: 8px solid;
+    border-image: linear-gradient(
+        90deg,
+        #1b1240 0 12.5%,
+        #e0293e 0 25%,
+        #ff9a3d 0 37.5%,
+        #ffd23d 0 50%,
+        #3fc779 0 62.5%,
+        #3f9bf5 0 75%,
+        #4a35a8 0 87.5%,
+        #8c6cf0 0 100%
+      )
+      1;
+  }
+  [data-game='paranoia-perfect'] .story-tab.active::after {
+    inset: auto 10px 7px;
+    height: 6px;
+    border-radius: 99px;
+  }
+}
+
+/* Words stand on cards here, and need no shadow. */
+[data-game='paranoia-perfect'] body:has(.brought) :is(.hero, .play-title, .near-title, main h2, main legend):not(.bg-panel *) {
+  text-shadow: none;
+}
+@media (width >= 768px) {
+  [data-game='paranoia-perfect'] body:has(.brought) .hero > :not(.sr-only) {
+    width: fit-content;
+    max-width: 100%;
+    padding: 6px 18px;
+    border-radius: var(--round-panel);
+    background: var(--panel);
+  }
+}
+
+/* To be worn visibly at all times. */
+.ribbon[data-game='paranoia-perfect'] .ribbon-band {
+  height: 32px;
+  padding-bottom: 5px;
+  border: 3px solid #1b1240;
+  border-radius: 0 16px 16px 0;
+  background:
+    linear-gradient(90deg, #f0394b 0 14.3%, #ff9a3d 0 28.6%, #ffd23d 0 42.9%, #3fc779 0 57.2%, #3f9bf5 0 71.5%, #4a35a8 0 85.8%, #8c6cf0 0) right bottom / calc(100% - 15px) 5px no-repeat,
+    #fffefa;
+}
+.ribbon[data-game='paranoia-perfect'] .ribbon-name {
+  color: #1b1240;
+  font-size: 15px;
+}
+
+/* Titles stand on the picture where the game keeps it dark, and on a card where the picture is bright. */
+[data-game='paranoia-perfect'] .play-title > * {
+  width: fit-content;
+  padding: 0.3em 0.45em;
+  border-radius: var(--round-panel);
+  background: var(--panel);
+}
+[data-game='paranoia-perfect'] .play-title > p { padding: 0.35em 0.9em; }
+[data-game='paranoia-perfect'] .play-title > * + * { margin-top: 0.4rem; }
+[data-game='paranoia-perfect'] .near-title { width: fit-content; padding: 0.2em 0.6em; border-radius: min(var(--round-panel), 16px); background: var(--panel); }
+[data-game='paranoia-perfect'] .pieces-title { width: fit-content; padding-inline: 0.75rem; border-radius: var(--round-control); background: var(--panel); }
+
+/* These letters are wider than those of the other games. */
+[data-game='paranoia-perfect'] .menu-details { font-size: 14px; }
+
+[data-game='paranoia-perfect'] .map-frame {
+  --map-tint-dark: rgb(27 18 64 / 0.05);
+  --map-tint-light: transparent;
+  --map-joint: rgb(27 18 64 / 0.16);
+  --map-joint-light: transparent;
+  --map-lane: #fffefa;
+  --map-kerb: #fffefa;
+  --map-tuft: rgb(10 117 68 / 0.4);
+  --map-grain: 0;
+  --map-shadow: 0;
+  --map-bevel: 0;
+  --map-wall-lit: var(--map-wall);
+  --map-wall-shaded: var(--map-wall);
+  --map-headlight: #fffefa;
+  --map-taillight: var(--map-edge);
+  --map-outline: var(--map-edge);
+  --map-outline-width: 4;
+  --map-wave: #fffefa;
+  --map-shore: var(--map-edge);
+  --map-shore-deep: transparent;
+  --map-threshold: #fffefa;
+  --map-jamb: var(--map-edge);
+  --map-night: 0;
+  --map-glow: 0;
+  --map-reach: #8a6a00;
+  --map-ring: var(--map-edge);
+  --map-label: var(--map-edge);
+  --map-label-halo: #fffefa;
+  --map-label-weight: 900;
+  --map-label-font: var(--font-text);
+  --map-foe-body: var(--foe);
+  --map-foe-ink: var(--on-foe);
+  --m-wood-0: #f0b45f; --m-wood-1: #e39f4a; --m-wood-2: #f7c67e;
+  --m-painted-0: #ff6f61; --m-painted-1: #58b7ff; --m-painted-2: #5fd39a; --m-painted-3: #ffd23d;
+  --m-car-0: #ff6f61; --m-car-1: #58b7ff; --m-car-2: #fffefa; --m-car-3: #8a73e6; --m-car-4: #ffd23d;
+  --m-steel: #c9c4dd; --m-steel-1: #b5aed1; --m-dark: #4a3d86; --m-tyre: #1b1240; --m-paper: #fffefa; --m-linen: #fff3c4;
+  --m-cloth: #a08cf0; --m-cloth-dark: #8a73e6; --m-leaf-dark: #2fae6b; --m-leaf: #52cc87; --m-leaf-light: #8fe6ad;
+  --m-stone: #b9b3cc; --m-stone-light: #dcd8ea; --m-glass: #bfe6ff; --m-glass-dark: #362a69; --m-trailer: #fffefa;
+  --m-hull: #b5aed1; --m-hull-light: #dcd8ea;
+  --thing-line: rgb(27 18 64 / 0.6); --thing-soft-line: rgb(27 18 64 / 0.4); --thing-lit-line: transparent;
+  --thing-edge: var(--map-edge); --thing-edge-width: 2.4; --map-sheen: 0; --map-out: 0.45;
+  --map-neon: #ff3d8b; --map-fire: #ff7a1a; --map-dark: #1b1240; --map-dark-edge: #8a73e6;
+  --map-veil: rgb(27 18 64 / 0.34); --map-veil-line: rgb(255 254 250 / 0.5); --map-sill: #b5aed1; --map-pane: #bfe6ff;
+}
+[data-game='paranoia-perfect'] .map-frame { --map-area: #7a2fd0; --map-area-edge: rgb(255 254 250 / 0.8); }
+[data-game='paranoia-perfect'] .map-area-name { stroke: #fffefa; }

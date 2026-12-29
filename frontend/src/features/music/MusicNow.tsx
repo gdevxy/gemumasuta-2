@@ -24,7 +24,7 @@ const Group = ({ name, pieces, during, others }: { name: string; pieces: Pieces;
   const tracks = suiting({ during, scene: pieces.tracks, story: [] })
   return tracks.length > 0 && (
     <div>
-      <h3 className="mb-1.5 font-semibold text-mute in-data-[game=paranoia-perfect]:w-fit in-data-[game=paranoia-perfect]:rounded-control in-data-[game=paranoia-perfect]:bg-panel in-data-[game=paranoia-perfect]:px-3">{name}</h3>
+      <h3 className="pieces-title mb-1.5 font-semibold text-mute">{name}</h3>
       <ul aria-label={name} className="grid gap-1.5">
         {tracks.map((track) => <Piece key={track.id} track={track} others={others} onLink={(link) => pieces.edit(track.id, { link })} />)}
       </ul>

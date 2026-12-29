@@ -36,7 +36,7 @@ const Ai = () => {
         <span className="mt-0.5 grid w-6 place-items-center text-mute"><Icon name="companion" /></span>
         <span className="min-w-0 flex-1">
           <span className="block">AI</span>
-          <span className="mt-1 block text-[15px] leading-6 font-semibold tracking-[-0.01em] in-data-[game=paranoia-perfect]:text-[14px]">
+          <span className="menu-details mt-1 block text-[15px] leading-6 font-semibold tracking-[-0.01em]">
             <span className="block min-h-6">{sources && <><span className="sr-only">{whoWorks(sources)}. </span><Workers sources={sources} /></>}</span>
             <span className="block min-h-6">{connections && <><span className="sr-only">{whoIsConnected(connections)}</span><Connected connections={connections} /></>}</span>
           </span>

@@ -1,38 +1,5 @@
 import type { Face, SleeveColours } from './face'
 
-/** The friendly computer, on duty. */
-const Screen = () => (
-  <>
-    <circle cx="24" cy="24" r="22.5" fill="#ffd23d" stroke="#1b1240" strokeWidth="3" />
-    <path d="M20.5 32h7v5.5h-7z" fill="#1b1240" />
-    <rect x="15" y="35.4" width="18" height="4" rx="2" fill="#1b1240" />
-    <rect x="8.5" y="10" width="31" height="24" rx="6.5" fill="#1b1240" />
-    <rect x="11.7" y="13.2" width="24.6" height="17.6" rx="4" fill="#fffefa" />
-    <circle cx="24" cy="20.4" r="5.8" fill="#f0394b" />
-    <circle cx="24" cy="20.4" r="2.8" fill="#1b1240" />
-    <circle cx="25.4" cy="18.9" r="1.2" fill="#fffefa" />
-    <path d="M17.6 26.4q6.4 3.6 12.8 0" fill="none" stroke="#1b1240" strokeWidth="1.9" strokeLinecap="round" />
-  </>
-)
-
-/** Approved for the enjoyment of everyone. */
-const ScreenSleeve = ({ colours: [sun, ring, sky] }: { colours: SleeveColours }) => (
-  <>
-    <rect width="64" height="64" fill={sky} />
-    {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => <path key={angle} d="M32 32L23 -20h18z" fill="#fff" opacity=".2" transform={`rotate(${angle} 32 32)`} />)}
-    <g className="turns" style={{ transformOrigin: '32px 32px' }}>
-      <circle cx="32" cy="32" r="26" fill="#1b1240" />
-      <circle cx="32" cy="32" r="22" fill="none" stroke="#fff" strokeWidth=".8" opacity=".3" />
-      <circle cx="32" cy="32" r="18.4" fill="none" stroke="#fff" strokeWidth=".8" opacity=".3" />
-      <path d="M32 8a24 24 0 0 1 17 7L40 24a11.5 11.5 0 0 0-8-3.5z" fill="#fff" opacity=".26" />
-      <circle cx="32" cy="32" r="13.6" fill={ring} />
-      <circle cx="32" cy="32" r="10.8" fill={sun} />
-      <path d="M28.3 29.8h.01M35.7 29.8h.01" stroke="#1b1240" strokeWidth="3" strokeLinecap="round" />
-      <path d="M26.8 34c1.4 3 3 4 5.2 4s3.8-1 5.2-4" fill="none" stroke="#1b1240" strokeWidth="1.9" strokeLinecap="round" />
-    </g>
-  </>
-)
-
 /** A die with twenty sides, pressed into wax. */
 const Seal = () => (
   <>
@@ -101,27 +68,6 @@ const BladeSleeve = ({ colours: [skin, metal, dark] }: { colours: SleeveColours 
 
 /** Those that still have to move into a folder of their own. */
 export const WAITING: Record<string, Face> = {
-  'paranoia-perfect': {
-    name: 'Paranoia',
-    order: 2,
-    pictures: 'posters', maps: 'drawn', portraits: 'badge',
-    front: 'INTERIOR', work: 'INTERIOR', covers: ['SKYLINE', 'STREET', 'INTERIOR', 'INDUSTRIAL', 'OPEN_ROAD'],
-    badlyHurt: 'badly hurt',
-    examples: ['A sector has been perfectly happy for 211 days', 'The team must return a balloon', 'Everyone has been promoted, including the furniture'],
-    vignettes: [],
-    music: {
-      style: 'retro futuristic',
-      story: ['cheerful elevator music', '1950s retro futuristic music'],
-      fight: ['frantic chase music', 'circus march instrumental'],
-    },
-    book: { signs: /\b(paranoia|alpha complex|friend computer)\b/ },
-    Emblem: Screen,
-    sleeve: {
-      Art: ScreenSleeve,
-      calm: [['#ffd23d', '#ff9a3d', '#3f9bf5'], ['#ffd23d', '#fffefa', '#3fc779'], ['#ffd23d', '#8c6cf0', '#ff9a3d'], ['#ffd23d', '#3f9bf5', '#8c6cf0']],
-      fight: ['#ffd23d', '#fffefa', '#e0293e'],
-    },
-  },
   'fifth-edition': {
     name: 'Fifth Edition',
     order: 3,
