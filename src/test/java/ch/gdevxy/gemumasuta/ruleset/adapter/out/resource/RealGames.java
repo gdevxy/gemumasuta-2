@@ -22,7 +22,12 @@ public final class RealGames {
 		return GAMES.stream().filter(game -> game.system().key().value().equals(key)).findFirst().orElseThrow();
 	}
 
-	static List<Game> read(String folder) {
+	/** Made-up games: one is offered, one is retired and one is hidden. */
+	public static List<Game> madeUp() {
+		return read("test-games");
+	}
+
+	private static List<Game> read(String folder) {
 		try {
 			return new YamlGames(new PathMatchingResourcePatternResolver(), folder).all();
 		} catch (IOException e) {

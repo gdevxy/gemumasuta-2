@@ -1,5 +1,6 @@
 package ch.gdevxy.gemumasuta.samples.application;
 
+import ch.gdevxy.gemumasuta.ruleset.GameSystem;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
 import ch.gdevxy.gemumasuta.samples.domain.Stories;
 import ch.gdevxy.gemumasuta.samples.domain.Story;
@@ -20,16 +21,18 @@ public class Samples {
 	private final Stories stories;
 	private final Worlds worlds;
 	private final Scripts scripts;
+	private final Rulesets rulesets;
 
 	Samples(Stories stories, Worlds worlds, Scripts scripts, Rulesets rulesets) {
 		this.stories = stories;
 		this.worlds = worlds;
 		this.scripts = scripts;
-		stories.all().forEach(story -> checkSheets(story, rulesets));
+		this.rulesets = rulesets;
+		known().forEach(this::checkSheets);
 	}
 
 	public List<Story> all() {
-		return stories.all();
+		return in(rulesets.offered());
 	}
 
 	@Transactional
@@ -41,11 +44,21 @@ public class Samples {
 	}
 
 	private Story find(String key) {
-		return stories.all().stream().filter(story -> story.key().equals(key)).findFirst()
+		return known().stream().filter(story -> story.key().equals(key)).findFirst()
 				.orElseThrow(() -> new NotFoundException("Sample"));
 	}
 
-	private static void checkSheets(Story story, Rulesets rulesets) {
+	/** Nobody hears of a story whose game is hidden. */
+	private List<Story> known() {
+		return in(rulesets.all());
+	}
+
+	private List<Story> in(List<GameSystem> games) {
+		var keys = games.stream().map(GameSystem::key).toList();
+		return stories.all().stream().filter(story -> keys.contains(story.game())).toList();
+	}
+
+	private void checkSheets(Story story) {
 		story.campaign().people().forEach(person -> rulesets.check(story.game(), person.sheet()));
 	}
 

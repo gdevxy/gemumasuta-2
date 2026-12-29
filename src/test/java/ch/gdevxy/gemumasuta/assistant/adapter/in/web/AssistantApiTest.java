@@ -33,6 +33,7 @@ import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers;
 import ch.gdevxy.gemumasuta.bookshelf.Bookshelf;
 import ch.gdevxy.gemumasuta.play.Evenings;
 import ch.gdevxy.gemumasuta.provider.AiProvider;
+import ch.gdevxy.gemumasuta.ruleset.GameKey;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
 import ch.gdevxy.gemumasuta.script.Scripts;
 import ch.gdevxy.gemumasuta.shared.GmId;
@@ -105,6 +106,7 @@ class AssistantApiTest {
 		reset(writer);
 		Games games = new Games();
 		when(rulesets.get(any())).thenAnswer(call -> games.get(call.getArgument(0)));
+		when(rulesets.offered(any())).thenAnswer(call -> games.offered(call.<GameKey>getArgument(0)));
 		when(rulesets.check(any(), any())).thenAnswer(call -> games.check(call.getArgument(0), call.getArgument(1)));
 		when(worlds.view(any(), any())).thenThrow(new NotFoundException("Campaign"));
 		when(scripts.view(any(), any())).thenThrow(new NotFoundException("Session"));

@@ -87,6 +87,7 @@ class LiveDraftsTest {
 		keys.add(GM, PROVIDER, System.getenv(VARIABLE));
 		Games games = new Games();
 		when(rulesets.get(any())).thenAnswer(call -> games.get(call.getArgument(0)));
+		when(rulesets.offered(any())).thenAnswer(call -> games.offered(call.<GameKey>getArgument(0)));
 		when(rulesets.check(any(), any())).thenAnswer(call -> games.check(call.getArgument(0), call.getArgument(1)));
 	}
 

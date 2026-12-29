@@ -29,7 +29,8 @@ class GameController {
 
 	@GetMapping
 	List<Game> games() {
-		return rulesets.all().stream().map(Game::of).toList();
+		var offered = rulesets.offered();
+		return rulesets.all().stream().map(game -> Game.of(game, offered.contains(game))).toList();
 	}
 
 	@PostMapping("/{key}/combat-profile")
@@ -40,12 +41,13 @@ class GameController {
 	record SheetRequest(Map<String, String> sheet) {
 	}
 
+	/** @param offered false when only what exists already can go on in it */
 	record Game(GameKey key, String name, String setting, boolean checkedAgainstRulebook, List<SheetSection> sheet,
-			TurnOrder turnOrder, Words words, Battlefield battlefield) {
+			TurnOrder turnOrder, Words words, Battlefield battlefield, boolean offered) {
 
-		static Game of(GameSystem system) {
+		static Game of(GameSystem system, boolean offered) {
 			return new Game(system.key(), system.name(), system.setting(), system.checkedAgainstRulebook(),
-					system.sheet(), system.turnOrder(), system.words(), system.battlefield());
+					system.sheet(), system.turnOrder(), system.words(), system.battlefield(), offered);
 		}
 	}
 }

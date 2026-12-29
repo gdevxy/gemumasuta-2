@@ -82,12 +82,12 @@ class BookTools {
 	}
 
 	record SearchInput(
-			@ToolParam(description = "The game of the books as list_stories names it, such as shadowrun-6e, paranoia-perfect, fifth-edition or draw-steel") String game,
+			@ToolParam(description = "The game of the books, by its key from list_stories") String game,
 			@ToolParam(description = "What to look for, such as: grappling") String words) {
 	}
 
 	record PageInput(
-			@ToolParam(description = "The game of the book as list_stories names it") String game,
+			@ToolParam(description = "The game of the book, by its key from list_stories") String game,
 			@ToolParam(description = "The id of the book, from search_books") String bookId,
 			@ToolParam(description = "\"page\" of a passage, counted from the first page of the file. The number printed on the paper may differ") int page) {
 	}

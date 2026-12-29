@@ -67,7 +67,7 @@ class WorldService implements Worlds {
 	@Override
 	public CampaignId create(GmId gm, NewWorld world) {
 		checkRoomForAnother(gm);
-		var campaign = Campaign.begin(gm, supported(world.game()), details(world));
+		var campaign = Campaign.begin(gm, rulesets.offered(chosen(world.game())).key(), details(world));
 		campaigns.add(campaign);
 		addPeople(campaign, people(world));
 		addSecrets(campaign, secrets(world));
@@ -168,10 +168,14 @@ class WorldService implements Worlds {
 	}
 
 	private GameKey supported(GameKey game) {
+		return rulesets.get(chosen(game)).key();
+	}
+
+	private static GameKey chosen(GameKey game) {
 		if (game == null) {
 			throw new InvalidInputException("Choose a game first");
 		}
-		return rulesets.get(game).key();
+		return game;
 	}
 
 	private void addPeople(Campaign campaign, List<NewPerson> newPeople) {

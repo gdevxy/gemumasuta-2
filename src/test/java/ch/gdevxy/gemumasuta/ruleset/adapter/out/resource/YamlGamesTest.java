@@ -28,7 +28,7 @@ class YamlGamesTest {
 
 	@Test
 	void every_family_has_a_folder_and_every_edition_a_file() {
-		var games = RealGames.read("test-games");
+		var games = RealGames.madeUp();
 
 		assertThat(games).extracting(game -> game.system().key().value()).containsExactly("kettles", "spoons", "whispers");
 		assertThat(games).extracting(game -> game.availability()).containsExactly(Availability.OFFERED, Availability.RETIRED, Availability.HIDDEN);

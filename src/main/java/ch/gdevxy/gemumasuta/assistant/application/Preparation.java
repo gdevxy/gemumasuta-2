@@ -48,14 +48,14 @@ public class Preparation {
 
 	/** @param language null for the language of the idea */
 	public List<Question> questions(GmId gm, GameKey key, Language language, String idea) {
-		GameSystem game = rulesets.get(key);
+		GameSystem game = rulesets.offered(key);
 		String request = Request.required(idea, NO_IDEA);
 		return allowance.spend(gm, 1, pen -> pen.write(QuestionsPrompt.of(game, language, request), Repair::questions));
 	}
 
 	/** @param language null for the language of the idea */
 	public Outline outline(GmId gm, GameKey key, Language language, String idea, List<Answer> answers) {
-		GameSystem game = rulesets.get(key);
+		GameSystem game = rulesets.offered(key);
 		String request = Request.required(idea, NO_IDEA);
 		List<Answer> given = Request.answers(answers);
 		return allowance.spend(gm, 1 + Blueprint.MOST_PEOPLE + Repair.MOST_SCENES,

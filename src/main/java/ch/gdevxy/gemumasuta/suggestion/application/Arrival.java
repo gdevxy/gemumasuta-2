@@ -49,7 +49,7 @@ public class Arrival {
 	 * @param usual what the game master usually plays in, null when they never chose. It counts when the assistant did not say
 	 */
 	public Suggestion story(GmId gm, String from, GameKey game, Language language, Language usual, Parcel parcel) {
-		checkSupported(game);
+		checkOffered(game);
 		return arrive(gm, from, new Meant(Kind.STORY, game, language, null, null), language == null ? usual : language, parcel, Known.NOTHING);
 	}
 
@@ -142,11 +142,11 @@ public class Arrival {
 		return suggestion.with(fitting.fit(suggestion.kind(), suggestion.game(), suggestion.contents()));
 	}
 
-	private void checkSupported(GameKey game) {
-		var supported = rulesets.all().stream().map(system -> system.key()).toList();
-		if (!supported.contains(game)) {
+	private void checkOffered(GameKey game) {
+		if (rulesets.all().stream().noneMatch(system -> system.key().equals(game))) {
 			throw new InvalidInputException("There is no game \"%s\". Use one of: %s".formatted(game == null ? "" : game.value(),
-					supported.stream().map(GameKey::value).collect(Collectors.joining(", "))));
+					rulesets.offered().stream().map(system -> system.key().value()).collect(Collectors.joining(", "))));
 		}
+		rulesets.offered(game);
 	}
 }

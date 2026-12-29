@@ -1,6 +1,7 @@
 package ch.gdevxy.gemumasuta.samples;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
@@ -18,6 +19,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import ch.gdevxy.gemumasuta.TestDatabase;
 import ch.gdevxy.gemumasuta.ruleset.Rulesets;
+import ch.gdevxy.gemumasuta.ruleset.adapter.out.resource.RealGames;
+import ch.gdevxy.gemumasuta.ruleset.domain.Game;
+import ch.gdevxy.gemumasuta.ruleset.domain.Sheet;
+import ch.gdevxy.gemumasuta.ruleset.domain.SheetCheck;
+import ch.gdevxy.gemumasuta.samples.domain.Stories;
 import ch.gdevxy.gemumasuta.script.Scripts;
 import ch.gdevxy.gemumasuta.script.Scripts.NewSession;
 import ch.gdevxy.gemumasuta.script.SessionId;
@@ -57,6 +63,9 @@ class SamplesTest {
 	@Autowired
 	private MockMvc mvc;
 
+	@Autowired
+	private Stories stories;
+
 	@MockitoBean
 	private Worlds worlds;
 
@@ -68,6 +77,9 @@ class SamplesTest {
 
 	@BeforeEach
 	void a_world_and_a_script_accept_the_copy() {
+		var games = RealGames.all().stream().map(Game::system).toList();
+		when(rulesets.all()).thenReturn(games);
+		when(rulesets.offered()).thenReturn(games);
 		when(worlds.create(any(), any())).thenReturn(campaign);
 		when(scripts.create(any(), any())).thenReturn(
 				new SessionView(session, campaign, 1, "", "", "", List.of(), List.of(), 0));
@@ -87,6 +99,14 @@ class SamplesTest {
 				.andExpect(jsonPath("$[1].game").value("paranoia-perfect"))
 				.andExpect(jsonPath("$[2].game").value("draw-steel"))
 				.andExpect(jsonPath("$[3].game").value("fifth-edition"));
+	}
+
+	@Test
+	void everybody_has_a_sheet_that_fits_the_game() {
+		assertThat(stories.all()).allSatisfy(story -> {
+			var sheets = new SheetCheck(RealGames.called(story.game().value()).system());
+			assertThat(story.campaign().people()).allSatisfy(person -> assertThatCode(() -> sheets.check(new Sheet(person.sheet()))).doesNotThrowAnyException());
+		});
 	}
 
 	@ParameterizedTest

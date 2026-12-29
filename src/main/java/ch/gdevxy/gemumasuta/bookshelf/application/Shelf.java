@@ -58,7 +58,9 @@ public class Shelf {
 	}
 
 	public ShelvedBook revise(GmId gm, UUID id, BookWords words) {
-		rulesets.get(words.game());
+		if (!book(gm, id).words().game().equals(words.game())) {
+			rulesets.offered(words.game());
+		}
 		if (!books.revise(gm, id, words)) {
 			throw noBook();
 		}

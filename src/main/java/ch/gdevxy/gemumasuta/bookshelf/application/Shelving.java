@@ -42,7 +42,7 @@ class Shelving {
 	private final SecureRandom random = new SecureRandom();
 
 	Upload begin(GmId gm, BookWords words, Pieces pieces, Fingerprint fingerprint) {
-		rulesets.get(words.game());
+		rulesets.offered(words.game());
 		books.reserve(gm);
 		if (books.has(gm, fingerprint)) {
 			throw ConflictException.alreadyThere();

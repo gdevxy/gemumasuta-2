@@ -195,6 +195,16 @@ class ToolsTest {
 	}
 
 	@Test
+	void one_tool_names_the_games_and_the_others_point_to_it() {
+		assertThat(this.<List<String>>read(answer(claude, "list_stories", Map.of()), "$.games[*].key"))
+				.containsExactly("shadowrun-6e", "paranoia-perfect", "fifth-edition", "draw-steel");
+		assertThat(claude.listTools().tools()).allSatisfy(tool ->
+				assertThat(tool.description() + tool.inputSchema()).doesNotContain("shadowrun", "paranoia", "fifth-edition", "draw-steel"));
+		assertThat(claude.listTools().tools()).filteredOn(tool -> List.of("search_books", "read_book_page", "how_to_write", "suggest_story").contains(tool.name()))
+				.hasSize(4).allSatisfy(tool -> assertThat(tool.inputSchema().toString()).contains("from list_stories"));
+	}
+
+	@Test
 	void stories_are_listed_with_their_sessions() {
 		var answer = answer(claude, "list_stories", Map.of());
 

@@ -65,6 +65,7 @@ class ReadingTools {
 		return List.of(
 				answers.reading("list_stories", "List stories",
 						"All stories of the game master, newest first, with their game, language, premise and sessions. Start here to find ids. "
+								+ "\"games\" are all games that a new story can be in. "
 								+ "\"usualLanguage\" is what the game master usually plays in, and null when they never chose.",
 						Nothing.class, (caller, _) -> stories(caller)),
 				answers.reading("read_story", "Read a story",
@@ -88,7 +89,7 @@ class ReadingTools {
 	private Stories stories(Caller caller) {
 		return new Stories(caller.usualLanguage(), worlds.stories(caller.gm()).stream()
 				.map(story -> new StoryLine(story.id(), story.title(), story.game(), story.language(), story.premise(), scripts.cards(caller.gm(), story.id())))
-				.toList());
+				.toList(), games.offered().stream().map(game -> new GameLine(game.key(), game.name())).toList());
 	}
 
 	private WholeStory story(Caller caller, StoryInput input) {
@@ -127,10 +128,13 @@ class ReadingTools {
 	record SessionInput(@ToolParam(description = "The id of the session, from list_stories or read_story") String sessionId) {
 	}
 
-	record GameInput(@ToolParam(description = "The game of the story as list_stories names it, such as shadowrun-6e, paranoia-perfect, fifth-edition or draw-steel") String game) {
+	record GameInput(@ToolParam(description = "The game of the story, by its key from list_stories") String game) {
 	}
 
-	record Stories(Language usualLanguage, List<StoryLine> stories) {
+	record Stories(Language usualLanguage, List<StoryLine> stories, List<GameLine> games) {
+	}
+
+	record GameLine(GameKey key, String name) {
 	}
 
 	record StoryLine(CampaignId id, String title, GameKey game, Language language, String premise, List<SessionCard> sessions) {

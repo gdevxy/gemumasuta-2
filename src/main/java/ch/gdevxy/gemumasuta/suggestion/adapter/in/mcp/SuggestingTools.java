@@ -119,7 +119,7 @@ class SuggestingTools {
 	}
 
 	record StoryInput(
-			@ToolParam(description = "One of the games that list_stories and how_to_write know, such as shadowrun-6e, paranoia-perfect, fifth-edition or draw-steel") String game,
+			@ToolParam(description = "The key of one of the \"games\" from list_stories") String game,
 			@ToolParam(required = false, description = "The code of the language you write it in: " + Suggested.LANGUAGES
 					+ ". Leave it out for the usualLanguage from list_stories") String language,
 			String title,
