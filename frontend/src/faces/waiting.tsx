@@ -1,34 +1,5 @@
 import type { Face, SleeveColours } from './face'
 
-/** A die with twenty sides, pressed into wax. */
-const Seal = () => (
-  <>
-    <path d="M24 1.6c4 0 5.2 2.3 8.6 3.3 3.3 1 6.3.6 8.3 3.5 2 2.8.9 5.5 2.2 8.7 1.3 3.1 3.5 4.8 3.2 8.2-.3 3.5-2.9 4.7-4.2 7.9-1.2 3.1-.6 6-3.4 8.2-2.7 2.1-5.4 1-8.5 2.4-2.7 1.2-3.9 2.8-6.7 2.7-3.3-.1-4.6-2.2-7.9-3.3-3.1-1-6-.3-8.2-3.1-2.1-2.7-1-5.4-2.4-8.5-1.4-3-3.6-4.4-3.4-7.7.2-3.2 2.6-4.4 3.7-7.5 1.1-3.2.5-6.2 3.2-8.4 2.6-2.1 5.3-1.1 8.4-2.5 2.7-1.2 4-3.9 7.1-3.9Z" fill="#7d1a14" />
-    <circle cx="24" cy="23.6" r="17.8" fill="#b3342a" />
-    <path d="M8.2 20.5A16.3 16.3 0 0 1 24 7.3" fill="none" stroke="#ee8d7c" strokeWidth="1.7" strokeLinecap="round" />
-    <path d="M24 9.7l12.3 7v14L24 37.7l-12.3-7v-14Z" fill="#8d2119" stroke="#ffe9c9" strokeWidth="1.9" strokeLinejoin="round" />
-    <path d="M24 16.4l7.3 12.5H16.7Z" fill="#c2473a" stroke="#ffe9c9" strokeWidth="1.6" strokeLinejoin="round" />
-    <path d="M24 9.7v6.7M36.3 16.7L24 16.4 11.7 16.7l5 12.2-5 1.8M36.3 16.7l-5 12.2 5 1.8M16.7 28.9L24 37.7l7.3-8.8" fill="none" stroke="#ffe9c9" strokeWidth="1.3" strokeLinejoin="round" />
-  </>
-)
-
-const PETALS = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
-
-/** The carved rose of a lute, and its strings. */
-const SealSleeve = ({ colours: [wood, dark, light] }: { colours: SleeveColours }) => (
-  <>
-    <rect width="64" height="64" fill={wood} />
-    <path d="M0 9c20 3 44-4 64 1M0 22c18-3 40 4 64 0M0 45c22 4 40-3 64 1M0 57c20-3 46 3 64-1" fill="none" stroke={dark} strokeWidth="1" opacity=".32" />
-    <circle cx="32" cy="32" r="23.5" fill={light} stroke={dark} strokeWidth="1.5" />
-    <circle cx="32" cy="32" r="20" fill={dark} />
-    <g className="turns turns-slowly" style={{ transformOrigin: '32px 32px' }} fill="none" stroke={light} strokeWidth="1.6">
-      {PETALS.map((angle) => <ellipse key={angle} cx="32" cy="21.5" rx="4.6" ry="9" transform={`rotate(${angle} 32 32)`} />)}
-      <circle cx="32" cy="32" r="3.2" fill={light} />
-    </g>
-    {[23, 29, 35, 41].map((x) => <path key={x} d={`M${x} 0v64`} stroke="#fff6df" strokeWidth=".9" opacity=".92" />)}
-  </>
-)
-
 /** A blade fresh from the fire. */
 const Blade = () => (
   <>
@@ -41,6 +12,8 @@ const Blade = () => (
     <circle cx="24" cy="41" r="2.5" fill="#e8b04a" />
   </>
 )
+
+const PETALS = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
 
 /** A war drum seen from above, laced to its iron. */
 const BladeSleeve = ({ colours: [skin, metal, dark] }: { colours: SleeveColours }) => (
@@ -68,27 +41,6 @@ const BladeSleeve = ({ colours: [skin, metal, dark] }: { colours: SleeveColours 
 
 /** Those that still have to move into a folder of their own. */
 export const WAITING: Record<string, Face> = {
-  'fifth-edition': {
-    name: 'Fifth Edition',
-    order: 3,
-    pictures: 'photos', maps: 'fantastic', portraits: 'crest',
-    front: 'TAVERN', work: 'VILLAGE', covers: ['FOREST', 'VILLAGE', 'TAVERN', 'MOUNTAINS', 'DUNGEON'],
-    badlyHurt: 'bloodied',
-    examples: ['The mill turns at night, and nobody has brought it any grain', 'A dragon would like to hire a lawyer', 'The village buried the same man three times this winter'],
-    vignettes: ['TAVERN', 'VILLAGE', 'FOREST'],
-    music: {
-      style: 'medieval fantasy',
-      story: ['medieval fantasy ambient music', 'fantasy roleplaying background music'],
-      fight: ['fantasy battle music', 'fantasy boss fight music'],
-    },
-    book: { signs: /\b(d ?(&|n|and) ?d|dungeons?( and| &)? dragons?|donjons|5e|5\.5e?|5th edition|fifth edition|srd|phb|dmg|dungeon master'?s?|player'?s handbook)\b/, common: true },
-    Emblem: Seal,
-    sleeve: {
-      Art: SealSleeve,
-      calm: [['#b98243', '#3a2110', '#e6c48c'], ['#8d5a33', '#2a170c', '#d9ae74'], ['#5d7a52', '#1d2a18', '#d8cf9c'], ['#4d6b86', '#17222e', '#d6cfae']],
-      fight: ['#a33a28', '#33100a', '#eebf8b'],
-    },
-  },
   'draw-steel': {
     name: 'Draw Steel',
     order: 4,

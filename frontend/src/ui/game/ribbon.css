@@ -35,18 +35,6 @@
   }
 }
 
-/* A pennant, held by a seal. */
-.ribbon[data-game='fifth-edition'] .ribbon-band {
-  padding-right: 26px;
-  background: linear-gradient(#e9c069, #e9c069) 0 3px / 100% 1.5px no-repeat, linear-gradient(#e9c069, #e9c069) 0 calc(100% - 3px) / 100% 1.5px no-repeat,
-    linear-gradient(180deg, #a8322a, #861f18);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 50%, 100% 100%, 0 100%);
-}
-.ribbon[data-game='fifth-edition'] .ribbon-name {
-  color: #fff3dc;
-  font-size: 17.5px;
-}
-
 /* Hammered flat, and the letters cut into it. */
 .ribbon[data-game='draw-steel'] .ribbon-band {
   padding-right: 24px;

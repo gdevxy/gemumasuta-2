@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@import '@fontsource/alegreya/800.css';
 @import '@fontsource/alegreya-sans/500.css';
 @import '@fontsource/alegreya-sans/700.css';
 @import '@fontsource/grenze/800.css';
@@ -162,7 +161,6 @@
   [data-room] {
     --size-hero: clamp(36px, 3.5vw, 68px);
   }
-  [data-game='fifth-edition'],
   [data-game='draw-steel'] {
     font-size: 1.0625em;
     line-height: 1.42;
