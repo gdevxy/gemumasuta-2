@@ -1,4 +1,4 @@
-import type { CombatProfile, Game, Person, PersonDraft } from '@/api/contract'
+import type { CombatProfile, DamageTrack, Game, Person, PersonDraft } from '@/api/contract'
 import { useCombatProfile } from '@/api/ruleset'
 import { classes, SectionTitle, StoryText } from '@/ui'
 
@@ -22,7 +22,7 @@ export const initiativeText = ({ base, dice, sides }: Initiative) => {
 }
 
 /** A track without levels is a number that runs down to nothing. */
-export const trackText = ({ levels, outAt }: CombatProfile['tracks'][number]) => {
+export const trackText = ({ levels, outAt }: DamageTrack) => {
   if (levels.length === 0) return `${outAt}`
   const names = levels.filter(Boolean)
   return names.length > 0 ? names.join(', ') : `${levels.length} boxes`

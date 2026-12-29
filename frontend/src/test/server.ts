@@ -50,12 +50,13 @@ import type {
 } from '../api/contract'
 import { type Method, type Params, Raw, Refusal, type Route } from './answers'
 import { fantasyStories } from './data/fantasy'
-import { combatProfile, games as usualGames, samples } from './data/games'
+import { combatProfile as usualProfile, games as usualGames, samples } from './data/games'
 import { afterLunch, lostProperty, perfectDay, reportThemselves, smileQuota, theFrownInquiry } from './data/paranoia'
 import { berthNine, buyTheCompany, harmonFiles, morningAfter, theNinthFloor, tolliversFlat } from './data/shadowrun'
 import { fromBooksOf, isAboutThings, isExplained, nobodyYet } from './data/fromBooks'
 import { musicIdeas } from './data/music'
 import { fakeLibrary } from './library'
+import { struckOnPaper } from './twoKinds'
 
 export interface FakeServerOptions {
   signedIn?: boolean
@@ -68,6 +69,8 @@ export interface FakeServerOptions {
   stories?: boolean
   /** What the server knows instead of the usual games. */
   games?: Game[]
+  /** What a sheet means in those games. */
+  combatProfile?: typeof usualProfile
   /** Starts with six books, with an empty shelf, or as a server that knows nothing about books. */
   books?: 'some' | 'none' | 'unknown'
   /** False for a server from before books were asked questions. */
@@ -227,6 +230,7 @@ export function createFakeServer({
   keys = { GEMINI: '4f2a' },
   stories = true,
   games = usualGames,
+  combatProfile = usualProfile,
   books,
   answers = true,
   music = true,
@@ -418,9 +422,13 @@ export function createFakeServer({
     return { ...nobodyYet, ...copy(fromBooksOf(campaign.game).creatures[found.heading] ?? {}), name: found.heading, source: found.ref }
   }
 
+  const decidingOf = ({ profile }: Combatant) => (profile?.tracks ?? []).filter(({ decides }) => decides !== false)
+  const isOut = (combatant: Combatant) =>
+    decidingOf(combatant).some(({ key, outAt, grades }) => ((grades ? combatant.grave : combatant.damage)?.[key] ?? 0) >= outAt)
+
   function condition(combatant: Combatant): Condition {
     if (combatant.out) return 'OUT'
-    const tracks = (combatant.profile?.tracks ?? []).map((track) => ({ ...track, level: combatant.damage[track.key] ?? 0 }))
+    const tracks = decidingOf(combatant).map((track) => ({ ...track, level: combatant.damage[track.key] ?? 0 }))
     if (tracks.some(({ level, badlyHurtAt }) => level > 0 && level >= badlyHurtAt)) return 'BADLY_HURT'
     return tracks.some(({ level }) => level > 0) ? 'HURT' : 'UNHURT'
   }
@@ -431,7 +439,7 @@ export function createFakeServer({
     const initiative = profile.initiative && profile.initiative.base + 1 + (index % profile.initiative.sides)
     return {
       id: newId('foe'), name: name || (person?.name ?? ''), personId, side: 'FOES', x: 0, y: 0, hidden: false, initiative, profile, attacks: person?.attacks ?? [],
-      damage: {}, out: false, condition: 'UNHURT', space: profile.space, marks: [], hadTheirTurn: false,
+      damage: {}, grave: {}, out: false, condition: 'UNHURT', space: profile.space, marks: [], hadTheirTurn: false,
     }
   }
 
@@ -824,15 +832,24 @@ export function createFakeServer({
     ['POST', '/battles/:id/damage', ({ id }, { combatantId, track, level }: { combatantId: Id; track: string; level: number }) =>
       command(id, ({ combatants }) => {
         const combatant = among(combatants, combatantId)
+        if (combatant.profile?.tracks.some(({ key, grades }) => key === track && grades)) throw new Refusal(422, 'That has two kinds of damage.')
         combatant.damage = { ...combatant.damage, [track]: level }
-        combatant.out = (combatant.profile?.tracks ?? []).some(({ key, outAt }) => (combatant.damage[key] ?? 0) >= outAt)
+        combatant.out = isOut(combatant)
       })],
-    ['POST', '/battles/:id/hurt', ({ id }, { track, blows }: { track: string; blows: Blow[] }) => command(id, ({ combatants }) => {
+    ['POST', '/battles/:id/hurt', ({ id }, { track, blows, grave = false, spent = false }: { track: string; blows: Blow[]; grave?: boolean; spent?: boolean }) => command(id, ({ combatants }) => {
+      if (grave && spent) throw new Refusal(422, 'What somebody spends is always the lighter kind of damage.')
       for (const { combatantId, amount } of blows) {
         const combatant = among(combatants, combatantId)
-        const { outAt } = among((combatant.profile?.tracks ?? []).map((one) => ({ ...one, id: one.key })), track)
+        const hit = among((combatant.profile?.tracks ?? []).map((one) => ({ ...one, id: one.key })), track)
+        if (hit.grades) {
+          change(combatant, struckOnPaper(combatant, hit, amount, { grave, spent }))
+          change(combatant, { out: isOut(combatant) })
+          continue
+        }
+        if (grave || spent) throw new Refusal(422, `${hit.label} has only one kind of damage.`)
+        const { outAt } = hit
         const level = Math.max(0, Math.min(outAt, (combatant.damage[track] ?? 0) + amount))
-        change(combatant, { damage: { ...combatant.damage, [track]: level }, out: level >= outAt })
+        change(combatant, { damage: { ...combatant.damage, [track]: level }, out: hit.decides !== false && level >= outAt })
       }
     })],
     ['POST', '/battles/:id/condition', ({ id }, { combatantId, condition: mark, on }: { combatantId: Id; condition: string; on: boolean }) => command(id, ({ combatants }) => {

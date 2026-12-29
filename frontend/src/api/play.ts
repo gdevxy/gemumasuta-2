@@ -137,7 +137,7 @@ export function useBattleCommands(battleId: Id) {
     move: useBattleCommand<{ combatantId: Id; x: number; y: number }>(battleId, 'move'),
     setInitiative: useBattleCommand<{ combatantId: Id; score: number }>(battleId, 'initiative'),
     setDamage: useBattleCommand<{ combatantId: Id; track: string; level: number }>(battleId, 'damage'),
-    hurt: useBattleCommand<{ track: string; blows: Blow[]; area: boolean }>(battleId, 'hurt'),
+    hurt: useBattleCommand<{ track: string; blows: Blow[]; area: boolean; grave?: boolean; spent?: boolean }>(battleId, 'hurt'),
     setCondition: useBattleCommand<{ combatantId: Id; condition: string; on: boolean }>(battleId, 'condition'),
     setPool: useBattleCommand<{ left: number }>(battleId, 'pool'),
     join: useBattleCommand<{ personId: Id; name: string; side: Side }>(battleId, 'join'),

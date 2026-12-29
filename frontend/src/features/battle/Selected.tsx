@@ -1,39 +1,34 @@
 import { useState } from 'react'
-import type { Battlefield, CombatProfile, Combatant, Id } from '@/api/contract'
+import type { Battlefield, Combatant, DamageTrack, Id } from '@/api/contract'
 import { Facts, factsOfAttacks, initiativeText } from '@/features/play/Sheet'
-import { Button, classes, Dialog } from '@/ui'
+import { Button, Dialog, Part } from '@/ui'
 import { isAlly, isPlayer, isPool, levelAfterPress } from './battle'
 import { Conditions } from './Conditions'
+import { DamageBoxes } from './DamageBoxes'
 import { FaceOf } from './FaceOf'
+import { TwoKinds } from './TwoKinds'
+import { isGraded } from './graded'
 import { Points } from './Points'
 import { Standing } from './Standing'
 import type { BattleActions } from './useBattleActions'
 
-const stepLabel = (track: CombatProfile['tracks'][number], step: number) => {
+const stepLabel = (track: DamageTrack, step: number) => {
   const name = track.levels[step - 1]
-  return `${track.label} ${step}${name ? `, ${name}` : ''}${step === track.outAt ? ', out of the fight' : ''}`
+  return `${track.label} ${step}${name ? `, ${name}` : ''}${step === track.outAt && track.decides !== false ? ', out of the fight' : ''}`
 }
 
-const Track = ({ track, level, onSet }: { track: CombatProfile['tracks'][number]; level: number; onSet: (level: number) => void }) => {
+const Track = ({ track, level, onSet }: { track: DamageTrack; level: number; onSet: (level: number) => void }) => {
   const named = track.levels.some(Boolean)
   return (
     <div className="mt-3.5" role="group" aria-label={track.label}>
       <p className="mb-1.5 flex min-h-7 items-center justify-between gap-3">
         <span><b>{track.label}</b> {named ? track.levels[level - 1] ?? '' : `${level} of ${track.outAt}`}</span>
-        {level > 0 && <button type="button" onClick={() => onSet(0)} className="-my-2 min-h-11 px-1 font-semibold underline underline-offset-4">Heal<span className="sr-only"> {track.label}</span></button>}
+        {level > 0 && <button type="button" onClick={() => onSet(0)} className="-my-2 min-h-11 min-w-11 px-1 text-right font-semibold underline underline-offset-4">Heal<span className="sr-only"> {track.label}</span></button>}
       </p>
-      <div className={classes('grid gap-1', named ? 'grid-cols-2' : 'grid-cols-[repeat(auto-fill,minmax(44px,1fr))]')}>
-        {track.levels.map((name, index) => {
-          const step = index + 1
-          return (
-            <button key={step} type="button" aria-label={stepLabel(track, step)} aria-pressed={step <= level} onClick={() => onSet(levelAfterPress(level, step))}
-              className={classes('min-h-11 rounded-[min(var(--round-panel),10px)] px-2 font-bold leading-tight',
-                step <= level ? 'bg-foe text-on-foe' : 'bg-soft hover:bg-soft-strong')}>
-              {name || step}
-            </button>
-          )
-        })}
-      </div>
+      <Part name="DamageBoxes" usual={DamageBoxes} with={{
+        legend: [], onPress: (step) => onSet(levelAfterPress(level, step)),
+        boxes: track.levels.map((name, index) => ({ name, mark: index < level ? 'GRAVER' : 'EMPTY', label: stepLabel(track, index + 1) })),
+      }} />
     </div>
   )
 }
@@ -57,9 +52,9 @@ export const Selected = ({ combatant, portraitId, battlefield, players, actions,
       </div>
       {isPlayer(combatant) && <p className="mt-1 text-mute">The player keeps their own sheet.</p>}
       {isAlly(combatant) && <p className="mt-1 text-mute">Fights alongside the {players}.</p>}
-      {profile?.tracks.map((track) => isPool(track) ? <Points key={track.key} track={track} combatant={combatant} actions={actions} /> : (
-        <Track key={track.key} track={track} level={damage[track.key] ?? 0} onSet={(level) => void actions.setDamage(id, track.key, level)} />
-      ))}
+      {profile?.tracks.map((track) => isGraded(track) ? <TwoKinds key={track.key} track={track} combatant={combatant} actions={actions} />
+        : isPool(track) ? <Points key={track.key} track={track} combatant={combatant} actions={actions} />
+          : <Track key={track.key} track={track} level={damage[track.key] ?? 0} onSet={(level) => void actions.setDamage(id, track.key, level)} />)}
       <Conditions combatant={combatant} known={battlefield.conditions} actions={actions} />
       <div className="mt-4 flex flex-wrap gap-2">
         {personId && out && onSearch && <Button icon="look" onClick={() => onSearch(id)}>What they carry</Button>}

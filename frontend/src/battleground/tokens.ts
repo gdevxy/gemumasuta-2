@@ -22,9 +22,12 @@ export const conditionWord = (condition: Condition, badlyHurt = CONDITION_WORDS.
 export const labelOf = ({ name, condition, marks = [] }: MapToken, badlyHurt?: string) =>
   [name, condition !== 'UNHURT' && conditionWord(condition, badlyHurt), ...(condition === 'OUT' ? [] : marks.map((mark) => mark.toLowerCase()))].filter(Boolean).join(', ')
 
-/** The worst of what they carry counts. */
-export const strengthOf = ({ profile, damage }: Combatant) =>
-  Math.min(1, ...(profile?.tracks ?? []).map(({ key, outAt }) => Math.max(0, 1 - (damage[key] ?? 0) / Math.max(1, outAt))))
+/** The worst of what they carry counts, as long as it can put them out. With two kinds of damage every box is marked twice before that. */
+export const strengthOf = ({ profile, damage, grave }: Combatant) =>
+  Math.min(1, ...(profile?.tracks ?? []).filter(({ decides }) => decides !== false).map(({ key, outAt, grades }) => {
+    const taken = grades ? ((damage[key] ?? 0) + (grave?.[key] ?? 0)) / 2 : damage[key] ?? 0
+    return Math.max(0, 1 - taken / Math.max(1, outAt))
+  }))
 
 export const tokensOfBattle = (battle: Battle, portraitOf: (combatant: Combatant) => Id | null): MapToken[] =>
   battle.combatants.map((combatant) => {

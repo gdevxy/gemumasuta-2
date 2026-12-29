@@ -90,14 +90,20 @@ export interface Battlefield {
 export interface AreaKind { name: string; shape: Area['shape'] | 'AROUND'; size: number; width: number }
 export interface Measure { unit: string; perSquare: number; straightDiagonals: boolean /* a diagonal step counts like any other */ }
 export interface SheetField { key: string; label: string; kind: 'NUMBER' | 'TEXT' | 'CHOICE'; options: string[]; least: number | null; most: number | null }
-/** A track without levels is a pool of `outAt`, counted down. */
+/** A track without levels is a pool of `outAt`, counted down. With grades, `badlyHurtAt` is about all marked boxes, and `outAt` about those of the graver kind. */
 export interface CombatProfile {
-  tracks: { key: string; label: string; levels: string[]; outAt: number; badlyHurtAt: number }[]
+  tracks: DamageTrack[]
   initiative: { base: number; dice: number; sides: number; together: boolean } | null
   numbers: { label: string; value: string }[]
   space: number /* squares they are wide and high */
   squad: boolean /* everybody of one kind acts in the same turn */
 }
+export interface DamageTrack {
+  key: string; label: string; levels: string[]; outAt: number; badlyHurtAt: number
+  grades?: Grades | null /* what the game calls its two kinds of damage. Missing or null when there is only one */
+  decides?: boolean /* false when nobody is hurt or out because of it. Missing means true */
+}
+export interface Grades { lighter: string; graver: string; lighterHalved: boolean /* rounded up */ }
 
 /* World
  * GET    /campaigns                                 -> CampaignCard[]   newest first
@@ -234,8 +240,10 @@ export interface Room { name: string; x: number; y: number; w: number; h: number
  * GET    /battles/{id}                              -> Battle
  * POST   /battles/{id}/move          { combatantId, x, y } -> Battle
  * POST   /battles/{id}/initiative    { combatantId, score } -> Battle
- * POST   /battles/{id}/damage        { combatantId, track, level } -> Battle   0 heals fully
+ * POST   /battles/{id}/damage        { combatantId, track, level } -> Battle   0 heals fully. Refused on a track with grades
  * POST   /battles/{id}/hurt          { track, blows: { combatantId, amount }[], area? } -> Battle   all or nobody. Negative heals. In an area nothing passes on to the squad
+ *                                                                       On a track with grades also `grave` for the graver kind and `spent` for what somebody
+ *                                                                       spends themselves. The server halves, so `amount` is what was rolled. Refused elsewhere
  * POST   /battles/{id}/condition     { combatantId, condition, on } -> Battle   players carry them too
  * POST   /battles/{id}/pool          { left }       -> Battle
  * POST   /battles/{id}/join          { personId, name, side } -> Battle somebody comes later: a foe hidden, an ally beside the players
@@ -284,7 +292,8 @@ export interface Area { id: Id; name: string; shape: 'CIRCLE' | 'SQUARE' | 'CONE
 export interface Combatant {
   id: Id; name: string; personId: Id | null; side: Side; x: number; y: number; hidden: boolean
   initiative: number | null; profile: CombatProfile | null; attacks: { name: string; effect: string }[]
-  damage: Record<string, number>; out: boolean; condition: Condition
+  damage: Record<string, number> /* every marked box */; grave?: Record<string, number> /* how many of them are of the graver kind */
+  out: boolean; condition: Condition
   space: number; marks: string[] /* conditions */; hadTheirTurn: boolean
   portraitId?: Id | null /* of a player. Everybody else has theirs in the story */
 }
