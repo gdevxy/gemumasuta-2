@@ -8,8 +8,6 @@ const GAME = 'Vampire: The Masquerade, 5th Edition'
 const SESSION = '/sessions/visitors-book-1'
 const FIGHT_SCENE = 'Room for a second name'
 
-const useEvening = (page: Page) => useFakeApi(page, { showsHidden: true })
-
 async function openEvening(page: Page, scene: string) {
   await page.goto(`${SESSION}/play`)
   await page.getByRole('button', { name: 'Start the session' }).click()
@@ -27,7 +25,7 @@ async function expectAccessible(page: Page) {
 
 test('somebody chooses the game and gives it one idea', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await useEvening(page)
+  await useFakeApi(page)
   await page.goto('/new')
   await page.getByRole('button', { name: GAME }).click()
   await expect(page.getByRole('button', { name: 'The oldest guest has asked what a telephone is for' })).toBeVisible()
@@ -43,7 +41,7 @@ for (const { name: size, ...viewport } of SIZES) {
       ['people', '/campaigns/visitors-book/people'], ['person', '/campaigns/visitors-book/people/constance'],
     ] as const) {
       test(`the ${what} can be prepared`, async ({ page }) => {
-        await useEvening(page)
+        await useFakeApi(page)
         await page.goto(path)
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
         await page.waitForLoadState('networkidle')
@@ -55,7 +53,7 @@ for (const { name: size, ...viewport } of SIZES) {
     }
 
     test('an evening is read out and fought', async ({ page }) => {
-      await useEvening(page)
+      await useFakeApi(page)
       await openEvening(page, 'After closing')
       const letter = page.getByRole('group', { name: 'Read aloud' })
       await expect(letter.locator('[aria-current="step"]')).toContainText('The gallery closes at six')
@@ -92,16 +90,15 @@ for (const [where, width, height, book] of [
   test(`words stay readable in the brightest places, ${where}`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    const server = await useEvening(page)
+    const server = await useFakeApi(page)
     const session = server.sessions.get('visitors-book-1')
     const scene = session?.scenes[3]
     if (!session || !scene) throw new Error('No scene')
     session.scenes = BRIGHT_PLACES.map(({ mood, ...atmosphere }, index) => ({ ...scene, id: `bright-${index}`, name: `Bright place ${index + 1}`, mood, atmosphere }))
-    for (const { book: shown } of server.library.shelf.values()) if (shown.title === "The Miller's Handbook") shown.game = 'vampire-5e'
     await openEvening(page, 'Bright place 1')
     if (book) {
       await page.getByRole('button', { name: 'Look it up' }).click()
-      await page.getByRole('combobox', { name: 'Look it up' }).fill('sack')
+      await page.getByRole('combobox', { name: 'Look it up' }).fill('silver')
       await page.getByRole('option').first().click()
       await expect(page.getByRole('complementary', { name: 'Your book' }).locator('canvas').first()).toBeVisible()
       await expect(page.locator('[data-room]')).toHaveCount(1)
@@ -133,7 +130,7 @@ for (const [where, width, height, book] of [
 
 test('empty boxes have an edge where the system chooses the colours', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' })
-  await useEvening(page)
+  await useFakeApi(page)
   await openEvening(page, FIGHT_SCENE)
   await startFight(page)
   const boxes = (await choose(page, 'Gannet')).getByRole('group', { name: 'Health', exact: true }).locator('.blood-paper')
@@ -142,7 +139,7 @@ test('empty boxes have an edge where the system chooses the colours', async ({ p
 })
 
 test('the light on the letter moves to the words that come next', async ({ page }) => {
-  await useEvening(page)
+  await useFakeApi(page)
   await openEvening(page, 'After closing')
   const letter = page.getByRole('group', { name: 'Read aloud' })
   const lit = () => letter.evaluate((element) => {
@@ -156,7 +153,7 @@ test('the light on the letter moves to the words that come next', async ({ page 
 })
 
 test('somebody becomes impaired, spends what is left of their will, and goes out', async ({ page }) => {
-  const server = await useEvening(page)
+  const server = await useFakeApi(page)
   await openEvening(page, FIGHT_SCENE)
   await startFight(page)
   const gannet = await choose(page, 'Gannet')
@@ -189,7 +186,7 @@ test('somebody becomes impaired, spends what is left of their will, and goes out
 })
 
 test('a scratch becomes a stain in less than a second', async ({ page }) => {
-  await useEvening(page)
+  await useFakeApi(page)
   await openEvening(page, FIGHT_SCENE)
   await startFight(page)
   const health = (await choose(page, 'Gannet')).getByRole('group', { name: 'Health', exact: true })
@@ -201,22 +198,10 @@ test('a scratch becomes a stain in less than a second', async ({ page }) => {
   expect(longest).toBeLessThan(1)
 })
 
-test('nobody hears of the game from a server that keeps it hidden', async ({ page }) => {
-  await useFakeApi(page)
-  for (const path of ['/', '/new', '/profile', '/books', '/?game=vampire-5e']) {
-    await page.goto(path)
-    await page.waitForLoadState('networkidle')
-    await expect(page.locator('body')).not.toContainText(/vampire|masquerade/i)
-    await expect(page.locator('[data-game="vampire-5e"]')).toHaveCount(0)
-    await expect(page.getByRole('img', { name: 'Dark Pack' })).toHaveCount(0)
-    await expect(page.locator('img[src*="/salon/"], img[src*="/crypt/"], img[src*="/club/"], img[src*="/cemetery/"], img[src*="/flat/"]')).toHaveCount(0)
-  }
-})
-
 for (const { name: size, ...viewport } of SIZES) {
   test(`the sign of the owner stands where a story begins on a ${size}, and leads to the credits`, async ({ page }) => {
     await page.setViewportSize(viewport)
-    await useEvening(page)
+    await useFakeApi(page)
     await page.goto('/new')
     await expect(page.getByRole('img', { name: 'Dark Pack' })).toHaveCount(0)
     await page.getByRole('button', { name: GAME }).click()
@@ -241,7 +226,7 @@ test('the owner of the game is named in the words they ask for', async ({ page }
 })
 
 test('the sign stays away from an evening and from the players', async ({ page }) => {
-  const server = await useEvening(page)
+  const server = await useFakeApi(page)
   await openEvening(page, FIGHT_SCENE)
   await expect(page.getByRole('img', { name: 'Dark Pack' })).toHaveCount(0)
   await startFight(page)

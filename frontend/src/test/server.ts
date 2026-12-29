@@ -49,9 +49,7 @@ import type {
   World,
 } from '../api/contract'
 import { type Method, type Params, Raw, Refusal, type Route } from './answers'
-import { fantasyStories } from './data/fantasy'
-import { combatProfile as usualProfile, games as usualGames, samples as usualSamples } from './data/games'
-import { vampire, vampireStory } from './data/vampire'
+import { combatProfile as usualProfile, games as usualGames, readyMade, samples } from './data/games'
 import { afterLunch, lostProperty, perfectDay, reportThemselves, smileQuota, theFrownInquiry } from './data/paranoia'
 import { berthNine, buyTheCompany, harmonFiles, morningAfter, theNinthFloor, tolliversFlat } from './data/shadowrun'
 import { fromBooksOf, isAboutThings, isExplained, nobodyYet } from './data/fromBooks'
@@ -68,13 +66,11 @@ export interface FakeServerOptions {
   keys?: Partial<Record<AiProvider, string>>
   /** Starts with the Shadowrun and the Paranoia story, or with nothing. */
   stories?: boolean
-  /** Whether the server names games that are hidden from everybody else, and has their stories. */
-  showsHidden?: boolean
   /** What the server knows instead of the usual games. */
   games?: Game[]
   /** What a sheet means in those games. */
   combatProfile?: typeof usualProfile
-  /** Starts with six books, with an empty shelf, or as a server that knows nothing about books. */
+  /** Starts with seven books, with an empty shelf, or as a server that knows nothing about books. */
   books?: 'some' | 'none' | 'unknown'
   /** False for a server from before books were asked questions. */
   answers?: boolean
@@ -101,7 +97,7 @@ export interface FakeResponse {
 
 /** What the assistant writes for games without drafts of their own is borrowed, their story is not. */
 const draftsOf = (game: GameKey) => {
-  const own = [...fantasyStories, vampireStory].find(({ world }) => world.campaign.game === game)
+  const own = readyMade.find(({ world }) => world.campaign.game === game)
   return own ? { ...DRAFTS['shadowrun-6e'], world: own.world, session: own.session } : DRAFTS[game === 'paranoia-perfect' ? game : 'shadowrun-6e']
 }
 
@@ -232,8 +228,7 @@ export function createFakeServer({
   signIns = [{ provider: 'google', name: 'Robin', email: 'robin@example.org', since: '2026-03-02T18:00:00Z' }],
   keys = { GEMINI: '4f2a' },
   stories = true,
-  showsHidden = false,
-  games = showsHidden ? [...usualGames, vampire] : usualGames,
+  games = usualGames,
   combatProfile = usualProfile,
   books,
   answers = true,
@@ -243,8 +238,6 @@ export function createFakeServer({
   keepsLibrary = true,
   pieceSize,
 }: FakeServerOptions = {}) {
-  const readyMade = showsHidden ? [...fantasyStories, vampireStory] : fantasyStories
-  const samples = showsHidden ? [...usualSamples, vampireStory.sample] : usualSamples
   let me: Me | null = signedIn ? { id: 'gm-robin', name: 'Robin', email: 'robin@example.org', vignette: null, language: null } : null
   let ways = signIns === 'unknown' ? [] : copy(signIns)
   let nextId = 1

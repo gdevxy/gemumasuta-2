@@ -11,6 +11,7 @@ export const STORIES = [
   { game: 'paranoia', campaign: 'smile-quota', title: 'The Smile Quota', session: 'perfect-day', scene: 'scene-pumps', person: 'gus' },
   { game: 'fifth-edition', campaign: 'the-night-mill', title: 'The Night Mill', session: 'the-night-mill-1', scene: 'the-night-mill-scene-2', person: 'wenna' },
   { game: 'draw-steel', campaign: 'nine-saints', title: 'The Bridge of Nine Saints', session: 'nine-saints-1', scene: 'nine-saints-scene-2', person: 'vane' },
+  { game: 'vampire', campaign: 'visitors-book', title: 'What Aldermouth Owes', session: 'visitors-book-1', scene: 'visitors-book-scene-4', person: 'constance' },
 ]
 
 export async function expectNoSidewaysScroll(page: Page) {

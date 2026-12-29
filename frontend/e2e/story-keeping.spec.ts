@@ -18,7 +18,7 @@ test('a story is opened from the library, and removed only after asking', async 
   await expect(page.getByText('The Harmon Files is gone')).toBeVisible()
   await expect(page.getByRole('link', { name: 'The Harmon Files' })).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'The Smile Quota' })).toBeVisible()
-  expect([...server.worlds.keys()]).toEqual(['smile-quota', 'the-night-mill', 'nine-saints'])
+  expect([...server.worlds.keys()]).toEqual(['smile-quota', 'the-night-mill', 'nine-saints', 'visitors-book'])
 })
 
 test('a story that could not be removed stays, and says why', async ({ page }) => {

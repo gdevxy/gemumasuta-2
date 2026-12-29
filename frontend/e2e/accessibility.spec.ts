@@ -6,7 +6,7 @@ import { waitingChanges, waitingChangesIn, waitingPerson, waitingScene, waitingS
 import { useFakeApi } from './fake'
 import { SIZES, STORIES } from './helpers'
 
-const FIGHTS: Record<string, string> = { shadowrun: 'The coast road', paranoia: 'Mood Pumping Station 3', 'fifth-edition': 'Nine stones', 'draw-steel': 'Nine feet wide' }
+const FIGHTS: Record<string, string> = { shadowrun: 'The coast road', paranoia: 'Mood Pumping Station 3', 'fifth-edition': 'Nine stones', 'draw-steel': 'Nine feet wide', vampire: 'Room for a second name' }
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
@@ -241,7 +241,7 @@ for (const { game, session, scene } of STORIES) {
   }
 }
 
-const CREATURES: Record<string, string> = { shadowrun: 'lamp eater', paranoia: 'stamp hound', 'fifth-edition': 'flour ghost', 'draw-steel': 'stone toad' }
+const CREATURES: Record<string, string> = { shadowrun: 'lamp eater', paranoia: 'stamp hound', 'fifth-edition': 'flour ghost', 'draw-steel': 'stone toad', vampire: 'curtain moth' }
 
 for (const { game, campaign, session, scene } of STORIES) {
   for (const { name, width, height } of SIZES) {

@@ -4,7 +4,7 @@ import { expectComfortableTargets, expectNoSidewaysScroll, SIZES, STORIES } from
 
 const SCENE = '/sessions/berth-nine/scenes/scene-floor'
 const PLAY = '/sessions/berth-nine/play'
-const CREATURES: Record<string, string> = { shadowrun: 'lamp eater', paranoia: 'stamp hound', 'fifth-edition': 'flour ghost', 'draw-steel': 'stone toad' }
+const CREATURES: Record<string, string> = { shadowrun: 'lamp eater', paranoia: 'stamp hound', 'fifth-edition': 'flour ghost', 'draw-steel': 'stone toad', vampire: 'curtain moth' }
 
 const field = (page: Page) => page.getByRole('combobox', { name: 'Look it up' })
 const answer = (page: Page) => page.getByRole('region', { name: 'Short answer' })
