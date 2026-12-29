@@ -7,6 +7,12 @@
     radial-gradient(130% 130% at 40% 25%, #e8d8b2 30%, #b89f74);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.7);
 }
+/* Where the system chooses the colours, neither the paper nor its shadow is left. */
+@media (forced-colors: active) {
+  [data-game='vampire-5e'] :is(.blood-paper, .blood-step) {
+    border: 1px solid CanvasText;
+  }
+}
 [data-game='vampire-5e'] .blood-paper svg {
   position: absolute;
   inset: 0;
@@ -124,32 +130,30 @@
   }
 }
 
-/* It is laid over a picture like smoked glass, so that every place keeps its own colours down into the dark. */
+/* It is laid over a picture like smoked glass, so that every place keeps its own colours down into the dark. Plain black does that, and costs far less than blending. */
 [data-game='vampire-5e'] .candlelight {
   position: absolute;
   inset: 0;
-  background-blend-mode: multiply;
-  mix-blend-mode: multiply;
   background:
-    linear-gradient(90deg, #7f7a74, #fff 46%),
-    radial-gradient(66vw 74vh at 58% 34%, #fff3e0 24%, #7f7a74 58%, #0d0c0c);
+    linear-gradient(90deg, rgb(0 0 0 / 0.52), transparent 46%),
+    radial-gradient(66vw 74vh at 58% 34%, rgb(70 36 0 / 0.1) 24%, rgb(0 0 0 / 0.53) 58%, rgb(0 0 0 / 0.953));
 }
 [data-game='vampire-5e'] .candlelight[data-brought='true'] {
   background:
-    linear-gradient(90deg, #25221f, #fff 70%),
-    radial-gradient(58vw 56vh at 68% 32%, #aaa198, #7f7a74 34%, #25221f 72%, #0c0b0b);
+    linear-gradient(90deg, rgb(0 0 0 / 0.866), transparent 70%),
+    radial-gradient(58vw 56vh at 68% 32%, rgb(0 0 0 / 0.38), rgb(0 0 0 / 0.53) 34%, rgb(0 0 0 / 0.87) 72%, rgb(0 0 0 / 0.956));
 }
 [data-game='vampire-5e'] .candlelight[data-tone='quiet'] {
-  background: radial-gradient(60vw 66vh at 68% 48%, #8d837a, #25221f 62%, #100f0e);
+  background: radial-gradient(60vw 66vh at 68% 48%, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.87) 62%, rgb(0 0 0 / 0.943));
 }
 [data-game='vampire-5e'] .candlelight[data-tone='quiet'][data-brought='true'] {
-  background: radial-gradient(60vw 66vh at 68% 48%, #393633, #1a1918 62%, #0d0c0c);
+  background: radial-gradient(60vw 66vh at 68% 48%, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.905) 62%, rgb(0 0 0 / 0.953));
 }
 @media (width < 768px) {
   [data-game='vampire-5e'] .candlelight[data-tone='scene'] {
-    background: radial-gradient(110vw 40vh at 50% 37%, #dfd4c6, #474340 52%, #100f0e);
+    background: radial-gradient(110vw 40vh at 50% 37%, rgb(0 0 0 / 0.19), rgb(0 0 0 / 0.75) 52%, rgb(0 0 0 / 0.943));
   }
   [data-game='vampire-5e'] .candlelight[data-tone='scene'][data-brought='true'] {
-    background: radial-gradient(110vw 42vh at 50% 34%, #645f5a, #25221f 50%, #0d0c0c);
+    background: radial-gradient(110vw 42vh at 50% 34%, rgb(0 0 0 / 0.64), rgb(0 0 0 / 0.87) 50%, rgb(0 0 0 / 0.953));
   }
 }

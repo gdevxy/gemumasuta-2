@@ -88,14 +88,12 @@
   }
 }
 
-/* A trace of candlelight, too little to take the cold out of moonlight. */
+/* The veil brings the light. Here is only what the day needs less of: nobody has opened the curtains for a century. */
 [data-game='vampire-5e'] .grade {
-  background: #fff7ec;
-  mix-blend-mode: multiply;
+  background: none;
 }
-/* Nobody here has opened the curtains for a century. */
 [data-game='vampire-5e'] :has(> img:is([src*='/day-'], [src*='/morning-'])) > .grade {
-  background: #a39c94;
+  background: rgb(0 0 0 / 0.385);
 }
 
 @layer components {
@@ -202,7 +200,7 @@
 /* Only the letter and the next thing to do are bright. Where somebody is shows in a line around it. */
 [data-game='vampire-5e'] nav [aria-current='true'],
 [data-game='vampire-5e'] [aria-current='time'] {
-  background: rgb(226 205 166 / 0.14);
+  background: rgb(38 33 26 / 0.95);
   box-shadow: inset 0 0 0 1px var(--accent), inset 0 0 0 3px var(--ground), inset 0 0 0 4px var(--line);
   color: var(--ink);
 }
@@ -256,22 +254,29 @@
 
 /* Smoke gathers behind the words, so that a place may be as bright as its hour everywhere else. */
 [data-game='vampire-5e'] .play-title {
-  --smoke-from: calc(clamp(4px, 13dvh, 150px) - 6px);
   position: relative;
 }
 [data-game='vampire-5e'] .play-title::before {
   content: '';
   position: absolute;
-  inset: calc(var(--smoke-from) - 64px) -16px -40px -110px;
+  inset: calc(var(--title-from) - 70px) -56px -40px -110px;
   z-index: -1;
-  background: radial-gradient(50% 60% at 50% 60%, rgb(9 8 9 / 0.76) 50%, transparent);
+  background: radial-gradient(50% 60% at 50% 60%, rgb(9 8 9 / 0.8) 58%, transparent);
+}
+/* The same smoke, as wide as a heading that stands on the picture. */
+[data-game='vampire-5e'] .near-title {
+  width: fit-content;
+  background: rgb(9 8 9 / 0.76);
+  box-shadow: 0 0 14px 9px rgb(9 8 9 / 0.76);
 }
 
 /* On a phone the letter comes before the view. */
 @media (width < 768px) {
   [data-game='vampire-5e'] section > .play-title {
-    --smoke-from: 0px;
+    --title-from: 10px;
     margin-bottom: 14px;
-    padding-top: 10px;
+  }
+  [data-game='vampire-5e'] .play-title::before {
+    right: -16px;
   }
 }

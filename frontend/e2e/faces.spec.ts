@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { choose, openScene, startFight, startHedgeFight, useHedgeStory } from './hedges'
-import { expectComfortableTargets, expectNoSidewaysScroll, picture, SIZES } from './helpers'
+import { contrastBehind, expectComfortableTargets, expectNoSidewaysScroll, picture, SIZES } from './helpers'
 import { differenceInShape, outlinesOf } from './shapes'
 
 /**
@@ -55,32 +55,6 @@ const MOMENT = 50
 const expectStill = async (locator: Locator) =>
   expect(await locator.evaluate((element, moment) => element.getAnimations({ subtree: true })
     .filter(({ effect }) => Number(effect?.getComputedTiming().endTime ?? 0) > moment).length, MOMENT)).toBe(0)
-
-/** How well letters in the colour of the text stand out from what is behind them, without the letters themselves. */
-async function contrastBehind(page: Page, text: Locator) {
-  const colour = await text.evaluate((element) => getComputedStyle(element)[element instanceof SVGElement ? 'fill' : 'color'])
-  const hidden = await page.addStyleTag({ content: 'main * { color: transparent !important } main text { fill: transparent !important }' })
-  const shot = (await text.screenshot({ animations: 'disabled' })).toString('base64')
-  await hidden.evaluate((element) => { element.parentNode?.removeChild(element) })
-  return page.evaluate(async ([png, ink]) => {
-    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob())
-    const canvas = new OffscreenCanvas(image.width, image.height + 1)
-    const brush = canvas.getContext('2d')
-    if (!brush) throw new Error('Nothing to measure with')
-    brush.drawImage(image, 0, 0)
-    brush.fillStyle = ink ?? ''
-    brush.fillRect(0, image.height, 1, 1)
-    const light = (data: Uint8ClampedArray, at: number) => [0.2126, 0.7152, 0.0722].reduce((sum, weight, channel) => {
-      const value = (data[at + channel] ?? 0) / 255
-      return sum + weight * (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
-    }, 0)
-    const { data } = brush.getImageData(0, 0, image.width, image.height)
-    const behind = Array.from({ length: data.length / 4 }, (_, pixel) => light(data, pixel * 4)).sort((one, other) => one - other)
-    const middle = behind[Math.floor(behind.length / 2)] ?? 0
-    const letters = light(brush.getImageData(0, image.height, 1, 1).data, 0)
-    return (Math.max(middle, letters) + 0.05) / (Math.min(middle, letters) + 0.05)
-  }, [shot, colour] as const)
-}
 
 /** How much the three marks differ in shape, on a track of three boxes that are all empty, all of the lighter kind and all of the graver one. */
 async function shapesOfMarks(page: Page) {

@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { useFakeApi } from './fake'
-import { expectComfortableTargets, expectNoSidewaysScroll, picture, SIZES } from './helpers'
+import { contrastBehind, expectComfortableTargets, expectNoSidewaysScroll, picture, SIZES } from './helpers'
 import { choose, startFight } from './hedges'
 
 const GAME = 'Vampire: The Masquerade, 5th Edition'
@@ -76,6 +76,70 @@ for (const { name: size, ...viewport } of SIZES) {
     })
   })
 }
+
+/** Where the pictures are brightest behind words. */
+const BRIGHT_PLACES = [
+  { mood: 'CLUB', time: 'NIGHT', season: 'SUMMER', weather: 'CLEAR' },
+  { mood: 'CEMETERY', time: 'EVENING', season: 'SUMMER', weather: 'CLEAR' },
+  { mood: 'CEMETERY', time: 'EVENING', season: 'SUMMER', weather: 'RAIN' },
+  { mood: 'FLAT', time: 'EVENING', season: 'SUMMER', weather: 'CLEAR' },
+] as const
+
+for (const [where, width, height, book] of [
+  ['on a phone', 390, 844, false], ['on a tablet', 768, 1024, false], ['on a tablet on its side', 1024, 768, false],
+  ['on a desktop', 1440, 900, false], ['beside an open book', 1440, 900, true],
+] as const) {
+  test(`words stay readable in the brightest places, ${where}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const server = await useEvening(page)
+    const session = server.sessions.get('visitors-book-1')
+    const scene = session?.scenes[3]
+    if (!session || !scene) throw new Error('No scene')
+    session.scenes = BRIGHT_PLACES.map(({ mood, ...atmosphere }, index) => ({ ...scene, id: `bright-${index}`, name: `Bright place ${index + 1}`, mood, atmosphere }))
+    for (const { book: shown } of server.library.shelf.values()) if (shown.title === "The Miller's Handbook") shown.game = 'vampire-5e'
+    await openEvening(page, 'Bright place 1')
+    if (book) {
+      await page.getByRole('button', { name: 'Look it up' }).click()
+      await page.getByRole('combobox', { name: 'Look it up' }).fill('sack')
+      await page.getByRole('option').first().click()
+      await expect(page.getByRole('complementary', { name: 'Your book' }).locator('canvas').first()).toBeVisible()
+      await expect(page.locator('[data-room]')).toHaveCount(1)
+    }
+
+    const weak: string[] = []
+    for (const [index, place] of BRIGHT_PLACES.entries()) {
+      const name = `Bright place ${index + 1}`
+      const tab = page.getByRole('navigation', { name: 'Scenes' }).getByRole('button', { name })
+      await tab.click()
+      const heading = page.getByRole('heading', { level: 1, name })
+      await expect(heading).toBeVisible()
+      await page.mouse.move(2, height - 2)
+      await page.waitForLoadState('networkidle')
+      await page.evaluate(() => Promise.all([...document.images].filter((image) => image.loading !== 'lazy').map((image) => image.decode().catch(() => undefined))))
+      for (const [words, least, what] of [
+        [heading, 3, 'the title'], [page.locator('header.play-title p'), 4.5, 'the line under it'],
+        [page.getByRole('heading', { name: "Who's here" }), 3, "Who's here"], [tab.getByText(name), 4.5, 'the scene in the bar'],
+      ] as const) {
+        const { bottom, top } = await words.evaluate((element) => element.getBoundingClientRect())
+        if (top < 0 || bottom > height) continue
+        const contrast = await contrastBehind(page, words, 0.05)
+        if (contrast < least) weak.push(`${what} in ${Object.values(place).join(' ')}: ${contrast.toFixed(2)}`)
+      }
+    }
+    expect(weak).toEqual([])
+  })
+}
+
+test('empty boxes have an edge where the system chooses the colours', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' })
+  await useEvening(page)
+  await openEvening(page, FIGHT_SCENE)
+  await startFight(page)
+  const boxes = (await choose(page, 'Gannet')).getByRole('group', { name: 'Health', exact: true }).locator('.blood-paper')
+  await expect(boxes.first()).toBeVisible()
+  for (const box of await boxes.all()) await expect(box).toHaveCSS('border-top-width', '1px')
+})
 
 test('the light on the letter moves to the words that come next', async ({ page }) => {
   await useEvening(page)
