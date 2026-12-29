@@ -27,6 +27,7 @@ const PLACES: Record<Mood, { varies: readonly Part[]; usual: Usual }> = {
   TAVERN: { varies: WITH_WINDOWS, usual: [air('EVENING'), air('NIGHT')] },
   HALL: { varies: WITH_WINDOWS, usual: [air('DAY'), air('EVENING')] },
   SALON: { varies: WITH_WINDOWS, usual: [air('NIGHT'), air('EVENING')] },
+  FLAT: { varies: WITH_WINDOWS, usual: [air('NIGHT'), air('EVENING')] },
   CLINICAL: { varies: CLOSED, usual: [air('NIGHT')] },
   DUNGEON: { varies: CLOSED, usual: [air('NIGHT')] },
   CRYPT: { varies: CLOSED, usual: [air('NIGHT')] },

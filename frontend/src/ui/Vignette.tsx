@@ -29,6 +29,7 @@ const SOMEWHERE: readonly Place[] = [
   { mood: 'CRYPT', name: 'The cellar' },
   { mood: 'CLUB', name: 'The night club' },
   { mood: 'CEMETERY', name: 'The cemetery' },
+  { mood: 'FLAT', name: 'The flat' },
 ]
 
 /** What somebody can put their name on, given the places in their games. */

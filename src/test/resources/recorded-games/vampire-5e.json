@@ -186,7 +186,7 @@
     },
     "conditions" : [ "Blinded", "Burning", "Frenzied", "Grappled", "Hidden", "Prone", "Staked", "Stunned" ],
     "scenery" : {
-      "moods" : [ "INTERIOR", "STREET", "SALON", "CRYPT", "CLUB", "CEMETERY", "INDUSTRIAL", "CLINICAL", "OPEN_ROAD", "SKYLINE" ],
+      "moods" : [ "FLAT", "STREET", "SALON", "CRYPT", "CLUB", "CEMETERY", "INDUSTRIAL", "CLINICAL", "OPEN_ROAD", "SKYLINE" ],
       "grounds" : [ "WOOD", "FLAGSTONE", "CONCRETE", "ASPHALT", "TILE", "GRASS", "DIRT", "METAL" ],
       "things" : [ "WINDOW", "FENCE", "GATE", "CRATE", "CONTAINER", "BARREL", "BARRIER", "RUBBLE", "DESK", "TABLE", "COUNTER", "SHELF", "SOFA", "BED", "SERVER", "MACHINE", "TANK", "TREE", "BUSH", "PILLAR", "BOOKCASE", "STATUE", "ALTAR", "COFFIN", "THRONE", "CAR", "VAN", "TRUCK", "AIRCRAFT", "NEON", "FIRE", "CANDLES" ]
     },

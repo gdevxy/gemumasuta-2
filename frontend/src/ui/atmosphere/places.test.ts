@@ -2,7 +2,7 @@ import type { Mood } from '@/api/contract'
 import type { Feeling } from './pictures'
 import { happeningsOf } from './places'
 
-const MOODS: Mood[] = ['STREET', 'INTERIOR', 'INDUSTRIAL', 'CLINICAL', 'OPEN_ROAD', 'SKYLINE', 'TAVERN', 'VILLAGE', 'FOREST', 'MOUNTAINS', 'DUNGEON', 'HALL', 'SALON', 'CRYPT', 'CLUB', 'CEMETERY']
+const MOODS: Mood[] = ['STREET', 'INTERIOR', 'INDUSTRIAL', 'CLINICAL', 'OPEN_ROAD', 'SKYLINE', 'TAVERN', 'VILLAGE', 'FOREST', 'MOUNTAINS', 'DUNGEON', 'HALL', 'SALON', 'CRYPT', 'CLUB', 'CEMETERY', 'FLAT']
 const FALLING = /\b(rain|snow|leaves)\(/
 const at = (time: Feeling['time'], season: Feeling['season'] = 'SUMMER', weather: Feeling['weather'] = 'CLEAR'): Feeling => ({ time, season, weather })
 

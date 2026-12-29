@@ -15,7 +15,7 @@ export const face: Face = {
   front: 'SALON', work: 'CRYPT', covers: ['SALON', 'CRYPT', 'CEMETERY', 'CLUB'],
   badlyHurt: 'impaired',
   examples: ['Somebody has sent flowers to a grave that is still empty', 'The oldest guest has asked what a telephone is for', 'Every mirror in the house has been turned to the wall, except one'],
-  vignettes: ['SALON', 'CRYPT', 'CLUB', 'CEMETERY'],
+  vignettes: ['SALON', 'CRYPT', 'CLUB', 'CEMETERY', 'FLAT'],
   music: {
     style: 'gothic',
     story: ['dark chamber music', 'slow cello ambient'],

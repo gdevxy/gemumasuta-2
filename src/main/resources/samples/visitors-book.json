@@ -726,7 +726,7 @@
       {
         "name": "Two beds",
         "place": "The porter's flat, above a shoe repairer's",
-        "mood": "INTERIOR",
+        "mood": "FLAT",
         "atmosphere": {
           "time": "NIGHT",
           "season": "AUTUMN",

@@ -3,7 +3,7 @@ import type { Mood } from '@/api/contract'
 import { lightsIn } from './lights'
 import { addressOf, type Feeling, pictureOf } from './pictures'
 
-const MOODS: Mood[] = ['STREET', 'INTERIOR', 'INDUSTRIAL', 'CLINICAL', 'OPEN_ROAD', 'SKYLINE', 'TAVERN', 'VILLAGE', 'FOREST', 'MOUNTAINS', 'DUNGEON', 'HALL', 'SALON', 'CRYPT', 'CLUB', 'CEMETERY']
+const MOODS: Mood[] = ['STREET', 'INTERIOR', 'INDUSTRIAL', 'CLINICAL', 'OPEN_ROAD', 'SKYLINE', 'TAVERN', 'VILLAGE', 'FOREST', 'MOUNTAINS', 'DUNGEON', 'HALL', 'SALON', 'CRYPT', 'CLUB', 'CEMETERY', 'FLAT']
 const TIMES: Feeling['time'][] = ['MORNING', 'DAY', 'EVENING', 'NIGHT']
 const SEASONS: Feeling['season'][] = ['SPRING', 'SUMMER', 'AUTUMN', 'WINTER']
 const WEATHERS: Feeling['weather'][] = ['CLEAR', 'RAIN', 'SNOW', 'FOG']

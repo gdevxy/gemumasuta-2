@@ -91,7 +91,7 @@ class PromptsTest {
 		var vampire = RealGames.called("vampire-5e").system();
 
 		assertThat(SketchPrompt.of(Games.SHADOWRUN, null, "idea", List.of()).instructions()).contains("one of INTERIOR, STREET, INDUSTRIAL, CLINICAL, OPEN_ROAD, SKYLINE.\n");
-		assertThat(SketchPrompt.of(vampire, null, "idea", List.of()).instructions()).contains("SALON (a gallery after closing", "CRYPT (a cellar", "CLUB (a night club", "CEMETERY (graves");
+		assertThat(SketchPrompt.of(vampire, null, "idea", List.of()).instructions()).contains("SALON (a gallery after closing", "CRYPT (a cellar", "CLUB (a night club", "CEMETERY (graves", "FLAT (a small old flat").doesNotContain("INTERIOR");
 	}
 
 	private static ScenePlan planned(String name, Atmosphere atmosphere) {

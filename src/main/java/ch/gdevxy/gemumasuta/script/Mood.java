@@ -5,7 +5,7 @@ public enum Mood {
 
 	STREET, INTERIOR, INDUSTRIAL, CLINICAL, OPEN_ROAD, SKYLINE, TAVERN, VILLAGE, FOREST, MOUNTAINS, DUNGEON, HALL,
 	SALON("a gallery after closing, with tall windows"), CRYPT("a cellar somebody lives in"), CLUB("a night club under a railway arch"),
-	CEMETERY("graves on a hill above a city");
+	CEMETERY("graves on a hill above a city"), FLAT("a small old flat above a shop");
 
 	private final String shows;
 

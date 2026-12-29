@@ -22,6 +22,7 @@ const INSIDE: Partial<Record<Mood, string>> = {
   SALON: `dust(1.2, ${WARM});`,
   CRYPT: `mist(1., .1, 360., vec2(.008, -.004)); dust(1.3, ${WARM});`,
   CLUB: `mist(1., .24, 420., vec2(.016, -.006)); dust(.7, ${WARM});`,
+  FLAT: `dust(.9, ${WARM});`,
 }
 
 function clear(mood: Mood, { time, season }: Feeling) {

@@ -144,6 +144,6 @@ test('nobody hears of the game from a server that keeps it hidden', async ({ pag
     await page.waitForLoadState('networkidle')
     await expect(page.locator('body')).not.toContainText(/vampire|masquerade/i)
     await expect(page.locator('[data-game="vampire-5e"]')).toHaveCount(0)
-    await expect(page.locator('img[src*="/salon/"], img[src*="/crypt/"], img[src*="/club/"], img[src*="/cemetery/"]')).toHaveCount(0)
+    await expect(page.locator('img[src*="/salon/"], img[src*="/crypt/"], img[src*="/club/"], img[src*="/cemetery/"], img[src*="/flat/"]')).toHaveCount(0)
   }
 })
