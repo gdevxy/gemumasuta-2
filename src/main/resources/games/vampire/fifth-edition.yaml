@@ -22,19 +22,19 @@ sheet:
       - {key: difficulty, label: Difficulty, kind: NUMBER, least: 1, most: 10}
   - label: Physical
     fields:
-      - {key: strength, label: Strength, kind: NUMBER, least: 0, most: 5}
-      - {key: dexterity, label: Dexterity, kind: NUMBER, least: 0, most: 5}
-      - {key: stamina, label: Stamina, kind: NUMBER, least: 0, most: 5}
+      - {key: strength, label: Strength, kind: NUMBER, least: 0, most: 10}
+      - {key: dexterity, label: Dexterity, kind: NUMBER, least: 0, most: 10}
+      - {key: stamina, label: Stamina, kind: NUMBER, least: 0, most: 10}
   - label: Social
     fields:
-      - {key: charisma, label: Charisma, kind: NUMBER, least: 0, most: 5}
-      - {key: manipulation, label: Manipulation, kind: NUMBER, least: 0, most: 5}
-      - {key: composure, label: Composure, kind: NUMBER, least: 0, most: 5}
+      - {key: charisma, label: Charisma, kind: NUMBER, least: 0, most: 10}
+      - {key: manipulation, label: Manipulation, kind: NUMBER, least: 0, most: 10}
+      - {key: composure, label: Composure, kind: NUMBER, least: 0, most: 10}
   - label: Mental
     fields:
-      - {key: intelligence, label: Intelligence, kind: NUMBER, least: 0, most: 5}
-      - {key: wits, label: Wits, kind: NUMBER, least: 0, most: 5}
-      - {key: resolve, label: Resolve, kind: NUMBER, least: 0, most: 5}
+      - {key: intelligence, label: Intelligence, kind: NUMBER, least: 0, most: 10}
+      - {key: wits, label: Wits, kind: NUMBER, least: 0, most: 10}
+      - {key: resolve, label: Resolve, kind: NUMBER, least: 0, most: 10}
   - label: In a fight
     fields:
       - {key: health, label: Health, kind: NUMBER, least: 1, most: 20}
