@@ -60,7 +60,7 @@
         "never": "That she was the housemaid here, and still gets up when a bell rings.",
         "sheet": {
           "kind": "Vampire",
-          "bloodPotency": "4",
+          "bloodPotency": "2",
           "strength": "1",
           "dexterity": "3",
           "stamina": "2",
@@ -96,7 +96,7 @@
         "group": false,
         "wants": "The book in a fire, lit by somebody else",
         "fears": "Being asked for all of it at once",
-        "look": "Tall and stooped, in a black coat with a velvet collar. He wears one glove, and carries the other like a letter.",
+        "look": "Tall and stooped, in a black coat that has been brushed every evening since it was new. He wears one glove, and carries the other like a letter.",
         "voice": "Kind and slow, with long pauses. He owns an undertaker's, and he condoles with everybody.",
         "hello": "Please, don't get up. I always think people should be comfortable before one asks them for something.",
         "ask": [
@@ -214,7 +214,7 @@
             "how": "He holds it out with both hands."
           }
         ],
-        "never": "That he brought one last glass of hers along, in case he lost his nerve. It's in his coat, and it's still full.",
+        "never": "That he brought one last glass of hers along, in case he lost his nerve. It's in the tomb behind him, and it's still full.",
         "sheet": {
           "kind": "Ghoul",
           "physicalDice": "2",
@@ -235,11 +235,11 @@
           },
           {
             "name": "Larceny",
-            "level": "5 dice, with his own keys"
+            "level": "5 dice, and he always locks up again"
           }
         ],
         "attacks": [],
-        "gear": "The visitors' book, a folding chair, a small full flask"
+        "gear": "The visitors' book, a folding chair"
       },
       {
         "id": "ruth",
@@ -277,7 +277,7 @@
           {
             "topic": "They promise not to make him young again",
             "say": "St Brannock's Hill. Top row, by the fence. He'll have taken the folding chair. And take him this rug, would you? He'll say he doesn't need it.",
-            "how": "Give them the rug. It matters later."
+            "how": "Give them the rug. It matters on the hill, where it makes him talk."
           },
           {
             "topic": "One of them is hungry, and it shows",
@@ -433,10 +433,10 @@
             "how": "Then let the bolt move, a finger's width."
           }
         ],
-        "never": "That he could have broken the door on any night since the spring.",
+        "never": "That he could have broken the door on any night since the spring. And that one day soon the bottles will stop helping.",
         "sheet": {
           "kind": "Vampire",
-          "bloodPotency": "7",
+          "bloodPotency": "2",
           "strength": "4",
           "dexterity": "4",
           "stamina": "5",
@@ -876,11 +876,11 @@
         "notes": [
           {
             "what": "What Pask wants",
-            "text": "One sentence from Miss Averill, in her own words, that he may stop. A line on a card is enough, and she writes one if somebody asks her. For that he gives them the book. He won't run away, and he won't be carried."
+            "text": "One sentence from Miss Averill, in her own words, that he may stop. A line on a card is enough, and she writes one if somebody asks her. For that he gives them the book. He won't run away, and he won't be carried. If they've brought the rug, he lays it over his knees, and then he talks about the cellar without being asked twice."
           },
           {
             "what": "If they tell him nobody has fed Lisle",
-            "text": "He thought Miss Averill would see to it, and she thinks he has. He gives them everything then, the book, the keys and the names in the notebook, and only wants to come along."
+            "text": "He thought Miss Averill would see to it, and she thinks he has. He gives them everything then: the book, every name in his notebook, which he knows by heart, and what the keys in his jacket at the club are for. He only wants to come along."
           },
           {
             "what": "If the hearse comes",
@@ -906,12 +906,12 @@
         "fight": {
           "name": "The top row",
           "begin": "A hearse rolls up the path with its lights off, and stops as gently as if there were somebody in it. The doors open. A man in a chauffeur's cap lifts out a lamp and a can. \"Sorry,\" he says. The lamp goes on, and every angel on the hill suddenly has a shadow.",
-          "plan": "They want the book burnt, and nobody hurt who can be asked to step aside. Gannet walks straight to Pask, who stays on his chair behind Nora's stone. Two undertakers stand in the way with their spades held across. The third keeps the lamp beside the hearse and waits for the book. The undertakers leave as soon as Gannet or two of their own are down. Gannet stops if somebody tells him that Pask simply gave it up.",
+          "plan": "They want the book burnt, and nobody hurt who can be asked to step aside. Gannet walks straight to Pask, who stays on his chair behind Nora's stone. Two undertakers stand in the way with their spades held across. The third keeps the lamp beside the hearse and waits for the book. The undertakers leave as soon as Gannet or two of their own are down. Gannet stops if somebody tells him that Pask simply gave it up. If the vampires fall back, Gannet takes the book, if it's still there, and sees Pask home.",
           "twist": "At the end of the second round the lamp falls, whoever is holding it. Read: \"The glass breaks on the frozen path, and the fire runs along the dry wreaths, from grave to grave, as if it were reading the names.\" From then on the row in front of Nora's stone is burning. To a vampire, fire is always Aggravated damage. The sand is in the hearse.",
           "endings": [
             {
               "when": "The vampires win",
-              "text": "The last thing to fall is a hat. It rolls down the path, all the way to the gate, and nobody goes after it. The old man is still on his chair. He has put his rug over the book, and both his arms over the rug."
+              "text": "The last thing to fall is a hat. It rolls down the path, all the way to the gate, and nobody goes after it. It has passed Nora's stone on the way. Under her name there's still room for one more line."
             },
             {
               "when": "The undertakers give up",
@@ -923,7 +923,7 @@
             },
             {
               "when": "The vampires fall back",
-              "text": "The hearse turns round without hurrying, and comes past you down the hill. An old man sits in the front, very upright, with a book on his knees. He's looking out of the window at one particular stone, until the wall gets in the way."
+              "text": "The hearse turns round without hurrying, and comes past you down the hill. Whoever is driving lifts his hat to you. At the bottom somebody gets out and closes the gate, very gently, the way you'd close the door of a room where people are asleep."
             }
           ],
           "map": {
@@ -1038,7 +1038,7 @@
                 "w": 1,
                 "h": 2,
                 "state": null,
-                "note": "The Lisle tomb. The door is unlocked: Pask has kept his flask and a blanket in here.",
+                "note": "The Lisle tomb. The door is unlocked: Pask has put a small flask and a blanket in here.",
                 "variant": 9
               },
               {
@@ -1353,11 +1353,11 @@
         "notes": [
           {
             "what": "Don't fight him",
-            "text": "He's older and stronger than everybody else in this story together. If somebody forces it, let him take one step and one sleeve, and slam the door himself. Then let him apologise."
+            "text": "It isn't his age that makes him dangerous. It's three nights without a drop, and nobody here is as strong as that. If somebody forces it, let him take one step and one sleeve, and slam the door himself. Then let him apologise."
           },
           {
             "what": "What helps",
-            "text": "Three bottles, and he can listen. Six, and he's a gentleman again. The people in Pask's notebook give them gladly. One of the vampires can offer their own. That holds for an hour, and he won't forget who it was."
+            "text": "Three bottles, and he can listen. Six, and he's a gentleman again. It takes so many because what's been in a bottle stills him only half as well: with a Blood Potency of 2 he needs twice as much of it, and if he grows any older it won't help him at all. He knows that, and Pask doesn't. The people in the notebook give gladly. One of the vampires can offer their own instead. He takes very little, and he won't forget who it was."
           },
           {
             "what": "If nobody does anything",
@@ -1413,7 +1413,7 @@
         "notes": [
           {
             "what": "What comes up on the tray",
-            "text": "If he's been fed, six rinsed bottles and a card: with thanks, and is Edmund well? If he hasn't, only a slip of paper. It says: I'm so sorry, Connie."
+            "text": "If he's been fed, a card: with thanks, and is Edmund well? If there were bottles, they stand beside it, rinsed. If he hasn't, only a slip of paper. It says: I'm so sorry, Connie."
           },
           {
             "what": "What she can do",
@@ -1425,7 +1425,7 @@
           },
           {
             "what": "If Mr. Lisle is up here",
-            "text": "He's in the chair under the empty nail where his own portrait used to hang. He's asking what they call that colour now, over the roofs."
+            "text": "Then the little lift stays where it is. He's in the chair under the empty nail where his own portrait used to hang. He's asking what they call that colour now, over the roofs."
           }
         ],
         "people": [
