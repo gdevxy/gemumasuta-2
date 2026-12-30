@@ -1,5 +1,7 @@
-// Mirrored by run_worker_first in wrangler.toml, which is what actually gets these requests past
-// Cloudflare's asset router and into this Worker. index.test.ts locks the two together.
+import { isPage } from "../../frontend/src/app/addresses";
+
+// Mirrored by run_worker_first in wrangler.toml, which gets these requests past Cloudflare's asset
+// router and into this Worker. index.test.ts locks the two together.
 export const BACKEND_PATHS = [
   "/api",
   "/oauth2",
@@ -42,22 +44,33 @@ function browserResponse(response: Response, url: URL, backendOrigin: string): R
   return rewritten;
 }
 
-// An open tab still asks for the files of the version it was loaded from. The page the asset router
-// answers with instead would be kept under the script's address for a year.
-async function asset(request: Request, env: Env): Promise<Response> {
-  const response = await env.ASSETS.fetch(request);
+const APP = "/app";
 
-  return response.headers.get("content-type")?.startsWith("text/html")
-    ? new Response(null, { status: 404, headers: { "cache-control": "no-store" } })
-    : response;
+const serveApp = (request: Request, url: URL, env: Env): Promise<Response> =>
+  env.ASSETS.fetch(new Request(new URL(APP, url), request));
+
+// People still get the app to go on from, and search engines learn that there is nothing here. Asked for
+// without the browser's conditions, because a 304 has no page in it.
+async function nothingHere(url: URL, env: Env): Promise<Response> {
+  const app = await env.ASSETS.fetch(new Request(new URL(APP, url)));
+
+  return new Response(app.body, { status: 404, headers: app.headers });
 }
+
+// An open tab still asks for the files of the version it was loaded from.
+const fileIsGone = (): Response =>
+  new Response(null, { status: 404, headers: { "cache-control": "no-store" } });
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
     if (!isBackendPath(url.pathname)) {
-      return url.pathname.startsWith("/assets/") ? asset(request, env) : env.ASSETS.fetch(request);
+      if (url.pathname.startsWith("/assets/")) {
+        return fileIsGone();
+      }
+
+      return isPage(url.pathname) ? serveApp(request, url, env) : nothingHere(url, env);
     }
 
     try {

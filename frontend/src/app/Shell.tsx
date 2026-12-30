@@ -7,6 +7,7 @@ import { BooksBeside } from '@/features/books/BooksBeside'
 import { LookUpButton } from '@/features/books/LookUpButton'
 import { KeepSending } from '@/features/books/sending/KeepSending'
 import { MusicAtHand } from '@/features/music'
+import { SignInPage } from '@/features/signin'
 import { WaitingForStory } from '@/features/suggestion/WaitingForYou'
 import { classes, StoryText } from '@/ui'
 import { ProfileMenu } from './ProfileMenu'
@@ -33,13 +34,14 @@ function useOwnRoom(id: Id | undefined) {
   return guest === id
 }
 
-/** Sends signed-out visitors to the sign-in screen and back again afterwards. */
+/** Welcomes signed-out visitors at the front door. From anywhere else it sends them to the sign-in screen and back again afterwards. */
 export function SignedIn() {
   const me = useMe()
   const { pathname, search, hash } = useLocation()
   const hasRoom = useOwnRoom(me.data ? me.data.id ?? '' : undefined)
   if (me.isError) return <Trouble error={me.error} onRetry={() => void me.refetch()} />
   if (me.isPending) return <Loading />
+  if (!me.data && pathname === '/') return <SignInPage />
   if (!me.data) return <Navigate to="/sign-in" replace state={{ from: pathname + search + hash }} />
   if (!hasRoom) return <Loading />
   return (

@@ -11,8 +11,18 @@ function runWorkerFirstPatterns(): string[] {
 
 const env = {
   BACKEND_ORIGIN: "https://backend.internal",
-  ASSETS: { fetch: vi.fn(async () => new Response("spa", { status: 200 })) },
+  ASSETS: { fetch: vi.fn(async (_request: Request) => new Response("spa", { status: 200 })) },
 };
+
+function assetRequest(): Request {
+  const call = env.ASSETS.fetch.mock.calls[0];
+  if (!call) {
+    throw new Error("expected an asset to have been asked for");
+  }
+  return call[0];
+}
+
+const askedForAsset = () => new URL(assetRequest().url).pathname;
 
 function forwardedRequest(fetchSpy: { mock: { calls: unknown[][] } }): Request {
   const call = fetchSpy.mock.calls[0];
@@ -197,44 +207,42 @@ describe("edge worker", () => {
     fetchSpy.mockRestore();
   });
 
-  it.each(["/", "/campaigns/1", "/table/abc", "/sign-in?failed", "/actuator/health", "/.well-known/security.txt"])("serves the SPA for %s", async (path) => {
+  it.each(["/campaigns/1", "/sessions/1/play", "/table/abc", "/sign-in?failed"])("serves the app for %s", async (path) => {
+    env.ASSETS.fetch.mockClear();
+
     const response = await worker.fetch(new Request(`https://www.gemumasuta.com${path}`), env);
+
+    expect(askedForAsset()).toBe("/app");
+    expect(response.status).toBe(200);
     expect(await response.text()).toBe("spa");
   });
 
-  it("serves the SPA for a route that merely starts with the same letters as a backend prefix", async () => {
+  it.each(["/nothing", "/campaigns", "/apiary", "/actuator/health", "/.well-known/security.txt"])("answers 404 for %s, with the app to go on from", async (path) => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
+    env.ASSETS.fetch.mockClear();
 
     const response = await worker.fetch(
-      new Request("https://www.gemumasuta.com/apiary"),
+      new Request(`https://www.gemumasuta.com${path}`, { headers: { "If-None-Match": '"the-app"' } }),
       env,
     );
 
     expect(fetchSpy).not.toHaveBeenCalled();
+    expect(askedForAsset()).toBe("/app");
+    expect(assetRequest().headers.get("If-None-Match")).toBeNull();
+    expect(response.status).toBe(404);
     expect(await response.text()).toBe("spa");
     fetchSpy.mockRestore();
   });
 
   it("answers 404 for a file of an older version, and never lets that be kept", async () => {
-    env.ASSETS.fetch.mockResolvedValueOnce(
-      new Response("<!DOCTYPE html>", { headers: { "content-type": "text/html; charset=utf-8" } }),
-    );
+    env.ASSETS.fetch.mockClear();
 
     const response = await worker.fetch(new Request("https://www.gemumasuta.com/assets/old.js"), env);
 
+    expect(env.ASSETS.fetch).not.toHaveBeenCalled();
     expect(response.status).toBe(404);
     expect(response.headers.get("cache-control")).toBe("no-store");
-    expect(runWorkerFirstPatterns()).toContain("/assets/*");
-  });
-
-  it("serves a file of this version as it is", async () => {
-    env.ASSETS.fetch.mockResolvedValueOnce(
-      new Response("code", { headers: { "content-type": "text/javascript" } }),
-    );
-
-    const response = await worker.fetch(new Request("https://www.gemumasuta.com/assets/new.js"), env);
-
-    expect(await response.text()).toBe("code");
+    expect(await response.text()).toBe("");
   });
 
   it("returns a 502 problem response instead of throwing when the backend is unreachable", async () => {
@@ -255,12 +263,13 @@ describe("edge worker", () => {
 });
 
 // Every test above calls the Worker directly, so none of them can see the layer in front of it:
-// Cloudflare's asset router answers first, and not_found_handling="single-page-application" hands
-// index.html to any browser navigation that matches no asset. That swallowed the whole OAuth
-// redirect dance - the sign-in link is a plain <a href>, so it is a navigation - and left the SPA
-// mounted on a route it has no page for. run_worker_first is the carve-out that gets these
-// requests to the Worker at all.
-describe("asset-router carve-out", () => {
+// Cloudflare's asset router answers first. With not_found_handling="single-page-application" it hands
+// index.html to any browser navigation that matches no asset, so nothing would ever be a 404.
+describe("asset router", () => {
+  it("leaves whatever is not a file to the Worker", () => {
+    expect(wranglerConfig).toMatch(/^not_found_handling = "none"$/m);
+  });
+
   it.each(BACKEND_PATHS)("reaches the Worker for %s and everything under it", (prefix) => {
     expect(runWorkerFirstPatterns()).toEqual(expect.arrayContaining([prefix, `${prefix}/*`]));
   });

@@ -49,5 +49,6 @@ Everything outside the root package is invisible to other contexts, and package-
 - What a game looks like lives in its folder in `frontend/src/faces`, and nowhere else, see [026](../adr/026-every-game-has-a-face-of-its-own.md).
 - A story owns its language. Whatever is written for it follows that language, and values that the program compares are never translated.
 - The HTTP contract is `frontend/src/api/contract.ts`.
+- Every page is listed in `frontend/src/app/addresses.ts`, or it is answered with 404, see [028](../adr/028-search-engines-find-the-front-door.md).
 
 The reasons are in [the decision records](../adr/README.md).

@@ -2,15 +2,14 @@ name = "gemumasuta-edge"
 main = "src/index.ts"
 compatibility_date = "2026-07-27"
 
-# The asset router answers before the Worker does, and its single-page-application fallback fires on
-# every browser navigation that matches no asset. Signing in is such a navigation, so the backend
-# paths are carved out explicitly. Keep in step with BACKEND_PATHS in src/index.ts. The same fallback would answer
-# a request for a script of an older version with a page, so /assets goes through the Worker as well.
+# The asset router answers before the Worker does, with the file that has the address. Whatever is not a file
+# reaches the Worker, which knows the pages of the app and answers 404 to the rest. The backend paths are
+# carved out so that no file can ever stand in their way. Keep in step with BACKEND_PATHS in src/index.ts.
 [assets]
 directory = "../frontend/dist"
 binding = "ASSETS"
-not_found_handling = "single-page-application"
-run_worker_first = ["/api", "/api/*", "/oauth2", "/oauth2/*", "/gemumasuta", "/gemumasuta/*", "/mcp", "/mcp/*", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/*", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/*", "/assets/*"]
+not_found_handling = "none"
+run_worker_first = ["/api", "/api/*", "/oauth2", "/oauth2/*", "/gemumasuta", "/gemumasuta/*", "/mcp", "/mcp/*", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/*", "/.well-known/oauth-authorization-server", "/.well-known/oauth-authorization-server/*"]
 
 [[routes]]
 pattern = "www.gemumasuta.com/*"

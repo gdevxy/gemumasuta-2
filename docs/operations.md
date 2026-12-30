@@ -126,6 +126,15 @@ Afterwards, `https://<the backend's address on Railway>/actuator/health` must an
   Run `UPDATE illustration.picture SET created_at = now() + interval '30 days' WHERE id IN (SELECT picture_id FROM script.scene)` before that version starts, and be back within 30 days.
   That version also drops the music of every story and scene it saves, and the portraits of the players of every story it saves.
 
+## Search engines
+
+The build writes `sitemap.xml`, `robots.txt` and a file for each public page from `frontend/src/app/addresses.ts`, see [decision 028](adr/028-search-engines-find-the-front-door.md).
+Cloudflare can put its own rules for AI crawlers in front of `robots.txt`, and keeps ours below them.
+
+In Google Search Console, `gemumasuta.com` is a property of the type "Domain", proven by a TXT record in the DNS at Cloudflare.
+The sitemap to submit is `https://www.gemumasuta.com/sitemap.xml`.
+After a change to these pages, "URL inspection" with "Test live URL" shows what Google sees.
+
 ## Trying the connector
 
 Cloudflare's bot protection must not challenge `/mcp`, `/oauth2/*` and `/.well-known/*`, because an assistant cannot solve a challenge.

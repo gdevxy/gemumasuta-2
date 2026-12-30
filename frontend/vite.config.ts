@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 import { landing } from './landing.ts'
+import { pages } from './pages.ts'
 import { pdfFiles } from './pdfFiles.ts'
 
 const backend = { target: process.env.REAL_API ?? 'http://localhost:8080', changeOrigin: false }
@@ -13,7 +14,7 @@ const here = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 const madeUpFaces = { find: /^@\/faces$/, replacement: here('./e2e/faces/index.ts') }
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss(), landing(), pdfFiles()],
+  plugins: [react(), tailwindcss(), landing(), pages(), pdfFiles()],
   resolve: { alias: [...(mode === 'faces' ? [madeUpFaces] : []), { find: '@', replacement: here('./src') }] },
   /** A face brings many letters, and most pages need the letters of one. */
   build: { assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined) },

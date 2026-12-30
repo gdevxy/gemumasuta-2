@@ -1,10 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useEffectEvent } from 'react'
-import { Outlet, useMatches, useNavigate } from 'react-router'
+import { Outlet, useLocation, useMatches, useNavigate } from 'react-router'
 import { forgetWhoWasHere } from '@/api/identity'
 import { keys } from '@/api/keys'
 import { useSavers } from '@/editing'
 import { useToast } from '@/ui'
+import { titleOf } from './addresses'
 import { forgetInThisBrowser, forgetInThisTab, watchOtherTabs } from './thisBrowser'
 
 /** The route around every page that is about somebody's own things. */
@@ -42,6 +43,7 @@ export function EveryPage() {
   const savers = useSavers()
   const leavePage = useLeavePage()
   const toast = useToast()
+  const title = titleOf(useLocation().pathname)
   const follow = useEffectEvent(async () => {
     if (!client.getQueryData(keys.me)) return forgetInThisTab()
     const left = await leavePage()
@@ -51,5 +53,6 @@ export function EveryPage() {
     if (left && client.getQueryData(keys.me) === null) toast('You are signed out')
   })
   useEffect(() => watchOtherTabs(() => void follow()), [])
+  useEffect(() => { document.title = title }, [title])
   return <Outlet />
 }
