@@ -46,6 +46,31 @@ test('the sitemap lists the public pages, and robots.txt leads to it', async ({ 
   expect(robots).not.toContain('Disallow: /')
 })
 
+test('every icon is there, also the one that is asked for without being named', async ({ page, request }) => {
+  await useFakeApi(page, { signedIn: false })
+  await page.goto('/')
+  const named = await page.locator('link[rel=icon], link[rel=apple-touch-icon]').evaluateAll((links) => links.map((link) => link.getAttribute('href')))
+  expect(named).toEqual(['/icon.svg', '/icon.png', '/apple-touch-icon.png'])
+  for (const address of [...named, '/favicon.ico']) {
+    const icon = await request.get(address ?? '')
+    expect(icon.status(), `${address}`).toBe(200)
+    expect(icon.headers()['content-type'], `${address}`).toMatch(/^image\//)
+  }
+})
+
+test('the icon for search results is as large as the page says, in steps of 48', async ({ page }) => {
+  await useFakeApi(page, { signedIn: false })
+  await page.goto('/')
+  const { said, width, height } = await page.locator('link[rel=icon][type="image/png"]').evaluate(async (link: HTMLLinkElement) => {
+    const image = new Image()
+    image.src = link.href
+    await image.decode()
+    return { said: link.sizes.value, width: image.naturalWidth, height: image.naturalHeight }
+  })
+  expect(said).toBe(`${width}x${height}`)
+  expect(width % 48).toBe(0)
+})
+
 test('whoever is signed out is welcomed at the front door, without being sent elsewhere', async ({ page }) => {
   await useFakeApi(page, { signedIn: false })
   await page.goto('/')
