@@ -5,6 +5,7 @@ import ch.gdevxy.gemumasuta.identity.domain.Accounts;
 import ch.gdevxy.gemumasuta.identity.domain.ExternalIdentity;
 import ch.gdevxy.gemumasuta.identity.domain.Vignette;
 import ch.gdevxy.gemumasuta.shared.GmId;
+import ch.gdevxy.gemumasuta.shared.InvalidInputException;
 import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import java.util.Optional;
@@ -37,16 +38,28 @@ public class SignIn {
 		return find(gm).orElseThrow(() -> new NotFoundException("Account"));
 	}
 
-	/** @param language null keeps the one there is */
+	/**
+	 * @param language null keeps the one there is
+	 * @param picture the provider it is from, empty for the initials, null keeps what is shown
+	 */
 	@Transactional
-	public Account change(GmId gm, String name, Vignette vignette, Language language) {
-		var account = account(gm).lookingLike(name, vignette);
-		accounts.changeLook(gm, account.look());
-		if (language == null) {
-			return account;
+	public Account change(GmId gm, String name, Vignette vignette, Language language, String picture) {
+		accounts.changeLook(gm, account(gm).lookingLike(name, vignette).look());
+		if (language != null) {
+			accounts.changeLanguage(gm, language);
 		}
-		accounts.changeLanguage(gm, language);
-		return account.playingIn(language);
+		if (picture != null) {
+			show(gm, picture);
+		}
+		return account(gm);
+	}
+
+	private void show(GmId gm, String picture) {
+		if (picture.isEmpty()) {
+			accounts.showInitials(gm);
+		} else if (!accounts.showPicture(gm, picture)) {
+			throw new InvalidInputException("This picture is not there any more. Choose another one.");
+		}
 	}
 
 	private Account refresh(Account known, ExternalIdentity identity, Account.Profile profile) {

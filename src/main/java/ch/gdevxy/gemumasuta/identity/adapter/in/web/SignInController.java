@@ -7,6 +7,7 @@ import ch.gdevxy.gemumasuta.shared.NotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -50,10 +51,10 @@ class SignInController {
 		ways.remove(gm, provider);
 	}
 
-	record ConnectedSignIn(String provider, String name, String email, Instant since) {
+	record ConnectedSignIn(String provider, String name, String email, Instant since, UUID picture) {
 
 		static ConnectedSignIn of(WayToSignIn way) {
-			return new ConnectedSignIn(way.identity().provider(), way.profile().name(), way.profile().email(), way.since());
+			return new ConnectedSignIn(way.identity().provider(), way.profile().name(), way.profile().email(), way.since(), way.picture());
 		}
 	}
 }

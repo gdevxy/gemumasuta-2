@@ -25,6 +25,7 @@ import ch.gdevxy.gemumasuta.identity.application.SignIn;
 import ch.gdevxy.gemumasuta.identity.application.WaysToSignIn;
 import ch.gdevxy.gemumasuta.identity.domain.Account;
 import ch.gdevxy.gemumasuta.identity.domain.ExternalIdentity;
+import ch.gdevxy.gemumasuta.identity.domain.SignInPictures;
 import ch.gdevxy.gemumasuta.illustration.application.Gallery;
 import ch.gdevxy.gemumasuta.illustration.domain.ImageFormat;
 import ch.gdevxy.gemumasuta.illustration.domain.PictureEditor;
@@ -102,6 +103,8 @@ class AccountRemovalTest {
 	private SignIn signIn;
 	@Autowired
 	private WaysToSignIn ways;
+	@Autowired
+	private SignInPictures faces;
 	@Autowired
 	private Farewell farewell;
 	@Autowired
@@ -270,7 +273,10 @@ class AccountRemovalTest {
 
 	private Belongings fill(GmId who, byte[] sharedBook) throws Exception {
 		signedIn(sessions, who);
-		assertThat(ways.connect(who, new ExternalIdentity("another", UUID.randomUUID().toString()), new Account.Profile("Nova", null))).isEqualTo(WaysToSignIn.Outcome.CONNECTED);
+		var another = new ExternalIdentity("another", UUID.randomUUID().toString());
+		assertThat(ways.connect(who, another, new Account.Profile("Nova", null))).isEqualTo(WaysToSignIn.Outcome.CONNECTED);
+		faces.keep(another, picture("jpg"));
+		signIn.change(who, "Nova", null, null, "another");
 		var flow = new AssistantFlow(http);
 		flow.renew(AssistantFlow.clientOf(AssistantFlow.CLAUDE), flow.connect(AssistantFlow.CLAUDE, who).refresh());
 		keys.put(who, AiProvider.GEMINI, ApiKey.typed("an-invented-key-for-tests"));

@@ -619,17 +619,25 @@ export function createFakeServer({
     if (ways.length === 1) throw new Refusal(422, 'This is your last way to sign in. Connect another one first.')
     const [oldest] = ways
     ways = ways.filter((way) => way.provider !== provider)
+    if (me && me.picture?.provider === provider) me = { ...me, picture: null }
     const [next] = ways
     if (me && oldest && next && oldest !== next) me = { ...me, name: me.name === oldest.name ? next.name ?? me.name : me.name, email: next.email }
+  }
+
+  function pictureFrom(provider: string): Me['picture'] {
+    if (!provider) return null
+    const way = ways.find((one) => one.provider === provider)
+    if (!way?.picture) throw new Refusal(422, 'This picture is not there any more. Choose another one.')
+    return { provider: way.provider, id: way.picture }
   }
 
   const routes: Route[] = [
     ...library.routes,
 
     ['GET', '/me', () => me],
-    ['PUT', '/me', (_, { name, vignette, language }: { name: string; vignette: Mood | null; language?: Language | null }) => {
+    ['PUT', '/me', (_, { name, vignette, language, picture }: { name: string; vignette: Mood | null; language?: Language | null; picture?: string | null }) => {
       if (!me) throw new Refusal(401, 'Signed out')
-      return (me = { ...me, name: name.trim() || 'Robin', vignette, language: language ?? me.language })
+      return (me = { ...me, name: name.trim() || 'Robin', vignette, language: language ?? me.language, ...(picture != null && { picture: pictureFrom(picture) }) })
     }],
     ['GET', '/sign-in-options', () => signInOptions],
     ['POST', '/sign-in/local', () => {

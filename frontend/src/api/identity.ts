@@ -79,7 +79,7 @@ export function useLocalSignIn() {
   })
 }
 
-type Changeable = Pick<Me, 'name' | 'vignette' | 'language'>
+type Changeable = Pick<Me, 'name' | 'vignette' | 'language' | 'picture'>
 
 const changed = (me: Me, change: Partial<Changeable>): Me => ({ ...me, ...change, name: change.name?.trim() || me.name })
 
@@ -98,7 +98,7 @@ export function useChangeMe() {
     scope: { id: 'me' },
     mutationFn: (change: Partial<Changeable>) => {
       const { name, vignette, language } = { ...client.getQueryData<Me>(keys.me), ...change }
-      return api.put<Me>('/me', { name, vignette, language })
+      return api.put<Me>('/me', { name, vignette, language, ...(change.picture !== undefined && { picture: change.picture?.provider ?? '' }) })
     },
     onMutate: (change) => {
       const before = client.getQueryData<Me | null>(keys.me)

@@ -14,8 +14,10 @@ export type Id = string
 
 /* Identity
  * GET    /me                                        -> Me
- * PUT    /me                         { name, vignette, language } -> Me  an empty name goes back to the provider's, a missing or null language
- *                                                                       keeps the one there is. The last write wins
+ * PUT    /me                         { name, vignette, language, picture } -> Me  an empty name goes back to the provider's, a missing or null language
+ *                                                                       keeps the one there is. `picture` names the way to sign in it is from, empty for the initials,
+ *                                                                       missing or null for what is shown now, 422 when there is none. The last write wins
+ * GET    /me/pictures/{id}                          -> image/jpeg   a small square, only for the GM it belongs to. A new picture has a new id
  * GET    /sign-in-options            PUBLIC         -> SignInOptions
  * POST   /sign-in/local              PUBLIC         -> Me           only with the local profile
  * POST   /sign-out                                  -> 204
@@ -31,11 +33,12 @@ export type Id = string
 /** The languages a story can be written in. Any other is refused with 422. */
 export type Language = 'en' | 'fr' | 'de' | 'it' | 'es' | 'pt' | 'nl'
 /** `vignette` is the painted place behind their initials, `language` the one their new stories start in. Both are null until they choose.
+ * `picture` is what is shown in place of the initials, null for those who keep them.
  * `id` tells the browser whether what it keeps belongs to whoever is here. */
-export interface Me { id?: Id /* missing from an older backend */; name: string; email: string | null; vignette: Mood | null; language: Language | null }
+export interface Me { id?: Id /* missing from an older backend */; name: string; email: string | null; vignette: Mood | null; language: Language | null; picture?: { provider: SignInProvider; id: Id } | null /* missing from an older backend */ }
 export type SignInProvider = 'google' | 'github' | 'discord'
 export interface SignInOptions { providers: SignInProvider[]; local: boolean }
-export interface ConnectedSignIn { provider: SignInProvider; name: string | null; email: string | null; since: string }
+export interface ConnectedSignIn { provider: SignInProvider; name: string | null; email: string | null; since: string; picture?: Id | null /* null for whoever has none there, missing from an older backend */ }
 
 /* Connections: assistants the GM lets into their stories.
  * GET    /connections                               -> Connection[]     newest first

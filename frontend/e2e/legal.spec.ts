@@ -16,7 +16,7 @@ for (const { path, link, title, other } of PAGES) {
       await page.goto(path)
       await expect(titled(page, title)).toBeVisible()
       await expect(page).toHaveURL(path)
-      await expect(page.getByText('Last changed on 28 December 2026')).toBeVisible()
+      await expect(page.getByText('Last changed on 1 January 2027')).toBeVisible()
       await expect(page.getByRole('link', { name: 'gdevxy@gmail.com' }).first()).toHaveAttribute('href', 'mailto:gdevxy@gmail.com')
       await expect(signedIn ? page.getByRole('button', { name: /^Your menu/ }) : page.getByRole('banner').getByRole('link', { name: 'Sign in' })).toBeVisible()
     })

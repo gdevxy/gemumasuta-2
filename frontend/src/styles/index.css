@@ -269,10 +269,12 @@ body:has(.brought) :is(.hero, .play-title, .near-title, main h2, main legend):no
   content: attr(data-letters);
 }
 .vignette-light {
-  border-radius: inherit;
   background:
     radial-gradient(circle at 30% 18%, rgb(255 244 220 / 0.38), transparent 46%),
     radial-gradient(circle, rgb(0 0 0 / 0.3) 40%, rgb(0 0 0 / 0.62) 100%);
+}
+.vignette-ring {
+  border-radius: inherit;
   box-shadow: inset 0 0 0 max(1.5px, 2.6cqw) rgb(255 236 200 / 0.72), inset 0 0 0 max(2.5px, 4.4cqw) rgb(0 0 0 / 0.42);
 }
 .popup-menu {

@@ -6,8 +6,8 @@ Gemumasuta is one deployable Spring Boot application, split into bounded context
 
 | Context | Owns | May use |
 |---|---|---|
-| `shared` | The GM's identity type, the event that an account was removed, the languages to play in, common errors, JSON columns | nothing |
-| `identity` | Accounts with the GM's usual language and their ways to sign in, sessions, deleting an account, and connections of assistants with what each may read | `shared`, `bookshelf` |
+| `shared` | The GM's identity type, the event that an account was removed, the languages to play in, common errors, JSON columns, opening and writing pictures | nothing |
+| `identity` | Accounts with the GM's usual language and their ways to sign in, the pictures from there, sessions, deleting an account, and connections of assistants with what each may read | `shared`, `bookshelf` |
 | `ruleset` | What a game is: sheet, damage, initiative, vocabulary, guidance | `shared` |
 | `world` | Campaigns with their language, players, music and whether they are pinned, people and the page they come from, secrets, kept facts | `shared`, `ruleset`, `bookshelf` |
 | `bookshelf` | The books a GM brought, their files, their text and the search in them | `shared`, `ruleset` |

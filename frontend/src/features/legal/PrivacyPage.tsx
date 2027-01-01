@@ -18,7 +18,7 @@ export function PrivacyPage() {
       </Passage>
       <Passage title="What is kept">
         <Points>
-          <li>Your account: your name, your email address if it is shared, and what you choose in your profile. You sign in with Google, GitHub or Discord, and Gemumasuta never sees your password.</li>
+          <li>Your account: your name, your email address if it is shared, and what you choose in your profile. You sign in with Google, GitHub or Discord, and Gemumasuta never sees your password. It keeps a copy of your picture there, so that you can choose it in your profile.</li>
           <li>Your work: stories, pictures, music lists, and what happened when you played.</li>
           <li>Your players: the names and pictures you enter for them. The name and picture of the character are enough, so leave out real ones.</li>
           <li>Your AI: the keys you add, the assistants you connect, and how much help you use each day.</li>

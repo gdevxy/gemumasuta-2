@@ -92,7 +92,7 @@ class AssistantDoorTest {
 	void the_tools_know_the_usual_language_as_soon_as_it_is_chosen() throws Exception {
 		var access = assistant.connect(CLAUDE, gm).access();
 
-		signIn.change(gm, "Nova", null, Language.FRENCH);
+		signIn.change(gm, "Nova", null, Language.FRENCH, null);
 
 		call(access).andExpect(content().string(gm.value() + " Claude fr"));
 	}

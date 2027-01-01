@@ -44,7 +44,7 @@ class SignInTest {
 		var longName = "Nova ".repeat(20).strip();
 		var account = signIn.with(identity, new Account.Profile(longName, null));
 
-		signIn.change(account.id(), longName, Vignette.TAVERN, Language.FRENCH);
+		signIn.change(account.id(), longName, Vignette.TAVERN, Language.FRENCH, null);
 		var later = signIn.with(identity, new Account.Profile("Nova", null));
 
 		assertThat(later.name()).isEqualTo("Nova");

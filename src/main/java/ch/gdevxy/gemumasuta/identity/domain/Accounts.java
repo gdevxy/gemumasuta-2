@@ -30,7 +30,13 @@ public interface Accounts {
 
 	void disconnect(GmId id, String provider);
 
+	/** Everything but the picture. */
 	void changeLook(GmId id, Account.Look look);
+
+	/** @return false when there is no picture from that provider */
+	boolean showPicture(GmId id, String provider);
+
+	void showInitials(GmId id);
 
 	void changeLanguage(GmId id, Language language);
 

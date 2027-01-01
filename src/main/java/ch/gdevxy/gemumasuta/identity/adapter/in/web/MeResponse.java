@@ -5,9 +5,10 @@ import ch.gdevxy.gemumasuta.identity.domain.Vignette;
 import ch.gdevxy.gemumasuta.shared.Language;
 import java.util.UUID;
 
-record MeResponse(UUID id, String name, String email, Vignette vignette, Language language) {
+record MeResponse(UUID id, String name, String email, Vignette vignette, Language language, Account.Picture picture) {
 
 	static MeResponse of(Account account) {
-		return new MeResponse(account.id().value(), account.name(), account.profile().email(), account.look().vignette(), account.language());
+		return new MeResponse(account.id().value(), account.name(), account.profile().email(), account.look().vignette(), account.language(),
+				account.look().picture());
 	}
 }

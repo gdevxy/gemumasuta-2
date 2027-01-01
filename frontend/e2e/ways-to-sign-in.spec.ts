@@ -214,7 +214,7 @@ test('a server that knows nothing about it shows neither the ways nor the way ou
   await page.goto('/profile')
   expect((await asked).status()).toBe(404)
   await page.waitForLoadState('networkidle')
-  await expect(page.getByRole('region', { name: 'Vignette' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Picture' })).toBeVisible()
   await expect(ways(page)).toHaveCount(0)
   await expect(deletion(page)).toHaveCount(0)
 })
