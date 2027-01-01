@@ -28,6 +28,7 @@ What they say about it, and where they stopped reading, is theirs.
 With its last owner the file, its text and its cover are deleted.
 Everybody who adds a file holds its row in the database, and whoever removes it waits for them and then looks for owners.
 Each stored file has a random name that is never used again, so deleting an old one cannot hit a new one, and what could not be deleted is remembered and tried again each hour.
+What was deleted is deleted once more after an hour, because a cover may still have been on its way.
 
 **Files are opened in a process of their own.** A PDF can be made to fill all memory or to never end, and Java can stop a process but not a thread.
 The process gets 384 MB, no environment and no keys, and is ended when one answer takes longer than 40 seconds.

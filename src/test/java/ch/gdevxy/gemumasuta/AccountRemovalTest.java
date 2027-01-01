@@ -16,6 +16,7 @@ import ch.gdevxy.gemumasuta.assistant.domain.Writers;
 import ch.gdevxy.gemumasuta.assistant.domain.answer.Answers;
 import ch.gdevxy.gemumasuta.bookshelf.BookPress;
 import ch.gdevxy.gemumasuta.bookshelf.Reader;
+import ch.gdevxy.gemumasuta.bookshelf.application.Arrivals;
 import ch.gdevxy.gemumasuta.bookshelf.domain.BookFiles;
 import ch.gdevxy.gemumasuta.identity.PublishedDocuments;
 import ch.gdevxy.gemumasuta.identity.adapter.in.web.AssistantFlow;
@@ -117,6 +118,8 @@ class AccountRemovalTest {
 	private BookFiles books;
 	@Autowired
 	private Gallery gallery;
+	@Autowired
+	private Arrivals arrivals;
 	@MockitoSpyBean
 	private PictureEditor editor;
 	@MockitoBean
@@ -167,6 +170,7 @@ class AccountRemovalTest {
 		farewell.sweep(Instant.now().plus(LATER));
 		await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> {
 			gallery.clearDiscarded(Instant.now().plus(LATER));
+			arrivals.clearOld(Instant.now().plus(LATER));
 			assertThat(tables()).filteredOn(table -> !NOBODYS.contains(table))
 					.allSatisfy(table -> assertThat(database.sql("SELECT count(*) FROM " + table).query(Integer.class).single()).as(table).isZero());
 		});

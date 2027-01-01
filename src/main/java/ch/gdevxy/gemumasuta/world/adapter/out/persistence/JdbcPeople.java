@@ -7,6 +7,8 @@ import ch.gdevxy.gemumasuta.world.domain.People;
 import ch.gdevxy.gemumasuta.world.domain.Person;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Collection;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -14,8 +16,11 @@ import org.springframework.stereotype.Repository;
 @Repository
 class JdbcPeople extends JdbcBelongings<Person> implements People {
 
+	private final JdbcClient jdbc;
+
 	JdbcPeople(JdbcClient jdbc, JsonColumns json) {
 		super(jdbc, json, "world.person");
+		this.jdbc = jdbc;
 	}
 
 	@Override
@@ -25,6 +30,12 @@ class JdbcPeople extends JdbcBelongings<Person> implements People {
 		if (updated == 0) {
 			throw new StaleVersionException(person.profile().name());
 		}
+	}
+
+	@Override
+	public Set<UUID> portraitsAmong(Collection<UUID> pictures) {
+		return jdbc.sql("SELECT (content ->> 'portrait')::uuid FROM world.person WHERE content ->> 'portrait' = ANY (:pictures)")
+				.param("pictures", pictures.stream().map(UUID::toString).toArray(String[]::new)).query(UUID.class).set();
 	}
 
 	@Override

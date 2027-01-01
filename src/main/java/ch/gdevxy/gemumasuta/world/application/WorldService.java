@@ -21,8 +21,11 @@ import ch.gdevxy.gemumasuta.world.domain.People;
 import ch.gdevxy.gemumasuta.world.domain.Profile;
 import ch.gdevxy.gemumasuta.world.domain.Secret;
 import ch.gdevxy.gemumasuta.world.domain.Secrets;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -153,6 +156,14 @@ class WorldService implements Worlds {
 	@Override
 	public Optional<UUID> givePlayerPortrait(GmId gm, CampaignId campaign, UUID player, UUID picture) {
 		return campaignService.givePlayerPortrait(gm, campaign, player, picture);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Set<UUID> portraitsInUse(Collection<UUID> pictures) {
+		var used = new HashSet<>(people.portraitsAmong(pictures));
+		used.addAll(campaigns.portraitsAmong(pictures));
+		return used;
 	}
 
 	private static CampaignDetails details(NewWorld world) {

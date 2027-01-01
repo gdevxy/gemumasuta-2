@@ -29,6 +29,9 @@ public interface Pictures {
 	/** Pictures of places, whether or not something still uses them. */
 	List<Picture> placesAddedBefore(Instant moment);
 
+	/** Portraits that were not replaced, whether or not somebody has them. */
+	List<Picture> portraitsAddedBefore(Instant moment);
+
 	void markReplaced(UUID id);
 
 	/** Makes everyone else who adds pictures of this game master wait until the transaction ends. */

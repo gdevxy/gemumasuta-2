@@ -6,9 +6,11 @@ import ch.gdevxy.gemumasuta.shared.Language;
 import ch.gdevxy.gemumasuta.world.WorldView.CampaignView;
 import ch.gdevxy.gemumasuta.world.WorldView.PersonView;
 import ch.gdevxy.gemumasuta.world.WorldView.SecretView;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /** How other contexts read, extend and revise a world. Unknown or foreign campaigns are NotFoundException. */
@@ -75,6 +77,9 @@ public interface Worlds {
 	 * @return the portrait this one replaced, which nobody else is told about
 	 */
 	Optional<UUID> givePlayerPortrait(GmId gm, CampaignId campaign, UUID player, UUID picture);
+
+	/** For cleaning up, so it looks into the stories of everybody. @return those of the pictures that somebody has as their portrait */
+	Set<UUID> portraitsInUse(Collection<UUID> pictures);
 
 	record StoryCard(CampaignId id, GameKey game, Language language, String title, String premise) {
 	}

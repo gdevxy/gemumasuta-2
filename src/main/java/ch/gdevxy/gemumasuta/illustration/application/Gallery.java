@@ -123,6 +123,11 @@ public class Gallery {
 		pictures.markReplaced(id);
 	}
 
+	/** Those that were brought in lately are left out, because they may not have been given to anybody yet. */
+	List<UUID> portraitsToCheck(Instant now) {
+		return pictures.portraitsAddedBefore(now.minus(UNUSED_STAYS_FOR)).stream().map(Picture::id).toList();
+	}
+
 	public void clearReplaced(Instant now) {
 		clear(pictures.replacedBefore(now.minus(REPLACED_STAYS_FOR)));
 	}

@@ -1,5 +1,6 @@
 package ch.gdevxy.gemumasuta.bookshelf.domain;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -23,9 +24,14 @@ public interface StoredFiles {
 	/** Remembers what has to go from the storage, until it did. Does nothing for a file that is on a shelf, whoever was mistaken. */
 	void discard(Discarded file);
 
+	/** Those that were not deleted yet. */
 	List<Discarded> discarded();
 
-	void forget(Discarded file);
+	/** With those that were deleted, but may have arrived afterwards. */
+	List<Discarded> allDiscarded();
+
+	/** Once the file is deleted. Keeps it in mind while somebody may still be writing, so that it is deleted once more later. */
+	void forget(Discarded file, Instant now);
 
 	/** @param handle of pieces that were never put together, or null */
 	record Discarded(UUID file, String handle) {

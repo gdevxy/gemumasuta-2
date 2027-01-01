@@ -16,8 +16,10 @@ import ch.gdevxy.gemumasuta.world.domain.Player;
 import java.nio.charset.StandardCharsets;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;
@@ -97,6 +99,14 @@ class JdbcCampaigns implements Campaigns {
 	public void remove(Campaign campaign) {
 		jdbc.sql("DELETE FROM world.campaign WHERE id = :id AND gm_id = :gm")
 				.param("id", campaign.id().value()).param("gm", campaign.gm().value()).update();
+	}
+
+	@Override
+	public Set<UUID> portraitsAmong(Collection<UUID> pictures) {
+		return jdbc.sql("""
+				SELECT portrait::uuid FROM world.campaign, jsonb_path_query(content, '$.party[*].portrait') AS found, LATERAL (SELECT found #>> '{}' AS portrait) AS text
+				WHERE portrait = ANY (:pictures)""")
+				.param("pictures", pictures.stream().map(UUID::toString).toArray(String[]::new)).query(UUID.class).set();
 	}
 
 	private Optional<Campaign> find(String sql, GmId gm, CampaignId id) {

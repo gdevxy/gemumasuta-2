@@ -5,12 +5,15 @@ import ch.gdevxy.gemumasuta.bookshelf.domain.Fingerprint;
 import ch.gdevxy.gemumasuta.bookshelf.domain.Pieces;
 import ch.gdevxy.gemumasuta.bookshelf.domain.StoredFiles;
 import ch.gdevxy.gemumasuta.shared.persistence.JsonColumns;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 @RequiredArgsConstructor
@@ -58,18 +61,31 @@ class JdbcStoredFiles implements StoredFiles {
 		jdbc.sql("""
 				INSERT INTO bookshelf.discarded (file_id, handle)
 				SELECT :id::uuid, :handle::text WHERE NOT EXISTS (SELECT 1 FROM bookshelf.file WHERE id = :id)
-				ON CONFLICT (file_id) DO UPDATE SET handle = coalesce(excluded.handle, bookshelf.discarded.handle)""")
+				ON CONFLICT (file_id) DO UPDATE SET handle = coalesce(excluded.handle, bookshelf.discarded.handle),
+				  deleted = false, may_arrive_until = excluded.may_arrive_until""")
 				.param("id", file.file()).param("handle", file.handle()).update();
 	}
 
 	@Override
 	public List<Discarded> discarded() {
-		return jdbc.sql("SELECT * FROM bookshelf.discarded")
+		return discarded("SELECT * FROM bookshelf.discarded WHERE NOT deleted");
+	}
+
+	@Override
+	public List<Discarded> allDiscarded() {
+		return discarded("SELECT * FROM bookshelf.discarded");
+	}
+
+	private List<Discarded> discarded(String sql) {
+		return jdbc.sql(sql)
 				.query((row, _) -> new Discarded(row.getObject("file_id", UUID.class), row.getString("handle"))).list();
 	}
 
 	@Override
-	public void forget(Discarded file) {
-		jdbc.sql("DELETE FROM bookshelf.discarded WHERE file_id = :id").param("id", file.file()).update();
+	@Transactional
+	public void forget(Discarded file, Instant now) {
+		jdbc.sql("DELETE FROM bookshelf.discarded WHERE file_id = :id AND may_arrive_until < :now")
+				.param("id", file.file()).param("now", now.atOffset(ZoneOffset.UTC)).update();
+		jdbc.sql("UPDATE bookshelf.discarded SET deleted = true WHERE file_id = :id").param("id", file.file()).update();
 	}
 }

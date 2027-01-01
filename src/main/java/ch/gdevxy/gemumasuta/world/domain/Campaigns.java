@@ -2,8 +2,11 @@ package ch.gdevxy.gemumasuta.world.domain;
 
 import ch.gdevxy.gemumasuta.shared.GmId;
 import ch.gdevxy.gemumasuta.world.CampaignId;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 
 public interface Campaigns {
 
@@ -28,4 +31,7 @@ public interface Campaigns {
 	boolean pin(GmId gm, CampaignId id, boolean pinned);
 
 	void remove(Campaign campaign);
+
+	/** @return those of the pictures that are the portrait of a player, in any story */
+	Set<UUID> portraitsAmong(Collection<UUID> pictures);
 }

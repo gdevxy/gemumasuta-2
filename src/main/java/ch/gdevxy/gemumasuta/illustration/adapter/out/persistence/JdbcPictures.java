@@ -87,6 +87,14 @@ class JdbcPictures implements Pictures {
 	}
 
 	@Override
+	public List<Picture> portraitsAddedBefore(Instant moment) {
+		return jdbc.sql("SELECT * FROM illustration.picture WHERE person_id IS NOT NULL AND replaced_at IS NULL AND created_at < :moment")
+				.param("moment", moment.atOffset(ZoneOffset.UTC))
+				.query(JdbcPictures::picture)
+				.list();
+	}
+
+	@Override
 	public void markReplaced(UUID id) {
 		jdbc.sql("UPDATE illustration.picture SET replaced_at = now() WHERE id = :id").param("id", id).update();
 	}

@@ -43,7 +43,7 @@ class PortraitsTest {
 	private final PictureEditor editor = mock();
 	private final Gallery gallery = new Gallery(pictures, mock(PictureFiles.class), List.of(), TransactionOperations.withoutTransaction());
 	private final Portraits portraits = new Portraits(worlds, mock(Rulesets.class), mock(Studio.class), new UploadedPictures(editor), gallery,
-			new PortraitWall(gallery));
+			new PortraitWall(gallery, worlds));
 
 	@BeforeEach
 	void a_story_with_one_person() {

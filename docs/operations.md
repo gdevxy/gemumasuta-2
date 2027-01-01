@@ -90,6 +90,9 @@ A restart while a book is read only makes the reading pause.
 When a picture goes, its file is noted in `illustration.discarded` and deleted afterwards.
 What could not be deleted is tried again every hour, and a note stays for up to about two hours after its picture was added.
 Older notes mean that the bucket does not answer, and the log says why.
+Books do the same in `bookshelf.discarded`, where `deleted` says that the files were deleted once already.
+
+A portrait that nobody has, because the service stopped while it was given to somebody, counts as replaced after a day and is deleted a day later.
 
 ## Sleeping
 

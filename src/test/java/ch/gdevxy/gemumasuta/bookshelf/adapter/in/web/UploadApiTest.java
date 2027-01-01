@@ -238,7 +238,7 @@ class UploadApiTest {
 		assertThat(jdbc.sql("SELECT count(*) FROM bookshelf.passage WHERE file_id = :id").param("id", id).query(Integer.class).single()).isZero();
 		assertThat(jdbc.sql("SELECT count(*) FROM bookshelf.word WHERE file_id = :id").param("id", id).query(Integer.class).single()).isZero();
 		assertThat(files.cover(id)).isEmpty();
-		assertThat(jdbc.sql("SELECT count(*) FROM bookshelf.discarded WHERE file_id = :id").param("id", id).query(Integer.class).single()).isZero();
+		assertThat(jdbc.sql("SELECT count(*) FROM bookshelf.discarded WHERE file_id = :id AND NOT deleted").param("id", id).query(Integer.class).single()).isZero();
 	}
 
 	@Test
@@ -380,7 +380,7 @@ class UploadApiTest {
 
 			assertThat(statuses.getFirst()).isIn(200, 404);
 			assertThat(stored(file)).isEqualTo(statuses.getFirst() == 200 ? 1 : 0);
-			assertThat(jdbc.sql("SELECT count(*) FROM bookshelf.discarded").query(Integer.class).single()).isZero();
+			assertThat(jdbc.sql("SELECT count(*) FROM bookshelf.discarded WHERE NOT deleted").query(Integer.class).single()).isZero();
 		}
 		assertThat(jdbc.sql("SELECT count(*) FROM bookshelf.upload WHERE gm_id = :gm").param("gm", UUID.fromString(gm)).query(Integer.class).single()).isZero();
 	}

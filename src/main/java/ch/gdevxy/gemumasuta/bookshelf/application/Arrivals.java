@@ -309,7 +309,7 @@ public class Arrivals {
 	/** Forgets uploads that nobody went on with. */
 	public void clearOld(Instant now) {
 		uploads.untouchedSince(now.minus(STAYS_FOR)).forEach(shelving::discard);
-		disposal.clear();
+		disposal.clearAgain(now);
 	}
 
 	private Upload find(GmId gm, UUID id) {
