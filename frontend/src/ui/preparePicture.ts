@@ -1,7 +1,8 @@
-const LONGEST_SIDE = 2400
-const QUALITY = 0.86
+import type { Order } from './encode.worker'
 
-interface Size { width: number; height: number }
+const LONGEST_SIDE = 2400
+
+export interface Size { width: number; height: number }
 export interface Cut { x: number; y: number; w: number; h: number }
 
 /** The largest part from the middle of a picture that has these proportions, or all of it without any. */
@@ -17,12 +18,25 @@ export const sizeFor = ({ w, h }: Pick<Cut, 'w' | 'h'>): Size => {
   return { width: Math.max(1, Math.round(w * scale)), height: Math.max(1, Math.round(h * scale)) }
 }
 
+/** In a worker, because a browser leaves the encoding for later while the page is busy. */
+const encode = (order: Order) => new Promise<Blob>((resolve, reject) => {
+  const worker = new Worker(new URL('./encode.worker.ts', import.meta.url), { type: 'module' })
+  const fail = () => reject(new Error('No picture'))
+  worker.onmessage = ({ data }: MessageEvent<Blob | null>) => {
+    worker.terminate()
+    if (data) resolve(data)
+    else fail()
+  }
+  worker.onerror = () => {
+    worker.terminate()
+    fail()
+  }
+  worker.postMessage(order, [order.picture])
+})
+
 /** Makes any picture the browser can open small enough to send. It is cut only when proportions are given. */
 export async function preparePicture(file: File, proportions?: Size): Promise<Blob> {
   const picture = await createImageBitmap(file)
-  const { x, y, w, h } = cutFor(picture, proportions)
-  const canvas = Object.assign(document.createElement('canvas'), sizeFor({ w, h }))
-  canvas.getContext('2d')?.drawImage(picture, x, y, w, h, 0, 0, canvas.width, canvas.height)
-  picture.close()
-  return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('No picture'))), 'image/jpeg', QUALITY))
+  const cut = cutFor(picture, proportions)
+  return encode({ picture, cut, size: sizeFor(cut) })
 }

@@ -86,6 +86,15 @@ test('words typed while a picture arrives are kept', async ({ page }) => {
   await expect(page.getByLabel('Where it is')).toBeFocused()
 })
 
+test('a picture arrives on a page that is never idle', async ({ page }) => {
+  /** Chrome encodes a canvas of the page only once the page has nothing else to do. */
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.toBlob = () => undefined })
+  const server = await useFakeApi(page)
+  await page.goto(FLOOR)
+  await bringIn(page)
+  await expect.poll(() => floorOf(server)?.pictureId).toMatch(/picture/)
+})
+
 test('a picture is dropped onto its place, and nowhere else', async ({ page }) => {
   const server = await useFakeApi(page)
   await page.goto(FLOOR)
